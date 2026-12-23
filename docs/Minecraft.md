@@ -48,6 +48,21 @@ With a local world open and Horizon Agent Control enabled, you can omit the fold
   The original keeps its chunks. The copy rebuilds distant terrain caches and regenerates missing chunks on demand.
   Regeneration uses the installed generator and packs. Terrain can change at chunk boundaries.
 
+## Development checks
+
+[`./forever dev`](../README.md#develop) generates the selected packs and runs their contract checks.
+The [release configuration](../release/release.toml) links each mod to the packs that supply its tables or controls.
+The local cache verifies source, generated inputs, tool pins and package bytes. Linux verification never uses this cache.
+
+A disposable single-player game loads the complete pack set and the selected screens.
+It checks station stock, quest claims, village founding, mixed payments and a live Atlas trade after a stock change.
+The runner closes its own client even on failure. It cannot take a player save as input.
+Set `HORIZON_LAUNCHER_HOME` if the prepared client is outside the default launcher directory.
+
+[`./forever upgrade`](../README.md#try-a-reviewed-upgrade) creates a separate Survival profile under `.local/previews/` by Horizon tag.
+Keep the existing game directory and its saves on their original version.
+To repeat an upgrade, close the preview and move its entire folder out of the checkout first.
+
 ## Local checks
 
 **Verified in a disposable 26.3 world.** A reassigned fisherman restocked at the working barrel next to a decorative barrel.

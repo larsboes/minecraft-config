@@ -26,15 +26,12 @@ A held map keeps its size. With the main hand set to left, the hands shrink towa
 
 ## Build and install
 
-Install the build tool with `tools/mod-toolchain.sh`. Then run this from the repository root.
-It uses the macOS game folder.
+Use the [development toolchain](../../README.md#develop). Close the matching game before installation.
 
 ```sh
-cd mods/forever_ui
-cargo horizon-mod build --wasm
-cargo test --locked --target-dir target/native
-H="$HOME/Library/Application Support/horizon"
-cp target/horizon-mod/forever_ui.hmod "$H/horizon-mods/"
+./forever build forever_ui
+H="${HORIZON_GAME_HOME:?Set the separate game directory}"
+cp mods/forever_ui/target/horizon-mod/forever_ui.hmod "$H/horizon-mods/"
 grep -q '^mod.forever_ui:' "$H/horizon-mods.txt" || echo 'mod.forever_ui:true' >> "$H/horizon-mods.txt"
 ```
 

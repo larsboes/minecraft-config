@@ -173,6 +173,16 @@ class ModTests(unittest.TestCase):
                 release.mod_licences(out), {sack["sha256"]: {}, new: {"new 1.0.0": []}}
             )
 
+    def test_pin_match_does_not_skip_second_clean_build(self):
+        mod = pinned(SACK, b"pinned")
+        with (
+            patch.object(release, "guest_mods", return_value=[mod]),
+            patch.object(release, "check_tool"),
+            patch.object(release, "build_mod", side_effect=[b"pinned", b"different"]),
+            self.assertRaisesRegex(ValueError, "Two clean builds of sack_ui differ"),
+        ):
+            release.build_mods(twice=True, only=mod["id"])
+
     def test_matrix_builds_only_requested_mod_and_keeps_both_checks(self):
         with (
             patch.object(release, "check_tool"),

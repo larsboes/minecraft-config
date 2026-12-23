@@ -176,14 +176,15 @@ def target(data, current):
 
 
 class Game:
-    def __init__(self, ctl, world):
+    def __init__(self, ctl, world, *, socket=None):
         self.ctl, self.world = ctl, world
+        self.socket_args = ["--socket", socket] if socket else []
         self.current = None
         self.lock = threading.Lock()
 
     def call(self, *args):
         result = subprocess.run(
-            [self.ctl, *args], capture_output=True, timeout=12, check=True
+            [self.ctl, *self.socket_args, *args], capture_output=True, timeout=12, check=True
         )
         return json.loads(result.stdout)
 

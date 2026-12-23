@@ -50,13 +50,34 @@ HORIZON_WORLD="My World" tools/setup.sh --skip-mods  # datapacks and client pack
 
 ## Develop
 
-Use Bash, Bun, jq, Python 3.11+, Ruff, ShellCheck, typos and lychee.
-Run from a Git checkout. Keep private world inputs outside the checkout.
+Run `./forever` from a Git checkout with Bash, uv, Python 3.11+, Bun and jq.
+The full gate also uses Ruff, ShellCheck, typos and lychee. Install rustup for mod builds.
 
 ```sh
-datapacks/generate.sh utility  # regenerate one pack, or omit its name for all
-./check.sh                     # compare generated data, run tests and check links
+./forever toolchain          # install the pinned builder under .local, not over another profile's tool
+./forever build village_ui   # regenerate its table, check the contract and build the mod
+./forever dev village_life   # also exercise the selected changes in a temporary game
+./forever check              # full repository gate, no game needed
+./forever test gameplay      # all packs and all local screens
+./forever ci status          # latest Verify mods jobs on this branch, via gh
 ```
+
+Pass pack or mod names to `build` and `dev`. Omit the names for all targets.
+The [development checks](docs/Minecraft.md#development-checks) use a fresh game directory and a private control socket.
+Keep private inputs out of this checkout. Use a [private world pack](docs/releases.md#private-world-pack) for those.
+
+### Try a reviewed upgrade
+
+Prepare the [pinned Horizon version](release/release.toml) with the launcher first. On macOS or Linux:
+
+```sh
+./forever upgrade 26.4.1
+./forever play
+```
+
+The first command checks the installed jar, runs the gate and tests gameplay before creating a new Survival profile.
+It never converts saves or updates pins. It refuses to overwrite a preview.
+The second command opens only that preview. Keep any progress outside the checkout before removing it.
 
 ### Convert older packs
 

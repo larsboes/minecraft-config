@@ -444,12 +444,11 @@ def build_mods(twice=False, out=None, *, only=None):
         check_tool(cfg)
         print(f"Building {mod['id']} (clean, with tests for local mods)", flush=True)
         package = build_mod(mod, clean=True)
-        # A build that equals its pin repeats the build that set the pin.
-        new = hashlib.sha256(package).hexdigest() != mod["sha256"]
-        if twice and new:
+        if twice:
             print(f"Rebuilding {mod['id']} (clean, byte comparison)", flush=True)
             if build_mod(mod, clean=True, test=False) != package:
                 raise ValueError(f"Two clean builds of {mod['id']} differ")
+            print(f"Two clean builds of {mod['id']} are identical.", flush=True)
         packages[mod["id"]] = package
         if out:
             out.mkdir(parents=True, exist_ok=True)
@@ -663,8 +662,6 @@ def main():
         packages = build_mods(
             args.twice, getattr(args, "out", None), only=getattr(args, "only", None)
         )
-        if args.twice:
-            print("Two clean builds of each built mod are identical.")
         if args.command == "mods":
             report_mods(packages)
     elif args.command == "assemble":

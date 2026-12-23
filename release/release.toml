@@ -14,6 +14,7 @@ tool = "fe2aeab55844548807f4d4569ef6d4eae54906b1"
 [[client.mods]]
 id = "forever_ui"
 source = "mods/forever_ui"
+packs = ["stations", "forever_guide", "sacks"]
 
 # The guest ZIP: the both-side mods a player needs to join the server, and their notices.
 # Horizon's join check compares versions, not binaries, so ship the exact files the server runs.

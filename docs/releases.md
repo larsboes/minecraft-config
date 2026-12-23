@@ -60,9 +60,11 @@ the compiler flags. [`tools/mod-toolchain.sh`](../tools/mod-toolchain.sh) instal
 Use **Actions → Verify mods → Run workflow** on the branch you want to check.
 The [manual workflow](../.github/workflows/mods.yml) reuses verified packages and builds missing mods in parallel.
 The plan job saves the pinned build tool before package verification. Each worker uses the same fixed directory for both builds.
-The worker tests local mods once. It compares a new package with a second clean build, or an unchanged package with its pin.
+The worker tests local mods once. It compares two clean builds even when the first matches its pin.
 Select **Rebuild all packages** to test a cold package build without discarding the compiler cache.
 The final job combines packages and linked licences. It rejects missing or duplicate packages before checking hashes, SDK and source.
+Use `./forever ci status` for the latest run on the current branch. It reports the active step of each worker.
+A finished failure returns a nonzero exit code. Check the reported commit before using any candidate hashes.
 Its artifact `mods` holds the builds for the next release. A new build stops at the pin check: take its hash from the log.
 Ordinary pushes and pull requests run the fast gate only.
 

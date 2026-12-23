@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+# shellcheck source=tools/horizon-paths.sh
+source tools/horizon-paths.sh
+export HORIZON_LAUNCHER_HOME="$launcher_home"
+exec uv run --no-project python tools/forever.py "$@"
