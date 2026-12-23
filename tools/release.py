@@ -464,7 +464,8 @@ def assemble(parts, out):
     """Combine matrix outputs without letting one worker overwrite another's licences."""
     expected = {m["id"] for m in guest_mods(config())}
     packages, licences = {}, {}
-    for folder in sorted(parts.iterdir()):
+    # download-artifact extracts a single match directly into the destination.
+    for folder in (parts, *sorted(parts.glob("*/"))):
         known = mod_licences(folder)
         for path in folder.glob("*.hmod"):
             if path.stem not in expected or path.stem in packages:

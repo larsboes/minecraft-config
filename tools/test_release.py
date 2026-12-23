@@ -217,6 +217,11 @@ class ModTests(unittest.TestCase):
             release.assemble(parts, out)
             self.assertEqual(release.mod_licences(out), expected)
             self.assertEqual((out / "sack_ui.hmod").read_bytes(), b"sack_ui")
+            # With no matrix jobs the download contains one flat artifact.
+            flat = root / "reused"
+            release.assemble(out, flat)
+            self.assertEqual(release.mod_licences(flat), expected)
+            self.assertEqual((flat / "sack_ui.hmod").read_bytes(), b"sack_ui")
             with self.assertRaisesRegex(ValueError, "Missing packages"):
                 release.assemble(parts / "sack_ui", root / "empty")
             (parts / "village_ui/sack_ui.hmod").write_bytes(b"sack_ui")

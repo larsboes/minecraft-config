@@ -137,6 +137,9 @@ def ci_status():
     )
     print(report["conclusion"] or report["status"])
     for job in report["jobs"]:
+        if job["conclusion"] == "skipped" and "${{ matrix.mod }}" in job["name"]:
+            print("  No mod workers started.")
+            continue
         active = next(
             (
                 s
