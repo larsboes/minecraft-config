@@ -3,12 +3,12 @@
 # The game build every asset targets. Each mod's Cargo.toml must pin this commit as
 # [package.metadata.horizon] sdk. Never open the world in a newer build.
 [horizon]
-minecraft = "26.3"
-tag = "nightly-2026-12-20-c666da0"
-commit = "c666da0ce8ba97d5542e9d321d40f9df10455e29"
+minecraft = "26.4.1"
+tag = "nightly-2026-12-23-fe2aeab"
+commit = "fe2aeab55844548807f4d4569ef6d4eae54906b1"
 # The cargo-horizon-mod commit that builds our mods. It sets the compiler flags, so a change
 # gives new builds. tools/release.py refuses another installed commit.
-tool = "2497ecf6bd85987158f9f8ad5b50031e638e04ed"
+tool = "fe2aeab55844548807f4d4569ef6d4eae54906b1"
 
 # The guest ZIP: the both-side mods a player needs to join the server, and their notices.
 # Horizon's join check compares versions, not binaries, so ship the exact files the server runs.

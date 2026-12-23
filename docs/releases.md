@@ -25,7 +25,7 @@ Never upload a local build.
 Destinations and [chest loot](../datapacks/README.md#forever_loot) belong to one world. Build them as one extra pack:
 
 ```sh
-HORIZON_TRAVEL_FILE=/path/travel.json MINECRAFT_26_3_JAR=/path/26.3.jar tools/world-pack.py /path/forever_world.zip
+HORIZON_TRAVEL_FILE=/path/travel.json MINECRAFT_26_4_1_JAR=/path/26.4.1.jar tools/world-pack.py /path/forever_world.zip
 ```
 
 Use the checkout of the release that the world runs. The pack `forever_world` holds only the changed files.

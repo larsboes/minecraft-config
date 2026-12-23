@@ -32,7 +32,7 @@ class Atlas:
             if any((dimension(world, name) / "region").glob("r.*.*.mca"))
         ]
         if not self.dimensions or not (world / "level.dat").is_file():
-            raise ValueError("Choose an existing Java 26.3 Anvil save.")
+            raise ValueError("Choose an existing Java 26.4.1 Anvil save.")
         self.lock = threading.Lock()
         self.jobs = {"scan": {"state": "idle"}, "copy": {"state": "idle"}}
         self.maps = {}

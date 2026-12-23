@@ -14,7 +14,7 @@ https://github.com/larsboes/minecraft-config
 Horizon (LGPL-3.0-or-later)
 Every .hmod uses and statically links Horizon's horizon-core and
 horizon-mod-runtime libraries. The LGPL-3.0 and GPL-3.0 cover them.
-Source: https://github.com/horizon-rust/horizon/tree/c666da0ce8ba97d5542e9d321d40f9df10455e29
+Source: https://github.com/horizon-rust/horizon/tree/fe2aeab55844548807f4d4569ef6d4eae54906b1
 You may change Horizon and rebuild the mods against it, and reverse engineer
 them to debug such changes:
 https://github.com/larsboes/minecraft-config/blob/main/docs/releases.md#rebuild-a-mod

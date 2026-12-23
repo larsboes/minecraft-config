@@ -22,7 +22,7 @@ echo '[{"name":"Harbour","x":120,"z":-80}]' > "$HORIZON_TRAVEL_FILE"
 bun generate.ts >/dev/null
 jq -e 'any(.actions[]; .action.dialog == "utility:travel")' data/utility/dialog/quick.json >/dev/null
 grep -Fq 'x: 120, z: -80, name: "Harbour"' data/utility/function/travel/run.mcfunction
-MINECRAFT_26_3_JAR='' python3 "$root/tools/world-pack.py" "$tmp/world.zip" >/dev/null 2>&1
+MINECRAFT_26_4_1_JAR='' python3 "$root/tools/world-pack.py" "$tmp/world.zip" >/dev/null 2>&1
 unzip -p "$tmp/world.zip" forever_world/data/utility/function/travel/run.mcfunction > "$tmp/run"
 grep -Fq 'name: "Harbour"' "$tmp/run"
 echo '[{"name":"Bad!","x":1,"z":0}]' > "$HORIZON_TRAVEL_FILE"

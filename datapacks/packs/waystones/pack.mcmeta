@@ -1,9 +1,9 @@
 {
   "pack": {
     "description": "Lodestone Waystones — stand on a Lodestone with a tuned Compass to travel to its target",
-    "max_format": 121,
+    "max_format": 129,
     "min_format": [
-      121,
+      129,
       0
     ]
   }

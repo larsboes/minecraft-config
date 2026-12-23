@@ -1,9 +1,9 @@
 {
   "pack": {
     "description": "Dragon Rewards — Ender Dragon re-fight drops Dragon Egg + Elytra for multiplayer progression",
-    "max_format": 121,
+    "max_format": 129,
     "min_format": [
-      121,
+      129,
       0
     ]
   }

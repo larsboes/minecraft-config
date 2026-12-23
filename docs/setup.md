@@ -1,6 +1,6 @@
 # Client setup
 
-One client: **Horizon**, the Rust rewrite of Java Edition 26.3. The [README](../README.md#install)
+One client: **Horizon**, the Rust rewrite of Java Edition 26.4.1. The [README](../README.md#install)
 has the short install path. This guide holds the settings, mods and packs in detail.
 
 | What | Where (macOS; Linux uses `~/.local/share/horizon`, Windows `%APPDATA%\horizon`) |
@@ -103,6 +103,8 @@ Run `horizon-launcher mcp --help` to check availability. Horizon refuses this co
 Keep machine-specific paths and control permissions in your local settings.
 
 ## World-generation datapacks
+
+**26.3 only.** Keep these files out of the 26.4.1 test profile. The versions below are not approved for format 129.
 
 These come from Modrinth as release zips. They are never committed. Put them in
 `<world>/datapacks/` before the chunks you want them in generate. They change only chunks

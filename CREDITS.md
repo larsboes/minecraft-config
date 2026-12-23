@@ -29,7 +29,7 @@ committed. The six optional [chest overrides](datapacks/README.md#forever_loot) 
 
 | File | What it holds | How it is made |
 | --- | --- | --- |
-| [`datapacks/lib/items.generated.ts`](datapacks/lib/items.generated.ts) | Item ids, English names, sprite paths and item tags | [`tools/item-table.ts`](tools/item-table.ts) from the 26.3 client jar |
+| [`datapacks/lib/items.generated.ts`](datapacks/lib/items.generated.ts) | Item ids, English names, sprite paths and item tags | [`tools/item-table.ts`](tools/item-table.ts) from the 26.4.1 client jar |
 | `datapacks/packs/*/mod-table.generated.rs` | Item ids and names for the two UI mods | The pack generators |
 | `datapacks/packs/*/data/minecraft/` | Overrides of vanilla loot tables, recipes and tags; most start from the vanilla file | The pack generators |
 | [Forever Nature](client-packs/forever_nature.py) | Block models that point at vanilla textures; no texture is copied | The build script |

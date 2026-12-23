@@ -1,6 +1,6 @@
 # Datapacks
 
-33 vanilla datapacks for Minecraft 26.3, generated from TypeScript with [Bun](https://bun.sh).
+33 vanilla datapacks for Minecraft 26.4.1, generated from TypeScript with [Bun](https://bun.sh).
 They are plain JSON and functions that the game reads from the world folder, so vanilla clients
 join without installing anything, and the packs travel with the world. They are tested in
 [Horizon](https://github.com/horizon-rust/horizon), which differs from vanilla in a few places
@@ -20,7 +20,7 @@ numbers and lists), and the generated `pack.mcmeta` and `data/`. Never edit `dat
 
 From 26.x on, `pack_format` alone is invalid. Use `min_format` (`[major, minor]`) and
 `max_format` (an int), as Mojang's built-in packs do. `MC_DATA_MAJOR` and `MC_DATA_MINOR` in
-`lib/datapack.ts` hold the current pair; `../tools/upgrade-26.3/fetch-vanilla.sh 26.3` prints it
+`lib/datapack.ts` hold the current pair; `../tools/upgrade-26.3/fetch-vanilla.sh 26.4.1` prints it
 from the server jar. Directory names are singular: `recipe/`, `loot_table/`, `advancement/`.
 Dialogs do not hot-reload: a new or changed dialog needs a restart, and until then `/dialog show`
 reports `Can't find element`.
@@ -142,7 +142,7 @@ commands and by small macro functions for the parts with numbers (`ui/part/*`), 
 `ui/show` as an inline dialog. Literal numbers are needed because Horizon does not resolve score
 components in dialogs; `fmt` adds the thousands separators. Item icons are inline sprites
 (`{object:"atlas",sprite:…}`) from `lib/items.generated.ts`, which `bun tools/item-table.ts`
-writes from the 26.3 client jar and the vanilla item tags: every survival item with its name,
+writes from the 26.4.1 client jar and the vanilla item tags: every survival item with its name,
 sprite and tags. Run it after a Minecraft update.
 
 One table drives every item: `init` writes an entry per item to storage `sacks:items` (`i<index>`:
@@ -432,7 +432,7 @@ wandering trader's stock, after an idea from Matcha Flavoured ([credits](../CRED
   Dungeons and Taverns dungeons use `simple_dungeon`, and Towns and Towers outposts use `pillager_outpost`, so they inherit it.
   Structory, Towns and Towers villages and most Dungeons and Taverns chests use their own tables and stay unchanged.
 - **Why whole tables.** 26.3 cannot inject a pool, so the pack overrides each table.
-  Set `MINECRAFT_26_3_JAR` to the absolute path of your own 26.3 client jar.
+  Set `MINECRAFT_26_4_1_JAR` to the absolute path of your own 26.4.1 client jar.
   Run `datapacks/generate.sh forever_loot` before local installation.
   These generated tables stay out of Git and source archives. Without the jar, only trades change.
 - **Overlaps.** Do not add a table that `loot_tables` or a structure pack already overrides; the last pack would win.

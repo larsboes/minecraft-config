@@ -28,23 +28,23 @@ execute if score #pt sacks.calc matches 1.. run function sacks:ui/part/vault_gro
 scoreboard players operation #q sacks.calc = @s sack.cap
 scoreboard players operation #q sacks.calc /= #4 sacks.calc
 scoreboard players operation #q sacks.calc *= #3 sacks.calc
-execute if score @s sack.campfire matches 1.. run function sacks:ui/row {i:246}
-execute if score @s sack.end_rod matches 1.. run function sacks:ui/row {i:586}
-execute if score @s sack.glass_pane matches 1.. run function sacks:ui/row {i:665}
-execute if score @s sack.jack_o_lantern matches 1.. run function sacks:ui/row {i:792}
-execute if score @s sack.lantern matches 1.. run function sacks:ui/row {i:795}
-execute if score @s sack.ochre_froglight matches 1.. run function sacks:ui/row {i:932}
-execute if score @s sack.pearlescent_froglight matches 1.. run function sacks:ui/row {i:960}
-execute if score @s sack.sea_lantern matches 1.. run function sacks:ui/row {i:1132}
-execute if score @s sack.shroomlight matches 1.. run function sacks:ui/row {i:1155}
-execute if score @s sack.soul_campfire matches 1.. run function sacks:ui/row {i:1209}
-execute if score @s sack.soul_lantern matches 1.. run function sacks:ui/row {i:1210}
-execute if score @s sack.soul_torch matches 1.. run function sacks:ui/row {i:1211}
-execute if score @s sack.tinted_glass matches 1.. run function sacks:ui/row {i:1319}
-execute if score @s sack.torch matches 1.. run function sacks:ui/row {i:1323}
-execute if score @s sack.torchflower matches 1.. run function sacks:ui/row {i:1324}
-execute if score @s sack.torchflower_seeds matches 1.. run function sacks:ui/row {i:1325}
-execute if score @s sack.verdant_froglight matches 1.. run function sacks:ui/row {i:1363}
+execute if score @s sack.campfire matches 1.. run function sacks:ui/row {i:251}
+execute if score @s sack.end_rod matches 1.. run function sacks:ui/row {i:593}
+execute if score @s sack.glass_pane matches 1.. run function sacks:ui/row {i:672}
+execute if score @s sack.jack_o_lantern matches 1.. run function sacks:ui/row {i:802}
+execute if score @s sack.lantern matches 1.. run function sacks:ui/row {i:805}
+execute if score @s sack.ochre_froglight matches 1.. run function sacks:ui/row {i:943}
+execute if score @s sack.pearlescent_froglight matches 1.. run function sacks:ui/row {i:975}
+execute if score @s sack.sea_lantern matches 1.. run function sacks:ui/row {i:1155}
+execute if score @s sack.shroomlight matches 1.. run function sacks:ui/row {i:1178}
+execute if score @s sack.soul_campfire matches 1.. run function sacks:ui/row {i:1236}
+execute if score @s sack.soul_lantern matches 1.. run function sacks:ui/row {i:1237}
+execute if score @s sack.soul_torch matches 1.. run function sacks:ui/row {i:1238}
+execute if score @s sack.tinted_glass matches 1.. run function sacks:ui/row {i:1346}
+execute if score @s sack.torch matches 1.. run function sacks:ui/row {i:1350}
+execute if score @s sack.torchflower matches 1.. run function sacks:ui/row {i:1351}
+execute if score @s sack.torchflower_seeds matches 1.. run function sacks:ui/row {i:1352}
+execute if score @s sack.verdant_froglight matches 1.. run function sacks:ui/row {i:1390}
 data modify storage sacks:view d.actions append value {"label":{"text":"‹ Vault","color":"aqua"},"width":150,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 4"}}
 data modify storage sacks:view d.actions append value {"label":{"text":"Store everything","color":"green"},"width":150,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 3"},"tooltip":{"text":"Banks every material you carry except what is in your hands, and everything in your inventory rows: plain items as counts, tools and other items with data in Gear. The hotbar stays.","color":"gray"}}
 function sacks:ui/show with storage sacks:view

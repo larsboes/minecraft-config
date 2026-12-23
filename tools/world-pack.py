@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pack one world's private additions as a datapack that loads on top of a public release.
 
-Usage: HORIZON_TRAVEL_FILE=... MINECRAFT_26_3_JAR=... tools/world-pack.py OUT.zip
+Usage: HORIZON_TRAVEL_FILE=... MINECRAFT_26_4_1_JAR=... tools/world-pack.py OUT.zip
 
 Runs the utility and forever_loot generators in a temporary copy of the tracked files. The ZIP
 holds only what they change, as the pack forever_world. The same inputs give the same file.
@@ -47,8 +47,8 @@ def world_files():
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    if not os.environ.get("HORIZON_TRAVEL_FILE") and not os.environ.get("MINECRAFT_26_3_JAR"):
-        sys.exit("Set HORIZON_TRAVEL_FILE, MINECRAFT_26_3_JAR or both.")
+    if not os.environ.get("HORIZON_TRAVEL_FILE") and not os.environ.get("MINECRAFT_26_4_1_JAR"):
+        sys.exit("Set HORIZON_TRAVEL_FILE, MINECRAFT_26_4_1_JAR or both.")
     files = world_files()
     if not files:
         sys.exit("The inputs change nothing.")

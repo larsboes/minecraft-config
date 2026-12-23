@@ -62,8 +62,8 @@ def nature(out):
         {
             "pack": {
                 "description": "Forever Nature",
-                "min_format": [97, 1],
-                "max_format": [97, 1],
+                "min_format": [104, 0],
+                "max_format": [104, 0],
             }
         },
     )

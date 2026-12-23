@@ -36,7 +36,7 @@ def synthetic_world(world):
     base = dimension(world, "overworld")
     fixture(base / "region/r.-1.-1.mca")
     data = (
-        number("DataVersion", 5023)
+        number("DataVersion", 5141)
         + tag(8, "LevelName", b"\x00\x04Test")
         + tag(10, "spawn", b"\0")
         + b"\0"
@@ -62,7 +62,7 @@ def fixture(file):
             number("xPos", i % 32 - 32)
             + number("zPos", i // 32 - 32)
             + number("InhabitedTime", 0 if i == 31 else 6000)
-            + number("DataVersion", 5023)
+            + number("DataVersion", 5141)
             + tag(8, "Status", b"\0\x0eminecraft:full")
             + tag(9, "sections", struct.pack(">BI", 10, 1) + section)
             + b"\0",
@@ -182,7 +182,7 @@ class CopyTests(unittest.TestCase):
             {
                 "sections": [section],
                 "InhabitedTime": 0,
-                "DataVersion": 5023,
+                "DataVersion": 5141,
                 "xPos": -1,
                 "zPos": 0,
                 "Status": "minecraft:full",

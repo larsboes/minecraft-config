@@ -1,9 +1,9 @@
 {
   "pack": {
     "description": "Timber — break a log with an axe to fell the whole tree (sneak for one log); replants the stump",
-    "max_format": 121,
+    "max_format": 129,
     "min_format": [
-      121,
+      129,
       0
     ]
   }

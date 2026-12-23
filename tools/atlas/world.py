@@ -18,6 +18,7 @@ from pathlib import Path
 from anvil import chunk, compact, metadata, records
 from economy import forecast
 
+DATA_VERSION = 5141
 FOLDERS = ("region", "entities", "poi")
 CACHES = ("data/horizon_far_summaries", "data/horizon_far_terrain", "horizon_lod")
 BUILT = (
@@ -109,8 +110,8 @@ def place(kind, label, pos, radius=0):
 
 def landmarks(world, name):
     level = metadata(world / "level.dat")["Data"]
-    if level.get("DataVersion") != 5023:
-        raise ValueError("This editor supports Java 26.3 Anvil saves only.")
+    if level.get("DataVersion") != DATA_VERSION:
+        raise ValueError("This editor supports Java 26.4.1 Anvil saves only.")
     starts = [level["spawn"]]
     for file in (world / "players/data").glob("*.dat"):
         player = metadata(file)
@@ -131,7 +132,7 @@ def block_name(block):
 
 
 def terrain(nbt, key, reasons):
-    if (nbt.get("xPos"), nbt.get("zPos")) != key or nbt.get("DataVersion") != 5023:
+    if (nbt.get("xPos"), nbt.get("zPos")) != key or nbt.get("DataVersion") != DATA_VERSION:
         reasons.add("Unverified chunk format")
     ticks = nbt.get("InhabitedTime", -1)
     if not isinstance(ticks, int) or ticks < 0:
@@ -238,7 +239,7 @@ def region(path):
                 size += len(data)
                 saved = chunk(data)
                 if (
-                    saved.get("DataVersion") != 5023
+                    saved.get("DataVersion") != DATA_VERSION
                     or struct.unpack(">ii", saved["Position"]) != key
                     or "Entities" not in saved
                 ):
@@ -248,7 +249,7 @@ def region(path):
                 data = tables["poi"][key][1]
                 size += len(data)
                 saved = chunk(data)
-                if saved.get("DataVersion") != 5023 or "Sections" not in saved:
+                if saved.get("DataVersion") != DATA_VERSION or "Sections" not in saved:
                     reasons.add("Unverified points of interest")
                 for section in saved.get("Sections", {}).values():
                     for point in section.get("Records", []):
