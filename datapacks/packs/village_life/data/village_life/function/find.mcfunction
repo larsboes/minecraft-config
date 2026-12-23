@@ -18,5 +18,13 @@ tag @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=84},distance=..84]
 tag @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=88},distance=..88] add vl.near
 tag @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=92},distance=..92] add vl.near
 tag @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=96},distance=..96] add vl.near
+tag @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=100},distance=..100] add vl.near
+tag @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=104},distance=..104] add vl.near
+tag @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=108},distance=..108] add vl.near
+tag @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=112},distance=..112] add vl.near
+tag @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=116},distance=..116] add vl.near
+tag @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=120},distance=..120] add vl.near
+tag @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=124},distance=..124] add vl.near
+tag @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=128},distance=..128] add vl.near
 tag @e[type=minecraft:marker,tag=vl.near,sort=nearest,limit=1] add vl.here
 tag @e[type=minecraft:marker,tag=vl.near] remove vl.near

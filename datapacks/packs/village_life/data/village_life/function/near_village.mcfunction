@@ -18,3 +18,11 @@ execute if entity @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=84},
 execute if entity @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=88},distance=..120] run scoreboard players set #near vl 1
 execute if entity @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=92},distance=..124] run scoreboard players set #near vl 1
 execute if entity @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=96},distance=..128] run scoreboard players set #near vl 1
+execute if entity @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=100},distance=..132] run scoreboard players set #near vl 1
+execute if entity @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=104},distance=..136] run scoreboard players set #near vl 1
+execute if entity @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=108},distance=..140] run scoreboard players set #near vl 1
+execute if entity @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=112},distance=..144] run scoreboard players set #near vl 1
+execute if entity @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=116},distance=..148] run scoreboard players set #near vl 1
+execute if entity @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=120},distance=..152] run scoreboard players set #near vl 1
+execute if entity @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=124},distance=..156] run scoreboard players set #near vl 1
+execute if entity @e[type=minecraft:marker,tag=vl.village,scores={vl.radius=128},distance=..160] run scoreboard players set #near vl 1

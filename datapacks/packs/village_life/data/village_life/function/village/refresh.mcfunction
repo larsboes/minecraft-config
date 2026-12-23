@@ -1,12 +1,12 @@
 execute as @e[type=minecraft:marker,tag=vl.here,limit=1] at @s unless score @s vl.style matches 0.. run function village_life:style/detect
 execute as @e[type=minecraft:marker,tag=vl.here,limit=1] unless score @s vl.golem matches 0.. run scoreboard players set @s vl.golem 0
 function village_life:load_state
+execute at @e[type=minecraft:marker,tag=vl.here,limit=1] as @e[type=minecraft:villager,distance=..128] at @s run function village_life:buried
+scoreboard players operation #before vl = #radius vl
+function village_life:village/reach
+execute if score #radius vl > #before vl if score #founding vl matches 0 run tellraw @s [{"text":"The village has grown: it now reaches ","color":"green"},{"score":{"name":"#radius","objective":"vl"},"color":"yellow"},{"text":" blocks around the bell.","color":"green"}]
 execute store result storage village_life:arg r int 1 run scoreboard players get #radius vl
 execute at @e[type=minecraft:marker,tag=vl.here,limit=1] run function village_life:village/count with storage village_life:arg
-scoreboard players operation #r2 vl = #radius vl
-scoreboard players add #r2 vl 16
-execute store result storage village_life:arg r2 int 1 run scoreboard players get #r2 vl
-execute at @e[type=minecraft:marker,tag=vl.here,limit=1] run function village_life:village/grow with storage village_life:arg
 scoreboard players operation #days vl = #today vl
 scoreboard players operation #days vl -= #day vl
 execute if score #level vl matches 1 if score #days vl matches 2.. run scoreboard players set #days vl 2

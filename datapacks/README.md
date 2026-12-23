@@ -295,7 +295,8 @@ Villagers work for you, and villages grow through what you do there. No bell is 
 
 - **Detection:** every two seconds the pack checks each player. If at least `MIN_VILLAGERS`
   villagers with a home (a claimed bed) live within `SCAN_RADIUS`, it offers a village. Homes
-  within `CLUSTER` blocks of the home nearest the player belong together.
+  within `CLUSTER` blocks of the home nearest the player belong together. Villagers deep underground
+  (`BURIED`), such as in an iron farm, never count.
 - **The bell spot:** the pack takes the middle of those homes and scores every column within
   `SITE_SEARCH` blocks. A spot must have flat solid ground (`GROUND`, `PATHS`), clear air for the
   whole post (`CLEAR`) and no room under it (not a roof). It scores higher beside paths and in the
@@ -312,8 +313,9 @@ Villagers work for you, and villages grow through what you do there. No bell is 
   keeps style 0. Villages from before styles get theirs from the first post block
   (`style/detect`).
 - **The village:** a marker at the bell holds its state. The radius is half the spread of the
-  homes plus `MARGIN`, between `MIN_RADIUS` and `MAX_RADIUS`, and grows when villagers claim beds
-  further out. A floating sign above the bell shows the name, level and population.
+  homes plus `MARGIN`, between `MIN_RADIUS` and `MAX_RADIUS`. Ringing the bell grows it to every
+  claimed bed and workstation within `KEEP_APART` blocks of its edge, step by step. A villager without
+  a bed counts where they stand. Guards count too. A floating sign above the bell shows the name, level and population.
 - **The panel:** ringing the bell opens it: level and progress bars to the next level, the
   population with the guards, the jobs with icons (hover for what each makes), the work waiting,
   the storehouse and the request. *Collect* takes the work since the last visit: one loot roll

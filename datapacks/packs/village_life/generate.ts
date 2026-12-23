@@ -21,7 +21,7 @@ import { createEmitter, createPackMeta, every } from "../../lib/datapack.ts";
 import { SPRITES } from "../../lib/items.generated.ts";
 import {
   CLEAR, CLUSTER, CROWD_PENALTY, DETECT_EVERY, DISTANCE_PENALTY, GOLEM_GAP_DAYS, GROUND, GUARD_TAGS, KEEP_APART,
-  LEVELS, MARGIN, MAX_RADIUS, MAX_ROLLS_PER_PROFESSION, MIN_RADIUS, MIN_VILLAGERS, NAMES, PATHS, PATH_BONUS,
+  BURIED, LEVELS, MARGIN, MAX_RADIUS, MAX_ROLLS_PER_PROFESSION, MIN_RADIUS, MIN_VILLAGERS, NAMES, PATHS, PATH_BONUS,
   POST_STYLES, PROFESSIONS, PROPOSAL_PASSES, RADIUS_STEP, REQUESTS, REQUEST_GAP_DAYS, SCAN_RADIUS, SIGN_HEIGHT,
   SITE_SEARCH, SNOOZE_DAYS, STOREHOUSE_AT, STOREHOUSE_BLOCKS, STOREHOUSE_MAX_CONTAINERS, STOREHOUSE_REACH, STOREHOUSE_SLOTS, STYLE_SAMPLE,
   TRADE_REFRESH_DAYS, TRADER_GAP_DAYS, TRADES, WATER_PENALTY, type Good, type Perk, type PostBlock,
@@ -39,10 +39,15 @@ const DATA = `${NS}:data`;
 const HERE = `@e[type=minecraft:marker,tag=vl.here,limit=1]`;
 const MINE = `@e[type=minecraft:marker,tag=vl.mine,limit=1]`;
 const STORE = `@e[type=minecraft:marker,tag=vl.store_open,limit=1]`;
-const HOMED = `nbt={Brain:{memories:{"minecraft:home":{}}}}`;
 const VILLAGER = "type=minecraft:villager";
-/** Villagers who live here: guards (GUARD_TAGS) are counted apart. */
-const RESIDENT = [VILLAGER, ...GUARD_TAGS.map((t) => `nbt=!{Tags:[${JSON.stringify(t)}]}`)].join(",");
+/** Everyone above ground, guards too: a village reaches as far as they live. */
+const INHABITANT = `${VILLAGER},tag=!vl.buried`;
+/** The places of a villager that belong to the village: the claimed bed and the workstation. */
+const PLACES = ["home", "job_site"] as const;
+const remembers = (place: (typeof PLACES)[number]) => `nbt={Brain:{memories:{"minecraft:${place}":{}}}}`;
+const HOMED = remembers("home");
+/** Villagers who live here: guards (GUARD_TAGS) are counted apart, and `buried` tags the underground ones. */
+const RESIDENT = [VILLAGER, "tag=!vl.buried", ...GUARD_TAGS.map((t) => `nbt=!{Tags:[${JSON.stringify(t)}]}`)].join(",");
 /**
  * Village state, one score each on the village marker. style: the post's style index + 1, or 0
  * for an adopted bell. golem: the day the golem perk last sent a golem.
@@ -282,8 +287,22 @@ await fn("detect/check", [
   `execute if score #near ${T} matches 1 run return 0`,
   `execute store result score #homes ${T} if entity @e[${RESIDENT},distance=..${SCAN_RADIUS},${HOMED}]`,
   `execute if score #homes ${T} matches ..${MIN_VILLAGERS - 1} run return 0`,
+  `execute as @e[${VILLAGER},distance=..${SCAN_RADIUS}] at @s run ${call("buried")}`,
+  `execute store result score #homes ${T} if entity @e[${RESIDENT},distance=..${SCAN_RADIUS},${HOMED}]`,
+  `execute if score #homes ${T} matches ..${MIN_VILLAGERS - 1} run return 0`,
   `scoreboard players set #at_bell ${T} 0`,
   call("plan/start"),
+]);
+
+/** As a villager: tags it vl.buried when it is underground (BURIED), and clears the tag when it is not. */
+await fn("buried", [
+  `tag @s remove vl.buried`,
+  ...[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, z]) => {
+    const box = BURIED.around + 2;
+    return `execute positioned ~${x * BURIED.around} ~ ~${z * BURIED.around} positioned over motion_blocking_no_leaves ` +
+      `positioned ~-${box} ~-${BURIED.depth} ~-${box} if entity @s[dx=${2 * box},dy=512,dz=${2 * box}] run return 0`;
+  }),
+  `tag @s add vl.buried`,
 ]);
 
 // ----------------------------------------------------------------- planning --
@@ -292,6 +311,7 @@ await fn("detect/check", [
 // already use (kind 2), or at the middle when no spot fits (kind 3).
 
 await fn("plan/start", [
+  `execute as @e[${VILLAGER},distance=..${SCAN_RADIUS}] at @s run ${call("buried")}`,
   `tag @e[${RESIDENT},distance=..${SCAN_RADIUS},${HOMED}] add vl.homed`,
   `execute as @e[tag=vl.homed] store result score @s vl.hx run data get entity @s Brain.memories."minecraft:home".value.pos[0]`,
   `execute as @e[tag=vl.homed] store result score @s vl.hy run data get entity @s Brain.memories."minecraft:home".value.pos[1]`,
@@ -759,12 +779,12 @@ await fn("village/refresh", [
   `execute as ${HERE} at @s unless score @s vl.style matches 0.. run ${call("style/detect")}`,
   `execute as ${HERE} unless score @s vl.golem matches 0.. run scoreboard players set @s vl.golem 0`,
   call("load_state"),
+  `execute at ${HERE} as @e[${VILLAGER},distance=..${MAX_RADIUS}] at @s run ${call("buried")}`,
+  `scoreboard players operation #before ${T} = #radius ${T}`,
+  call("village/reach"),
+  `execute if score #radius ${T} > #before ${T} if score #founding ${T} matches 0 run tellraw @s ${snbt([text("The village has grown: it now reaches ", "green"), score("#radius"), text(" blocks around the bell.", "green")])}`,
   toArg("r", "#radius"),
   `execute at ${HERE} run function ${NS}:village/count with storage ${ARG}`,
-  `scoreboard players operation #r2 ${T} = #radius ${T}`,
-  `scoreboard players add #r2 ${T} ${MARGIN}`,
-  toArg("r2", "#r2"),
-  `execute at ${HERE} run function ${NS}:village/grow with storage ${ARG}`,
   `scoreboard players operation #days ${T} = #today ${T}`,
   `scoreboard players operation #days ${T} -= #day ${T}`,
   ...LEVELS.map((l, i) => `execute if score #level ${T} matches ${i + 1} if score #days ${T} matches ${l.maxDays}.. run scoreboard players set #days ${T} ${l.maxDays}`),
@@ -793,23 +813,45 @@ await fn("village/count", [
   ]),
 ]);
 
-/** At the village marker: the radius follows the outermost home within reach. It only grows. */
+/**
+ * Grows until no further home or workstation is within KEEP_APART of the edge. No other village
+ * can start there, so its villagers would belong to none. Each step grows, so MAX_RADIUS ends it.
+ */
+await fn("village/reach", [
+  `scoreboard players operation #r2 ${T} = #radius ${T}`,
+  `scoreboard players add #r2 ${T} ${KEEP_APART}`,
+  toArg("r2", "#r2"),
+  `scoreboard players operation #step0 ${T} = #radius ${T}`,
+  `execute at ${HERE} run function ${NS}:village/grow with storage ${ARG}`,
+  `execute if score #radius ${T} > #step0 ${T} run ${call("village/reach")}`,
+]);
+/**
+ * At the village marker: the radius follows the outermost home or workstation, and villagers
+ * without a bed where they stand. It only grows.
+ */
 await fn("village/grow", [
-  `$tag @e[${RESIDENT},distance=..$(r2),${HOMED}] add vl.homed`,
   `execute store result score #bx ${T} run data get entity ${HERE} Pos[0]`,
   `execute store result score #bz ${T} run data get entity ${HERE} Pos[2]`,
-  `execute as @e[tag=vl.homed] run ${call("village/home_reach")}`,
   `scoreboard players set #far ${T} 0`,
+  ...PLACES.flatMap((place) => [
+    `$tag @e[${INHABITANT},distance=..$(r2),${remembers(place)}] add vl.homed`,
+    `execute as @e[tag=vl.homed] run ${call(`village/reach_${place}`)}`,
+    `scoreboard players operation #far ${T} > @e[tag=vl.homed] vl.dx`,
+    `tag @e[tag=vl.homed] remove vl.homed`,
+  ]),
+  `$tag @e[${INHABITANT},distance=..$(r2),${HOMED.replace("nbt=", "nbt=!")}] add vl.homed`,
+  `execute as @e[tag=vl.homed] run ${call("village/reach_here")}`,
   `scoreboard players operation #far ${T} > @e[tag=vl.homed] vl.dx`,
   `tag @e[tag=vl.homed] remove vl.homed`,
-  // The home reach is a radius already; radiusFromSpread adds the margin.
+  // The reach is a radius already; radiusFromSpread adds the margin.
   ...radiusFromSpread("#far"),
-  `execute if score #r ${T} > #radius ${T} if score #founding ${T} matches 0 run tellraw @s ${snbt([text("The village has grown: it now reaches ", "green"), score("#r"), text(" blocks around the bell.", "green")])}`,
   `execute if score #r ${T} > #radius ${T} run scoreboard players operation #radius ${T} = #r ${T}`,
 ]);
-await fn("village/home_reach", [
-  `execute store result score @s vl.dx run data get entity @s Brain.memories."minecraft:home".value.pos[0]`,
-  `execute store result score @s vl.dz run data get entity @s Brain.memories."minecraft:home".value.pos[2]`,
+/** As a villager: vl.dx = how far the place is from the bell, along x or z, whichever is more. */
+const reaches = [["here", "Pos"], ...PLACES.map((p) => [p, `Brain.memories."minecraft:${p}".value.pos`])];
+for (const [name, path] of reaches) await fn(`village/reach_${name}`, [
+  `execute store result score @s vl.dx run data get entity @s ${path}[0]`,
+  `execute store result score @s vl.dz run data get entity @s ${path}[2]`,
   `scoreboard players operation @s vl.dx -= #bx ${T}`,
   `scoreboard players operation @s vl.dz -= #bz ${T}`,
   `execute if score @s vl.dx matches ..-1 run scoreboard players operation @s vl.dx *= #-1 ${T}`,

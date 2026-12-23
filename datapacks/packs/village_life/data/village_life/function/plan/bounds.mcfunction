@@ -23,7 +23,7 @@ scoreboard players add #r vl 19
 scoreboard players operation #r vl /= #step vl
 scoreboard players operation #r vl *= #step vl
 execute if score #r vl matches ..23 run scoreboard players set #r vl 24
-execute if score #r vl matches 97.. run scoreboard players set #r vl 96
+execute if score #r vl matches 129.. run scoreboard players set #r vl 128
 summon minecraft:marker ~ ~ ~ {Tags:["vl.proposal","vl.new"]}
 scoreboard players operation @e[tag=vl.new] vl.pid = @s vl.pid
 scoreboard players operation @e[tag=vl.new] vl.cx = #cx vl
