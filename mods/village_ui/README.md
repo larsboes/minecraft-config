@@ -33,6 +33,8 @@ and only then does the server tag the player `vl.modui`.
 
 - **Limit:** *-* and *+* change how many villagers may have a job. *No limit* and *Off* are in the open row.
   A count above its limit is gold. Extra workers do not add production.
+  Lowering the limit below the worker count shows how many could lose the job. Confirm or cancel.
+  Marking a workstation as decorative also asks first.
   **Name or trade with villagers first to keep their jobs.** A novice can lose unused offers on reassignment.
 - **Focus:** *Next focus* steps through the job's items. A focus doubles one item's weight. The row shows the chance with and without it.
 - **Odds:** the open row lists units per roll and chance, now and at the next level, with the items a later level adds.
