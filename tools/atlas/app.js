@@ -1467,7 +1467,7 @@
     const b = el.buildingSelect.value;
     for (const btn of document.querySelectorAll('[data-action]')) {
       const meta = ACTION_META[btn.dataset.action];
-      btn.disabled = !meta || !v || !meta.enabled(v, b);
+      btn.disabled = !meta || !v || !v.revision || !meta.enabled(v, b);
     }
   }
 
@@ -1581,6 +1581,8 @@
       el.villagePollBadge.className = 'pill pill-ok';
       renderVillage(v);
     } catch (err) {
+      app.village = null;
+      updateActionButtons();
       el.villagePollBadge.textContent = 'Error';
       el.villagePollBadge.className = 'pill pill-error';
       el.villageError.textContent = err.message;
@@ -1612,8 +1614,8 @@
   let pendingAction = null;
   function requestAction(action) {
     const meta = ACTION_META[action];
-    if (!meta) return;
-    const payload = { action };
+    if (!meta || !app.village || !app.village.revision) return;
+    const payload = { action, revision: app.village.revision };
     if (meta.needsBuilding) {
       const b = el.buildingSelect.value;
       if (!b) {
