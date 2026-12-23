@@ -2,6 +2,7 @@
 
 import io
 import json
+import tomllib
 import unittest
 from zipfile import ZipFile
 
@@ -68,9 +69,21 @@ class NatureTests(unittest.TestCase):
                 (DATA / "forever_wilds/worldgen" / kind / f"{name}.json").exists(), ref
             )
 
-    def test_unreviewed_shader_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, "Softlight"):
-            nature.shader(nature.TOOLS / "woods.wgsl", None)
+    def test_shader_season_matches_the_calendar(self):
+        calendar = nature.TOOLS.parent / "datapacks/packs/seasons/calendar.json"
+        days = json.loads(calendar.read_text())["days"]
+        woods = (nature.SOURCE / "woods.wgsl").read_text()
+        self.assertIn(f"const SEASON_DAYS: u32 = {days}u;", woods)
+
+    def test_shader_keeps_its_licence_and_credits(self):
+        buffer = io.BytesIO()
+        with ZipFile(buffer, "w") as out:
+            nature.shader(out)
+        with ZipFile(buffer) as archive:
+            manifest = tomllib.loads(archive.read("horizon-shaders.toml").decode())
+            self.assertIn(b"TheCMK", archive.read("LICENSE"))
+            self.assertIn(b"Softlight", archive.read("README.md"))
+        self.assertEqual(manifest["id"] + ".hshader", nature.SHADER)
 
 
 if __name__ == "__main__":

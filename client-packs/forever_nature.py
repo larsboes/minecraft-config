@@ -1,55 +1,14 @@
-"""Build the client packs locally. Only models and shader edits live here."""
+"""Build the client packs: Forever Nature (models) and Forever Woods (shader)."""
 
 import argparse
-import hashlib
 import json
-import tomllib
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-import lighter
-
 TOOLS = Path(__file__).parent
-SOFTLIGHT = "3e97168d6c50800c55d02643e70d02ebe82db827cabbb67cc9fe0930da408378"
 PACK = "Forever-Nature.zip"
 SHADER = "forever_woods.hshader"
-FOG = "post/sky_clouds_fog.wgsl"
-# Above water only. Underwater views and the underside keep Softlight's blended water.
-CLEAR_WATER = """        if clear_water && frame.eye_in == 0u && input.normal.y > -0.01 {
-            let sun_shadow = select(1.0, shadow.r, dynamic_shadows && frame.has_shadow != 0u);
-            let clear = woods_water(input, view_dir, wn, fresnel, light_final * glcolor_rgb,
-                                    glcolor_rgb, lm_sky, sun_shadow);
-            return Surface(vec4<f32>(clear, 1.0));
-        }
-"""
-WATER_OPTIONS = """
-[[options]]
-id = "clear_water"
-name = "Clear Water"
-description = "See into shallow water. Deep water absorbs light. Off: Softlight's blended water."
-type = "bool"
-default = true
-
-[[options]]
-id = "water_mirror"
-name = "Water Mirror"
-description = "Mirror the shore in still water. Draws the world a second time at half resolution."
-type = "bool"
-default = true
-
-[[options]]
-id = "water_clarity"
-name = "Water Clarity"
-description = "How far you see into clear water. Higher is clearer."
-type = "float"
-default = 1.0
-min = 0.25
-max = 3.0
-step = 0.25
-
-[reflection]
-option = "water_mirror"
-"""
+SOURCE = TOOLS / "forever_woods"
 
 
 def write(out, path, data):
@@ -177,112 +136,30 @@ def nature(out):
     )
 
 
-def shader(source, out):
-    if hashlib.sha256(source.read_bytes()).hexdigest() != SOFTLIGHT:
-        raise ValueError("Expected the unmodified Softlight 2.3.2 registry package")
-    days = json.loads(
-        (TOOLS.parent / "datapacks/packs/seasons/calendar.json").read_text()
-    )["days"]
-    with ZipFile(source) as base:
-        for path in base.namelist():
-            if path not in {"material.wgsl", "vertex.wgsl", "horizon-shaders.toml", FOG}:
-                write(out, path, base.read(path))
-        material = base.read("material.wgsl").decode().replace("\r\n", "\n")
-        vertex = base.read("vertex.wgsl").decode()
-        fog = base.read(FOG).decode().replace("\r\n", "\n")
-        manifest = base.read("horizon-shaders.toml").decode().splitlines()
-
-    write(out, FOG, lighter.patch(fog, lighter.FOG, "fog"))
-    material = lighter.patch(material, lighter.MATERIAL, "material")
-
-    options = {
-        "dynamic_shadows": "true",
-        "ssao": "true",
-        "atm_fog": "0.08",
-        "bloom": "0.25",
-        "exposure": "1.60",
-        "vibrance": "1.10",
+def sources():
+    """The shader's files by archive path, sorted, so two builds are the same."""
+    files = (p for p in SOURCE.rglob("*") if p.is_file())
+    return {
+        p.relative_to(SOURCE).as_posix(): p.read_bytes()
+        for p in sorted(files)
+        if p.name == "LICENSE" or p.suffix in {".md", ".png", ".toml", ".wgsl"}
     }
-    option = None
-    for i, line in enumerate(manifest):
-        if line.startswith("id = "):
-            option = line.split('"')[1] if '"' in line else None
-        if line.startswith("default = ") and option in options:
-            manifest[i] = "default = " + options.pop(option)
-        if line == 'id = "softlight"':
-            manifest[i] = 'id = "forever_woods"'
-        if line == 'name = "Softlight"':
-            manifest[i] = 'name = "Forever Woods"'
-        if line.startswith("description = ") and i < 10:
-            manifest[i] = (
-                'description = "Seasonal woodland light. Modified Softlight 2.3.2, based on Mellow by TheCMK."'
-            )
-    if options:
-        raise ValueError(f"Unknown settings: {options}")
-    # First match wins. Only deciduous leaves change colour. Keep Softlight wind on both.
-    first = manifest.index("[[materials]]")
-    manifest[first:first] = [
-        "[[materials]]",
-        "id = 9",
-        'blocks = ["oak_leaves", "birch_leaves", "dark_oak_leaves"]',
-    ]
-    manifest.extend(["[[materials]]", "id = 8", 'blocks = ["grass_block"]'])
-    # Clear water: new options on Softlight's water page. The mirror pass runs only while its option is on.
-    water_page = manifest.index('    "water_fog"', manifest.index('id = "water"'))
-    manifest[water_page] = '    "water_fog",'
-    manifest[water_page + 1 : water_page + 1] = [
-        '    "clear_water",',
-        '    "water_mirror",',
-        '    "water_clarity"',
-    ]
-    manifest.extend(WATER_OPTIONS.splitlines())
-    shadow = manifest.index('option = "dynamic_shadows"')
-    manifest.insert(shadow + 1, 'distance_option = "shadow_distance"')
-    terrain_page = manifest.index(
-        '    "dynamic_shadows",', manifest.index('id = "terrain"')
-    )
-    manifest.insert(terrain_page + 1, '    "shadow_distance",')
-    manifest.extend(lighter.SHADOW_OPTION.splitlines())
-    for filename, code in (("material", material), ("vertex", vertex)):
-        if "input.material == 1u" not in code:
-            raise ValueError(f"Unknown leaf material in {filename}")
-    leaves = "(input.material == 1u || input.material == 9u)"
-    write(out, "vertex.wgsl", vertex.replace("input.material == 1u", leaves))
-    material = material.replace("input.material == 1u", leaves)
-    text = "\n".join(manifest) + "\n"
-    if tomllib.loads(text)["id"] != "forever_woods":
-        raise ValueError("Unexpected shader manifest")
-    write(out, "horizon-shaders.toml", text)
-    tint = (TOOLS / "woods.wgsl").read_text()
-    original = "input.albedo.rgb * input.tint.rgb * input.ao"
-    if material.count(original) != 1:
-        raise ValueError("Softlight material changed")
-    material = material.replace(
-        original, "input.albedo.rgb * woods_tint(input) * input.ao"
-    )
-    # Hand clear water the scheme's water colour before Softlight darkens it for its alpha blend.
-    shade = "        if dynamic_shadows && frame.has_shadow != 0u {\n            glcolor_rgb *= 0.66;"
-    if material.count(shade) != 1:
-        raise ValueError("Softlight water changed")
-    material = material.replace(shade, CLEAR_WATER + shade)
-    water = (TOOLS / "water.wgsl").read_text()
-    write(
-        out,
-        "material.wgsl",
-        f"const SEASON_DAYS: u32 = {days}u;\n{tint}\n{material}\n{water}",
-    )
+
+
+def shader(out):
+    for path, data in sources().items():
+        write(out, path, data)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("softlight", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     with ZipFile(args.output / PACK, "w") as out:
         nature(out)
     with ZipFile(args.output / SHADER, "w") as out:
-        shader(args.softlight, out)
+        shader(out)
 
 
 if __name__ == "__main__":

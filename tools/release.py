@@ -84,12 +84,11 @@ def datapacks(dest):
     return sorted({path.split("/")[2] for path in files})
 
 
-def client_packs(out, softlight):
+def client_packs(out):
     with zipfile.ZipFile(out / forever_nature.PACK, "w") as archive:
         forever_nature.nature(archive)
-    if softlight:
-        with zipfile.ZipFile(out / forever_nature.SHADER, "w") as archive:
-            forever_nature.shader(softlight, archive)
+    with zipfile.ZipFile(out / forever_nature.SHADER, "w") as archive:
+        forever_nature.shader(archive)
 
 
 def built_manifest(archive, name):
@@ -289,12 +288,12 @@ def finish(out, version, manifest):
     )
 
 
-def build(version, out, softlight=None, mods_dir=None):
+def build(version, out, mods_dir=None):
     cfg = config()
     out.mkdir(parents=True)
     commit = git("rev-parse", "HEAD").decode().strip()
     packs = datapacks(out / f"forever-datapacks-{version}.zip")
-    client_packs(out, softlight)
+    client_packs(out)
     if mods_dir:
         mods(out, version, mods_dir, commit)
     manifest = {
@@ -347,7 +346,7 @@ def check():
             )
     print(
         f"Release build is deterministic: {len(first['datapacks'])} datapacks, "
-        f"{len(first['assets'])} assets without Softlight and mods."
+        f"{len(first['assets'])} assets without mods."
     )
 
 
@@ -380,11 +379,6 @@ def main():
         "--out", type=Path, help="new folder (default .local/release/VERSION)"
     )
     b.add_argument(
-        "--softlight",
-        type=Path,
-        help="the Softlight 2.3.2 archive; without it, no shader",
-    )
-    b.add_argument(
         "--mods",
         type=Path,
         help="folder with the pinned .hmod builds; without it, no mods",
@@ -404,7 +398,7 @@ def main():
     args = parser.parse_args()
     if args.command == "build":
         out = args.out or ROOT / ".local/release" / args.version
-        manifest = build(args.version, out, args.softlight, args.mods)
+        manifest = build(args.version, out, args.mods)
         print(f"Built {len(manifest['assets'])} assets in {out}")
     elif args.command == "mod":
         cfg = config()

@@ -10,10 +10,10 @@ uv run tools/release.py build vYYYY.MM.DD
 ```
 
 Replace the date with the build date. The output under `.local/release/` contains a ZIP of tracked datapack files,
-Forever Nature, a manifest and SHA-256 checksums. The builder reads working files, including local Travel destinations.
+Forever Nature, Forever Woods, a manifest and SHA-256 checksums. The builder reads working files, including local Travel destinations.
 It omits untracked chest overrides. Install those directly into your own world.
-Pass `--softlight <archive>` for Forever Woods or `--mods <directory>` for a local guest profile.
-The latter requires exact package and source matches to the [build configuration](../release/release.toml).
+Pass `--mods <directory>` for a local guest profile.
+It requires exact package and source matches to the [build configuration](../release/release.toml).
 Check [third-party terms](../CREDITS.md#local-builds) before sharing any build.
 
 ## Reproducible mod builds

@@ -98,8 +98,8 @@ no frame cap, two alternating rounds. GPU ms median of the whole frame. The old 
 | Pack | Village | Covered street |
 | --- | --- | --- |
 | Before | 4.12, 4.07 | 3.61, 3.63 |
-| Now: [speed patches](../client-packs/lighter.py), shadows to 64 blocks | 3.59, 3.65 | 3.19, 3.18 |
-| The same without waving blocks, Shadow Cache on | 3.29 | 2.82, 2.83 |
+| Now: speed patches, shadows to 64 blocks | 3.59, 3.65 | 3.19, 3.18 |
+| The same without a vertex stage, Shadow Cache on, standing still | 3.29 | 2.82, 2.83 |
 
 One change at a time, one round, against 3.98 and 3.51 ms with the speed patches alone:
 
@@ -112,8 +112,9 @@ One change at a time, one round, against 3.98 and 3.51 ms with the speed patches
 
 - The shadow distance gives almost all of the gain. The speed patches take 0.06–0.09 ms off the fog pass, 30–45 % of it.
 - The speed patches do not change the picture: old against new differs no more than two runs of the old pack.
-- The game's Shadow Cache keeps the shadow map between frames, but only for a pack that bends no blocks (`[vertex]`).
-  Time was frozen, so a moving sun saves less. The first village run (0.6 ms) was an outlier and is left out.
+- The Shadow Cache row does not hold in play. Horizon keeps the map only for the same camera position and the same
+  game tick, and only for a pack without `[vertex]` (`ShadowScene` in Horizon's `gfx/external.rs`). Walking redraws it each frame.
+  So there is no second pack without wind. The first village run (0.6 ms) was an outlier and is left out.
 
 ## Forest playtest
 

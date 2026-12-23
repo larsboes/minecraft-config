@@ -1,3 +1,6 @@
+// Days per season, from datapacks/packs/seasons/calendar.json. A test compares them.
+const SEASON_DAYS: u32 = 8u;
+
 // Match the server calendar. Interpolate through the first day of each season.
 fn woods_tint(input: MaterialInput) -> vec3<f32> {
     let tint = input.tint.rgb;

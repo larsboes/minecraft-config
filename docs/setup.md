@@ -151,17 +151,18 @@ Checked through the GitHub API. Nothing from these is used yet.
 
 ## Forever Woods and Forever Nature
 
-Two client packs, built locally from [`client-packs/forever_nature.py`](../client-packs/forever_nature.py):
+Two client packs, built locally by [`client-packs/forever_nature.py`](../client-packs/forever_nature.py):
 
 - **Forever Nature** (resource pack) varies grass, fern, flower, mushroom and seagrass models,
   grass-block edges and stone rotations. Use it with
   [Motschen's Better Leaves](https://modrinth.com/resourcepack/better-leaves).
-- **Forever Woods** (shader) is a modified [Softlight 2.3.2](https://playhorizon.dev/mods/softlight).
-  It adds a [seasonal tint](../client-packs/woods.wgsl) to deciduous leaves and green ground cover, using
+- **Forever Woods** (shader) is our own [fork](../client-packs/forever_woods/README.md) of Softlight 2.3.2.
+  It adds a [seasonal tint](../client-packs/forever_woods/woods.wgsl) to deciduous leaves and green ground cover, using
   Horizon's [world day](https://github.com/horizon-rust/horizon/blob/c666da0ce8ba97d5542e9d321d40f9df10455e29/crates/horizon-shader-api/src/inputs.rs).
+  Options → Shaders → Terrain & Lighting has Moving Leaves & Grass and Moving Water Surface.
   The shader and the [Seasons](../datapacks/README.md#seasons) pack share
   [one calendar](../datapacks/packs/seasons/calendar.json).
-- [Clear water](../client-packs/water.wgsl) replaces Softlight's blended water above the surface. It
+- [Clear water](../client-packs/forever_woods/water.wgsl) replaces Softlight's blended water above the surface. It
   refracts the terrain behind the water and absorbs light by path length. Still water mirrors the
   shore through Horizon's water mirror. Options → Shaders → Water has Clear Water, Water Mirror and
   Water Clarity. Water Mirror draws the world a second time at half resolution: turn it off first
@@ -169,14 +170,12 @@ Two client packs, built locally from [`client-packs/forever_nature.py`](../clien
   [measurements](benchmarks.md#lighter-forever-woods)). The Water Mirror toggle ignores clicks in Horizon's settings screen
   (2026-12-21).
 
-Install Softlight 2.3.2 from the registry first; the build checks its hash and patches it. Then:
-
 ```sh
 tools/install-shader.sh
 ```
 
 It builds both packs into `.local/nature/` and copies them into the game folder. Select both and
-reload resources. The build keeps Softlight's licence and credits. Never commit the built packs.
+reload resources. Never commit the built packs.
 To validate the WGSL as the game does, build `horizon-shader` from Horizon's
 `crates/horizon-shader-api` at the game's commit and run
 `horizon-shader check .local/nature/forever_woods.hshader`.

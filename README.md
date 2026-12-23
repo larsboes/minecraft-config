@@ -40,7 +40,7 @@ The generated packs work without the UI mods. They are tested only on Horizon.
 
 ```sh
 tools/install-mods.sh                  # registry mods, not the two custom screens
-tools/install-shader.sh                # requires uv and the Softlight download
+tools/install-shader.sh                # requires uv
 HORIZON_WORLD="My World" tools/setup.sh  # registry mods, datapacks and client packs
 ```
 

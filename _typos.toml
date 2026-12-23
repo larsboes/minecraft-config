@@ -3,3 +3,5 @@
 clonable = "clonable"
 # Horizon setting name: LOD Distance (level of detail).
 LOD = "LOD"
+# Shading term for how metal-like a surface is.
+metalness = "metalness"

@@ -40,7 +40,7 @@ The optional builder can combine these parts. This repository does not publish t
 
 | Asset | Third-party part | Licence | How the terms are met |
 | --- | --- | --- | --- |
-| `forever_woods.hshader` | Softlight 2.3.2 (liqttt), based on Mellow v3.5 (TheCMK) | MIT OR Apache-2.0 | The archive's `LICENSE` and `README.md` stay in the pack. The pack has its own name and says "Modified Softlight 2.3.2, based on Mellow by TheCMK", as Mellow's author asks. |
+| `forever_woods.hshader` | Softlight 2.3.2 (liqttt), based on Mellow v3.5 (TheCMK) | MIT OR Apache-2.0 | The original `LICENSE` and a README with the credits are in the pack. The pack has its own name and says "A fork of Softlight 2.3.2, based on Mellow by TheCMK", as Mellow's author asks. |
 | `Forever-guest-<version>.zip` | Guard Villagers 0.8.0 (CGRLabs), rebuilt against the pinned SDK | MIT | `NOTICES.txt` holds the MIT text. The `.hmod` holds its source. |
 | `Forever-guest-<version>.zip` | Jade for Horizon 0.1.2 (Pierddev), rebuilt against the pinned SDK | CC-BY-NC-SA-4.0 | Attribution and licence link in `NOTICES.txt`. `LICENSE` and `NOTICE` stay in the `.hmod`. Shared free of charge only (non-commercial), and the rebuild stays under the same licence. |
 
@@ -66,7 +66,7 @@ was modified (rebuilt against the pinned Horizon SDK), and the rebuild remaining
 | --- | --- | --- | --- | --- |
 | Horizon (client, server, launcher) | Horizon team | LGPL-3.0-or-later; code from before the licence change also MIT | [horizon-rust/horizon](https://github.com/horizon-rust/horizon) | The game. The two mods in [`mods/`](mods/) build against its `horizon-mod-api` crate (same licence), fetched by `cargo horizon-mod` and not committed. |
 | `horizon-shader` checker | Horizon team | LGPL-3.0-or-later | `crates/horizon-shader-api` in the Horizon repo | Validates the Forever Woods build |
-| [Softlight 2.3.2](https://playhorizon.dev/mods/softlight) | liqttt (port), TheCMK (Mellow Shader v3.5) | MIT OR Apache-2.0 (the archive's `LICENSE`) | [liqttt/softlight-shader](https://github.com/liqttt/softlight-shader), [Mellow](https://codeberg.org/TheCMK/mellow-shader) | Forever Woods is a modified Softlight. The repo ships only the patch script and our WGSL; the build reads the player's installed archive and keeps its `LICENSE` and credits. Mellow's author asks that derivatives use their own name; the build renames the pack. |
+| [Softlight 2.3.2](https://playhorizon.dev/mods/softlight) | liqttt (port), TheCMK (Mellow Shader v3.5) | MIT OR Apache-2.0 (the archive's `LICENSE`) | [liqttt/softlight-shader](https://github.com/liqttt/softlight-shader), [Mellow](https://codeberg.org/TheCMK/mellow-shader) | [Forever Woods](client-packs/forever_woods/README.md) is a fork. The repo holds its full source, including both original textures, with the original `LICENSE` and credits. Mellow's author asks that derivatives use their own name, logo and screenshots. |
 | [World Atlas](https://playhorizon.dev/mods/world_atlas) | publicusr | MIT | [publicusr/atlas](https://github.com/publicusr/atlas) | Registry mod |
 | [Guard Villagers](https://playhorizon.dev/mods/guard_villagers) | CGRLabs | MIT (registry) | registry only | Registry mod; `village_life` counts its `guard_villagers:guard` tag |
 | [Item Scroller](https://playhorizon.dev/mods/item_scroller) | caskh | LGPL-3.0-only | [sakura-ryoko/itemscroller](https://github.com/sakura-ryoko/itemscroller) | Registry mod |

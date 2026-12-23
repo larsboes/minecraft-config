@@ -10,13 +10,6 @@ commit = "c666da0ce8ba97d5542e9d321d40f9df10455e29"
 # gives new builds. tools/release.py refuses another installed commit.
 tool = "2497ecf6bd85987158f9f8ad5b50031e638e04ed"
 
-# Forever Woods is a patch on this archive. client-packs/forever_nature.py checks its SHA-256
-# (SOFTLIGHT). The release keeps its LICENSE (MIT OR Apache-2.0) and README.
-[softlight]
-repo = "liqttt/softlight-shader"
-tag = "v2.3.2"
-asset = "softlight-2.3.2.hshader"
-
 # The guest ZIP: the both-side mods a player needs to join the server, and their notices.
 # Horizon's join check compares versions, not binaries, so ship the exact files the server runs.
 # Review the whole archive and its terms (CREDITS.md) before you change a pin, and update the
