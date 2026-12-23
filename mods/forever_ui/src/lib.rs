@@ -22,10 +22,8 @@ const ARM_ANCHOR: [f32; 3] = [1.0, -1.0, -0.72];
 
 /// The buttons, sized as the recipe book's (20 x 18 at 104, 61 of the inventory panel).
 const SIZE: [f32; 2] = [20.0, 18.0];
-const BUTTONS: [(Button, [f32; 2], &str, &str); 2] = [
-    (Button::Sack, [127.0, 61.0], "bundle", "Sack"),
-    (Button::Quests, [149.0, 61.0], "written_book", "Quest Book"),
-];
+const BUTTONS: [(Button, &str, &str); 2] =
+    [(Button::Sack, "bundle", "Sack"), (Button::Quests, "written_book", "Quest Book")];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Button {
@@ -70,17 +68,24 @@ fn inside([mx, my]: [f32; 2], [x, y, w, h]: [f32; 4]) -> bool {
     mx >= x && mx < x + w && my >= y && my < y + h
 }
 
-fn rect(panel: [f32; 4], at: [f32; 2]) -> [f32; 4] {
-    [panel[0] + at[0], panel[1] + at[1], SIZE[0], SIZE[1]]
+/// Each button's box: in a row beside the recipe book, or for the creative inventory, which has
+/// no room inside, in a column right of the panel.
+fn boxes(panel: [f32; 4], creative: bool) -> [[f32; 4]; 2] {
+    let [x, y, w, _] = panel;
+    let at = if creative { [[w + 4.0, 4.0], [w + 4.0, 26.0]] } else { [[127.0, 61.0], [149.0, 61.0]] };
+    at.map(|[dx, dy]| [x + dx, y + dy, SIZE[0], SIZE[1]])
 }
 
-fn button_at(panel: [f32; 4], mouse: [f32; 2]) -> Option<Button> {
-    BUTTONS.iter().find(|b| inside(mouse, rect(panel, b.1))).map(|b| b.0)
+/// The boxes on the player's own inventory. Chests and stations share its id, but have a menu.
+fn shown(host: &dyn ClientHost, screen: &ScreenView<'_>) -> Option<[[f32; 4]; 2]> {
+    let creative = screen.id == "creative";
+    let own = creative || (screen.id == "inventory" && screen.menu.is_none());
+    (own && host.setting_bool("buttons").unwrap_or(true)).then(|| boxes(screen.rect, creative))
 }
 
-/// The player's own survival inventory. Chests and stations share its id, but have a menu.
-fn shown(host: &dyn ClientHost, screen: &ScreenView<'_>) -> bool {
-    screen.id == "inventory" && screen.menu.is_none() && host.setting_bool("buttons").unwrap_or(true)
+/// The index in [`BUTTONS`] of the button under the mouse.
+fn hovered(boxes: &[[f32; 4]; 2], mouse: [f32; 2]) -> Option<usize> {
+    boxes.iter().position(|b| inside(mouse, *b))
 }
 
 fn vanilla(host: &dyn ClientHost, item: &str) -> Option<ItemKey> {
@@ -125,21 +130,17 @@ impl Hooks for Mod {
     }
 
     fn screen_render_foreground(&self, host: &dyn ClientHost, event: &mut ScreenRenderForegroundEvent<'_>) {
-        if !shown(host, &event.screen) {
-            return;
-        }
-        let over = button_at(event.screen.rect, event.screen.mouse);
-        for (id, at, item, _) in BUTTONS {
-            button(&mut *event.draw, host, rect(event.screen.rect, at), item, over == Some(id));
+        let Some(boxes) = shown(host, &event.screen) else { return };
+        let over = hovered(&boxes, event.screen.mouse);
+        for (i, (_, item, _)) in BUTTONS.iter().enumerate() {
+            button(&mut *event.draw, host, boxes[i], item, over == Some(i));
         }
     }
 
     fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
-        if !shown(host, &event.screen) {
-            return;
-        }
-        let Some(over) = button_at(event.screen.rect, event.screen.mouse) else { return };
-        let Some((.., name)) = BUTTONS.iter().find(|b| b.0 == over) else { return };
+        let Some(boxes) = shown(host, &event.screen) else { return };
+        let Some(over) = hovered(&boxes, event.screen.mouse) else { return };
+        let name = BUTTONS[over].2;
         let [x, y] = event.screen.mouse;
         let w = event.draw.text_width(name) + 8.0;
         event.draw.fill([x + 8.0, y - 14.0, w, 14.0], 0xF0100010);
@@ -151,11 +152,9 @@ impl Hooks for Mod {
         host: &dyn ClientHost,
         event: &mut ScreenMouseButtonPressedPreEvent<'_>,
     ) -> Flow {
-        if event.button != 0 || !shown(host, &event.screen) {
-            return Flow::Continue;
-        }
-        let Some(hit) = button_at(event.screen.rect, event.screen.mouse) else { return Flow::Continue };
-        *self.step.lock().unwrap() = Step::Close(hit);
+        let hit = shown(host, &event.screen).and_then(|boxes| hovered(&boxes, event.screen.mouse));
+        let (0, Some(hit)) = (event.button, hit) else { return Flow::Continue };
+        *self.step.lock().unwrap() = Step::Close(BUTTONS[hit].0);
         Flow::Cancel
     }
 
@@ -215,14 +214,17 @@ mod tests {
     }
 
     #[test]
-    fn buttons_fit_the_panel_and_miss_the_recipe_book_and_each_other() {
+    fn buttons_miss_the_recipe_book_the_slots_and_each_other() {
         let panel = [10.0, 20.0, 176.0, 166.0];
-        assert_eq!(button_at(panel, [10.0 + 104.0 + 19.0, 20.0 + 70.0]), None);
-        for (id, at, ..) in BUTTONS {
-            let [x, y, w, h] = rect(panel, at);
-            assert_eq!(button_at(panel, [x + w / 2.0, y + h / 2.0]), Some(id));
-            assert!(at[0] + w <= 170.0 && at[1] + h <= 83.0);
+        let survival = boxes(panel, false);
+        assert_eq!(hovered(&survival, [10.0 + 104.0 + 19.0 - 7.0, 20.0 + 70.0]), None);
+        assert!(survival.iter().all(|[x, y, w, h]| x + w <= 10.0 + 170.0 && y + h <= 20.0 + 83.0));
+        let creative = boxes([10.0, 20.0, 195.0, 136.0], true);
+        assert!(creative.iter().all(|b| b[0] >= 10.0 + 195.0));
+        for set in [survival, creative] {
+            for (i, [x, y, w, h]) in set.into_iter().enumerate() {
+                assert_eq!(hovered(&set, [x + w / 2.0, y + h / 2.0]), Some(i));
+            }
         }
-        assert!(BUTTONS[0].1[0] + SIZE[0] <= BUTTONS[1].1[0]);
     }
 }

@@ -72,10 +72,23 @@ Measured on 2026-12-23 during live play in a village on the dedicated server, so
 | The same, 12 chunks, upscaling `quality` | 8.3, 9.5 |
 
 - Bloom and Water Mirror give the saving. The bloom pass fell from about 2.5 to 0.08 ms.
-- 8 chunks and upscaling showed no gain beyond the noise.
+- 8 chunks showed no gain beyond the noise. Upscaling showed none in GPU time and draws more power (next table).
 - Set both in `shaderpacks/.horizon-options/forever_woods.txt` as `bloom=0` and `water_mirror=0`. Then reload the pack:
   set `pickedShaderPack` to empty, wait 4 seconds, and set it again. After a 0.5-second wait the pack stayed off
   while the settings file showed it as on. Check that `shader_passes` in `bench` is not null.
+
+GPU power during the same session, `macmon pipe`, mean of 5 samples, alternating rounds. The player moved at times.
+The GPU stayed at 69–73 °C and the CPU at 59–61 °C. macOS recorded no thermal warning.
+
+| Settings | GPU W |
+| --- | --- |
+| Base, 60 FPS | 7.3, 8.0 |
+| LOD 16 instead of 32 chunks | 6.5, 7.1 |
+| Upscaling `quality` | 11.1, 13.0 |
+| 60 FPS cap, second series | 7.4, 11.1, 9.3 |
+| 50 FPS cap, second series | 12.0, 7.4, 8.9 |
+
+Keep upscaling off. A 50 FPS cap showed no saving. LOD 16 saves about 0.9 W and shortens the view.
 
 ## Forest playtest
 

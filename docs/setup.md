@@ -18,7 +18,7 @@ Agent Control (Horizon Settings → AI Agent) lets an agent read and change thes
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Graphics | Quality preset: full detail 12 chunks, LOD 32 chunks, simulation 10, resolution scale 100 %, upscaling `quality` (uses TAA instead of FXAA), leaf culling `hollow`, frame cap 60 (`maxFps`, `targetFps`), frame pacing `efficient` | A 60 FPS cap put every frame on time (1 % low 59 instead of 44–52 uncapped) and cut game CPU. 120 FPS is the later goal ([benchmarks](benchmarks.md#forest-playtest)). |
+| Graphics | Quality preset: full detail 12 chunks, LOD 32 chunks, simulation 10, resolution scale 100 %, FXAA, leaf culling `hollow`, frame cap 60 (`maxFps`, `targetFps`), frame pacing `efficient` | A 60 FPS cap put every frame on time (1 % low 59 instead of 44–52 uncapped) and cut game CPU. 120 FPS is the later goal ([benchmarks](benchmarks.md#forest-playtest)). |
 | Shader pack | [Forever Woods](#forever-woods-and-forever-nature) | Softlight is the unmodified fallback. Bloom and Water Mirror are off to save GPU time ([measured](benchmarks.md#lower-gpu-load)) |
 | Discrete scrolling | On (`discrete_mouse_scroll`) | A trackpad or Magic Mouse sends fractional scroll steps, so the hotbar skipped slots |
 | Toggle crouch | On (`toggleCrouch`) | macOS turns Shift plus the mouse wheel into a sideways scroll, which Minecraft reads as a reversed hotbar scroll |
@@ -32,13 +32,12 @@ These form one chain, so nothing overlaps:
 | Sprint (toggle) | F | Left Control |
 | Swap item to offhand | Tab | F |
 | Player list | L | Tab |
-| Advancements | K | L |
+| Advancements | H | L |
 
 Horizon's own keys stay at their defaults: Friends `O`, Quick Actions `G`, hotbar toolbars `C`
 and `X`. World Atlas uses M for the map and N for the minimap. Our mods use V (Sack UI) and J
 (Village UI). `B` opens Horizon's emote wheel, so a mod key on `B` never fires. Check Controls
-before remapping. Horizon's shader pack toggle also defaults to `K`: unbind it, or Advancements on `K`
-turns the shader off too.
+before remapping. Horizon's shader pack toggle defaults to `K`, so keep Advancements off that key.
 
 ## Mods
 

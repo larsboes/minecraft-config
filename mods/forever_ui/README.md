@@ -1,7 +1,7 @@
 # Forever UI
 
 A client-only Horizon wasm mod. It makes the items in both hands smaller and adds two buttons to
-the survival inventory, beside the recipe book. The server needs no copy.
+the inventory: beside the recipe book in Survival, right of the panel in Creative. The server needs no copy.
 
 | Button | Opens |
 |---|---|
