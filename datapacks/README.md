@@ -210,8 +210,8 @@ Open **Tickets** in the [Forever UI](../mods/forever_ui/README.md) inventory or 
 Choose a destination to turn one paper from the sack into a ticket. Keep the ticket in your inventory.
 Leave a slot free. Neither tickets nor station hoppers cost XP.
 
-1. Select **New station**, type a name and choose **Make hopper**. This uses one hopper from the sack.
-   The text field needs permission to run `/function`. Without it, name a hopper in an anvil.
+1. Select **New station**, type a name and choose **Make hopper**. If Horizon asks, verify the name and select **Run Command**.
+   This uses one hopper from the sack. The text field needs permission to run `/function`. Without it, name a hopper in an anvil.
 2. Place the hopper on a solid block within 8 blocks of the track. Chat confirms the station.
 3. Put a comparator behind the hopper. Lead its signal to your junction. The signal stays on while the hopper holds a ticket.
 

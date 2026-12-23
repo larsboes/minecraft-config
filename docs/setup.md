@@ -68,6 +68,14 @@ Our own mods build with `cargo horizon-mod`: [Sack UI](../mods/sack_ui/README.md
 [Forever UI](../mods/forever_ui/README.md) is client-only: smaller held items, and Sack, Quest Book and Tickets
 buttons in the inventory. The datapacks work without them; the mods replace the datapack dialogs with Horizon screens.
 
+### A saved mod version differs
+
+A world saved with Village UI 0.1.0 can warn after installing 0.2.0.
+Check the game version and the entire mod list first. If only Village UI changed on the same game build,
+**Back Up and Open** records the current mod version on the next save.
+This worked on a disposable 26.3 copy. It does not test a Minecraft upgrade.
+If Horizon lists missing mods or a different game version, cancel and use the original profile.
+
 ### When a registry build fails
 
 A registry mod is built for one Horizon SDK. After a Horizon update, the game can refuse it
