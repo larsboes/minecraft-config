@@ -1,0 +1,29 @@
+{
+  "parent": "forever_guide:diamonds",
+  "display": {
+    "icon": {
+      "id": "minecraft:obsidian"
+    },
+    "title": {
+      "text": "Into the Nether"
+    },
+    "description": {
+      "text": "Cross into the Nether. High-level Clerics can later supply quartz, glowstone, nether wart and magma cream."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "minecraft:the_nether"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100,
+    "function": "forever_guide:reward/nether"
+  }
+}

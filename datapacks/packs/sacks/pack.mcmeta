@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Sacks — one sack collects raw materials, with upgrades and a menu.",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "picked_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:bone_meal"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "sacks:collect/bone_meal"
+  }
+}

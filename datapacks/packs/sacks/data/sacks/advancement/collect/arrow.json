@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "picked_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:arrow"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "sacks:collect/arrow"
+  }
+}

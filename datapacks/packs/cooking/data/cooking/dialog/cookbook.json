@@ -1,0 +1,356 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "Grand Cookbook & Delicacies",
+    "color": "gold"
+  },
+  "columns": 1,
+  "can_close_with_escape": true,
+  "actions": [
+    {
+      "label": {
+        "text": "Baked Apple",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +4",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/baked_apple"
+      }
+    },
+    {
+      "label": {
+        "text": "Baked Apple",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +4",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/baked_apple_campfire"
+      }
+    },
+    {
+      "label": {
+        "text": "Steamed Carrots",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +4",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/steamed_carrots"
+      }
+    },
+    {
+      "label": {
+        "text": "Grilled Melon Slice",
+        "color": "red"
+      },
+      "tooltip": {
+        "text": "Nutrition: +3",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/grilled_melon"
+      }
+    },
+    {
+      "label": {
+        "text": "Crispy Kelp Snack",
+        "color": "dark_green"
+      },
+      "tooltip": {
+        "text": "Nutrition: +2",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/crispy_kelp"
+      }
+    },
+    {
+      "label": {
+        "text": "Toasted Bread",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "Nutrition: +6",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/toast"
+      }
+    },
+    {
+      "label": {
+        "text": "Honey-Glazed Toast",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +8",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/honey_toast"
+      }
+    },
+    {
+      "label": {
+        "text": "Honey Ginger Tea",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +4",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/honey_ginger_tea"
+      }
+    },
+    {
+      "label": {
+        "text": "Rich Chocolate Cookie",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +4",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/chocolate_cookies"
+      }
+    },
+    {
+      "label": {
+        "text": "Sweet Berry Jam Jar",
+        "color": "red"
+      },
+      "tooltip": {
+        "text": "Nutrition: +5",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/sweet_berry_jam"
+      }
+    },
+    {
+      "label": {
+        "text": "Jar of Pickled Beetroots",
+        "color": "dark_red"
+      },
+      "tooltip": {
+        "text": "Nutrition: +5",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/pickled_beetroot"
+      }
+    },
+    {
+      "label": {
+        "text": "Jar of Pickled Mushrooms",
+        "color": "dark_purple"
+      },
+      "tooltip": {
+        "text": "Nutrition: +5",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/pickled_mushrooms"
+      }
+    },
+    {
+      "label": {
+        "text": "Spiced Pumpkin Pie",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +10",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/spiced_pumpkin_pie"
+      }
+    },
+    {
+      "label": {
+        "text": "Fisherman's Hearty Chowder",
+        "color": "aqua"
+      },
+      "tooltip": {
+        "text": "Nutrition: +10",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/fishermans_chowder"
+      }
+    },
+    {
+      "label": {
+        "text": "Supreme Rabbit Stew",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +14",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/rabbit_stew_supreme"
+      }
+    },
+    {
+      "label": {
+        "text": "Warped Fungus Stroganoff",
+        "color": "dark_aqua"
+      },
+      "tooltip": {
+        "text": "Nutrition: +10",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/warped_stroganoff"
+      }
+    },
+    {
+      "label": {
+        "text": "Chorus Mochi",
+        "color": "light_purple"
+      },
+      "tooltip": {
+        "text": "Nutrition: +6",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/chorus_mochi"
+      }
+    },
+    {
+      "label": {
+        "text": "Golden Pumpkin Pie",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +12",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/golden_pumpkin_pie"
+      }
+    },
+    {
+      "label": {
+        "text": "Golden Apple Empanada",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +10",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/golden_empanada"
+      }
+    },
+    {
+      "label": {
+        "text": "Savory Pork Ramen Feast",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +16",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/ramen_feast"
+      }
+    },
+    {
+      "label": {
+        "text": "Golden Fiery Curry Bowl",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +16",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/golden_curry"
+      }
+    },
+    {
+      "label": {
+        "text": "Glow Berry Jam",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +6",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/glow_berry_jam"
+      }
+    },
+    {
+      "label": {
+        "text": "Warm Apple Empanada",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Nutrition: +8",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:dish/apple_empanada"
+      }
+    }
+  ]
+}

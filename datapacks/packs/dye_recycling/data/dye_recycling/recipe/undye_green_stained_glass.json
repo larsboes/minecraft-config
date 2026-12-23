@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:green_stained_glass",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "minecraft:glass",
+    "count": 1
+  }
+}

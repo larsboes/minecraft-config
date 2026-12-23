@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "picked_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:cocoa_beans"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "sacks:collect/cocoa_beans"
+  }
+}

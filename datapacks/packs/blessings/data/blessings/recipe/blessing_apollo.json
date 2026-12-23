@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:glowstone_dust",
+    "minecraft:arrow"
+  ],
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Blessing of Apollo",
+        "color": "gold",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "Radiant Solar Precision — Power, Impaling & Piercing",
+          "color": "yellow",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "rare",
+      "minecraft:stored_enchantments": {
+        "minecraft:power": 3,
+        "minecraft:impaling": 3,
+        "minecraft:piercing": 2
+      }
+    }
+  }
+}

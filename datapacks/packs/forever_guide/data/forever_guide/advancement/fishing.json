@@ -1,0 +1,33 @@
+{
+  "parent": "forever_guide:archaeology",
+  "display": {
+    "icon": {
+      "id": "minecraft:fishing_rod"
+    },
+    "title": {
+      "text": "Tide Fishing"
+    },
+    "description": {
+      "text": "Fish in open water for rebalanced tide_fishing treasure catches."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:fishing_rod"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 40,
+    "function": "forever_guide:reward/fishing"
+  }
+}

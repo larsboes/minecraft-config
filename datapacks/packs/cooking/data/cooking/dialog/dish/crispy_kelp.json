@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "Crispy Kelp Snack",
+    "color": "dark_green"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "Method: Furnace\nIngredients: kelp\nNutrition: 2\nSaturation: 2\n\n❤\n🌊 Gills (0:15)",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "action": {
+    "label": {
+      "text": "< Back to cookbook",
+      "color": "aqua"
+    },
+    "width": 280,
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "cooking:cookbook"
+    }
+  }
+}

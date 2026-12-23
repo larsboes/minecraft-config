@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:random_selector",
+  "default": "minecraft:spruce_checked",
+  "features": [
+    {
+      "chance": 0.025,
+      "feature": "forever_wilds:mossy_boulder"
+    },
+    {
+      "chance": 0.05,
+      "feature": "minecraft:fallen_spruce_tree"
+    },
+    {
+      "chance": 0.32,
+      "feature": "forever_wilds:spire"
+    },
+    {
+      "chance": 0.27,
+      "feature": "forever_wilds:high_pine"
+    },
+    {
+      "chance": 0.36,
+      "feature": "minecraft:pine_checked"
+    }
+  ]
+}

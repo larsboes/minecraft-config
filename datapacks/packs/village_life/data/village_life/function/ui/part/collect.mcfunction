@@ -1,0 +1,1 @@
+$data modify storage village_life:view d.actions append value {"label":{"text":"Collect $(days) day(s) of work","color":"green"},"width":150,"action":{"type":"minecraft:run_command","command":"/trigger vl.act set 1"},"tooltip":{"text":"The goods drop at your feet.","color":"gray"}}

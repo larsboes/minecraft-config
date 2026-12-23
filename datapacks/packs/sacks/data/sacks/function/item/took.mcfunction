@@ -1,0 +1,2 @@
+# generated from sacks.manifest.ts - do not edit
+$title @s actionbar ["",{"text":"Took ","color":"gray"},{"score":{"name":"#n","objective":"sacks.calc"},"color":"yellow"},{"text":" ","color":"white"},{"object":"atlas","sprite":"$(sprite)"},{"text":" $(label)","color":"white"},{"text":"  ·  ","color":"dark_gray"},{"score":{"name":"@s","objective":"sack.$(id)"},"color":"yellow"},{"text":" left in the sack","color":"gray"}]

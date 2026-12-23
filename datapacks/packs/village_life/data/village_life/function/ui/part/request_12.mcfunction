@@ -1,0 +1,1 @@
+$data modify storage village_life:view d.body append value {"type":"minecraft:plain_message","contents":[{"object":"atlas","sprite":"item/cake"},{"text":" The village asks for ","color":"gray"},{"text":"A Cake","color":"yellow"},{"text":" for a wedding.","color":"gray"},{"text":"\nYou carry $(have)/1.  Reward: 8 emeralds and XP.  Optional.","color":"dark_gray"}],"width":300}

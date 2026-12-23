@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "picked_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:soul_sand"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "sacks:collect/soul_sand"
+  }
+}

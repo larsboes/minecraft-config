@@ -1,0 +1,33 @@
+{
+  "parent": "forever_guide:farm_free_greens",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_ingot"
+    },
+    "title": {
+      "text": "Iron & Gold Without Farms"
+    },
+    "description": {
+      "text": "Toolsmiths and Armorers scale iron, copper and gold output as your village grows toward Chartered City (Lv 5) and Grand Haven (Lv 6)."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_block"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 100,
+    "function": "forever_guide:reward/foundry_metals"
+  }
+}

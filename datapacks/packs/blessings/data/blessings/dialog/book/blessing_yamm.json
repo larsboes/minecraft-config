@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "Blessing of Yamm",
+    "color": "gold"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "Dominion Over the Depths — Oceanic Mastery\n\nEnchantments: depth strider 2, riptide 1, aqua affinity 1, respiration 2\nIngredients: book, heart of the sea, nautilus shell",
+      "color": "dark_aqua"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "action": {
+    "label": {
+      "text": "< Back to relic books",
+      "color": "aqua"
+    },
+    "width": 280,
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "blessings:menu"
+    }
+  }
+}

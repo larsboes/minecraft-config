@@ -1,0 +1,17 @@
+{
+  "criteria": {
+    "picked_up": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:raw_copper"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "sacks:collect/raw_copper"
+  }
+}

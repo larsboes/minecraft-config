@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:oak_planks",
+    "minecraft:oak_stairs",
+    "minecraft:oak_slab",
+    "minecraft:oak_fence",
+    "minecraft:oak_fence_gate",
+    "minecraft:oak_door",
+    "minecraft:oak_trapdoor",
+    "minecraft:stripped_oak_log",
+    "minecraft:stripped_oak_wood",
+    "minecraft:cobblestone",
+    "minecraft:cobblestone_stairs",
+    "minecraft:cobblestone_slab",
+    "minecraft:mossy_cobblestone"
+  ]
+}

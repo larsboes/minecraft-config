@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Piglin Bartering Rebalance — High-value Nether exploration & crafting barter pool",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+execute as @e[type=minecraft:marker,tag=vl.here,limit=1] at @s unless score @s vl.style matches 0.. run function village_life:style/detect
+execute as @e[type=minecraft:marker,tag=vl.here,limit=1] unless score @s vl.golem matches 0.. run scoreboard players set @s vl.golem 0
+function village_life:load_state
+execute store result storage village_life:arg r int 1 run scoreboard players get #radius vl
+execute at @e[type=minecraft:marker,tag=vl.here,limit=1] run function village_life:village/count with storage village_life:arg
+scoreboard players operation #r2 vl = #radius vl
+scoreboard players add #r2 vl 16
+execute store result storage village_life:arg r2 int 1 run scoreboard players get #r2 vl
+execute at @e[type=minecraft:marker,tag=vl.here,limit=1] run function village_life:village/grow with storage village_life:arg
+scoreboard players operation #days vl = #today vl
+scoreboard players operation #days vl -= #day vl
+execute if score #level vl matches 1 if score #days vl matches 2.. run scoreboard players set #days vl 2
+execute if score #level vl matches 2 if score #days vl matches 4.. run scoreboard players set #days vl 4
+execute if score #level vl matches 3 if score #days vl matches 5.. run scoreboard players set #days vl 5
+execute if score #level vl matches 4 if score #days vl matches 7.. run scoreboard players set #days vl 7
+execute if score #level vl matches 5 if score #days vl matches 10.. run scoreboard players set #days vl 10
+execute if score #level vl matches 6 if score #days vl matches 14.. run scoreboard players set #days vl 14
+execute if score #req vl matches 0 run function village_life:request/roll
+function village_life:level/update
+execute if score #level vl matches 3.. at @e[type=minecraft:marker,tag=vl.here,limit=1] run function village_life:trader
+execute if score #level vl matches 2.. as @e[type=minecraft:marker,tag=vl.here,limit=1] at @s run function village_life:perk/golem with storage village_life:arg
+function village_life:store/find
+function village_life:save
+scoreboard players remove #name vl 1
+execute store result storage village_life:arg i int 1 run scoreboard players get #name vl
+scoreboard players add #name vl 1
+function village_life:name/get with storage village_life:arg
+function village_life:sign/update

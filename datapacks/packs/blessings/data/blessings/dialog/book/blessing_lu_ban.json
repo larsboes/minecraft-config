@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "Blessing of Lu Ban",
+    "color": "gold"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "Eternal Craft Repair — Mending & Unbreaking\n\nEnchantments: mending 1, unbreaking 3\nIngredients: book, emerald block, lapis block",
+      "color": "green"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "action": {
+    "label": {
+      "text": "< Back to relic books",
+      "color": "aqua"
+    },
+    "width": 280,
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "blessings:menu"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "Blessing of Talos",
+    "color": "gold"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "Unstoppable Kinetic Force — Density & Knockback\n\nEnchantments: density 3, knockback 2, punch 2\nIngredients: book, iron ingot, heavy core",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "action": {
+    "label": {
+      "text": "< Back to relic books",
+      "color": "aqua"
+    },
+    "width": 280,
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "blessings:menu"
+    }
+  }
+}

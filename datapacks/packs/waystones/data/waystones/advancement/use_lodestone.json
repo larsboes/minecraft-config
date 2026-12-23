@@ -1,0 +1,31 @@
+{
+  "criteria": {
+    "stand_on_lodestone": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:stepping_on": {
+              "block": {
+                "blocks": "minecraft:lodestone"
+              }
+            },
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": "minecraft:compass",
+                "predicates": {
+                  "minecraft:lodestone_tracker": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "waystones:teleport"
+  }
+}

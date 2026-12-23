@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Archaeology Plus — Suspicious Sand & Gravel brushing loot table overhaul",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

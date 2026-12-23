@@ -1,0 +1,33 @@
+{
+  "parent": "forever_guide:cooking",
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanted_book"
+    },
+    "title": {
+      "text": "Relic Books"
+    },
+    "description": {
+      "text": "Open Relic Books from the G menu to craft multi-enchantment mythological books."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:book"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 60,
+    "function": "forever_guide:reward/blessings"
+  }
+}

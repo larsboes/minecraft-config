@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "Jar of Pickled Beetroots",
+    "color": "dark_red"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "Method: Crafting table, shapeless\nIngredients: beetroot, sugar, glass bottle\nNutrition: 5\nSaturation: 6\n\n❤❤❣\n🗡 Strength I (5:00)",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "action": {
+    "label": {
+      "text": "< Back to cookbook",
+      "color": "aqua"
+    },
+    "width": 280,
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "cooking:cookbook"
+    }
+  }
+}

@@ -1,0 +1,178 @@
+# Client setup
+
+One client: **Horizon**, the Rust rewrite of Java Edition 26.3. The [README](../README.md#install)
+has the short install path. This guide holds the settings, mods and packs in detail.
+
+| What | Where (macOS; Linux uses `~/.local/share/horizon`, Windows `%APPDATA%\horizon`) |
+| --- | --- |
+| Game folder | `~/Library/Application Support/horizon`: `saves/`, `options.txt`, `horizon-mods/`, `shaderpacks/`, `resourcepacks/` |
+| Game versions and `horizon-ctl` | `~/Library/Application Support/horizon-launcher/versions/<version>/` |
+| Game version tested | The Horizon tag in [`release/release.toml`](../release/release.toml) (`horizon-launcher settings` shows `selected`) |
+
+The sign-in is Microsoft's device-code flow. Horizon never sees the password and asks only for
+`XboxLive.signin offline_access`. Revoke it at account.live.com/consent.
+
+## Settings
+
+Agent Control (Horizon Settings → AI Agent) lets an agent read and change these through `horizon-ctl`.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Graphics | Quality preset: full detail 12 chunks, LOD 32 chunks, simulation 10, resolution scale 100 %, FXAA, leaf culling `hollow`, frame cap 60 (`maxFps`, `targetFps`), frame pacing `efficient` | A 60 FPS cap put every frame on time (1 % low 59 instead of 44–52 uncapped) and cut game CPU. 120 FPS is the later goal ([benchmarks](benchmarks.md#forest-playtest)). |
+| Shader pack | [Forever Woods](#forever-woods-and-forever-nature) | Softlight is the unmodified fallback |
+| Discrete scrolling | On (`discrete_mouse_scroll`) | A trackpad or Magic Mouse sends fractional scroll steps, so the hotbar skipped slots |
+| Toggle crouch | On (`toggleCrouch`) | macOS turns Shift plus the mouse wheel into a sideways scroll, which Minecraft reads as a reversed hotbar scroll |
+
+### Keybinds
+
+These form one chain, so nothing overlaps:
+
+| Action | Key | Vanilla default |
+| --- | --- | --- |
+| Sprint (toggle) | F | Left Control |
+| Swap item to offhand | Tab | F |
+| Player list | L | Tab |
+| Advancements | K | L |
+
+Horizon's own keys stay at their defaults: Friends `O`, Quick Actions `G`, hotbar toolbars `C`
+and `X`. World Atlas uses M for the map and N for the minimap. Our mods use V (Sack UI) and J
+(Village UI). `B` opens Horizon's emote wheel, so a mod key on `B` never fires. Check Controls
+before remapping.
+
+## Mods
+
+Horizon does not run Fabric or Forge mods; its registry has its own `.hmod` format. Rule: no
+**native** mods (compiled into the game, full access to the computer) where a content or
+WebAssembly mod does the job.
+
+| Mod | Registry slug | Why |
+| --- | --- | --- |
+| World Atlas | `world_atlas` | Map and minimap |
+| Guard Villagers | `guard_villagers` | Armed guards in every village; `village_life` counts them |
+| Item Scroller | `item_scroller` | Inventory scrolling |
+| AppleSkin + | `appleskin_plus` | Food values |
+| Jade for Horizon | `jade_horizon` | Block and entity tooltips |
+| Zoom | `zoom` | Zoom key |
+
+[`tools/install-mods.sh`](../tools/install-mods.sh) installs this list. By hand:
+
+```sh
+horizon-launcher mods search <text> --kind mod --source horizon
+horizon-launcher mods install <slug> --source horizon   # checksum checked
+horizon-launcher mods update
+horizon-launcher mods list
+```
+
+Our own mods build with `cargo horizon-mod`: [Sack UI](../mods/sack_ui/README.md) (V) and
+[Village UI](../mods/village_ui/README.md) (J, and a ring of a village bell). The datapacks work
+without them; the mods replace the datapack dialogs with Horizon screens.
+
+### When a registry build fails
+
+A registry mod is built for one Horizon SDK. After a Horizon update, the game can refuse it
+(for example `imports env.… which no earlier member has`). Rebuild a trusted package locally:
+
+```sh
+unzip <mod>.hmod -d <dir> && cd <dir>
+# set [package.metadata.horizon] sdk in Cargo.toml to the installed build's commit
+cargo horizon-mod build --wasm      # → target/horizon-mod/<mod>.hmod
+```
+
+`mods list` shows registry checksums, not the hashes of local rebuilds. `mods update` replaces a
+local rebuild when the author publishes a new version. Check `logs/latest.log` after either.
+World Atlas 0.4.1 also needs the `atlas-explore/` crate from the
+[author's matching release](https://github.com/publicusr/atlas/tree/4ae6942c424c89d5134f4dc145a5107fb2b433d9/atlas-explore)
+beside the unpacked `atlas/` folder.
+
+## Datapacks in Horizon
+
+[`tools/install-packs.sh`](../tools/install-packs.sh) copies the generated packs into a world and,
+when the game is open, reloads them and fails if Horizon could not load a function. Horizon
+differs from vanilla in a few places; the packs work around each one
+([Horizon differences](../datapacks/README.md#horizon-differences)).
+
+## World-generation datapacks
+
+These come from Modrinth as release zips. They are never committed. Put them in
+`<world>/datapacks/` before the chunks you want them in generate. They change only chunks
+generated from then on. Removing one leaves built structures as blocks.
+
+| Pack | Version tested | Licence |
+| --- | --- | --- |
+| [Tectonic](https://modrinth.com/datapack/tectonic) | 3.0.29 (26.3 datapack) | MIT |
+| [Towns and Towers](https://modrinth.com/mod/towns-and-towers) | 26.3-datapack | CC-BY-NC-SA-4.0 |
+| [Dungeons and Taverns](https://modrinth.com/mod/dungeons-and-taverns) | 6.2.0 | All rights reserved |
+| [Structory](https://modrinth.com/mod/structory) | 1.3.18+26.3 | [Stardust Labs License](https://github.com/Stardust-Labs-MC/license/blob/main/license.txt) |
+
+Check each file's SHA-512 against its Modrinth version record. Tested in Horizon:
+
+- All four generate. `locate structure` finds their structures. Dungeons and Taverns' taverns are
+  structure tags: `locate structure #nova_structures:tavern_classic`.
+- The log lists their structure tags as "files the generator does not read". Locating through
+  those tags still works.
+- Chunk generation costs the same with and without the three structure packs (CPU seconds in 60 s
+  after a teleport to new land, three spots: 50, 65, 59 without; 48, 67, 67 with).
+- One isolated village search stalled for 24 seconds. Avoid large structure searches during play.
+
+[Forever Wilds](../datapacks/README.md#forever_wilds) adds forest detail on top of Tectonic's
+landforms.
+
+Packs left out, with the reason:
+
+| Pack | Why not |
+| --- | --- |
+| [Geophilic](https://modrinth.com/mod/geophilic) 3.7 | Its features use the pre-26.3 format. Its 26.3 overlay replaces only the biome files, so new chunks get a changed vanilla mix without its own features. Forever Wilds adds stumps and mossy boulders instead. |
+| [Terralith](https://modrinth.com/mod/terralith) | [Horizon skips new biomes](https://github.com/horizon-rust/horizon/blob/c666da0ce8ba97d5542e9d321d40f9df10455e29/docs/world-generation.md#data-packs) |
+| [Villages Revamped](https://modrinth.com/mod/villages-revamped) | Overlaps Towns and Towers |
+| Matcha Flavoured | A full overhaul that overlaps our packs and ships its own textures. Ideas taken ([credits](../CREDITS.md#ideas-taken-from-other-work)). |
+| MineColonies (Horizon port) | Unsigned native code, mostly unported |
+
+## Candidates (2026-12-21)
+
+Checked through the GitHub API. Nothing from these is used yet.
+
+| Project | Licence | Fit | Verdict |
+| --- | --- | --- | --- |
+| [Shallows](https://github.com/HellOwhatAs/Shallows) | MIT | Light shader for Shader API 0.2: natural light and water, vanilla look. Release 0.3.52 targets Horizon `11cd443` and also loads on `c666da0`. | Top candidate. Same cost as Forever Woods ([bench](benchmarks.md#shallows-against-forever-woods-2026-12-21)); water look still to compare. Its water code could be borrowed with attribution. |
+| [RPhoton](https://github.com/Reset171/RPhoton) | Photon Shaders License Agreement (not OSI; read before any reuse) | Port of Photon. About 4–5 ms of shader passes on an RTX 4060 Ti, optional hardware ray tracing. | Likely too heavy for 60 FPS on a Mac. One bench at most, no code reuse. |
+| [horizon-simple-voice-port](https://github.com/v1nx0/horizon-simple-voice-port) | None (all rights reserved by default) | Proximity voice (Simple Voice Chat protocol) as server and client `.hmod`. Client Windows-only, server Linux. Not in the registry (unverified). | Not usable now: no macOS client, no licence, outside the registry. |
+| [Hydrology / Big Skies](https://github.com/Dangerousbros/horizons-big-skies) | MIT | Three native mods: Ranges terrain (new worlds only), Big Skies regional weather (about 2 ms per frame), Horizon Wilds ambience. Pinned to Horizon `fdc87ae`, Windows-only, outside the registry. | Watch Wilds ambience and Big Skies for seasonal ambience, once they reach the registry and our Horizon pin. Ranges: no, it conflicts with Tectonic and saved terrain. |
+
+## Forever Woods and Forever Nature
+
+Two client packs, built locally from [`client-packs/forever_nature.py`](../client-packs/forever_nature.py):
+
+- **Forever Nature** (resource pack) varies grass, fern, flower, mushroom and seagrass models,
+  grass-block edges and stone rotations. Use it with
+  [Motschen's Better Leaves](https://modrinth.com/resourcepack/better-leaves).
+- **Forever Woods** (shader) is a modified [Softlight 2.3.2](https://playhorizon.dev/mods/softlight).
+  It adds a [seasonal tint](../client-packs/woods.wgsl) to deciduous leaves and green ground cover, using
+  Horizon's [world day](https://github.com/horizon-rust/horizon/blob/c666da0ce8ba97d5542e9d321d40f9df10455e29/crates/horizon-shader-api/src/inputs.rs).
+  The shader and the [Seasons](../datapacks/README.md#seasons) pack share
+  [one calendar](../datapacks/packs/seasons/calendar.json).
+- [Clear water](../client-packs/water.wgsl) replaces Softlight's blended water above the surface. It
+  refracts the terrain behind the water and absorbs light by path length. Still water mirrors the
+  shore through Horizon's water mirror. Options → Shaders → Water has Clear Water, Water Mirror and
+  Water Clarity. Water Mirror draws the world a second time at half resolution: turn it off first
+  if GPU time is too high. The Water Mirror toggle ignores clicks in Horizon's settings screen
+  (2026-12-21).
+
+Install Softlight 2.3.2 from the registry first; the build checks its hash and patches it. Then:
+
+```sh
+tools/install-shader.sh
+```
+
+It builds both packs into `.local/nature/` and copies them into the game folder. Select both and
+reload resources. The build keeps Softlight's licence and credits. Never commit the built packs.
+To validate the WGSL as the game does, build `horizon-shader` from Horizon's
+`crates/horizon-shader-api` at the game's commit and run
+`horizon-shader check .local/nature/forever_woods.hshader`.
+
+## Play together
+
+Join a server on Horizon's **Join a friend** screen with its invite code, or by address. Match the
+server's mods: the same registry mods and the same build of Sack UI and Village UI. The server
+supplies the datapacks. To host one, follow
+[Horizon's hosting guide](https://playhorizon.dev/docs/hosting). Do not open a world in a newer
+game version: worlds cannot be converted back.

@@ -1,0 +1,2 @@
+# generated from sacks.manifest.ts - do not edit
+$data modify storage sacks:view d.actions append value {"label":[{"object":"atlas","sprite":"block/shulker_box"},{"text":" Vault ","color":"gold"},{"text":"$(n)","color":"yellow"}],"width":150,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 4"},"tooltip":{"text":"Building blocks and everything else, by group. Import your shulker boxes here.","color":"gray"}}

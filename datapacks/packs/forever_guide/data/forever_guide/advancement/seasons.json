@@ -1,0 +1,25 @@
+{
+  "parent": "forever_guide:replant",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_sapling"
+    },
+    "title": {
+      "text": "Seasons"
+    },
+    "description": {
+      "text": "Eight days per season with woodland petals, fireflies, falling leaves and snow. Use /tag @s add seasons.off to opt out."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "rewards": {
+    "experience": 10
+  }
+}

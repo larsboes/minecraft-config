@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "-": "minecraft:string",
+    "C": "minecraft:chest",
+    "#": "minecraft:leather",
+    "B": "minecraft:bundle"
+  },
+  "pattern": [
+    "-C-",
+    "#B#",
+    " # "
+  ],
+  "result": {
+    "id": "minecraft:bundle",
+    "components": {
+      "minecraft:item_name": {
+        "text": "Sack",
+        "italic": false,
+        "color": "gold"
+      },
+      "minecraft:custom_data": {
+        "sack": "universal"
+      },
+      "minecraft:lore": [
+        {
+          "text": "Collects raw materials as you pick them up.",
+          "italic": false,
+          "color": "gray"
+        },
+        {
+          "text": "Right-click in hand to open the menu.",
+          "italic": false,
+          "color": "gold"
+        },
+        {
+          "text": "/trigger sack.menu",
+          "italic": false,
+          "color": "dark_gray"
+        }
+      ]
+    }
+  }
+}

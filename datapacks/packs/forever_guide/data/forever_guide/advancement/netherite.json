@@ -1,0 +1,33 @@
+{
+  "parent": "forever_guide:blaze",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_ingot"
+    },
+    "title": {
+      "text": "Netherite"
+    },
+    "description": {
+      "text": "Forge a Netherite Ingot. Endless anvil repairs keep your gear upgradeable forever."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:netherite_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 250,
+    "function": "forever_guide:reward/netherite"
+  }
+}

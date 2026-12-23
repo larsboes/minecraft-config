@@ -1,0 +1,25 @@
+// Match the server calendar. Interpolate through the first day of each season.
+fn woods_tint(input: MaterialInput) -> vec3<f32> {
+    let tint = input.tint.rgb;
+    let leaves = input.material == 9u;
+    let meadow = input.material == 2u || input.material == 4u || input.material == 5u || input.material == 8u;
+    // Leave wood, flowers, snow overlays and untinted leaves alone.
+    if frame.dimension != 0 || (!leaves && (!meadow || tint.g <= max(tint.r, tint.b))) {
+        return tint;
+    }
+    let day = frame.day_count % (4u * SEASON_DAYS);
+    let at = day / SEASON_DAYS;
+    let phase = smoothstep(0.0, 1.0, f32(day % SEASON_DAYS) + frame.day_time);
+    let p = input.position.xz + frame.camera_position.xz;
+    let grove = mellow_noise(p * 0.045);
+    let frost = vec3<f32>(0.62, 0.74, 0.77);
+    let amber = mix(vec3<f32>(0.58, 0.125, 0.025), vec3<f32>(0.80, 0.42, 0.075), grove);
+    let autumn = select(mix(tint, vec3<f32>(0.52, 0.42, 0.12), 0.42), mix(tint, amber, 0.74), leaves);
+    let palette = array<vec3<f32>, 4>(
+        tint * vec3<f32>(1.10, 1.14, 0.97),
+        tint * vec3<f32>(0.94, 1.04, 0.93),
+        autumn,
+        mix(tint, frost, select(0.28, 0.40, leaves))
+    );
+    return mix(palette[(at + 3u) % 4u], palette[at], phase);
+}

@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Smithing Recycling — Recycle damaged tools and armor back into ingots and diamonds",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

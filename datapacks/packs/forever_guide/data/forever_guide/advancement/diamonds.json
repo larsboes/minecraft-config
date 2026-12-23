@@ -1,0 +1,33 @@
+{
+  "parent": "forever_guide:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:diamond"
+    },
+    "title": {
+      "text": "Deep Delves"
+    },
+    "description": {
+      "text": "Mine diamonds underground. Deep Ores boosts raw ore fortune yield from deepslate veins."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:diamond"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 80,
+    "function": "forever_guide:reward/diamonds"
+  }
+}

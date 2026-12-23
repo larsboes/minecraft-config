@@ -1,0 +1,103 @@
+# Benchmarks
+
+How to measure client and server cost in Horizon, and the results that decisions rest on.
+All results are from 2026-12-21 on Horizon `nightly-2026-12-20-c666da0`, a 2560 × 1381 window,
+the frame cap at 60 and 12 chunks, unless a row says otherwise. Decisions: [Minecraft.md](Minecraft.md#decisions).
+
+## Measuring without the AFK limit
+
+- Horizon applies `inactivityFpsLimit afk`: after about 30 seconds without human input, the client
+  drops to 30 FPS. Agent input does not reset it.
+- Before an agent benchmark, run `horizon-ctl options-set inactivityFpsLimit minimized`.
+  Afterwards, run `horizon-ctl options-set inactivityFpsLimit afk`.
+- Use `horizon-ctl bench <seconds>` for frame times.
+- Use `horizon-ctl fly X1 Y1 Z1 X2 Y2 Z2 SECONDS PITCH` for repeatable flights through new chunks.
+- Use `horizon-ctl camera pose` for views that leave the player in place. Check that the camera position is air.
+- Keep the game window in front. macOS stops drawing a covered window or a locked screen, and `bench` then counts almost no frames.
+- Raise the game by its `horizon-client` process. A name match on "horizon" raises the launcher.
+- A shader round takes about 15 minutes, one day-night cycle. Set `gamerule advance_time false` and restore it afterwards.
+- Switch shader packs with `horizon-ctl options-set pickedShaderPack <file name>`, for example `forever_woods.hshader`. The game stores it as `horizon:<id>`.
+  A bare id fails silently: the log says `shader pack <id>: No such file or directory` and the game renders without a shader. Check the log or a screenshot after each switch.
+  Clicking a pack that is already on turns it off.
+- For the server, `horizon-server status` gives TPS and MSPT, and `horizon-server report 30` writes a profile.
+  Read a profile with `uv run tools/hzperf.py spans FILE` and `uv run tools/hzperf.py stacks FILE 20 parse`,
+  or open it with `horizon-ctl profile open FILE`.
+- GPU time varies by about 1 ms between runs, because the sun moves. Run each case twice.
+
+## Shader bench
+
+`horizon-ctl bench 15` in Spectator, GPU ms per frame (median). With no shader pack the GPU takes 5.2 ms.
+Every run held 60 FPS.
+
+| Shader | Meadow, sun moving | Lake, time frozen at morning | Look |
+| --- | --- | --- | --- |
+| Forever Woods, clear water | 7.4 | 9.0, 7.6 | Seasonal tint, clear shore |
+| Forever Woods, old water | 6.9, 7.5 | 8.4 | Grey-blue water, strong haze |
+| Solistice Shader Lite 1.0.2 | 6.4 | 7.3 | Bright turquoise water, light haze |
+| Montarc 1.7.1 | 7.3 | 8.2 | Deep blue water, crisp sky |
+| Vanilla Horizon 2.11.1 | 7.3 | — | Close to vanilla |
+| Aurora Bloom 0.1.0 | 6.7 | — | Flat |
+| Proton 2.3.14 | 10.0 | — | Heaviest. Drew no terrain at night |
+
+Repeated Forever Woods runs differ by up to 1.4 ms, so only Proton is clearly more expensive.
+After the water tuning (fog 0.15 → 0.08, saturated water colour, dimmed mirror), the cost stayed within noise:
+8.0 ms against 7.9 ms at the same forest view.
+
+### Shallows against Forever Woods (2026-12-21)
+
+Single-player village, time frozen at morning, 15 s per run, GPU ms median.
+Each switch was checked in the log and in a screenshot.
+
+| Pack | Runs |
+| --- | --- |
+| No shader | 8.2 |
+| Forever Woods | 9.8, 10.0 |
+| Shallows 0.3.52 | 9.8 |
+
+Shallows loads on Horizon `c666da0` and costs the same as Forever Woods within noise; both held 60 FPS.
+It looks close to vanilla: bright and neutral. Forever Woods is warmer, with deeper shadows and lit lanterns.
+The view had little water, so Shallows' main feature is not judged yet.
+
+## Forest playtest
+
+Forever Woods, Better Leaves and Forever Nature on the client, joined to the dedicated server in Spectator.
+Each row has two 20-second bench runs. Flights ran 30 seconds at 20 blocks per second.
+
+| View | FPS, 1 % low | GPU p50 ms | Server TPS, MSPT mean / P95 |
+| --- | --- | --- | --- |
+| Base, settled | 60, 59.4–59.6 | 9.6, 9.2 | 20.0, 18 / 19 |
+| Forest floor under the canopy | 60, 59.5–59.7 | 12.1, 12.6 | — |
+| Flight through new forest chunks | 60, 59.6–59.7, worst frame 17.0 ms | 9.8, 8.5 | 16.5–22.5, up to 52.6 / 90 |
+| Taiga, arrival with new chunks | 60, 53.7, worst frame 36 ms | 8.8 | 18.0–20.0, up to 52.6 / 82 |
+
+- The client holds 60 FPS everywhere. At 12.6 ms GPU, dense forest misses the 8.3 ms budget for 120 FPS.
+- Chunk generation limits the server. New chunks use about 4 cores for 10–20 seconds.
+- The server MSPT of 18 ms at rest came from datapack tick functions (next section).
+
+## Server tick cost
+
+A 30-second profile with one idle spectator put 16.4 of 18.6 ms per tick in `tick_functions`, mostly
+command parsing. Horizon parses each function line again every time it runs
+([Horizon differences](../datapacks/README.md#horizon-differences)).
+The packs then ran about 95 tick lines. They now run 10 tick lines plus scheduled loops.
+
+| Where | Before | After |
+| --- | --- | --- |
+| Local test world, two 30 s profiles | functions 3.22, 3.31 ms | functions 0.69, 0.68 ms |
+| Dedicated server, one idle spectator | MSPT 18.3–19.3 ms, functions 16.4 ms | MSPT 6.6–7.2 ms, functions 2.4 ms |
+
+After the change, a jump into new land held TPS 19.9–20.1 with MSPT P95 29–31.5 ms.
+
+## Forever Wilds generation
+
+Method: on an isolated copy with Tectonic and the three structure packs, run
+`pregen start 80 circle X Z` on fresh chunks for each variant. Count saved blocks from Y 48 to 303
+in the same 81 chunks. Each pair shows the control first, then Wilds.
+
+| Sample | Result |
+| --- | --- |
+| A | Oak leaves 18,318 → 36,567. Short grass 439 → 1,020. Ferns 0 → 382. Moss carpet 0 → 248. |
+| B | Spruce leaves 18,454 → 27,907. Ferns 254 → 692. Moss carpet 0 → 219. |
+
+The totals repeated exactly after a restart. A Towns and Towers village in Wilds forest kept its
+paths, farms and stalls clear. Generation time varied too much between runs to claim a speedup.

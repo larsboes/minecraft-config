@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Block Deconstruction — Deconstruct blocks back into items in Stonecutter & Crafting grid",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

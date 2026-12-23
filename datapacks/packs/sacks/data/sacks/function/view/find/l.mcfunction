@@ -1,0 +1,299 @@
+# generated from sacks.manifest.ts - do not edit
+execute if entity @s[tag=sacks.quiet] run return 0
+data modify storage sacks:view d set value {"type":"minecraft:multi_action","title":[{"object":"atlas","sprite":"item/spyglass_model"},{"text":" Find: L","color":"yellow"}],"columns":2,"pause":false,"can_close_with_escape":true,"body":[],"actions":[]}
+scoreboard players operation #q sacks.calc = @s sack.cap
+scoreboard players operation #q sacks.calc /= #4 sacks.calc
+scoreboard players operation #q sacks.calc *= #3 sacks.calc
+scoreboard players set #n sacks.calc 0
+execute if score @s sack.acacia_leaves matches 1.. run function sacks:ui/row {i:808}
+execute if score @s sack.acacia_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.acacia_log matches 1.. run function sacks:ui/row {i:48}
+execute if score @s sack.acacia_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.azalea_leaves matches 1.. run function sacks:ui/row {i:126}
+execute if score @s sack.azalea_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.birch_leaves matches 1.. run function sacks:ui/row {i:809}
+execute if score @s sack.birch_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.birch_log matches 1.. run function sacks:ui/row {i:46}
+execute if score @s sack.birch_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lapis_block matches 1.. run function sacks:ui/row {i:796}
+execute if score @s sack.lapis_block matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.chainmail_leggings matches 1.. run function sacks:ui/row {i:288}
+execute if score @s sack.chainmail_leggings matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.cherry_leaves matches 1.. run function sacks:ui/row {i:810}
+execute if score @s sack.cherry_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.cherry_log matches 1.. run function sacks:ui/row {i:51}
+execute if score @s sack.cherry_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.copper_lantern matches 1.. run function sacks:ui/row {i:432}
+execute if score @s sack.copper_lantern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.copper_leggings matches 1.. run function sacks:ui/row {i:433}
+execute if score @s sack.copper_leggings matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.dark_oak_leaves matches 1.. run function sacks:ui/row {i:811}
+execute if score @s sack.dark_oak_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.dark_oak_log matches 1.. run function sacks:ui/row {i:49}
+execute if score @s sack.dark_oak_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.deepslate_lapis_ore matches 1.. run function sacks:ui/row {i:512}
+execute if score @s sack.deepslate_lapis_ore matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.diamond_leggings matches 1.. run function sacks:ui/row {i:528}
+execute if score @s sack.diamond_leggings matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.exposed_copper_lantern matches 1.. run function sacks:ui/row {i:604}
+execute if score @s sack.exposed_copper_lantern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.exposed_lightning_rod matches 1.. run function sacks:ui/row {i:609}
+execute if score @s sack.exposed_lightning_rod matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.flowering_azalea_leaves matches 1.. run function sacks:ui/row {i:655}
+execute if score @s sack.flowering_azalea_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.glow_lichen matches 1.. run function sacks:ui/row {i:687}
+execute if score @s sack.glow_lichen matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.golden_leggings matches 1.. run function sacks:ui/row {i:701}
+execute if score @s sack.golden_leggings matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.iron_leggings matches 1.. run function sacks:ui/row {i:783}
+execute if score @s sack.iron_leggings matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.jack_o_lantern matches 1.. run function sacks:ui/row {i:792}
+execute if score @s sack.jack_o_lantern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.jungle_leaves matches 1.. run function sacks:ui/row {i:812}
+execute if score @s sack.jungle_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.jungle_log matches 1.. run function sacks:ui/row {i:47}
+execute if score @s sack.jungle_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.ladder matches 1.. run function sacks:ui/row {i:794}
+execute if score @s sack.ladder matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lantern matches 1.. run function sacks:ui/row {i:795}
+execute if score @s sack.lantern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lapis_lazuli matches 1.. run function sacks:ui/row {i:20}
+execute if score @s sack.lapis_lazuli matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lapis_ore matches 1.. run function sacks:ui/row {i:797}
+execute if score @s sack.lapis_ore matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.large_amethyst_bud matches 1.. run function sacks:ui/row {i:798}
+execute if score @s sack.large_amethyst_bud matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.large_fern matches 1.. run function sacks:ui/row {i:799}
+execute if score @s sack.large_fern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lava_bucket matches 1.. run function sacks:ui/row {i:800}
+execute if score @s sack.lava_bucket matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lead matches 1.. run function sacks:ui/row {i:801}
+execute if score @s sack.lead matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.leaf_litter matches 1.. run function sacks:ui/row {i:802}
+execute if score @s sack.leaf_litter matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.leather matches 1.. run function sacks:ui/row {i:89}
+execute if score @s sack.leather matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.leather_boots matches 1.. run function sacks:ui/row {i:803}
+execute if score @s sack.leather_boots matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.leather_helmet matches 1.. run function sacks:ui/row {i:805}
+execute if score @s sack.leather_helmet matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.leather_horse_armor matches 1.. run function sacks:ui/row {i:806}
+execute if score @s sack.leather_horse_armor matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.leather_leggings matches 1.. run function sacks:ui/row {i:807}
+execute if score @s sack.leather_leggings matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.leather_chestplate matches 1.. run function sacks:ui/row {i:804}
+execute if score @s sack.leather_chestplate matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lectern matches 1.. run function sacks:ui/row {i:817}
+execute if score @s sack.lectern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lever matches 1.. run function sacks:ui/row {i:818}
+execute if score @s sack.lever matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_banner matches 1.. run function sacks:ui/row {i:135}
+execute if score @s sack.light_blue_banner matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_bed matches 1.. run function sacks:ui/row {i:153}
+execute if score @s sack.light_blue_bed matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_bundle matches 1.. run function sacks:ui/row {i:215}
+execute if score @s sack.light_blue_bundle matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_candle matches 1.. run function sacks:ui/row {i:254}
+execute if score @s sack.light_blue_candle matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_carpet matches 1.. run function sacks:ui/row {i:270}
+execute if score @s sack.light_blue_carpet matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_concrete matches 1.. run function sacks:ui/row {i:351}
+execute if score @s sack.light_blue_concrete matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_concrete_powder matches 1.. run function sacks:ui/row {i:367}
+execute if score @s sack.light_blue_concrete_powder matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_concrete_slab matches 1.. run function sacks:ui/row {i:383}
+execute if score @s sack.light_blue_concrete_slab matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_concrete_stairs matches 1.. run function sacks:ui/row {i:399}
+execute if score @s sack.light_blue_concrete_stairs matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_cushion matches 1.. run function sacks:ui/row {i:461}
+execute if score @s sack.light_blue_cushion matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_dye matches 1.. run function sacks:ui/row {i:566}
+execute if score @s sack.light_blue_dye matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_glazed_terracotta matches 1.. run function sacks:ui/row {i:672}
+execute if score @s sack.light_blue_glazed_terracotta matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_harness matches 1.. run function sacks:ui/row {i:733}
+execute if score @s sack.light_blue_harness matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_stained_glass matches 1.. run function sacks:ui/row {i:1224}
+execute if score @s sack.light_blue_stained_glass matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_stained_glass_pane matches 1.. run function sacks:ui/row {i:1240}
+execute if score @s sack.light_blue_stained_glass_pane matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_terracotta matches 1.. run function sacks:ui/row {i:1308}
+execute if score @s sack.light_blue_terracotta matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_wool matches 1.. run function sacks:ui/row {i:1485}
+execute if score @s sack.light_blue_wool matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_wool_slab matches 1.. run function sacks:ui/row {i:1501}
+execute if score @s sack.light_blue_wool_slab matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_blue_wool_stairs matches 1.. run function sacks:ui/row {i:1517}
+execute if score @s sack.light_blue_wool_stairs matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_banner matches 1.. run function sacks:ui/row {i:136}
+execute if score @s sack.light_gray_banner matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_bed matches 1.. run function sacks:ui/row {i:154}
+execute if score @s sack.light_gray_bed matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_bundle matches 1.. run function sacks:ui/row {i:216}
+execute if score @s sack.light_gray_bundle matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_candle matches 1.. run function sacks:ui/row {i:255}
+execute if score @s sack.light_gray_candle matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_carpet matches 1.. run function sacks:ui/row {i:271}
+execute if score @s sack.light_gray_carpet matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_concrete matches 1.. run function sacks:ui/row {i:352}
+execute if score @s sack.light_gray_concrete matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_concrete_powder matches 1.. run function sacks:ui/row {i:368}
+execute if score @s sack.light_gray_concrete_powder matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_concrete_slab matches 1.. run function sacks:ui/row {i:384}
+execute if score @s sack.light_gray_concrete_slab matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_concrete_stairs matches 1.. run function sacks:ui/row {i:400}
+execute if score @s sack.light_gray_concrete_stairs matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_cushion matches 1.. run function sacks:ui/row {i:462}
+execute if score @s sack.light_gray_cushion matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_dye matches 1.. run function sacks:ui/row {i:567}
+execute if score @s sack.light_gray_dye matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_glazed_terracotta matches 1.. run function sacks:ui/row {i:673}
+execute if score @s sack.light_gray_glazed_terracotta matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_harness matches 1.. run function sacks:ui/row {i:734}
+execute if score @s sack.light_gray_harness matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_stained_glass matches 1.. run function sacks:ui/row {i:1225}
+execute if score @s sack.light_gray_stained_glass matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_stained_glass_pane matches 1.. run function sacks:ui/row {i:1241}
+execute if score @s sack.light_gray_stained_glass_pane matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_terracotta matches 1.. run function sacks:ui/row {i:1309}
+execute if score @s sack.light_gray_terracotta matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_wool matches 1.. run function sacks:ui/row {i:1486}
+execute if score @s sack.light_gray_wool matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_wool_slab matches 1.. run function sacks:ui/row {i:1502}
+execute if score @s sack.light_gray_wool_slab matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_gray_wool_stairs matches 1.. run function sacks:ui/row {i:1518}
+execute if score @s sack.light_gray_wool_stairs matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.light_weighted_pressure_plate matches 1.. run function sacks:ui/row {i:819}
+execute if score @s sack.light_weighted_pressure_plate matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lightning_rod matches 1.. run function sacks:ui/row {i:820}
+execute if score @s sack.lightning_rod matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lilac matches 1.. run function sacks:ui/row {i:821}
+execute if score @s sack.lilac matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lily_of_the_valley matches 1.. run function sacks:ui/row {i:822}
+execute if score @s sack.lily_of_the_valley matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lily_pad matches 1.. run function sacks:ui/row {i:823}
+execute if score @s sack.lily_pad matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_banner matches 1.. run function sacks:ui/row {i:137}
+execute if score @s sack.lime_banner matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_bed matches 1.. run function sacks:ui/row {i:155}
+execute if score @s sack.lime_bed matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_bundle matches 1.. run function sacks:ui/row {i:217}
+execute if score @s sack.lime_bundle matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_candle matches 1.. run function sacks:ui/row {i:256}
+execute if score @s sack.lime_candle matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_carpet matches 1.. run function sacks:ui/row {i:272}
+execute if score @s sack.lime_carpet matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_concrete matches 1.. run function sacks:ui/row {i:353}
+execute if score @s sack.lime_concrete matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_concrete_powder matches 1.. run function sacks:ui/row {i:369}
+execute if score @s sack.lime_concrete_powder matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_concrete_slab matches 1.. run function sacks:ui/row {i:385}
+execute if score @s sack.lime_concrete_slab matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_concrete_stairs matches 1.. run function sacks:ui/row {i:401}
+execute if score @s sack.lime_concrete_stairs matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_cushion matches 1.. run function sacks:ui/row {i:463}
+execute if score @s sack.lime_cushion matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_dye matches 1.. run function sacks:ui/row {i:568}
+execute if score @s sack.lime_dye matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_glazed_terracotta matches 1.. run function sacks:ui/row {i:674}
+execute if score @s sack.lime_glazed_terracotta matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_harness matches 1.. run function sacks:ui/row {i:735}
+execute if score @s sack.lime_harness matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_stained_glass matches 1.. run function sacks:ui/row {i:1226}
+execute if score @s sack.lime_stained_glass matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_stained_glass_pane matches 1.. run function sacks:ui/row {i:1242}
+execute if score @s sack.lime_stained_glass_pane matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_terracotta matches 1.. run function sacks:ui/row {i:1310}
+execute if score @s sack.lime_terracotta matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_wool matches 1.. run function sacks:ui/row {i:1487}
+execute if score @s sack.lime_wool matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_wool_slab matches 1.. run function sacks:ui/row {i:1503}
+execute if score @s sack.lime_wool_slab matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lime_wool_stairs matches 1.. run function sacks:ui/row {i:1519}
+execute if score @s sack.lime_wool_stairs matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lingering_potion matches 1.. run function sacks:ui/row {i:824}
+execute if score @s sack.lingering_potion matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.lodestone matches 1.. run function sacks:ui/row {i:825}
+execute if score @s sack.lodestone matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.loom matches 1.. run function sacks:ui/row {i:835}
+execute if score @s sack.loom matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.mangrove_leaves matches 1.. run function sacks:ui/row {i:813}
+execute if score @s sack.mangrove_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.mangrove_log matches 1.. run function sacks:ui/row {i:50}
+execute if score @s sack.mangrove_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.netherite_leggings matches 1.. run function sacks:ui/row {i:919}
+execute if score @s sack.netherite_leggings matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.oak_leaves matches 1.. run function sacks:ui/row {i:814}
+execute if score @s sack.oak_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.oak_log matches 1.. run function sacks:ui/row {i:44}
+execute if score @s sack.oak_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.orange_poplar_leaves matches 1.. run function sacks:ui/row {i:1028}
+execute if score @s sack.orange_poplar_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.oxidized_copper_lantern matches 1.. run function sacks:ui/row {i:947}
+execute if score @s sack.oxidized_copper_lantern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.oxidized_lightning_rod matches 1.. run function sacks:ui/row {i:952}
+execute if score @s sack.oxidized_lightning_rod matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.pale_oak_leaves matches 1.. run function sacks:ui/row {i:815}
+execute if score @s sack.pale_oak_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.pale_oak_log matches 1.. run function sacks:ui/row {i:52}
+execute if score @s sack.pale_oak_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.poplar_log matches 1.. run function sacks:ui/row {i:1031}
+execute if score @s sack.poplar_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.red_poplar_leaves matches 1.. run function sacks:ui/row {i:1029}
+execute if score @s sack.red_poplar_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.redstone_lamp matches 1.. run function sacks:ui/row {i:1097}
+execute if score @s sack.redstone_lamp matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.sea_lantern matches 1.. run function sacks:ui/row {i:1132}
+execute if score @s sack.sea_lantern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.soul_lantern matches 1.. run function sacks:ui/row {i:1210}
+execute if score @s sack.soul_lantern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.spruce_leaves matches 1.. run function sacks:ui/row {i:816}
+execute if score @s sack.spruce_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.spruce_log matches 1.. run function sacks:ui/row {i:45}
+execute if score @s sack.spruce_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.stripped_acacia_log matches 1.. run function sacks:ui/row {i:826}
+execute if score @s sack.stripped_acacia_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.stripped_birch_log matches 1.. run function sacks:ui/row {i:827}
+execute if score @s sack.stripped_birch_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.stripped_cherry_log matches 1.. run function sacks:ui/row {i:828}
+execute if score @s sack.stripped_cherry_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.stripped_dark_oak_log matches 1.. run function sacks:ui/row {i:829}
+execute if score @s sack.stripped_dark_oak_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.stripped_jungle_log matches 1.. run function sacks:ui/row {i:830}
+execute if score @s sack.stripped_jungle_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.stripped_mangrove_log matches 1.. run function sacks:ui/row {i:831}
+execute if score @s sack.stripped_mangrove_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.stripped_oak_log matches 1.. run function sacks:ui/row {i:832}
+execute if score @s sack.stripped_oak_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.stripped_pale_oak_log matches 1.. run function sacks:ui/row {i:833}
+execute if score @s sack.stripped_pale_oak_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.stripped_poplar_log matches 1.. run function sacks:ui/row {i:1032}
+execute if score @s sack.stripped_poplar_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.stripped_spruce_log matches 1.. run function sacks:ui/row {i:834}
+execute if score @s sack.stripped_spruce_log matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.waxed_copper_lantern matches 1.. run function sacks:ui/row {i:1379}
+execute if score @s sack.waxed_copper_lantern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.waxed_exposed_copper_lantern matches 1.. run function sacks:ui/row {i:1393}
+execute if score @s sack.waxed_exposed_copper_lantern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.waxed_exposed_lightning_rod matches 1.. run function sacks:ui/row {i:1398}
+execute if score @s sack.waxed_exposed_lightning_rod matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.waxed_lightning_rod matches 1.. run function sacks:ui/row {i:1399}
+execute if score @s sack.waxed_lightning_rod matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.waxed_oxidized_copper_lantern matches 1.. run function sacks:ui/row {i:1409}
+execute if score @s sack.waxed_oxidized_copper_lantern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.waxed_oxidized_lightning_rod matches 1.. run function sacks:ui/row {i:1414}
+execute if score @s sack.waxed_oxidized_lightning_rod matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.waxed_weathered_copper_lantern matches 1.. run function sacks:ui/row {i:1424}
+execute if score @s sack.waxed_weathered_copper_lantern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.waxed_weathered_lightning_rod matches 1.. run function sacks:ui/row {i:1429}
+execute if score @s sack.waxed_weathered_lightning_rod matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.weathered_copper_lantern matches 1.. run function sacks:ui/row {i:1440}
+execute if score @s sack.weathered_copper_lantern matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.weathered_lightning_rod matches 1.. run function sacks:ui/row {i:1445}
+execute if score @s sack.weathered_lightning_rod matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score @s sack.yellow_poplar_leaves matches 1.. run function sacks:ui/row {i:1030}
+execute if score @s sack.yellow_poplar_leaves matches 1.. run scoreboard players add #n sacks.calc 1
+execute if score #n sacks.calc matches 0 run data modify storage sacks:view d.body append value {"type":"minecraft:plain_message","contents":{"text":"Nothing stored with a word that starts with L.","color":"gray"},"width":300}
+data modify storage sacks:view d.actions append value {"label":{"text":"‹ Letters","color":"aqua"},"width":200,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 8"}}
+data modify storage sacks:view d.actions append value {"label":{"text":"‹ Sack","color":"aqua"},"width":200,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 1"}}
+function sacks:ui/show with storage sacks:view

@@ -1,0 +1,33 @@
+{
+  "parent": "forever_guide:sacks",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_axe"
+    },
+    "title": {
+      "text": "Timber & Leaf Decay"
+    },
+    "description": {
+      "text": "Break a natural log with an axe to fell the tree and replant its stump. Sneak for one log. Toggle in G -> Settings."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:axes"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 20,
+    "function": "forever_guide:reward/timber"
+  }
+}

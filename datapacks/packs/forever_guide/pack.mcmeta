@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Forever Quest Book — 5-chapter advancement guide with one-shot rewards",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

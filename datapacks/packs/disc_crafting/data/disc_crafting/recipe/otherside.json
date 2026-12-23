@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:disc_fragment_5",
+    "minecraft:amethyst_shard",
+    "minecraft:lapis_lazuli"
+  ],
+  "result": {
+    "id": "minecraft:music_disc_otherside",
+    "count": 1
+  }
+}

@@ -1,0 +1,2 @@
+# generated from sacks.manifest.ts - do not edit
+$data modify storage sacks:view d.actions append value {"label":[{"object":"atlas","sprite":"item/wheat"},{"text":" Harvest ","color":"gold"},{"text":"$(n)","color":"$(col)"}],"width":150,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 15"},"tooltip":[{"text":"Harvest: ","color":"gold"},{"text":"Wheat, Wheat Seeds, Carrot, Potato, Poisonous Potato, Beetroot, Beetroot Seeds, Sugar Cane, Melon Slice, Pumpkin, Cocoa Beans, Sweet Berries, Kelp, Bamboo, Cactus, Egg","color":"gray"}]}

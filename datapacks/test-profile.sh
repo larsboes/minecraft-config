@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Verify optional inputs in a temporary tree, never in the pack installed by the player.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+# Never approve generated world destinations, even when the caller supplied a matching profile.
+jq -e 'all(.actions[]; .action.dialog != "utility:travel")' packs/utility/data/utility/dialog/quick.json >/dev/null || {
+  echo "Regenerate utility without HORIZON_TRAVEL_FILE before publication." >&2
+  exit 1
+}
+mkdir "$tmp/packs"
+cp -R lib "$tmp/lib"
+cp -R packs/utility "$tmp/packs/"
+cd "$tmp/packs/utility"
+unset HORIZON_TRAVEL_FILE
+bun generate.ts >/dev/null
+jq -e 'all(.actions[]; .action.dialog != "utility:travel")' data/utility/dialog/quick.json >/dev/null
+export HORIZON_TRAVEL_FILE="$tmp/places.json"
+echo '[{"name":"Harbour","x":120,"z":-80}]' > "$HORIZON_TRAVEL_FILE"
+bun generate.ts >/dev/null
+jq -e 'any(.actions[]; .action.dialog == "utility:travel")' data/utility/dialog/quick.json >/dev/null
+grep -Fq 'x: 120, z: -80, name: "Harbour"' data/utility/function/travel/run.mcfunction
+echo '[{"name":"Bad!","x":1,"z":0}]' > "$HORIZON_TRAVEL_FILE"
+if bun generate.ts >/dev/null 2>&1; then
+  echo "Accepted an invalid Travel name" >&2
+  exit 1
+fi
+echo "Travel: disabled, configured and invalid profiles checked."

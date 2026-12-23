@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "Grilled Melon Slice",
+    "color": "red"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "Method: Campfire\nIngredients: melon slice\nNutrition: 3\nSaturation: 3\n\n❤❣\n🔥 Fire Resistance (0:30)",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "action": {
+    "label": {
+      "text": "< Back to cookbook",
+      "color": "aqua"
+    },
+    "width": 280,
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "cooking:cookbook"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:orange_terracotta",
+    "minecraft:water_bucket"
+  ],
+  "result": {
+    "id": "minecraft:terracotta",
+    "count": 1
+  }
+}

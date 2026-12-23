@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "Supreme Rabbit Stew",
+    "color": "gold"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "Method: Crafting table, shapeless\nIngredients: bowl, cooked rabbit, brown mushroom, baked potato, golden carrot\nNutrition: 14\nSaturation: 16\n\n❤❤❤❤❤❤❤\n🍖 Satiation II (2:00)\n🦘 Jump Boost II & Haste (10:00)",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "action": {
+    "label": {
+      "text": "< Back to cookbook",
+      "color": "aqua"
+    },
+    "width": 280,
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "cooking:cookbook"
+    }
+  }
+}

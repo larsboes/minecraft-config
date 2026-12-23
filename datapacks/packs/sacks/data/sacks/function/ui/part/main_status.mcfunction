@@ -1,0 +1,2 @@
+# generated from sacks.manifest.ts - do not edit
+$data modify storage sacks:view d.body append value {"type":"minecraft:plain_message","contents":[{"text":"Tier $(tier)","color":"gold"},{"text":"  ·  ","color":"dark_gray"},{"text":"$(cap)","color":"yellow"},{"text":" of each material","color":"gray"},{"text":"  ·  ","color":"dark_gray"},{"text":"$(total)","color":"yellow"},{"text":" stored","color":"gray"}],"width":300}

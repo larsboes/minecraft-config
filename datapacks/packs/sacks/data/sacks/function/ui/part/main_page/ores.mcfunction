@@ -1,0 +1,2 @@
+# generated from sacks.manifest.ts - do not edit
+$data modify storage sacks:view d.actions append value {"label":[{"object":"atlas","sprite":"item/diamond"},{"text":" Ores & Gems ","color":"aqua"},{"text":"$(n)","color":"$(col)"}],"width":150,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 11"},"tooltip":[{"text":"Ores & Gems: ","color":"aqua"},{"text":"Coal, Raw Iron, Raw Gold, Raw Copper, Redstone, Lapis Lazuli, Diamond, Emerald, Amethyst Shard, Iron Nugget, Gold Nugget","color":"gray"}]}

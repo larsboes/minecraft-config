@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:breeze_rod",
+    "minecraft:iron_block"
+  ],
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Blessing of Ares",
+        "color": "gold",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "Fierce Martial Supremacy — Sharpness, Breach & Lunge",
+          "color": "red",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "rare",
+      "minecraft:stored_enchantments": {
+        "minecraft:sharpness": 3,
+        "minecraft:breach": 2,
+        "minecraft:lunge": 2
+      }
+    }
+  }
+}

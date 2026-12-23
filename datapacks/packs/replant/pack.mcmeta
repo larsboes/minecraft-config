@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Replant — break a crop and it replants itself with one seed from its drop",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

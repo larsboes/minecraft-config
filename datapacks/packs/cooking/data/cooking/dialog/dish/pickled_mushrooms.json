@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "Jar of Pickled Mushrooms",
+    "color": "dark_purple"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "Method: Crafting table, shapeless\nIngredients: brown mushroom, red mushroom, glass bottle\nNutrition: 5\nSaturation: 6\n\n❤❤❣\n🛡 Resistance I (5:00)",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "action": {
+    "label": {
+      "text": "< Back to cookbook",
+      "color": "aqua"
+    },
+    "width": 280,
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "cooking:cookbook"
+    }
+  }
+}

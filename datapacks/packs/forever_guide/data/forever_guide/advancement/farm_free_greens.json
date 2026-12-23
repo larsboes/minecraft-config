@@ -1,0 +1,33 @@
+{
+  "parent": "forever_guide:granary",
+  "display": {
+    "icon": {
+      "id": "minecraft:moss_block"
+    },
+    "title": {
+      "text": "No Duping Needed"
+    },
+    "description": {
+      "text": "Level up Farmers, Masons and Shepherds to produce cactus, bamboo, moss, sand, gravel, clay and wool passively."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:moss_block"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 60,
+    "function": "forever_guide:reward/farm_free_greens"
+  }
+}

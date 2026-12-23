@@ -1,0 +1,12 @@
+setblock ~-2 ~0 ~-2 minecraft:dark_oak_log[axis=y] replace
+setblock ~-2 ~1 ~-2 minecraft:dark_oak_log[axis=y] replace
+setblock ~-2 ~2 ~-2 minecraft:dark_oak_log[axis=y] replace
+setblock ~-2 ~0 ~2 minecraft:dark_oak_log[axis=y] replace
+setblock ~-2 ~1 ~2 minecraft:dark_oak_log[axis=y] replace
+setblock ~-2 ~2 ~2 minecraft:dark_oak_log[axis=y] replace
+setblock ~2 ~0 ~-2 minecraft:dark_oak_log[axis=y] replace
+setblock ~2 ~1 ~-2 minecraft:dark_oak_log[axis=y] replace
+setblock ~2 ~2 ~-2 minecraft:dark_oak_log[axis=y] replace
+setblock ~2 ~0 ~2 minecraft:dark_oak_log[axis=y] replace
+setblock ~2 ~1 ~2 minecraft:dark_oak_log[axis=y] replace
+setblock ~2 ~2 ~2 minecraft:dark_oak_log[axis=y] replace

@@ -1,0 +1,2 @@
+# generated from sacks.manifest.ts - do not edit
+$data modify storage sacks:view d.actions append value {"label":[{"object":"atlas","sprite":"item/bone"},{"text":" Mob Drops ","color":"red"},{"text":"$(n)","color":"$(col)"}],"width":150,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 16"},"tooltip":[{"text":"Mob Drops: ","color":"red"},{"text":"Rotten Flesh, Bone, Bone Meal, String, Gunpowder, Spider Eye, Arrow, Slime Ball, Leather, Feather, Ender Pearl, Ink Sac, Phantom Membrane, Rabbit Hide","color":"gray"}]}

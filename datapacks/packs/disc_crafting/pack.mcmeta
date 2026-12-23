@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Disc Crafting — Craft rare music discs using disc fragments and amethyst shards",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

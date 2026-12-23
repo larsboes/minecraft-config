@@ -1,0 +1,4 @@
+# generated from sacks.manifest.ts - do not edit
+$data modify storage sacks:view d.actions append value {"label":{"text":"Take 1","color":"$(tc)"},"width":96,"action":{"type":"minecraft:run_command","command":"/trigger sack.withdraw set $(t1)"},"tooltip":{"text":"Moves 1 into your inventory.","color":"gray"}}
+$data modify storage sacks:view d.actions append value {"label":{"text":"Take 16","color":"$(tc)"},"width":96,"action":{"type":"minecraft:run_command","command":"/trigger sack.withdraw set $(t2)"},"tooltip":{"text":"Moves 16 into your inventory.","color":"gray"}}
+$data modify storage sacks:view d.actions append value {"label":{"text":"Take 64","color":"$(tc)"},"width":96,"action":{"type":"minecraft:run_command","command":"/trigger sack.withdraw set $(t3)"},"tooltip":{"text":"Moves 64 into your inventory.","color":"gray"}}

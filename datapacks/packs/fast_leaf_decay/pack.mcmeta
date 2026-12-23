@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Fast Leaf Decay — leaves of a tree you cut fall within seconds, with their normal drops",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

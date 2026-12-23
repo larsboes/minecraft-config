@@ -1,0 +1,1 @@
+$data modify entity @e[type=minecraft:text_display,tag=vl.sign,distance=..8,sort=nearest,limit=1] text set value [{"text":"$(name)","color":"gold","bold":true},{"text":"\n$(label)","color":"yellow","bold":false},{"text":"  ·  $(villagers) villagers, $(workers) at work","color":"gray","bold":false}]

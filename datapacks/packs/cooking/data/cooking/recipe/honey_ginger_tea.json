@@ -1,0 +1,80 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.35,
+  "ingredient": "minecraft:honey_bottle",
+  "result": {
+    "id": "minecraft:honey_bottle",
+    "components": {
+      "minecraft:item_name": {
+        "text": "Honey Ginger Tea",
+        "color": "gold",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "❤❤",
+          "color": "red",
+          "italic": false
+        },
+        {
+          "text": "🏃 Speed I (0:45)",
+          "color": "#37cafb",
+          "italic": false
+        },
+        {
+          "text": "✨ Cleanse Maleffects",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:food": {
+        "nutrition": 4,
+        "saturation": 4,
+        "can_always_eat": true
+      },
+      "minecraft:consumable": {
+        "on_consume_effects": [
+          {
+            "type": "minecraft:apply_effects",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 2,
+                "duration": 24,
+                "show_particles": false,
+                "show_icon": false
+              },
+              {
+                "id": "minecraft:speed",
+                "duration": 900,
+                "show_particles": false,
+                "show_icon": true
+              }
+            ]
+          },
+          {
+            "type": "minecraft:remove_effects",
+            "effects": [
+              "minecraft:poison",
+              "minecraft:mining_fatigue",
+              "minecraft:wither",
+              "minecraft:weakness",
+              "minecraft:bad_omen",
+              "minecraft:blindness",
+              "minecraft:darkness",
+              "minecraft:slowness"
+            ]
+          }
+        ],
+        "consume_seconds": 1.2,
+        "animation": "drink",
+        "sound": "minecraft:entity.generic.drink"
+      },
+      "minecraft:use_remainder": {
+        "id": "minecraft:glass_bottle"
+      }
+    }
+  }
+}

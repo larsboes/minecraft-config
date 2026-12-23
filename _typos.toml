@@ -1,0 +1,5 @@
+# Mojang identifiers that typos reads as misspellings.
+[default.extend-words]
+clonable = "clonable"
+# Horizon setting name: LOD Distance (level of detail).
+LOD = "LOD"

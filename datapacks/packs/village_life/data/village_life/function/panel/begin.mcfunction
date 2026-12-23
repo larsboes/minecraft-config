@@ -1,0 +1,1 @@
+$data modify storage village_life:view d set value {"type":"minecraft:multi_action","title":["",{"object":"atlas","sprite":"item/bell"}," ",{"text":"$(name)","color":"gold","bold":true}],"columns":2,"pause":false,"can_close_with_escape":true,"body":[],"actions":[]}

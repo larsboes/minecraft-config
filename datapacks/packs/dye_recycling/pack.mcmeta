@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Dye Recycling — Wash dyed blocks with water buckets and un-dye terracotta in stonecutter",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

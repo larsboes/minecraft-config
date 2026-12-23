@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:iron_ingot",
+    "minecraft:heavy_core"
+  ],
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Blessing of Talos",
+        "color": "gold",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "Unstoppable Kinetic Force — Density & Knockback",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "rare",
+      "minecraft:stored_enchantments": {
+        "minecraft:density": 3,
+        "minecraft:knockback": 2,
+        "minecraft:punch": 2
+      }
+    }
+  }
+}

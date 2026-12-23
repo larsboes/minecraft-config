@@ -1,0 +1,16 @@
+scoreboard objectives add timber dummy
+scoreboard objectives add timber.sneak minecraft.custom:minecraft.sneak_time
+scoreboard objectives add timber.mode dummy
+scoreboard objectives add timber.mined.oak_log minecraft.mined:minecraft.oak_log
+scoreboard objectives add timber.mined.spruce_log minecraft.mined:minecraft.spruce_log
+scoreboard objectives add timber.mined.birch_log minecraft.mined:minecraft.birch_log
+scoreboard objectives add timber.mined.jungle_log minecraft.mined:minecraft.jungle_log
+scoreboard objectives add timber.mined.acacia_log minecraft.mined:minecraft.acacia_log
+scoreboard objectives add timber.mined.dark_oak_log minecraft.mined:minecraft.dark_oak_log
+scoreboard objectives add timber.mined.mangrove_log minecraft.mined:minecraft.mangrove_log
+scoreboard objectives add timber.mined.cherry_log minecraft.mined:minecraft.cherry_log
+scoreboard objectives add timber.mined.pale_oak_log minecraft.mined:minecraft.pale_oak_log
+scoreboard objectives add timber.mined.poplar_log minecraft.mined:minecraft.poplar_log
+scoreboard objectives add timber.mined.crimson_stem minecraft.mined:minecraft.crimson_stem
+scoreboard objectives add timber.mined.warped_stem minecraft.mined:minecraft.warped_stem
+schedule function timber:scan 4t replace

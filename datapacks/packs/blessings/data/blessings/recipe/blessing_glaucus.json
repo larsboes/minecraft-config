@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:pufferfish",
+    "minecraft:prismarine_crystals"
+  ],
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Blessing of Glaucus",
+        "color": "gold",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "Fisherman's Divine Grace — Luck of the Sea & Lure",
+          "color": "aqua",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "rare",
+      "minecraft:stored_enchantments": {
+        "minecraft:luck_of_the_sea": 3,
+        "minecraft:lure": 3,
+        "minecraft:loyalty": 1
+      }
+    }
+  }
+}

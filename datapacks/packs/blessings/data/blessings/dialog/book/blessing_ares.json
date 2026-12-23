@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "Blessing of Ares",
+    "color": "gold"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "Fierce Martial Supremacy — Sharpness, Breach & Lunge\n\nEnchantments: sharpness 3, breach 2, lunge 2\nIngredients: book, breeze rod, iron block",
+      "color": "red"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "action": {
+    "label": {
+      "text": "< Back to relic books",
+      "color": "aqua"
+    },
+    "width": 280,
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "blessings:menu"
+    }
+  }
+}

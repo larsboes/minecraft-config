@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# The repository gate. Run before every commit; CI runs the same script.
+# Needs bun, jq, python3 (3.11 or newer), shellcheck, ruff, typos and lychee.
+# CI runs the same checks on a GitHub-hosted runner.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+step() { printf '\n== %s\n' "$1"; }
+
+step "Datapacks: deterministic output, JSON, dialog targets"
+bash datapacks/verify.sh
+bash datapacks/test-profile.sh
+
+step "Shell scripts"
+git ls-files -z '*.sh' | xargs -0 shellcheck -x
+
+step "Python"
+if command -v ruff >/dev/null; then ruff check tools client-packs; else uvx ruff check tools client-packs; fi
+python3 client-packs/test_forever_nature.py
+python3 tools/test_release.py
+
+step "Release: config matches the mods, two builds are identical"
+python3 tools/release.py check
+
+step "Spelling"
+typos
+
+step "Links"
+lychee --offline --include-fragments --no-progress README.md AGENTS.md CREDITS.md docs datapacks/README.md mods
+
+printf '\nAll checks passed.\n'

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:disk",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 3
+  },
+  "half_height": 1,
+  "state_provider": {
+    "id": "minecraft:gravel"
+  },
+  "target": {
+    "type": "minecraft:matching_blocks",
+    "blocks": [
+      "minecraft:grass_block",
+      "minecraft:dirt",
+      "minecraft:sand"
+    ],
+    "offset": [
+      0,
+      0,
+      0
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+# generated from sacks.manifest.ts - do not edit
+$data modify storage sacks:view d.actions append value {"label":[{"object":"atlas","sprite":"item/bone"},{"text":" Mob Drops page  ","color":"white"},{"text":"$(st)","color":"$(stc)"}],"width":300,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 33"},"tooltip":{"text":"Collects bones, string, gunpowder, pearls and the other common drops.","color":"gray"}}

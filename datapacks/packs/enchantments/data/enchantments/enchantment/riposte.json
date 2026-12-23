@@ -1,0 +1,35 @@
+{
+  "description": {
+    "text": "Riposte"
+  },
+  "supported_items": "#minecraft:enchantable/weapon",
+  "weight": 2,
+  "max_level": 2,
+  "min_cost": {
+    "base": 25,
+    "per_level_above_first": 20
+  },
+  "max_cost": {
+    "base": 75,
+    "per_level_above_first": 20
+  },
+  "anvil_cost": 8,
+  "slots": [
+    "mainhand",
+    "offhand"
+  ],
+  "effects": {
+    "minecraft:armor_effectiveness": [
+      {
+        "effect": {
+          "type": "minecraft:add",
+          "value": {
+            "type": "minecraft:linear",
+            "base": 0.2,
+            "per_level_above_first": 0.2
+          }
+        }
+      }
+    ]
+  }
+}

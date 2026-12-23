@@ -1,0 +1,1 @@
+$data modify storage village_life:view d.body append value {"type":"minecraft:plain_message","contents":[{"object":"atlas","sprite":"block/barrel_side"},{"text":" $(days) day(s) of work","color":"green"},{"text":" are ready for you.","color":"gray"}],"width":300}

@@ -1,0 +1,33 @@
+{
+  "parent": "forever_guide:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:pumpkin_pie"
+    },
+    "title": {
+      "text": "Cooking"
+    },
+    "description": {
+      "text": "Open the Cookbook from the G menu for 23 dishes that add status effects while keeping vanilla hunger."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:honey_bottle"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 40,
+    "function": "forever_guide:reward/cooking"
+  }
+}

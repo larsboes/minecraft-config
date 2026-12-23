@@ -1,0 +1,146 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "Mythological Relic Books",
+    "color": "gold"
+  },
+  "columns": 1,
+  "can_close_with_escape": true,
+  "actions": [
+    {
+      "label": {
+        "text": "Blessing of Daedalus",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Architect's Masterwork — Efficiency & Durability",
+        "color": "gold"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "blessings:book/blessing_daedalus"
+      }
+    },
+    {
+      "label": {
+        "text": "Blessing of Ares",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Fierce Martial Supremacy — Sharpness, Breach & Lunge",
+        "color": "red"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "blessings:book/blessing_ares"
+      }
+    },
+    {
+      "label": {
+        "text": "Blessing of Yamm",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Dominion Over the Depths — Oceanic Mastery",
+        "color": "dark_aqua"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "blessings:book/blessing_yamm"
+      }
+    },
+    {
+      "label": {
+        "text": "Blessing of Icarus",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Defiance of Gravity — Feather Falling & Wind Burst",
+        "color": "yellow"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "blessings:book/blessing_icarus"
+      }
+    },
+    {
+      "label": {
+        "text": "Blessing of Lu Ban",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Eternal Craft Repair — Mending & Unbreaking",
+        "color": "green"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "blessings:book/blessing_lu_ban"
+      }
+    },
+    {
+      "label": {
+        "text": "Blessing of Yama",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Infernal Ward & Flame — Fire Aspect & Fire Protection",
+        "color": "gold"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "blessings:book/blessing_yama"
+      }
+    },
+    {
+      "label": {
+        "text": "Blessing of Glaucus",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Fisherman's Divine Grace — Luck of the Sea & Lure",
+        "color": "aqua"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "blessings:book/blessing_glaucus"
+      }
+    },
+    {
+      "label": {
+        "text": "Blessing of Talos",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Unstoppable Kinetic Force — Density & Knockback",
+        "color": "gray"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "blessings:book/blessing_talos"
+      }
+    },
+    {
+      "label": {
+        "text": "Blessing of Apollo",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "Radiant Solar Precision — Power, Impaling & Piercing",
+        "color": "yellow"
+      },
+      "width": 280,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "blessings:book/blessing_apollo"
+      }
+    }
+  ]
+}

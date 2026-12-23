@@ -1,0 +1,2 @@
+# generated from sacks.manifest.ts - do not edit
+$data modify storage sacks:view d.actions append value {"label":[{"object":"atlas","sprite":"block/cobblestone"},{"text":" Mining ","color":"gray"},{"text":"$(n)","color":"$(col)"}],"width":150,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 10"},"tooltip":[{"text":"Mining: ","color":"gray"},{"text":"Cobblestone, Cobbled Deepslate, Stone, Deepslate, Andesite, Diorite, Granite, Tuff, Calcite, Dripstone, Sandstone, Red Sandstone, Terracotta, Obsidian, Netherrack","color":"gray"}]}

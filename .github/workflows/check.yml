@@ -1,0 +1,38 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install gate tools
+        run: |
+          cd "$RUNNER_TEMP"
+          fetch() {
+            local archive=${1##*/}
+            curl --fail --silent --show-error --location --retry 3 "https://github.com/$1" -o "$archive"
+            echo "$2  $archive" | sha256sum --check
+          }
+          fetch oven-sh/bun/releases/download/bun-v1.5.0/bun-linux-x64.zip a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e
+          fetch crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0-x86_64-unknown-linux-musl.tar.gz e9f7ad767336661a22b4977e929bdb8fef3d3d1ddb630e0cace651058e762681
+          fetch lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+          fetch astral-sh/ruff/releases/download/0.17.8/ruff-x86_64-unknown-linux-gnu.tar.gz eb8f0373b712c82e328f85665d1db98ca3442c7e3a7bf6ba64bc9cbaaf94d5d5
+          mkdir bin
+          unzip -j bun-linux-x64.zip '*/bun' -d bin
+          tar -xzf typos-*.tar.gz -C bin ./typos
+          tar -xzf lychee-*.tar.gz -C bin --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
+          tar -xzf ruff-*.tar.gz -C bin --strip-components=1 ruff-x86_64-unknown-linux-gnu/ruff
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Gate
+        run: ./check.sh

@@ -1,0 +1,2 @@
+# generated from sacks.manifest.ts - do not edit
+$data modify storage sacks:view d.actions append value {"label":[{"object":"atlas","sprite":"item/blaze_rod"},{"text":" Nether & End page  ","color":"white"},{"text":"$(st)","color":"$(stc)"}],"width":300,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 34"},"tooltip":{"text":"Collects basalt, blackstone, quartz, blaze rods, end stone and more.","color":"gray"}}

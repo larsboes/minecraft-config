@@ -1,0 +1,2 @@
+# generated from sacks.manifest.ts - do not edit
+$data modify storage sacks:view d.actions append value {"label":[{"object":"atlas","sprite":"block/furnace_side"},{"text":" Smelter  ","color":"white"},{"text":"$(st)","color":"$(stc)"}],"width":300,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 32"},"tooltip":{"text":"Raw iron, gold and copper are banked as ingots, for 1 coal or charcoal per 8.","color":"gray"}}

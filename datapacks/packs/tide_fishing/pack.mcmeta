@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Tide Fishing Overhaul — Enhanced ocean treasure catches and rare fishing loot",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

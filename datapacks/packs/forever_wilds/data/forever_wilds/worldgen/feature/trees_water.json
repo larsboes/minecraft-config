@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:random_selector",
+  "default": "minecraft:oak_checked",
+  "features": [
+    {
+      "chance": 0.22,
+      "feature": "minecraft:fallen_oak_tree"
+    },
+    {
+      "chance": 0.35,
+      "feature": "forever_wilds:bough_oak"
+    }
+  ]
+}

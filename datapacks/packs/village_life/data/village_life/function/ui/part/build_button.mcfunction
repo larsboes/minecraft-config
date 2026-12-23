@@ -1,0 +1,1 @@
+$data modify storage village_life:view d.actions append value {"label":{"text":"Build the bell post","color":"green"},"width":150,"action":{"type":"minecraft:run_command","command":"/trigger vl.act set 3"},"tooltip":{"text":"Builds $(style) at the glowing spot.","color":"gray"}}

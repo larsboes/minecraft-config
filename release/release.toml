@@ -1,0 +1,50 @@
+# What a release ships. tools/release.py reads this file. docs/releases.md explains the process.
+
+# The game build every asset targets. Each mod's Cargo.toml must pin this commit as
+# [package.metadata.horizon] sdk. Never open the world in a newer build.
+[horizon]
+minecraft = "26.3"
+tag = "nightly-2026-12-20-c666da0"
+commit = "c666da0ce8ba97d5542e9d321d40f9df10455e29"
+# The cargo-horizon-mod commit that builds our mods. It sets the compiler flags, so a change
+# gives new builds. tools/release.py refuses another installed commit.
+tool = "2497ecf6bd85987158f9f8ad5b50031e638e04ed"
+
+# Forever Woods is a patch on this archive. client-packs/forever_nature.py checks its SHA-256
+# (SOFTLIGHT). The release keeps its LICENSE (MIT OR Apache-2.0) and README.
+[softlight]
+repo = "liqttt/softlight-shader"
+tag = "v2.3.2"
+asset = "softlight-2.3.2.hshader"
+
+# The guest ZIP: the both-side mods a player needs to join the server, and their notices.
+# Horizon's join check compares versions, not binaries, so ship the exact files the server runs.
+# Review the whole archive and its terms (CREDITS.md) before you change a pin, and update the
+# notices in the same change.
+[guest]
+notices = "release/guest-notices.txt"
+
+# Our own mods. CI builds them for the release, which also ships them as separate assets.
+# `sha256` is the CI build (`tools/release.py mods` on Linux). `source` is the crate.
+# Every src/ file in the package must match the tagged commit; `copied` maps the files the build
+# copies in.
+[[guest.mods]]
+id = "sack_ui"
+sha256 = "e1ca06fe4fe54a6c41e9221ba1e598ec8d6299c33e3aa450901d7b6145e02bb5"
+source = "mods/sack_ui"
+copied = { "src/table.generated.rs" = "datapacks/packs/sacks/mod-table.generated.rs" }
+
+[[guest.mods]]
+id = "village_ui"
+sha256 = "923e007aa73dbfb2987efbdec6235e6c7b6de8ca25dbfd46c36c62ec44c58b30"
+source = "mods/village_ui"
+copied = { "src/table.generated.rs" = "datapacks/packs/village_life/mod-table.generated.rs" }
+
+# Registry mods rebuilt locally against the pinned SDK (docs/setup.md#when-a-registry-build-fails).
+[[guest.mods]]
+id = "guard_villagers"
+sha256 = "a30df9db2cdb882dab750de3ca605d1897535a63ff8d2446cf8672d7d4f88ce5"
+
+[[guest.mods]]
+id = "jade_horizon"
+sha256 = "e72e5cf652f981142db35fe3a2e2da7cc94f7c25a3be094f908d517b8838537b"

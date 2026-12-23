@@ -1,0 +1,76 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:cooked_porkchop",
+    "minecraft:egg",
+    "minecraft:wheat",
+    "minecraft:dried_kelp"
+  ],
+  "result": {
+    "id": "minecraft:mushroom_stew",
+    "components": {
+      "minecraft:item_name": {
+        "text": "Savory Pork Ramen Feast",
+        "color": "gold",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "❤❤❤❤❤❤❤❤",
+          "color": "red",
+          "italic": false
+        },
+        {
+          "text": "⛏ Haste II (20:00)",
+          "color": "yellow",
+          "italic": false
+        },
+        {
+          "text": "🗡 Strength I (10:00)",
+          "color": "red",
+          "italic": false
+        }
+      ],
+      "minecraft:food": {
+        "nutrition": 16,
+        "saturation": 20,
+        "can_always_eat": false
+      },
+      "minecraft:consumable": {
+        "on_consume_effects": [
+          {
+            "type": "minecraft:apply_effects",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 2,
+                "duration": 240,
+                "show_particles": false,
+                "show_icon": false
+              },
+              {
+                "id": "minecraft:haste",
+                "amplifier": 1,
+                "duration": 24000,
+                "show_particles": false,
+                "show_icon": true
+              },
+              {
+                "id": "minecraft:strength",
+                "amplifier": 0,
+                "duration": 12000,
+                "show_particles": false,
+                "show_icon": true
+              }
+            ]
+          }
+        ]
+      },
+      "minecraft:use_remainder": {
+        "id": "minecraft:bowl"
+      }
+    }
+  }
+}

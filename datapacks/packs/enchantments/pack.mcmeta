@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Custom Enchantments — Reach, Haste, Bloodrage, Riposte & Freezing Protection",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

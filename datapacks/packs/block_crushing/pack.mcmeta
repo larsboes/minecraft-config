@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Block Crushing — Cobblestone to Gravel to Sand and block crushing recipes in Stonecutter",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

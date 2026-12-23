@@ -1,0 +1,75 @@
+# Village UI
+
+A Horizon wasm mod that shows the [`village_life`](../../datapacks/README.md#village_life)
+datapack's village panel and village offer as screens in the style of [Sack UI](../sack_ui/README.md).
+The datapack still owns every village. The mod reads one view the datapack writes, and sets the
+same trigger score the dialog buttons set.
+
+## Controls
+
+| Input | Effect |
+|---|---|
+| Ring a village bell, or **J** | open the village panel (J is in Controls as "Open village"). Outside every village, J opens your open village offer. |
+| Header | name, level, distance, villagers, guards (Guard Villagers) and the village's reach |
+| *Overview* | population, the jobs with their counts, and the jobs nobody has yet. Hover a job: what it makes, and the header's villager wears its clothes. |
+| *Work* | the days of work waiting (one pip per day the level keeps), *Collect*, the storehouse with its used slots (or how to get one), and what each job brings with its chances per roll |
+| *Request* | the item, why the village wants it, what you carry, the reward, and *Deliver* |
+| *Levels* | the roadmap: requirements, output and perks of every level, the current one highlighted. Hover a level for what its perks do. |
+| *Buildings*, *Trades* | bordered pill buttons in the tab bar (shortened to *Build*, *Trade* on narrow windows) opening the 2-column datapack Buildings (preview + confirm + supply) and Trade Board menus |
+| Village offer | opens when villagers form a village: a compass that turns with you and points to the spot, and names the post's style, then *Build the post*, *Another spot*, *Build here* (where you stand) or *Not now* |
+| *Close*, Esc | close |
+
+The header shows the result of your last action (collected with how many stacks went into the
+storehouse and how many dropped, delivered, level up, or why an action failed). The strip at the bottom says what the thing under the mouse is or does.
+
+Players without the mod get the datapack dialogs: the client sends a hello when it joins a world,
+and only then does the server tag the player `vl.modui`.
+
+## How it works
+
+- For a `vl.modui` player, the datapack's `panel/open` and `proposal/dialog` write one flat
+  compound into storage `village_life:ui p<vl.pid>` and set `vl.uiopen` (1 panel, 2 offer)
+  instead of showing a dialog. Every action sets `vl.uiopen` 3 (done, close) first; a failed
+  action sets a note code (4 and up). The codes, notes, levels, jobs and requests come from the
+  datapack generator (`datapacks/packs/village_life/mod-table.generated.rs`), with the perks per
+  level, the post styles and the storehouse size; the build copies
+  the file into `src/`, because the mod build sees only this folder.
+- The client sends one payload, `Act { kind, arg }`: hello, or a `vl.act` code. The payload
+  handler only queues it. The server tick sets the player's `vl.act` score, and the datapack's
+  own tick runs the action in the same tick.
+- Each tick the server half checks `vl.uiopen` for each player who said hello, one
+  `execute if score <uuid> …` each. When it is set, it reads the code and the view (one
+  `data get`, a few hundred bytes), clears the score and sends `State { code, view }`.
+- Limits that shape this (Horizon, 2026-12): a call into the mod may run about 100 ms; a command's
+  captured output keeps at most 256 lines of 4096 bytes. So the mod never runs datapack functions
+  and reads one view per player and action. `scoreboard players get` and `data get` print only
+  while the world sends command feedback, so a read turns `send_command_feedback` on and off in
+  the same tick.
+- Found on 2026-12-17 in a signed-in session: a selector check from the mod
+  (`execute if entity @a[scores={…}]`) followed by `server_players()` never cleared the score.
+  Checking each hello'd player by UUID and sending through `host.player(uuid)` works. The cause
+  is unverified.
+
+## Build and install
+
+Needs rustup and `cargo-horizon-mod` at the commit `release.toml` pins:
+`tools/mod-toolchain.sh` installs both. `build.sh` builds in a fixed folder, so that the same
+source gives the same package ([reproducible mod builds](../../docs/releases.md#reproducible-mod-builds)).
+Build locally. This repository does not publish binaries.
+
+```sh
+mods/village_ui/build.sh
+(cd mods/village_ui && cargo test)
+H="$HOME/Library/Application Support/horizon"
+cp mods/village_ui/target/horizon-mod/village_ui.hmod "$H/horizon-mods/"
+grep -q '^mod.village_ui:' "$H/horizon-mods.txt" || echo 'mod.village_ui:true' >> "$H/horizon-mods.txt"
+```
+
+After a datapack change, run `datapacks/generate.sh village_life` and
+`tools/install-packs.sh village_life` first. The game loads mods at start: save and quit with
+`horizon-ctl quit`, then start it signed in with
+`"/Applications/Horizon.app/Contents/MacOS/horizon-launcher" play --world "My World"`.
+`logs/latest.log` lists the loaded wasm mods.
+
+After a Horizon update, `cargo horizon-mod update` in this folder moves the SDK pin; then build
+and install again.

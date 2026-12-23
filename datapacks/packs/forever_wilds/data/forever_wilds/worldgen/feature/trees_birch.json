@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:random_selector",
+  "default": "minecraft:birch_bees_0002",
+  "features": [
+    {
+      "chance": 0.01,
+      "feature": "forever_wilds:mossy_boulder"
+    },
+    {
+      "chance": 0.055,
+      "feature": "minecraft:fallen_birch_tree"
+    },
+    {
+      "chance": 0.48,
+      "feature": "forever_wilds:silver_birch"
+    }
+  ]
+}

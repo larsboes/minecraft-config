@@ -1,0 +1,33 @@
+{
+  "parent": "forever_guide:nether",
+  "display": {
+    "icon": {
+      "id": "minecraft:blaze_rod"
+    },
+    "title": {
+      "text": "Blaze & Brewing"
+    },
+    "description": {
+      "text": "Collect a Blaze Rod. Unlocking witch_brewer drops and higher-tier Clerics eases brewing reagent farming."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:blaze_rod"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 120,
+    "function": "forever_guide:reward/blaze"
+  }
+}

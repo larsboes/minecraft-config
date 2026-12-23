@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "Blessing of Apollo",
+    "color": "gold"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "Radiant Solar Precision — Power, Impaling & Piercing\n\nEnchantments: power 3, impaling 3, piercing 2\nIngredients: book, glowstone dust, arrow",
+      "color": "yellow"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "action": {
+    "label": {
+      "text": "< Back to relic books",
+      "color": "aqua"
+    },
+    "width": 280,
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "blessings:menu"
+    }
+  }
+}

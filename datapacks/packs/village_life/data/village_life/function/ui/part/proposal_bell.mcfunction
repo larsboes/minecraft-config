@@ -1,0 +1,1 @@
+$data modify storage village_life:view d.body append value {"type":"minecraft:plain_message","contents":[{"text":"They already gather at the ","color":"gray"},{"text":"glowing bell","color":"gold"},{"text":", ","color":"gray"},{"text":"$(dist) blocks $(dir)","color":"yellow"},{"text":" of you.","color":"gray"}],"width":300}

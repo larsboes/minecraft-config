@@ -1,0 +1,15 @@
+execute if biome ~ ~ ~ minecraft:forest run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:flower_forest run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:birch_forest run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:old_growth_birch_forest run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:dark_forest run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:meadow run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:plains run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:sunflower_plains run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:cherry_grove run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:taiga run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:old_growth_pine_taiga run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:old_growth_spruce_taiga run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:windswept_forest run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:grove run return run function seasons:outside
+execute if biome ~ ~ ~ minecraft:river run return run function seasons:outside

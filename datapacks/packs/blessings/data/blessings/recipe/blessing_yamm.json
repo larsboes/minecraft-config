@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:heart_of_the_sea",
+    "minecraft:nautilus_shell"
+  ],
+  "result": {
+    "id": "minecraft:enchanted_book",
+    "count": 1,
+    "components": {
+      "minecraft:item_name": {
+        "text": "Blessing of Yamm",
+        "color": "gold",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "Dominion Over the Depths — Oceanic Mastery",
+          "color": "dark_aqua",
+          "italic": false
+        }
+      ],
+      "minecraft:rarity": "epic",
+      "minecraft:stored_enchantments": {
+        "minecraft:depth_strider": 2,
+        "minecraft:riptide": 1,
+        "minecraft:aqua_affinity": 1,
+        "minecraft:respiration": 2
+      }
+    }
+  }
+}

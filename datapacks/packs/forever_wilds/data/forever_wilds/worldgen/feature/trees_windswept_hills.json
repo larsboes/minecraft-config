@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:random_selector",
+  "default": "minecraft:spruce_checked",
+  "features": [
+    {
+      "chance": 0.35,
+      "feature": "forever_wilds:high_pine"
+    },
+    {
+      "chance": 0.2,
+      "feature": "forever_wilds:bough_oak"
+    }
+  ]
+}

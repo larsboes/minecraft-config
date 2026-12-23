@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Silk Touch Spawners — Pick up Spawners and Budding Amethyst blocks intact using Silk Touch",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

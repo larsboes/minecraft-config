@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:fern",
+        "weight": 28
+      },
+      {
+        "data": "minecraft:short_grass",
+        "weight": 14
+      },
+      {
+        "data": "minecraft:moss_carpet",
+        "weight": 9
+      },
+      {
+        "data": "minecraft:sweet_berry_bush",
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:random_selector",
+  "default": "minecraft:oak_bees_002",
+  "features": [
+    {
+      "chance": 0.012,
+      "feature": "forever_wilds:mossy_boulder"
+    },
+    {
+      "chance": 0.015,
+      "feature": "forever_wilds:stump"
+    },
+    {
+      "chance": 0.035,
+      "feature": "minecraft:fallen_oak_tree"
+    },
+    {
+      "chance": 0.022,
+      "feature": "minecraft:fallen_birch_tree"
+    },
+    {
+      "chance": 0.36,
+      "feature": "forever_wilds:bough_oak"
+    },
+    {
+      "chance": 0.28,
+      "feature": "forever_wilds:silver_birch"
+    },
+    {
+      "chance": 0.35,
+      "feature": "minecraft:birch_bees_002"
+    }
+  ]
+}

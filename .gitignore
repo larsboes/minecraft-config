@@ -1,0 +1,13 @@
+.DS_Store
+*.zip
+# World data, game jars and extracted vanilla data never go into git.
+worlds/
+*.mca
+*.jar
+level.dat*
+.local/
+__pycache__/
+*.hshader
+*.hmod
+datapacks/packs/forever_loot/data/minecraft/loot_table/chests/
+datapacks/packs/forever_loot/vanilla-chests.json

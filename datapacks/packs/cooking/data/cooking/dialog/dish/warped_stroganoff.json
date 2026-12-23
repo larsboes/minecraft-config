@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "Warped Fungus Stroganoff",
+    "color": "dark_aqua"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "Method: Crafting table, shapeless\nIngredients: bowl, warped fungus, crimson fungus, cooked beef\nNutrition: 10\nSaturation: 12\n\n❤❤❤❤❤\n👻 Invisibility (8:00)\n🔥 Fire Resistance (8:00)",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "action": {
+    "label": {
+      "text": "< Back to cookbook",
+      "color": "aqua"
+    },
+    "width": 280,
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "cooking:cookbook"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "forever_guide:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "text": "Village Life"
+    },
+    "description": {
+      "text": "Three villagers with claimed beds form a Hamlet. Confirm the bell spot to collect daily goods from their work."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:bell"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50,
+    "function": "forever_guide:reward/village_life"
+  }
+}

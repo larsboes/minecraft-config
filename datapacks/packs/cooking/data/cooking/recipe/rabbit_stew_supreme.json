@@ -1,0 +1,75 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:cooked_rabbit",
+    "minecraft:brown_mushroom",
+    "minecraft:baked_potato",
+    "minecraft:golden_carrot"
+  ],
+  "result": {
+    "id": "minecraft:rabbit_stew",
+    "components": {
+      "minecraft:item_name": {
+        "text": "Supreme Rabbit Stew",
+        "color": "gold",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "❤❤❤❤❤❤❤",
+          "color": "red",
+          "italic": false
+        },
+        {
+          "text": "🍖 Satiation II (2:00)",
+          "color": "green",
+          "italic": false
+        },
+        {
+          "text": "🦘 Jump Boost II & Haste (10:00)",
+          "color": "yellow",
+          "italic": false
+        }
+      ],
+      "minecraft:food": {
+        "nutrition": 14,
+        "saturation": 16,
+        "can_always_eat": false
+      },
+      "minecraft:consumable": {
+        "on_consume_effects": [
+          {
+            "type": "minecraft:apply_effects",
+            "effects": [
+              {
+                "id": "minecraft:saturation",
+                "amplifier": 1,
+                "duration": 2400,
+                "show_particles": false
+              },
+              {
+                "id": "minecraft:jump_boost",
+                "amplifier": 1,
+                "duration": 12000,
+                "show_particles": false,
+                "show_icon": true
+              },
+              {
+                "id": "minecraft:haste",
+                "amplifier": 0,
+                "duration": 12000,
+                "show_particles": false,
+                "show_icon": true
+              }
+            ]
+          }
+        ]
+      },
+      "minecraft:use_remainder": {
+        "id": "minecraft:bowl"
+      }
+    }
+  }
+}

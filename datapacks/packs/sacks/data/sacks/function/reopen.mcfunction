@@ -1,0 +1,20 @@
+# generated from sacks.manifest.ts - do not edit
+execute if score @s sack.last matches 10 run return run function sacks:view/page/mining
+execute if score @s sack.last matches 11 run return run function sacks:view/page/ores
+execute if score @s sack.last matches 12 run return run function sacks:view/page/smelted
+execute if score @s sack.last matches 13 run return run function sacks:view/page/earth
+execute if score @s sack.last matches 14 run return run function sacks:view/page/forest
+execute if score @s sack.last matches 15 run return run function sacks:view/page/harvest
+execute if score @s sack.last matches 16 run return run function sacks:view/page/mobs
+execute if score @s sack.last matches 17 run return run function sacks:view/page/nether
+execute if score @s sack.last matches 60 run return run function sacks:view/vault_group/v_colour
+execute if score @s sack.last matches 61 run return run function sacks:view/vault_group/v_wood
+execute if score @s sack.last matches 62 run return run function sacks:view/vault_group/v_bricks
+execute if score @s sack.last matches 63 run return run function sacks:view/vault_group/v_stone
+execute if score @s sack.last matches 64 run return run function sacks:view/vault_group/v_glass
+execute if score @s sack.last matches 65 run return run function sacks:view/vault_group/v_nature
+execute if score @s sack.last matches 66 run return run function sacks:view/vault_group/v_redstone
+execute if score @s sack.last matches 67 run return run function sacks:view/vault_group/v_utility
+execute if score @s sack.last matches 68 run return run function sacks:view/vault_group/v_gear
+execute if score @s sack.last matches 69 run return run function sacks:view/vault_group/v_food
+execute if score @s sack.last matches 70 run return run function sacks:view/vault_group/v_misc

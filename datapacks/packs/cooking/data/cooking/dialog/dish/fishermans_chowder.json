@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "Fisherman's Hearty Chowder",
+    "color": "aqua"
+  },
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": {
+      "text": "Method: Crafting table, shapeless\nIngredients: bowl, cooked cod, cooked salmon, dried kelp\nNutrition: 10\nSaturation: 12\n\n❤❤❤❤❤\n🌊 Conduit Power (10:00)\n🐬 Dolphin's Grace (3:00)",
+      "color": "gray"
+    },
+    "width": 300
+  },
+  "can_close_with_escape": true,
+  "action": {
+    "label": {
+      "text": "< Back to cookbook",
+      "color": "aqua"
+    },
+    "width": 280,
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "cooking:cookbook"
+    }
+  }
+}

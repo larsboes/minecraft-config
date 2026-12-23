@@ -1,0 +1,26 @@
+scoreboard players operation #fill vl = #bar_v vl
+scoreboard players operation #fill vl *= #10 vl
+scoreboard players operation #fill vl /= #bar_t vl
+execute if score #fill vl matches 10.. run scoreboard players set #fill vl 10
+execute if score #fill vl matches 0 run data modify storage village_life:arg v_on set value ""
+execute if score #fill vl matches 1 run data modify storage village_life:arg v_on set value "■"
+execute if score #fill vl matches 2 run data modify storage village_life:arg v_on set value "■■"
+execute if score #fill vl matches 3 run data modify storage village_life:arg v_on set value "■■■"
+execute if score #fill vl matches 4 run data modify storage village_life:arg v_on set value "■■■■"
+execute if score #fill vl matches 5 run data modify storage village_life:arg v_on set value "■■■■■"
+execute if score #fill vl matches 6 run data modify storage village_life:arg v_on set value "■■■■■■"
+execute if score #fill vl matches 7 run data modify storage village_life:arg v_on set value "■■■■■■■"
+execute if score #fill vl matches 8 run data modify storage village_life:arg v_on set value "■■■■■■■■"
+execute if score #fill vl matches 9 run data modify storage village_life:arg v_on set value "■■■■■■■■■"
+execute if score #fill vl matches 10 run data modify storage village_life:arg v_on set value "■■■■■■■■■■"
+execute if score #fill vl matches 0 run data modify storage village_life:arg v_off set value "■■■■■■■■■■"
+execute if score #fill vl matches 1 run data modify storage village_life:arg v_off set value "■■■■■■■■■"
+execute if score #fill vl matches 2 run data modify storage village_life:arg v_off set value "■■■■■■■■"
+execute if score #fill vl matches 3 run data modify storage village_life:arg v_off set value "■■■■■■■"
+execute if score #fill vl matches 4 run data modify storage village_life:arg v_off set value "■■■■■■"
+execute if score #fill vl matches 5 run data modify storage village_life:arg v_off set value "■■■■■"
+execute if score #fill vl matches 6 run data modify storage village_life:arg v_off set value "■■■■"
+execute if score #fill vl matches 7 run data modify storage village_life:arg v_off set value "■■■"
+execute if score #fill vl matches 8 run data modify storage village_life:arg v_off set value "■■"
+execute if score #fill vl matches 9 run data modify storage village_life:arg v_off set value "■"
+execute if score #fill vl matches 10 run data modify storage village_life:arg v_off set value ""

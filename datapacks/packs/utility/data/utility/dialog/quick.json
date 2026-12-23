@@ -1,0 +1,92 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "Quick menu",
+    "color": "gold"
+  },
+  "external_title": {
+    "text": "Quick menu (G)"
+  },
+  "columns": 2,
+  "can_close_with_escape": true,
+  "pause": false,
+  "actions": [
+    {
+      "label": {
+        "text": "Sack",
+        "color": "gold"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger sack.menu set 1"
+      }
+    },
+    {
+      "label": {
+        "text": "Store everything",
+        "color": "aqua"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger sack.menu set 3"
+      }
+    },
+    {
+      "label": {
+        "text": "Hotbar loadouts",
+        "color": "aqua"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger sack.menu set 6"
+      }
+    },
+    {
+      "label": {
+        "text": "Sack upgrades",
+        "color": "yellow"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger sack.menu set 2"
+      }
+    },
+    {
+      "label": {
+        "text": "Cookbook",
+        "color": "yellow"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "cooking:cookbook"
+      }
+    },
+    {
+      "label": {
+        "text": "Relic books",
+        "color": "light_purple"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:show_dialog",
+        "dialog": "blessings:menu"
+      }
+    },
+    {
+      "label": {
+        "text": "Settings",
+        "color": "white"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger utility.prefs set 9"
+      }
+    }
+  ]
+}

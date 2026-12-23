@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Village Life — villages form around your villagers' homes, work for you and grow",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

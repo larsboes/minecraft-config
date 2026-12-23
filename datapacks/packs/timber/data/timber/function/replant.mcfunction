@@ -1,0 +1,10 @@
+execute if score #kind timber matches 1 if block ~ ~-1 ~ #minecraft:dirt run function timber:plant/oak_sapling
+execute if score #kind timber matches 2 if block ~ ~-1 ~ #minecraft:dirt run function timber:plant/spruce_sapling
+execute if score #kind timber matches 3 if block ~ ~-1 ~ #minecraft:dirt run function timber:plant/birch_sapling
+execute if score #kind timber matches 4 if block ~ ~-1 ~ #minecraft:dirt run function timber:plant/jungle_sapling
+execute if score #kind timber matches 5 if block ~ ~-1 ~ #minecraft:dirt run function timber:plant/acacia_sapling
+execute if score #kind timber matches 6 if block ~ ~-1 ~ #minecraft:dirt run function timber:plant/cherry_sapling
+execute if score #kind timber matches 7 if block ~ ~-1 ~ #minecraft:dirt run function timber:plant/poplar_sapling
+execute if score #kind timber matches 8 if block ~ ~-1 ~ #minecraft:dirt run function timber:plant/mangrove_propagule
+execute if score #kind timber matches 9 if block ~ ~-1 ~ #minecraft:nylium run function timber:plant/crimson_fungus
+execute if score #kind timber matches 10 if block ~ ~-1 ~ #minecraft:nylium run function timber:plant/warped_fungus

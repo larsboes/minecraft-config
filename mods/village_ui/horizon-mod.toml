@@ -1,0 +1,10 @@
+id = "village_ui"
+name = "Village UI"
+version = "0.1.0"
+description = "The village_life datapack's village panel and village offer as Horizon screens."
+authors = []
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins.
+api = "0.2"
+side = "both"
+# registries: "May add blocks, items, mob effects and entity types to your worlds"; the build requires it.
+capabilities = ["registries"]

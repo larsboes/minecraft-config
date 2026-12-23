@@ -1,0 +1,148 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:short_grass",
+        "weight": 45
+      },
+      {
+        "data": "minecraft:fern",
+        "weight": 19
+      },
+      {
+        "data": "minecraft:moss_carpet",
+        "weight": 11
+      },
+      {
+        "data": "minecraft:bush",
+        "weight": 2
+      },
+      {
+        "data": "minecraft:brown_mushroom",
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "minecraft:leaf_litter",
+          "properties": {
+            "facing": "north",
+            "segment_amount": "1"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "minecraft:leaf_litter",
+          "properties": {
+            "facing": "north",
+            "segment_amount": "2"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "minecraft:leaf_litter",
+          "properties": {
+            "facing": "north",
+            "segment_amount": "3"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "minecraft:leaf_litter",
+          "properties": {
+            "facing": "south",
+            "segment_amount": "1"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "minecraft:leaf_litter",
+          "properties": {
+            "facing": "south",
+            "segment_amount": "2"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "minecraft:leaf_litter",
+          "properties": {
+            "facing": "south",
+            "segment_amount": "3"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "minecraft:leaf_litter",
+          "properties": {
+            "facing": "east",
+            "segment_amount": "1"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "minecraft:leaf_litter",
+          "properties": {
+            "facing": "east",
+            "segment_amount": "2"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "minecraft:leaf_litter",
+          "properties": {
+            "facing": "east",
+            "segment_amount": "3"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "minecraft:leaf_litter",
+          "properties": {
+            "facing": "west",
+            "segment_amount": "1"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "minecraft:leaf_litter",
+          "properties": {
+            "facing": "west",
+            "segment_amount": "2"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "minecraft:leaf_litter",
+          "properties": {
+            "facing": "west",
+            "segment_amount": "3"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

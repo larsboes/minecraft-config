@@ -1,0 +1,76 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:golden_apple",
+    "minecraft:bread",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "minecraft:golden_apple",
+    "components": {
+      "minecraft:item_name": {
+        "text": "Golden Apple Empanada",
+        "color": "gold",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "❤❤❤❤❤",
+          "color": "red",
+          "italic": false
+        },
+        {
+          "text": "❤ Regen II (0:45)",
+          "color": "#e85e8f",
+          "italic": false
+        },
+        {
+          "text": "💛 Absorption II (4:00)",
+          "color": "yellow",
+          "italic": false
+        },
+        {
+          "text": "🏃 Speed II (3:00)",
+          "color": "#37cafb",
+          "italic": false
+        }
+      ],
+      "minecraft:food": {
+        "nutrition": 10,
+        "saturation": 12,
+        "can_always_eat": true
+      },
+      "minecraft:consumable": {
+        "on_consume_effects": [
+          {
+            "type": "minecraft:apply_effects",
+            "effects": [
+              {
+                "id": "minecraft:regeneration",
+                "amplifier": 1,
+                "duration": 900,
+                "show_particles": false,
+                "show_icon": true
+              },
+              {
+                "id": "minecraft:absorption",
+                "amplifier": 1,
+                "duration": 4800,
+                "show_particles": false,
+                "show_icon": true
+              },
+              {
+                "id": "minecraft:speed",
+                "amplifier": 1,
+                "duration": 3600,
+                "show_particles": false,
+                "show_icon": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:random_selector",
+  "default": "minecraft:fancy_oak_bees",
+  "features": [
+    {
+      "chance": 0.45,
+      "feature": "forever_wilds:bough_oak"
+    },
+    {
+      "chance": 0.35,
+      "feature": "forever_wilds:silver_birch"
+    }
+  ]
+}

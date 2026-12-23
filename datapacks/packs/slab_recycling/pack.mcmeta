@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Slab Recycling — Combine 2 slabs back into 1 full block in crafting grid",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

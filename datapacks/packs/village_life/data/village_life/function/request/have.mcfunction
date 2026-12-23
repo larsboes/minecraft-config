@@ -1,0 +1,19 @@
+scoreboard players set #have vl 0
+execute if score #req vl matches 1 store result score #have vl run clear @s minecraft:bread 0
+execute if score #req vl matches 2 store result score #have vl run clear @s minecraft:torch 0
+execute if score #req vl matches 3 store result score #have vl run clear @s #minecraft:beds 0
+execute if score #req vl matches 4 store result score #have vl run clear @s minecraft:iron_ingot 0
+execute if score #req vl matches 5 store result score #have vl run clear @s #minecraft:logs 0
+execute if score #req vl matches 6 store result score #have vl run clear @s minecraft:cooked_cod 0
+execute if score #req vl matches 7 store result score #have vl run clear @s #minecraft:small_flowers 0
+execute if score #req vl matches 8 store result score #have vl run clear @s minecraft:lantern 0
+execute if score #req vl matches 9 store result score #have vl run clear @s minecraft:hay_block 0
+execute if score #req vl matches 10 store result score #have vl run clear @s minecraft:glass_pane 0
+execute if score #req vl matches 11 store result score #have vl run clear @s minecraft:book 0
+execute if score #req vl matches 12 store result score #have vl run clear @s minecraft:cake 0
+execute if score #req vl matches 13 store result score #have vl run clear @s minecraft:copper_ingot 0
+execute if score #req vl matches 14 store result score #have vl run clear @s minecraft:sand 0
+execute if score #req vl matches 15 store result score #have vl run clear @s minecraft:moss_block 0
+execute if score #req vl matches 16 store result score #have vl run clear @s minecraft:clay_ball 0
+execute if score #req vl matches 17 store result score #have vl run clear @s minecraft:bamboo 0
+execute if score #req vl matches 18 store result score #have vl run clear @s minecraft:cactus 0

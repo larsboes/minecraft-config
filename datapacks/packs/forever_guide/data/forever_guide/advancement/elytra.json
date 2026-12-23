@@ -1,0 +1,33 @@
+{
+  "parent": "forever_guide:nether",
+  "display": {
+    "icon": {
+      "id": "minecraft:elytra"
+    },
+    "title": {
+      "text": "Wings of the End"
+    },
+    "description": {
+      "text": "Obtain an Elytra. Ender Dragon re-fights also drop a Dragon Egg and Elytra for multiplayer."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:elytra"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 250,
+    "function": "forever_guide:reward/elytra"
+  }
+}

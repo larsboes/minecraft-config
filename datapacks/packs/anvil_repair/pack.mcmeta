@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Endless Anvil Repairs — automatically resets repair penalty costs on inventory items",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

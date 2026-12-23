@@ -1,0 +1,33 @@
+{
+  "parent": "forever_guide:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:lodestone"
+    },
+    "title": {
+      "text": "Lodestone Waystones"
+    },
+    "description": {
+      "text": "Stand on a lodestone holding a compass tuned to another lodestone to travel there."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lodestone"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 60,
+    "function": "forever_guide:reward/waystones"
+  }
+}

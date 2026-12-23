@@ -1,0 +1,59 @@
+# Forever
+
+A collection of datapacks and optional tools for Minecraft Java 26.3 on [Horizon](https://github.com/horizon-rust/horizon).
+Store resources in a sack, grow villages through building projects and trade, or follow the Quest Book.
+[Browse the packs](datapacks/README.md) for crafting, cooking, seasons and world generation.
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+
+## Install
+
+1. Own [Minecraft Java Edition](https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc).
+   Launch 26.3 once in the official launcher.
+2. Install [Horizon](https://playhorizon.dev/docs/install) and select the [tested build](release/release.toml).
+   Prepare it, create a world and close the game. Do not open an existing world in a newer version.
+3. Clone this repository or download and extract the source ZIP. In the repository root, run:
+
+   ```sh
+   HORIZON_WORLD="My World" tools/install-packs.sh
+   ```
+
+   Use your existing world folder name. The script replaces pack directories with matching names.
+   To install without Bash, copy each folder's `pack.mcmeta` and `data/` from
+   [datapacks/packs](datapacks/packs/) into `saves/<world>/datapacks/<pack>/` in the [game folder](docs/setup.md).
+4. Open the world and press **G**. The quick menu should show the sack, cookbook and settings.
+   Open Advancements to find the Forever Quest Book.
+
+The generated packs work without the UI mods. They are tested only on Horizon.
+[Travel](datapacks/README.md#utility) has no preset destinations.
+[Optional chest changes](datapacks/README.md#forever_loot) need your own game jar.
+
+| Quick menu | Village Trade Board |
+| --- | --- |
+| ![Quick menu with no preset destinations](docs/images/quick-menu.jpg) | ![Trade wheat for bone meal at the village](docs/images/trade-board.jpg) |
+
+## Optional extras
+
+- [Sack UI](mods/sack_ui/README.md) and [Village UI](mods/village_ui/README.md) replace dialogs with Horizon screens.
+- [Forever Woods and Forever Nature](docs/setup.md#forever-woods-and-forever-nature) add seasonal lighting and plant variants.
+- [Registry mods](docs/setup.md#mods) and [multiplayer setup](docs/setup.md#play-together) are separate from the datapacks.
+
+```sh
+tools/install-mods.sh                  # registry mods, not the two custom screens
+tools/install-shader.sh                # requires uv and the Softlight download
+HORIZON_WORLD="My World" tools/setup.sh  # registry mods, datapacks and client packs
+```
+
+## Develop
+
+Use Bash, Bun, jq, Python 3.11+, Ruff, ShellCheck, typos and lychee.
+Run from a Git checkout. Keep private world inputs outside the checkout.
+
+```sh
+datapacks/generate.sh utility  # regenerate one pack, or omit its name for all
+./check.sh                     # compare generated data, run tests and check links
+```
+
+[Project notes](docs/Minecraft.md) · [Local builds](docs/releases.md) · [Contributor rules](AGENTS.md)
+
+Original work: [MIT](LICENSE). See [credits and licences](CREDITS.md) for other work and game data.

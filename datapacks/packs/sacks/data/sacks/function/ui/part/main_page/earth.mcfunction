@@ -1,0 +1,2 @@
+# generated from sacks.manifest.ts - do not edit
+$data modify storage sacks:view d.actions append value {"label":[{"object":"atlas","sprite":"block/dirt"},{"text":" Earth ","color":"yellow"},{"text":"$(n)","color":"$(col)"}],"width":150,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 13"},"tooltip":[{"text":"Earth: ","color":"yellow"},{"text":"Dirt, Coarse Dirt, Rooted Dirt, Mud, Gravel, Sand, Red Sand, Clay, Flint, Moss Block, Snowball","color":"gray"}]}

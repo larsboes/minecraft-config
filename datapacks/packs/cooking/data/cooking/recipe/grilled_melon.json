@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "cookingtime": 400,
+  "experience": 0.2,
+  "ingredient": "minecraft:melon_slice",
+  "result": {
+    "id": "minecraft:melon_slice",
+    "components": {
+      "minecraft:item_name": {
+        "text": "Grilled Melon Slice",
+        "color": "red",
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "❤❣",
+          "color": "red",
+          "italic": false
+        },
+        {
+          "text": "🔥 Fire Resistance (0:30)",
+          "color": "gold",
+          "italic": false
+        }
+      ],
+      "minecraft:food": {
+        "nutrition": 3,
+        "saturation": 3,
+        "can_always_eat": false
+      },
+      "minecraft:consumable": {
+        "on_consume_effects": [
+          {
+            "type": "minecraft:apply_effects",
+            "effects": [
+              {
+                "id": "minecraft:fire_resistance",
+                "duration": 600,
+                "show_particles": false,
+                "show_icon": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

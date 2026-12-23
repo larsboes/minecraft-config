@@ -1,0 +1,13 @@
+scoreboard players reset @s timber
+scoreboard players reset @s timber.mined.oak_log
+scoreboard players reset @s timber.mined.spruce_log
+scoreboard players reset @s timber.mined.birch_log
+scoreboard players reset @s timber.mined.jungle_log
+scoreboard players reset @s timber.mined.acacia_log
+scoreboard players reset @s timber.mined.dark_oak_log
+scoreboard players reset @s timber.mined.mangrove_log
+scoreboard players reset @s timber.mined.cherry_log
+scoreboard players reset @s timber.mined.pale_oak_log
+scoreboard players reset @s timber.mined.poplar_log
+scoreboard players reset @s timber.mined.crimson_stem
+scoreboard players reset @s timber.mined.warped_stem

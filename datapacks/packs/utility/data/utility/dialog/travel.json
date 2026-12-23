@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "Travel",
+    "color": "green"
+  },
+  "columns": 1,
+  "can_close_with_escape": true,
+  "pause": false,
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "contents": {
+        "text": "Choose a destination. Back returns to where you were before the last trip.",
+        "color": "gray"
+      },
+      "width": 300
+    }
+  ],
+  "actions": [
+    {
+      "label": {
+        "text": "Back",
+        "color": "yellow"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger utility.travel set 99"
+      }
+    }
+  ],
+  "exit_action": {
+    "label": {
+      "text": "Menu"
+    },
+    "width": 300,
+    "action": {
+      "type": "minecraft:show_dialog",
+      "dialog": "utility:quick"
+    }
+  }
+}

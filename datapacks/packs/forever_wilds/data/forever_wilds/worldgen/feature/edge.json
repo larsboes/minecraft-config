@@ -1,0 +1,201 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "minecraft:grass",
+    "placement": [
+      {
+        "type": "minecraft:block_predicate_filter",
+        "predicate": {
+          "type": "minecraft:matching_blocks",
+          "blocks": [
+            "minecraft:grass_block",
+            "minecraft:podzol",
+            "minecraft:dirt",
+            "minecraft:coarse_dirt",
+            "minecraft:moss_block",
+            "minecraft:mud"
+          ],
+          "offset": [
+            0,
+            -1,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "chance": 0.025,
+      "feature": {
+        "feature": "minecraft:forest_rock",
+        "placement": [
+          {
+            "type": "minecraft:block_predicate_filter",
+            "predicate": {
+              "type": "minecraft:matching_blocks",
+              "blocks": [
+                "minecraft:stone",
+                "minecraft:gravel"
+              ],
+              "offset": [
+                0,
+                -1,
+                0
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "chance": 0.02,
+      "feature": {
+        "feature": {
+          "type": "minecraft:simple_block",
+          "to_place": {
+            "id": "minecraft:oak_log",
+            "properties": {
+              "axis": "x"
+            }
+          }
+        },
+        "placement": [
+          {
+            "type": "minecraft:block_predicate_filter",
+            "predicate": {
+              "type": "minecraft:matching_blocks",
+              "blocks": [
+                "minecraft:sand"
+              ],
+              "offset": [
+                0,
+                -1,
+                0
+              ]
+            }
+          },
+          {
+            "type": "minecraft:block_predicate_filter",
+            "predicate": {
+              "type": "minecraft:any_of",
+              "predicates": [
+                {
+                  "type": "minecraft:matching_fluids",
+                  "fluids": [
+                    "minecraft:water"
+                  ],
+                  "offset": [
+                    1,
+                    -1,
+                    0
+                  ]
+                },
+                {
+                  "type": "minecraft:matching_fluids",
+                  "fluids": [
+                    "minecraft:water"
+                  ],
+                  "offset": [
+                    -1,
+                    -1,
+                    0
+                  ]
+                },
+                {
+                  "type": "minecraft:matching_fluids",
+                  "fluids": [
+                    "minecraft:water"
+                  ],
+                  "offset": [
+                    0,
+                    -1,
+                    1
+                  ]
+                },
+                {
+                  "type": "minecraft:matching_fluids",
+                  "fluids": [
+                    "minecraft:water"
+                  ],
+                  "offset": [
+                    0,
+                    -1,
+                    -1
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "chance": 0.18,
+      "feature": {
+        "feature": "minecraft:sugar_cane",
+        "placement": [
+          {
+            "type": "minecraft:block_predicate_filter",
+            "predicate": {
+              "type": "minecraft:any_of",
+              "predicates": [
+                {
+                  "type": "minecraft:matching_fluids",
+                  "fluids": [
+                    "minecraft:water"
+                  ],
+                  "offset": [
+                    1,
+                    -1,
+                    0
+                  ]
+                },
+                {
+                  "type": "minecraft:matching_fluids",
+                  "fluids": [
+                    "minecraft:water"
+                  ],
+                  "offset": [
+                    -1,
+                    -1,
+                    0
+                  ]
+                },
+                {
+                  "type": "minecraft:matching_fluids",
+                  "fluids": [
+                    "minecraft:water"
+                  ],
+                  "offset": [
+                    0,
+                    -1,
+                    1
+                  ]
+                },
+                {
+                  "type": "minecraft:matching_fluids",
+                  "fluids": [
+                    "minecraft:water"
+                  ],
+                  "offset": [
+                    0,
+                    -1,
+                    -1
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "type": "minecraft:block_predicate_filter",
+            "predicate": {
+              "type": "minecraft:would_survive",
+              "state": "minecraft:sugar_cane"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

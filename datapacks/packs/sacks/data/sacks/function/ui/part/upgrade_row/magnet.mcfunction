@@ -1,0 +1,2 @@
+# generated from sacks.manifest.ts - do not edit
+$data modify storage sacks:view d.actions append value {"label":[{"object":"atlas","sprite":"item/ender_pearl"},{"text":" Magnet  ","color":"white"},{"text":"$(st)","color":"$(stc)"}],"width":300,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 31"},"tooltip":{"text":"Drops within 6 blocks fly to you. Items a player threw stay where they are.","color":"gray"}}
