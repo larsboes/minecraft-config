@@ -69,6 +69,18 @@ See [Horizon differences](../datapacks/README.md#horizon-differences) for the up
 - [ ] Release the sack changes to the server: auto-store switch, survival pick, menu trigger. The Sack UI build must match on both ends.
 - [ ] Check [Forever UI](../mods/forever_ui/README.md) on the live server after the sack release. All of it works on a local dedicated server.
 
+## Build tooling proposals
+
+- [Verify mods](../.github/workflows/mods.yml) puts every clean build in one step.
+  [One cold run](https://github.com/larsboes/minecraft-config/actions/runs/51454811444) spent longer building the tool than rebuilding Village UI twice.
+  Save the pinned tool after installation, before a new package can fail the pin check.
+  Verify a second changed build on the same branch restores it.
+- [The builder](../tools/release.py) processes changed mods in sequence. Try one job per changed mod after reuse.
+  Keep both clean builds in the same fixed directory and combine licences before checking pins.
+  Compare wall time and runner minutes for an SDK change. Parallel jobs may cost more runner time.
+- [Pack verification](../datapacks/verify.sh) starts jq once per file. A local comparison favored Bun parsing each file separately.
+  Test a split JSON document before switching. A single jq invocation can accept two broken files as one document.
+
 ## Village management
 
 [Village UI](../mods/village_ui/README.md#controls) and Atlas use the same [Village Life rules](../datapacks/README.md#village_life).
