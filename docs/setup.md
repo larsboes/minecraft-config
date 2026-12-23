@@ -18,8 +18,8 @@ Agent Control (Horizon Settings → AI Agent) lets an agent read and change thes
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Graphics | Quality preset: full detail 12 chunks, LOD 32 chunks, simulation 10, resolution scale 100 %, FXAA, leaf culling `hollow`, frame cap 60 (`maxFps`, `targetFps`), frame pacing `efficient` | A 60 FPS cap put every frame on time (1 % low 59 instead of 44–52 uncapped) and cut game CPU. 120 FPS is the later goal ([benchmarks](benchmarks.md#forest-playtest)). |
-| Shader pack | [Forever Woods](#forever-woods-and-forever-nature) | Softlight is the unmodified fallback |
+| Graphics | Quality preset: full detail 12 chunks, LOD 32 chunks, simulation 10, resolution scale 100 %, upscaling `quality` (uses TAA instead of FXAA), leaf culling `hollow`, frame cap 60 (`maxFps`, `targetFps`), frame pacing `efficient` | A 60 FPS cap put every frame on time (1 % low 59 instead of 44–52 uncapped) and cut game CPU. 120 FPS is the later goal ([benchmarks](benchmarks.md#forest-playtest)). |
+| Shader pack | [Forever Woods](#forever-woods-and-forever-nature) | Softlight is the unmodified fallback. Bloom and Water Mirror are off to save GPU time ([measured](benchmarks.md#lower-gpu-load)) |
 | Discrete scrolling | On (`discrete_mouse_scroll`) | A trackpad or Magic Mouse sends fractional scroll steps, so the hotbar skipped slots |
 | Toggle crouch | On (`toggleCrouch`) | macOS turns Shift plus the mouse wheel into a sideways scroll, which Minecraft reads as a reversed hotbar scroll |
 

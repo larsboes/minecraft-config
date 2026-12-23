@@ -58,6 +58,25 @@ Shallows loads on Horizon `c666da0` and costs the same as Forever Woods within n
 It looks close to vanilla: bright and neutral. Forever Woods is warmer, with deeper shadows and lit lanterns.
 The view had little water, so Shallows' main feature is not judged yet.
 
+## Lower GPU load
+
+Measured on 2026-12-23 during live play in a village on the dedicated server, so the view changed between runs.
+2560 × 1382, 60 FPS cap, Forever Woods on. GPU ms median of 4–6 s `horizon-ctl bench` runs.
+
+| Settings | GPU ms |
+| --- | --- |
+| Before: bloom 0.25, Water Mirror on | 11.9–13.3 |
+| Bloom 0, Water Mirror off, 12 chunks | 8.6, 8.4 |
+| The same, 8 chunks | 8.5, 8.3, 7.2 |
+| The same, 8 chunks, upscaling `quality` | 7.9, 7.2 |
+| The same, 12 chunks, upscaling `quality` | 8.3, 9.5 |
+
+- Bloom and Water Mirror give the saving. The bloom pass fell from about 2.5 to 0.08 ms.
+- 8 chunks and upscaling showed no gain beyond the noise.
+- Set both in `shaderpacks/.horizon-options/forever_woods.txt` as `bloom=0` and `water_mirror=0`. Then reload the pack:
+  set `pickedShaderPack` to empty, wait 4 seconds, and set it again. After a 0.5-second wait the pack stayed off
+  while the settings file showed it as on. Check that `shader_passes` in `bench` is not null.
+
 ## Forest playtest
 
 Forever Woods, Better Leaves and Forever Nature on the client, joined to the dedicated server in Spectator.
