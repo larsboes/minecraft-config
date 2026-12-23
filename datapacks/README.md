@@ -1,6 +1,6 @@
 # Datapacks
 
-32 vanilla datapacks for Minecraft 26.3, generated from TypeScript with [Bun](https://bun.sh).
+33 vanilla datapacks for Minecraft 26.3, generated from TypeScript with [Bun](https://bun.sh).
 They are plain JSON and functions that the game reads from the world folder, so vanilla clients
 join without installing anything, and the packs travel with the world. They are tested in
 [Horizon](https://github.com/horizon-rust/horizon), which differs from vanilla in a few places
@@ -203,6 +203,22 @@ not exist.
 ```bash
 ./generate.sh blessings
 ```
+
+### `stations`
+
+Turns a paper into a ticket for a minecart station.
+
+1. Rename a hopper in an anvil, for example to `Harbour`. Place it within 8 blocks of the track, on top of a solid block.
+   Chat confirms the station. For a hopper that already stands there, an operator looks at it and runs `/function stations:register`.
+2. Put a comparator behind the hopper. Lead its signal to your junction. The signal is on while the ticket is in the hopper.
+3. Rename a paper to `Harbour` and keep it in your inventory.
+
+Ride past with the paper: it jumps into the hopper before you reach the junction, and returns to you after 6 seconds.
+Without it, the cart stays on the line. Names must match exactly.
+
+- A rider must come from more than 16 blocks away. So a departure from the platform takes no ticket.
+- One ticket at a time: while a paper lies in the hopper, the next rider keeps theirs.
+- Keep the junction at least 4 blocks behind the hopper, seen from the arriving cart.
 
 ### `waystones`
 
