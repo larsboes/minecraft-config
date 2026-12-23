@@ -324,12 +324,24 @@ Villagers work for you, and villages grow through what you do there. No bell is 
   a bed counts where they stand. Guards count too. A floating sign above the bell shows the name, level and population.
 - **The panel:** ringing the bell opens it: level and progress bars to the next level, the
   population with the guards, the jobs with icons (hover for what each makes), the work waiting,
-  the storehouse and the request. *Collect* rolls for each profession using the current worker count,
-  the days since collection (up to `maxDays`) and the level's `perDay` rate.
-  `MAX_ROLLS_PER_PROFESSION` caps each profession per collection.
+  the storehouse and the request. *Collect* uses the current workers, limits and bonuses for all banked days.
+  Each profession gets its eligible workers × days × rolls per worker, up to `MAX_ROLLS_PER_PROFESSION`.
+  With no eligible workers, the days stay banked.
+- **Jobs:** [Village UI](../mods/village_ui/README.md#jobs) and [Atlas](../docs/Minecraft.md#forever-atlas)
+  can limit a profession or exclude an individual workstation. [The pack](packs/village_life/workforce.ts)
+  checks claims after Horizon assigns them. A villager can briefly take a blocked job between checks.
+  The pack releases surplus novice claims and looks for a free alternative nearby.
+  Name villagers or trade with them before changing limits to protect offers you want to keep.
+  A protected villager counts against the limit, but nobody over the limit adds production.
+- **Production:** [the economy table](packs/village_life/economy.ts) sets stack ranges, weights and unlocks by level.
+  Focus doubles one weight before the game rolls. A specialty adds a roll per matching worker per day.
+  A completed building adds its benefit once. The Granary adds shared storage. Other buildings add rolls.
+  Building benefits and specialties stack before the roll cap.
 - **The border:** *Show border* in the panel marks the radius with glowing pillars for `BORDER_SECONDS`.
-- **The storehouse:** up to 6 barrels, chests or trapped chests (`STOREHOUSE_BLOCKS`,
-  `STOREHOUSE_MAX_CONTAINERS` = 6, up to 162 slots) within `STOREHOUSE_REACH` blocks of the bell.
+- **The storehouse:** the pack checks explicitly shared containers in the village before nearby chests and barrels.
+  `STOREHOUSE_MAX_CONTAINERS` sets the base limit. A job route tries its own container before normal collection.
+  A missing, private, full or unloaded destination falls back to normal collection.
+  Storage marks apply to one block, independently of decorative workstations. Mark both halves of a double chest.
   When the player owns a Sack and keeps *Village collect to Sack* on in `G → Settings`
   (`vl.to_sack` != 1), collected work drops at the player so `sacks` banks raw materials directly.
   Otherwise *Collect* fills the storehouse containers and drops only overflow at the player's feet.
@@ -361,9 +373,10 @@ Villagers work for you, and villages grow through what you do there. No bell is 
   Confirmation places the foundation. The remaining stages advance over in-game days or with **Supply materials**.
   An occupied or blocked site pauses construction before the next stage takes materials.
   Cancelling stops future work. It does not remove finished blocks or refund supplies.
-- **Trade Board:** the panel shows every contract unlocked at the village's level.
-  Despite the refresh message, offers [do not rotate yet](../docs/Minecraft.md#village-management-proposals).
-  Contracts use inventory items and leave normal villager trades unchanged.
+- **Trade Board:** staples stay available. Two specials rotate every `TRADE_REFRESH_DAYS` once the village unlocks them.
+  The game clock sets the rotation. Reopening the board does not change it.
+  The board takes sack stock first, then inventory. Village UI and Atlas also offer bulk trades.
+  The pack checks the offer and the full cost again before charging. A contract does not use a villager's trades.
 - **The Village UI mod** ([`mods/village_ui`](../mods/village_ui/README.md)) shows the panel and
   the offer as Horizon screens. For a player tagged `vl.modui`, `panel/mod` and `proposal/mod`
   write one view into storage `village_life:ui p<vl.pid>` and set `vl.uiopen` instead of showing

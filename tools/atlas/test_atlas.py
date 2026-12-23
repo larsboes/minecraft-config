@@ -10,7 +10,7 @@ import zlib
 from pathlib import Path
 
 from anvil import SECTOR, chunk, records
-from game import action_code, target, village
+from game import CATALOG, Game, action_code, target, village
 from surface import packed
 from world import (
     CACHES,
@@ -35,7 +35,12 @@ def number(name, n):
 def synthetic_world(world):
     base = dimension(world, "overworld")
     fixture(base / "region/r.-1.-1.mca")
-    data = number("DataVersion", 5023) + tag(10, "spawn", b"\0") + b"\0"
+    data = (
+        number("DataVersion", 5023)
+        + tag(8, "LevelName", b"\x00\x04Test")
+        + tag(10, "spawn", b"\0")
+        + b"\0"
+    )
     (world / "level.dat").write_bytes(
         gzip.compress(tag(10, "", tag(10, "Data", data) + b"\0"))
     )
@@ -118,6 +123,17 @@ class CopyTests(unittest.TestCase):
             self.assertTrue((dimension(world, "overworld") / cache / "tile").exists())
             self.assertFalse((dimension(out, "overworld") / cache).exists())
 
+    def test_edited_copy_has_same_display_name_but_a_different_session(self):
+        source = self.world.with_name("Test")
+        copy = self.world.with_name("Test - Atlas 12345678")
+        synthetic_world(source)
+        synthetic_world(copy)
+        with (copy / "session.lock").open("rb") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            self.assertFalse(Game(None, source).owns_session("Test"))
+            self.assertTrue(Game(None, copy).owns_session("Test"))
+            self.assertFalse(Game(None, copy).owns_session("Other"))
+
     def test_locked_or_changed_source_never_publishes(self):
         with (self.world / "session.lock").open("rb") as handle:
             fcntl.flock(handle, fcntl.LOCK_EX)
@@ -183,6 +199,54 @@ class CopyTests(unittest.TestCase):
 
 
 class GameTests(unittest.TestCase):
+    def test_management_snapshot_and_prices(self):
+        def status(**values):
+            return (
+                "Atlas | Village 1 at 0 131 0 | Level 3 | Radius 36 | Request 0 | Project 0 stage 0 at 0 0 0 | Offer 0 at 0 0 0 | "
+                + " ".join(str(values.get(k, 0)) for k in CATALOG["fields"])
+                + f" {values.get('table', CATALOG['table'])} 0 0 0"
+            )
+
+        with self.assertRaises(ValueError):
+            village(status(table=-1))
+        state = village(
+            status(
+                villagers=5,
+                workers=4,
+                n0=4,
+                l0=2,
+                f0=1,
+                spec=1,
+                bld_mask=4,
+                t0=80,
+                t1=-1,
+            )
+        )
+        job = state["jobs"][0]
+        self.assertEqual(job["limit"], 1)
+        self.assertAlmostEqual(sum(g["chance"] for g in job["goods"]), 100, delta=0.1)
+        self.assertEqual(job["focus"], job["goods"][0]["label"])
+        self.assertGreater(job["daily"], village(status(n0=1))["jobs"][0]["daily"])
+        self.assertEqual(village(status(n0=4, l0=1))["production"], 0)
+
+        def code(action, **params):
+            return action_code(
+                {"revision": state["revision"], "action": action, **params}, state
+            )
+
+        self.assertEqual(code("job", job="farmer", operation="route"), 106)
+        self.assertEqual(code("specialty", index=2), 252)
+        self.assertEqual(code("trade", trade="wheat_bone", quantity=5), 300)
+        self.assertEqual(code("trade", trade="wheat_bone", quantity="max"), 400)
+        for action, args in [
+            ("job", {"job": "farmer", "operation": "other"}),
+            ("specialty", {"index": True}),
+            ("trade", {"trade": "wheat_bone", "quantity": True}),
+            ("trade", {"trade": CATALOG["trades"][1]["id"], "quantity": 1}),
+        ]:
+            with self.assertRaises(ValueError):
+                code(action, **args)
+
     def test_manual_plot_is_bounded_and_only_for_preview(self):
         state = {"x": 30, "z": -43, "radius": 24}
         request = {"action": "preview", "site": {"x": 42, "z": -39}}
@@ -195,7 +259,9 @@ class GameTests(unittest.TestCase):
 
     def test_binding_and_preview_guards(self):
         state = village(
-            "Atlas | Village 1 at 2 70 -3 | Level 1 | Radius 24 | Request 0 | Project 1 stage -1 at -7 71 8 | Offer 0 at 0 0 0"
+            "Atlas | Village 1 at 2 70 -3 | Level 1 | Radius 24 | Request 0 | Project 1 stage -1 at -7 71 8 | Offer 0 at 0 0 0 |"
+            + " 0" * len(CATALOG["fields"])
+            + f" {CATALOG['table']} 0 0 0"
         )
         self.assertEqual(state["plot"]["x"], -7)
         request = {"action": "confirm", "revision": state["revision"]}

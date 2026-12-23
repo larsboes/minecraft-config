@@ -1,0 +1,16 @@
+$execute unless score #job_0 vl matches 0.. if block ~ ~ ~ minecraft:composter run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_1 vl matches 0.. if block ~ ~ ~ minecraft:barrel run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_2 vl matches 0.. if block ~ ~ ~ minecraft:loom run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_3 vl matches 0.. if block ~ ~ ~ minecraft:smoker run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_4 vl matches 0.. if block ~ ~ ~ minecraft:cauldron run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_4 vl matches 0.. if block ~ ~ ~ minecraft:water_cauldron run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_4 vl matches 0.. if block ~ ~ ~ minecraft:lava_cauldron run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_4 vl matches 0.. if block ~ ~ ~ minecraft:powder_snow_cauldron run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_5 vl matches 0.. if block ~ ~ ~ minecraft:smithing_table run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_6 vl matches 0.. if block ~ ~ ~ minecraft:blast_furnace run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_7 vl matches 0.. if block ~ ~ ~ minecraft:grindstone run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_8 vl matches 0.. if block ~ ~ ~ minecraft:fletching_table run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_9 vl matches 0.. if block ~ ~ ~ minecraft:brewing_stand run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_10 vl matches 0.. if block ~ ~ ~ minecraft:lectern run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_11 vl matches 0.. if block ~ ~ ~ minecraft:cartography_table run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}
+$execute unless score #job_12 vl matches 0.. if block ~ ~ ~ minecraft:stonecutter run return run function village_life:jobs/candidate {x:$(x),y:$(y),z:$(z)}

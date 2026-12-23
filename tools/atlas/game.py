@@ -1,5 +1,6 @@
 """Narrow local bridge: only the installed Village Life action table reaches Horizon."""
 
+import fcntl
 import hashlib
 import json
 import math
@@ -7,6 +8,9 @@ import re
 import subprocess
 import threading
 from pathlib import Path
+
+from anvil import metadata
+from economy import forecast
 
 PACK = Path(__file__).resolve().parents[2] / "datapacks/packs/village_life"
 CATALOG = json.loads((PACK / "atlas.generated.json").read_text())
@@ -50,12 +54,17 @@ def village(line):
         px,
         py,
         pz,
-    ) = values
+    ) = values[: len(FIELDS)]
+    fields = (*FIELDS, *CATALOG["fields"], "table", "footx", "footy", "footz")
+    expected = dict(zip(fields, values, strict=True))
+    if expected["table"] != CATALOG["table"]:
+        raise ValueError("Install the matching pack and reload Horizon.")
     names = CATALOG["names"]
     offers = ("", "Post", "Bell", "No site")
     return {
         "revision": hashlib.sha256(line.encode()).hexdigest()[:16],
-        "expected": dict(zip(FIELDS, values, strict=True)),
+        "expected": expected,
+        **forecast(CATALOG, expected, live=True),
         "name": names[village_id - 1] if village_id else "",
         "x": x,
         "y": y,
@@ -96,6 +105,46 @@ def action_code(data, current):
         raise ValueError(
             "This building is locked, unknown or another project is active."
         )
+    codes = CATALOG["codes"]
+    if action == "job":
+        operations = (
+            "auto",
+            "disable",
+            "less",
+            "more",
+            "locate",
+            "focus",
+            "route",
+            "unroute",
+        )
+        for i, job in enumerate(CATALOG["jobs"]):
+            if job["id"] == data.get("job") and data.get("operation") in operations:
+                return codes["job"] + 10 * i + operations.index(data["operation"])
+        raise ValueError("Choose a job and a valid action.")
+    if action == "specialty":
+        index = data.get("index")
+        if type(index) is not int or not 0 <= index < len(CATALOG["specs"]):
+            raise ValueError("Choose a village specialty.")
+        return codes["specialty"] + index
+    if action == "trade":
+        quantity = data.get("quantity")
+        if quantity != "max" and (type(quantity) is not int or quantity not in (1, 5)):
+            raise ValueError("Choose one trade, five or the maximum.")
+        for i, trade in enumerate(CATALOG["trades"]):
+            if trade["id"] != data.get("trade"):
+                continue
+            available = current["expected"][f"t{i}"]
+            if current["level"] < trade["minLevel"] or available < 0:
+                raise ValueError("This offer is no longer available.")
+            if available < trade["giveCount"] * (1 if quantity == "max" else quantity):
+                raise ValueError("Not enough stock. Check the current offer.")
+            base = (
+                codes["trade"]
+                if quantity == 1
+                else codes["bulk"] + (100 if quantity == "max" else 0)
+            )
+            return base + i
+        raise ValueError("Choose an active offer.")
     if action not in CATALOG["actions"]:
         raise ValueError("Unknown village action.")
     if action in ("another", "confirm", "cancel", "supply") and not current["active"]:
@@ -138,13 +187,30 @@ class Game:
         )
         return json.loads(result.stdout)
 
+    def owns_session(self, name):
+        # Horizon reports LevelName, not the folder. Copies keep the source's LevelName.
+        if (
+            not name
+            or self.world.is_symlink()
+            or (self.world / "session.lock").is_symlink()
+        ):
+            return False
+        with (self.world / "session.lock").open("rb") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return name == metadata(self.world / "level.dat")["Data"].get(
+                    "LevelName", self.world.name
+                )
+        return False
+
     def live(self):
         if not self.ctl:
             return None
         try:
             state = self.call("state")
             if (
-                state.get("world") != self.world.name
+                not self.owns_session(state.get("world"))
                 or self.call("status")["server"]["address"] != "local"
             ):
                 return None
@@ -156,7 +222,14 @@ class Game:
                 "dimension": state["dimension"].removeprefix("minecraft:"),
                 "paused": state["paused"],
             }
-        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        except (
+            OSError,
+            EOFError,
+            ValueError,
+            KeyError,
+            TypeError,
+            subprocess.SubprocessError,
+        ):
             return None
 
     def command(self, suffix):
@@ -204,6 +277,8 @@ class Game:
                 raise ValueError(
                     "The village changed. Action not run. Review the current state."
                 )
+            if "Atlas: Invalid site." in reply:
+                raise ValueError("Stand on a suitable block inside the village.")
             messages = []
             for line in reply:
                 if line.startswith(PREFIX):
@@ -214,6 +289,12 @@ class Game:
                 raise ValueError("No confirmation. Check the game before retrying.")
             if data["action"] == "preview" and not self.current["plot"]:
                 raise ValueError(" ".join(messages) or "No available plot.")
+            if data["action"] == "trade" and not any(
+                line.startswith("Traded for ") for line in messages
+            ):
+                raise ValueError(
+                    " ".join(messages) or "No trade confirmation. Check your inventory."
+                )
             if not messages:
                 messages.append(
                     "Village state updated."

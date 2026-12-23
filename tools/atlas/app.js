@@ -57,18 +57,18 @@
 
   const JOB_OPS = {
     auto:    { label: 'Auto',    confirm: true,  desc: 'Let Horizon assign workers to this job automatically.' },
-    disable: { label: 'Disable', confirm: true,  desc: 'Disable this job in the local live village.' },
-    less:    { label: 'Less −',  confirm: true,  desc: 'Lower the worker limit for this job by one.' },
+    disable: { label: 'Disable', confirm: true,  desc: 'Disable this job. Reassignment can reset unused offers. Name or trade with villagers first to protect them.' },
+    less:    { label: 'Less −',  confirm: true,  desc: 'Lower the worker limit by one. Reassignment can reset unused offers. Name or trade with villagers first to protect them.' },
     more:    { label: 'More +',  confirm: true,  desc: 'Raise the worker limit for this job by one.' },
     locate:  { label: 'Locate',  confirm: false, desc: 'Highlight claimed workstations for this job in game.' },
     focus:   { label: 'Focus',   confirm: true,  desc: 'Cycle the focus resource for this job in the live village.' },
     route:   { label: 'Route',   confirm: true,  desc: 'Send this job’s output to the container you are standing on instead of your sack.' },
-    unroute: { label: 'Unroute', confirm: true,  desc: 'Clear container routing so output returns to your sack.' },
+    unroute: { label: 'Unroute', confirm: true,  desc: 'Clear the route to use normal collection settings.' },
   };
 
   const BLOCK_ACTIONS = {
-    decor:   { label: 'Decorative',    confirm: true, desc: 'Mark the workstation you are standing on as decorative.' },
-    unmark:  { label: 'Reset mark',    confirm: true, desc: 'Reset the decorative or storage mark on the block you are standing on.' },
+    decor:   { label: 'Decorative',    confirm: true, desc: 'Mark the workstation underfoot as decorative. Reassignment can reset unused offers. Name or trade with villagers first to protect them.' },
+    unmark:  { label: 'Reset mark',    confirm: true, desc: 'Allow villagers to use this workstation again. Storage marks do not change.' },
     storage: { label: 'Shared store',  confirm: true, desc: 'Mark the container you are standing on as a shared village store.' },
     exclude: { label: 'Exclude store', confirm: true, desc: 'Exclude the container you are standing on from village storage.' },
   };
@@ -1979,9 +1979,8 @@
 
     el.vSpecialty.textContent = v.specialty || '—';
     const specs = Array.isArray(v.specialties) ? v.specialties : [];
-    const specSig = specs.map((s) => `${s.label}|${s.effect}`).join('||');
+    const specSig = [v.x, v.y, v.z, v.specialty, ...specs.map((s) => s.label)].join('|');
     if (el.specialtySelect.dataset.sig !== specSig) {
-      const prevIdx = el.specialtySelect.value;
       el.specialtySelect.replaceChildren();
       specs.forEach((s, i) => {
         const opt = document.createElement('option');
@@ -1989,12 +1988,8 @@
         opt.textContent = s.label || `Specialty ${i + 1}`;
         el.specialtySelect.appendChild(opt);
       });
-      if (prevIdx !== '' && Number(prevIdx) >= 0 && Number(prevIdx) < specs.length) {
-        el.specialtySelect.value = prevIdx;
-      } else {
-        const matchIdx = specs.findIndex((s) => s.label === v.specialty);
-        if (matchIdx >= 0) el.specialtySelect.value = String(matchIdx);
-      }
+      const matchIdx = specs.findIndex((s) => s.label === v.specialty);
+      if (matchIdx >= 0) el.specialtySelect.value = String(matchIdx);
       el.specialtySelect.dataset.sig = specSig;
     }
     el.vSpecialtyControls.hidden = specs.length === 0;
@@ -2099,7 +2094,7 @@
     el.jdDaily.textContent = isFiniteNum(job.daily) ? `${fmtOptNum(job.daily, 1)} / day` : '—';
     el.jdNext.textContent = isFiniteNum(job.nextDaily) ? `${fmtOptNum(job.nextDaily, 1)} / day` : '—';
     el.jdFocus.textContent = job.focus || 'Default';
-    el.jdRoute.textContent = job.route ? 'Container' : 'Sack';
+    el.jdRoute.textContent = job.route ? 'Container first' : 'Default';
 
     const goods = Array.isArray(job.goods) ? job.goods : [];
     el.jdGoods.replaceChildren();

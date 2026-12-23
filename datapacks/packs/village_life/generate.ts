@@ -15,6 +15,7 @@
  * Run: bun generate.ts
  */
 
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { writeFile } from "node:fs/promises";
 import { createEmitter, createPackMeta, every } from "../../lib/datapack.ts";
@@ -23,10 +24,14 @@ import {
   CLEAR, CLUSTER, CROWD_PENALTY, DETECT_EVERY, DISTANCE_PENALTY, GOLEM_GAP_DAYS, GROUND, GUARD_TAGS, KEEP_APART,
   BORDER_PILLARS, BORDER_SECONDS, BURIED, LEVELS, MARGIN, MAX_RADIUS, MAX_ROLLS_PER_PROFESSION, MIN_RADIUS, MIN_VILLAGERS, NAMES, PATHS, PATH_BONUS,
   POST_STYLES, PROFESSIONS, PROPOSAL_PASSES, RADIUS_STEP, REQUESTS, REQUEST_GAP_DAYS, SCAN_RADIUS, SIGN_HEIGHT,
-  SITE_SEARCH, SNOOZE_DAYS, STOREHOUSE_AT, STOREHOUSE_BLOCKS, STOREHOUSE_MAX_CONTAINERS, STOREHOUSE_REACH, STOREHOUSE_SLOTS, STYLE_SAMPLE,
-  TRADE_REFRESH_DAYS, TRADER_GAP_DAYS, TRADES, WATER_PENALTY, type Good, type Perk, type PostBlock,
+  SITE_SEARCH, SNOOZE_DAYS, STOREHOUSE_AT, STOREHOUSE_BLOCKS, STOREHOUSE_REACH, STOREHOUSE_SLOTS, STYLE_SAMPLE,
+  TRADE_REFRESH_DAYS, TRADER_GAP_DAYS, WATER_PENALTY, type Good, type Perk, type PostBlock,
 } from "./village_life.manifest.ts";
 import { BUILDING_PALETTES, BUILDINGS, type BuildBlock, type PaletteSlot } from "./buildings.manifest.ts";
+
+import { benefits, BULK_BASE, fields, JOB_BASE, MAX_BATCH, OFFERS, SITE, specs, SPEC_BASE, yields } from "./economy.ts";
+import { management, objectives } from "./management.ts";
+import { workforce, workstations } from "./workforce.ts";
 
 const ROOT = new URL(".", import.meta.url).pathname;
 const { clean, emit } = createEmitter(ROOT);
@@ -55,17 +60,21 @@ const RESIDENT = [VILLAGER, "tag=!vl.buried", ...GUARD_TAGS.map((t) => `nbt=!{Ta
 const STATE = [
   "day", "level", "done", "req", "reqday", "trader", "radius", "name", "style", "golem",
   "bld_active", "bld_stage", "bld_day", "bld_x", "bld_y", "bld_z", "bld_mask",
-  "trade_day", "trade_offset",
 ] as const;
 
 /** Player actions, sent by dialog buttons through /trigger vl.act, or set by the Village UI mod. */
 const ACT = {
   collect: 1, deliver: 2, build: 3, another: 4, stand: 5, later: 6, adopt: 7, panel: 8, close: 9,
-  buildings: 10, trades: 11, bld_confirm: 12, bld_cancel: 13, bld_supply: 14, border: 15,
+  ...SITE, buildings: 10, trades: 11, bld_confirm: 12, bld_cancel: 13, bld_supply: 14, border: 15,
 } as const;
 const BLD_PICK_BASE = 20;
 const another = 16;
 const TRADE_BASE = 40;
+// Index-based buttons must fail closed even when two catalogs have the same size.
+const table = createHash("sha256").update(JSON.stringify([
+  ACT, BLD_PICK_BASE, another, TRADE_BASE, BULK_BASE, JOB_BASE, SPEC_BASE, MAX_BATCH, fields,
+  PROFESSIONS, LEVELS, yields, specs, benefits, BUILDINGS, OFFERS, REQUESTS,
+])).digest().readUInt32BE() >>> 1;
 
 /**
  * The Village UI mod (mods/village_ui) tags its players vl.modui. For them the panel and the
@@ -174,6 +183,9 @@ await emit(`${NS}/tags/block/clear.json`, { values: CLEAR.map(itemId) });
 await emit(`${NS}/tags/block/storehouse.json`, { values: STOREHOUSE_BLOCKS.map(itemId) });
 for (const st of POST_STYLES) await emit(`${NS}/tags/block/style/${st.id}.json`, { values: st.match.map(itemId) });
 
+const admin = management(TRADE_BASE);
+for (const [path, lines] of Object.entries({...admin.files, ...workforce()})) await fn(path, lines);
+await emit(`${NS}/tags/block/workstations.json`, { values: workstations });
 await fn("load", [
   `scoreboard objectives add ${T} dummy`,
   `scoreboard objectives add vl.ring minecraft.custom:minecraft.bell_ring`,
@@ -185,7 +197,8 @@ await fn("load", [
   `scoreboard objectives add vl.built dummy`,
   // Detection passes until the border pillars of this player's village go.
   `scoreboard objectives add vl.border dummy`,
-  ...STATE.map((s) => `scoreboard objectives add vl.${s} dummy`),
+  ...[...STATE, ...objectives].map((s) => `scoreboard objectives add vl.${s} dummy`),
+  call("jobs/load"),
   // On a proposal marker: time left, kind, middle of the homes, homed villager count.
   ...["ttl", "kind", "cx", "cy", "cz", "count"].map((s) => `scoreboard objectives add vl.${s} dummy`),
   // On villagers while a pass runs: home position and offsets.
@@ -248,6 +261,7 @@ await fn("pass", [
   `execute store result score #hour ${T} run time query day`,
   `execute as @e[type=minecraft:marker,tag=vl.village] at @s if entity @a[distance=..64] run ${call("market/check")}`,
   `execute as @e[type=minecraft:marker,tag=vl.village,scores={vl.bld_active=1..,vl.bld_stage=0..3}] at @s if entity @a[distance=..64] run ${call("build/tick")}`,
+  `execute as @e[type=minecraft:marker,tag=vl.village,tag=vl.managed] at @s if entity @a[distance=..${MAX_RADIUS}] run ${call("jobs/enforce")}`,
   `scoreboard players remove @e[type=minecraft:marker,tag=vl.proposal] vl.ttl 1`,
   `execute as @e[type=minecraft:marker,tag=vl.proposal,scores={vl.ttl=..0}] at @s run ${call("proposal/snooze")}`,
   `execute as @e[type=minecraft:marker,tag=vl.proposal,scores={vl.kind=1..2}] at @s run particle minecraft:end_rod ~ ~2.5 ~ 0.7 1.2 0.7 0.01 6`,
@@ -626,6 +640,8 @@ await fn("act", [
   `scoreboard players operation #act ${T} = @s vl.act`,
   `scoreboard players set #stored ${T} 0`,
   `scoreboard players set #dropped ${T} 0`,
+  `scoreboard players set #msg ${T} 0`,
+  `scoreboard players set #purchases ${T} 0`,
   `scoreboard players set @s vl.act 0`,
   `execute unless score #atlas ${T} matches 1 run scoreboard players set @s[tag=vl.modui] vl.uiopen ${UI.done}`,
   call("time"),
@@ -652,7 +668,7 @@ await fn("act", [
   `execute if score #act ${T} matches ${ACT.bld_cancel} run return run ${call("build/cancel")}`,
   `execute if score #act ${T} matches ${ACT.bld_supply} run return run ${call("build/supply")}`,
   ...BUILDINGS.map((_, i) => `execute if score #act ${T} matches ${BLD_PICK_BASE + i} run return run ${call(`build/pick_${i + 1}`)}`),
-  ...TRADES.map((_, i) => `execute if score #act ${T} matches ${TRADE_BASE + i} run return run ${call(`trades/do_${i + 1}`)}`),
+  ...admin.actions,
   `execute if score #act ${T} matches ${ACT.panel} run return run ${call("panel/open")}`,
 ]);
 
@@ -822,6 +838,8 @@ await fn("village/refresh", [
   call("level/update"),
   traderLevel > 0 ? `execute if score #level ${T} matches ${traderLevel}.. at ${HERE} run ${call("trader")}` : "",
   perkLevel("golem") > 0 ? `execute if score #level ${T} matches ${perkLevel("golem")}.. as ${HERE} at @s run function ${NS}:perk/golem with storage ${ARG}` : "",
+  call("manage/settings"),
+  call("manage/snapshot"),
   call("store/find"),
   call("save"),
   `scoreboard players remove #name ${T} 1`,
@@ -907,14 +925,23 @@ await fn("village/collect", [
   call("village/refresh"),
   `execute if score #days ${T} matches ..0 run return run ${call("panel/open")}`,
   `execute if score #workers ${T} matches 0 run tellraw @s ${snbt(text("Nobody here has a job yet. Put workstations near the beds.", "gray"))}`,
+  `scoreboard players set #working ${T} 0`,
   ...LEVELS.map((l, i) => `execute if score #level ${T} matches ${i + 1} run scoreboard players set #per ${T} ${l.perDay}`),
-  ...PROFESSIONS.flatMap((p) => [
+  ...PROFESSIONS.flatMap((p,i) => [
     `scoreboard players operation #n ${T} = #c_${p.id} ${T}`,
+    `execute if score #l${i} ${T} matches 1.. run scoreboard players remove #l${i} ${T} 1`,
+    `execute if score ${HERE} vl.l${i} matches 1.. run scoreboard players operation #n ${T} < #l${i} ${T}`,
+    `scoreboard players operation #working ${T} += #n ${T}`,
+    `scoreboard players operation #rate ${T} = #per ${T}`,
+    `scoreboard players operation #rate ${T} += #b${i} ${T}`,
     `scoreboard players operation #n ${T} *= #days ${T}`,
-    `scoreboard players operation #n ${T} *= #per ${T}`,
+    `scoreboard players operation #n ${T} *= #rate ${T}`,
     `execute if score #n ${T} matches ${MAX_ROLLS_PER_PROFESSION}.. run scoreboard players set #n ${T} ${MAX_ROLLS_PER_PROFESSION}`,
     `execute if score #n ${T} matches 1.. run ${call(`work/${p.id}`)}`,
   ]),
+  call("store/reset_route"),
+  `execute if score #working vl matches 0 if score #workers vl matches 1.. run tellraw @s ${snbt(text("All workers are above their job limits. No days spent.", "gold"))}`,
+  `execute if score #working vl matches 0 run return run ${call("panel/open")}`,
   `execute if score #workers ${T} matches 1.. run tellraw @s ${snbt(["", text("Your villagers bring ", "green"), score("#days"), text(" day(s) of work.", "green")])}`,
   `execute if score #stored ${T} matches 1.. run tellraw @s ${snbt(["", score("#stored"), text(" stack(s) went into the storehouse.", "gray")])}`,
   `execute if score #stored ${T} matches 1.. if score #dropped ${T} matches 1.. run tellraw @s ${snbt(["", text("The storehouse is full: ", "gold"), score("#dropped"), text(" stack(s) dropped at your feet.", "gold")])}`,
@@ -939,31 +966,46 @@ const lootEntry = (good: Good) => {
   return { type: "minecraft:item", name: `minecraft:${good.item}`, weight: good.weight, ...(modifier.length ? { modifier } : {}) };
 };
 
-// One roll is one stack, so it fits while the storehouse has a free slot. `loot insert` would
-// drop what does not fit, so a full storehouse sends the roll to the player's feet instead.
-for (const p of PROFESSIONS) {
-  await emit(`${NS}/loot_table/work/${p.id}.json`, { type: "minecraft:chest", pools: [{ rolls: 1, entries: p.goods.map(lootEntry) }] });
+// One roll produces one stack. Pick a static table once per profession so each
+// draw is a native weighted roll, not a chain of score predicates per item.
+for (const [i,p] of PROFESSIONS.entries()) {
+  const valid: string[] = [];
+  for (const [l, tier] of yields.entries()) {
+    const goods = tier[i].filter(g => g.weight);
+    valid.push(`execute if score #level vl matches ${l+1} if score #f${i} vl matches ${goods.length+1}.. run scoreboard players set #f${i} vl 0`);
+    for (let focus = 0; focus <= goods.length; focus++) {
+      const entries = goods.map((g,j) => lootEntry({...g, weight:g.weight * (focus === j+1 ? 2 : 1)}));
+      await emit(`${NS}/loot_table/work/${p.id}/${l+1}_${focus}.json`, { type: "minecraft:chest", pools: [{ rolls: 1, entries }] });
+    }
+  }
   await fn(`work/${p.id}`, [
-    `scoreboard players set #tosack ${T} 0`,
-    `execute if score @s sack.cap matches 1.. unless score @s vl.to_sack matches 1 run scoreboard players set #tosack ${T} 1`,
-    `execute if score #tosack ${T} matches 1 run loot spawn ~ ~ ~ loot ${NS}:work/${p.id}`,
-    `execute if score #tosack ${T} matches 1 run scoreboard players add #dropped ${T} 1`,
-    `execute if score #tosack ${T} matches 0 run ${call("store/room")}`,
-    `execute if score #tosack ${T} matches 0 if score #room ${T} matches 1 at ${STORE} run loot insert ~ ~ ~ loot ${NS}:work/${p.id}`,
-    `execute if score #tosack ${T} matches 0 if score #room ${T} matches 1 run scoreboard players add #stored ${T} 1`,
-    `execute if score #tosack ${T} matches 0 if score #room ${T} matches 0 run loot spawn ~ ~ ~ loot ${NS}:work/${p.id}`,
-    `execute if score #tosack ${T} matches 0 if score #room ${T} matches 0 run scoreboard players add #dropped ${T} 1`,
-    `scoreboard players remove #n ${T} 1`,
-    `execute if score #n ${T} matches 1.. run ${call(`work/${p.id}`)}`,
+    call("store/reset_route"),
+    ...["x","y","z"].map(a=>`execute if score #r${i} vl matches 1 store result storage ${ARG} route.${a} int 1 run scoreboard players get ${HERE} vl.r${i}${a}`),
+    `execute if score #r${i} vl matches 1 run function ${NS}:store/route with storage ${ARG} route`,
+    "scoreboard players set #tosack vl 0",
+    "execute if score @s sack.cap matches 1.. unless score @s vl.to_sack matches 1 run scoreboard players set #tosack vl 1",
+    ...valid, toArg("tier","#level"), toArg("focus",`#f${i}`),
+    `data modify storage ${ARG} job set value "${p.id}"`,
+    `function ${NS}:work/roll with storage ${ARG}`,
   ]);
 }
+await fn("work/roll", [
+  call("store/room"),
+  `$execute if score #room vl matches 1 at ${STORE} run loot insert ~ ~ ~ loot village_life:work/$(job)/$(tier)_$(focus)`,
+  "execute if score #room vl matches 1 run scoreboard players add #stored vl 1",
+  "$execute if score #room vl matches 0 run loot spawn ~ ~ ~ loot village_life:work/$(job)/$(tier)_$(focus)",
+  "execute if score #room vl matches 0 run scoreboard players add #dropped vl 1",
+  "scoreboard players remove #n vl 1",
+  `execute if score #n vl matches 1.. run function ${NS}:work/roll with storage ${ARG}`,
+]);
 
 // --------------------------------------------------------------- storehouse --
 
-/** As the player, with vl.here set: marks up to STOREHOUSE_MAX_CONTAINERS chests/barrels near the bell (vl.store); #store = count, #used = total filled slots, #cap = capacity. */
+/** Mark explicit shared containers before automatic ones, up to the current village capacity. */
 await fn("store/find", [
   `kill @e[type=minecraft:marker,tag=vl.store]`,
   `scoreboard players set #store_n ${T} 0`,
+  `function ${NS}:store/shared with storage ${ARG}`,
   `execute at ${HERE} run ${call("store/search")}`,
   `execute store result score #store_c ${T} if entity @e[type=minecraft:marker,tag=vl.store]`,
   `scoreboard players set #store ${T} 0`,
@@ -979,16 +1021,22 @@ await fn("store/count_one", [
   `scoreboard players operation #used ${T} += #one ${T}`,
 ]);
 await fn("store/search", storeSpots.map(([x, y, z]) =>
-  `execute if score #store_n ${T} matches ..${STOREHOUSE_MAX_CONTAINERS - 1} positioned ~${x} ~${y} ~${z} if block ~ ~ ~ #${NS}:storehouse align xyz run ${call("store/mark")}`));
+  `execute if score #store_n ${T} < #stores ${T} positioned ~${x} ~${y} ~${z} if block ~ ~ ~ #${NS}:storehouse align xyz run ${call("store/mark")}`));
 await fn("store/mark", [
+  "execute if score #store_n vl >= #stores vl run return 0",
+  "execute if entity @e[type=minecraft:marker,tag=vl.private,distance=..0.1] run return 0",
+  "execute if entity @e[type=minecraft:marker,tag=vl.store,distance=..0.1] run return 0",
   `summon minecraft:marker ~ ~ ~ {Tags:["vl.store"]}`,
   `scoreboard players add #store_n ${T} 1`,
 ]);
 /** #room is 1 when at least one marked storehouse container has a free slot. Sets vl.store_open on it. */
 await fn("store/room", [
   `scoreboard players set #room ${T} 0`,
-  `execute unless score #store ${T} matches 1 run return 0`,
-  `tag @e[type=minecraft:marker,tag=vl.store] remove vl.store_open`,
+  "tag @e[type=minecraft:marker,tag=vl.store_open] remove vl.store_open",
+  `execute as @e[type=minecraft:marker,tag=vl.route] at @s if block ~ ~ ~ #${NS}:storehouse run ${call("store/check_one")}`,
+  "execute if score #room vl matches 1 run return 0",
+  "execute if score #tosack vl matches 1 run return 0",
+  "execute unless score #store vl matches 1 run return 0",
   `execute as @e[type=minecraft:marker,tag=vl.store] at @s if block ~ ~ ~ #${NS}:storehouse run ${call("store/check_one")}`,
   `execute if entity @e[type=minecraft:marker,tag=vl.store_open,limit=1] run scoreboard players set #room ${T} 1`,
 ]);
@@ -1184,7 +1232,7 @@ await fn("panel/open", [
   // The storehouse.
   toArg("used", "#used"),
   toArg("cap", "#cap"),
-  `execute if score #store ${T} matches 1 run ${await addMacro("store", "body", msg([icon("barrel"), text(" Storehouse: ", "gray"), text("$(used)/$(cap)", "yellow"), text(" slots full (up to 6 containers).", "gray")]))}`,
+  `execute if score #store ${T} matches 1 run ${await addMacro("store", "body", msg([icon("barrel"), text(" Storehouse: ", "gray"), text("$(used)/$(cap)", "yellow"), text(" slots full.", "gray")]))}`,
   `execute if score #store ${T} matches 0 run ${add("body", msg([icon("chest"), text(` No storehouse: put a chest or barrel within ${STOREHOUSE_REACH} blocks of the bell, and collected work goes into it.`, "gray")]))}`,
   // The request.
   toArg("have", "#have"),
@@ -1263,7 +1311,7 @@ const PUT = [
 
 /** As the player, after village/refresh and request/have. */
 await fn("panel/mod", [
-  `data modify storage ${ARG} ui set value {}`,
+  `data modify storage ${ARG} ui set value {table:${table}}`,
   `data modify storage ${ARG} ui.name set from storage ${ARG} name`,
   ...([["level", "#level"], ["villagers", "#villagers"], ["workers", "#workers"], ["homeless", "#homeless"], ["r", "#radius"],
     ["days", "#days"], ["req", "#req"], ["have", "#have"], ["done", "#done"], ["g", "#guards"], ["st", "#store"], ["su", "#used"],
@@ -1274,7 +1322,17 @@ await fn("panel/mod", [
   `scoreboard players operation #trd ${T} -= #trader ${T}`,
   uiInt("tr", `scoreboard players get #trd ${T}`),
   ...[0, 1, 2].map((i) => uiInt("xyz"[i], `data get entity ${HERE} Pos[${i}]`)),
-  ...PROFESSIONS.map((p) => uiInt(`c.${p.id}`, `scoreboard players get #c_${p.id} ${T}`)),
+  call("trades/stock"),
+  ...["cap","spec","mask","refresh","msg"].map(k=>uiInt(k,`scoreboard players get #${k} vl`)),
+  uiInt("paid","scoreboard players get #purchases vl"),
+  ...PROFESSIONS.flatMap((p,i) => [
+    uiInt(`c.${p.id}`, `scoreboard players get #c_${p.id} vl`),
+    ...["l","f","b","route"].map(k=>uiInt(`${k}.${p.id}`,`scoreboard players get #${k[0]}${i} vl`)),
+  ]),
+  ...OFFERS.flatMap((_,i) => [
+    `scoreboard players operation @s vl.q${i} = #t${i} vl`,
+    uiInt(`t.t${i}`, `scoreboard players get #t${i} vl`),
+  ]),
   ...PUT,
   `scoreboard players set @s vl.uiopen ${UI.panel}`,
 ]);
@@ -1302,12 +1360,16 @@ const atlas = "village_life:atlas";
 const atlasActions = {
   another, confirm: ACT.bld_confirm, cancel: ACT.bld_cancel, supply: ACT.bld_supply,
   deliver: ACT.deliver, collect: ACT.collect, border: ACT.border, found: ACT.build,
-  adopt: ACT.adopt, next: ACT.another, later: ACT.later,
+  adopt: ACT.adopt, next: ACT.another, later: ACT.later, ...SITE,
 };
 await writeFile(join(ROOT, "atlas.generated.json"), JSON.stringify({
-  names: NAMES, actions: atlasActions, requests: REQUESTS.map(r => r.label),
+  table, names: NAMES, actions: atlasActions, requests: REQUESTS.map(r => r.label),
+  fields, specs, benefits, yields, trades: OFFERS, maxBatch: MAX_BATCH, maxRolls: MAX_ROLLS_PER_PROFESSION,
+  codes: {job: JOB_BASE, specialty: SPEC_BASE, trade: TRADE_BASE, bulk: BULK_BASE},
+  jobs: PROFESSIONS.map(({id,label})=>({id,label})),
+  levels: LEVELS.map(({perDay,maxDays,villagers,requests})=>({perDay,maxDays,villagers,requests})),
   buildings: BUILDINGS.map(({id, label, minLevel, supply, effect}, i) =>
-    ({id, label, minLevel, supply:supply.label, effect, code:BLD_PICK_BASE+i})),
+    ({id, label, minLevel, supply:supply.label, effect:effect + " " + benefits[i].label, code:BLD_PICK_BASE+i})),
 }, null, 2) + "\n");
 
 const summary = ["name", "level", "radius", "req", "bld_active", "bld_stage", "bld_x", "bld_y", "bld_z"];
@@ -1317,12 +1379,30 @@ await fn("atlas/read", [
   `data remove storage ${atlas} last`,
   call("atlas/status"),
 ]);
+await fn("atlas/economy", [
+  call("time"),
+  `scoreboard players operation #level vl = ${HERE} vl.level`,
+  `execute store result storage ${ARG} r int 1 run scoreboard players get ${HERE} vl.radius`,
+  `execute at ${HERE} run function ${NS}:village/count with storage ${ARG}`,
+  "scoreboard players operation #days vl = #today vl",
+  `scoreboard players operation #days vl -= ${HERE} vl.day`,
+  call("trades/stock"),
+  ...["villagers","workers","days","refresh"].map(k=>readNumber(k,`scoreboard players get #${k} vl`)),
+  ...["spec","bld_mask"].map(k=>readNumber(k,`scoreboard players get ${HERE} vl.${k}`)),
+  ...PROFESSIONS.flatMap(({id},i)=>[
+    readNumber(`n${i}`,`scoreboard players get #c_${id} vl`),
+    ...["l","f","r"].map(k=>readNumber(k+i,`scoreboard players get ${HERE} vl.${k}${i}`)),
+  ]),
+  ...OFFERS.map((_,i)=>readNumber(`t${i}`,`scoreboard players get #t${i} vl`)),
+]);
 await fn("atlas/status", [
   call("find"),
   `tag @e[type=minecraft:marker,tag=vl.mine] remove vl.mine`,
   `scoreboard players operation #pid ${T} = @s vl.pid`,
   `execute as @e[type=minecraft:marker,tag=vl.proposal] if score @s vl.pid = #pid ${T} run tag @s add vl.mine`,
-  `data modify storage ${atlas} now set value {}`,
+  `data modify storage ${atlas} now set value ${snbt({ ...Object.fromEntries(fields.map(k=>[k,0])), table })}`,
+  ...["x","y","z"].map((a,i)=>readNumber("foot"+a, `data get entity @s Pos[${i}] 100`)),
+  `execute if entity ${HERE} run ${call("atlas/economy")}`,
   ...summary.map(k => readNumber(k, `scoreboard players get ${HERE} vl.${k}`)),
   readNumber("offer", `scoreboard players get ${MINE} vl.kind`),
   ...["x","y","z"].flatMap((a,i) => [
@@ -1333,7 +1413,7 @@ await fn("atlas/status", [
   `execute if score #changed ${T} matches 1 run function ${NS}:atlas/report with storage ${atlas} now`,
 ]);
 await fn("atlas/report", [
-  `$tellraw @s ${snbt(text("Atlas | Village $(name) at $(x) $(y) $(z) | Level $(level) | Radius $(radius) | Request $(req) | Project $(bld_active) stage $(bld_stage) at $(bld_x) $(bld_y) $(bld_z) | Offer $(offer) at $(px) $(py) $(pz)", "gray"))}`,
+  `$tellraw @s ${snbt(text("Atlas | Village $(name) at $(x) $(y) $(z) | Level $(level) | Radius $(radius) | Request $(req) | Project $(bld_active) stage $(bld_stage) at $(bld_x) $(bld_y) $(bld_z) | Offer $(offer) at $(px) $(py) $(pz) | " + fields.map(k=>`$(${k})`).join(" ") + " $(table) $(footx) $(footy) $(footz)", "gray"))}`,
 ]);
 await fn("atlas/run", [
   `execute if score @s vl.act matches 1.. run return 0`,
@@ -1347,6 +1427,8 @@ await fn("atlas/run", [
   call("act_trigger"),
   `scoreboard players set #atlas ${T} 0`,
   `data remove storage ${atlas} target`,
+  `execute if score #msg vl matches 5 run tellraw @s ${snbt(text("Atlas: Invalid site.", "gold"))}`,
+  `execute if score #msg vl matches 4 run tellraw @s ${snbt(text("Village settings updated.", "green"))}`,
   call("atlas/read"),
 ]);
 
@@ -1548,8 +1630,17 @@ await fn("build/dispatch", [
   `execute if score @s vl.bld_stage matches 4.. run ${call("build/finish")}`,
 ]);
 await fn("build/finish", [
-  `scoreboard players set @s vl.bld_active 0`,
-  `scoreboard players set @s vl.bld_stage 0`,
+  // Permanent, non-stacking village upgrades. Only a completed fourth stage earns one.
+  "scoreboard players add @s vl.bld_mask 0",
+  ...BUILDINGS.flatMap((_,i) => [
+    `execute if score @s vl.bld_active matches ${i+1} run scoreboard players set #bit vl ${1<<i}`,
+  ]),
+  "scoreboard players operation #was vl = @s vl.bld_mask",
+  "scoreboard players operation #was vl /= #bit vl",
+  "scoreboard players operation #was vl %= #2 vl",
+  "execute if score #was vl matches 0 run scoreboard players operation @s vl.bld_mask += #bit vl",
+  "scoreboard players set @s vl.bld_active 0",
+  "scoreboard players set @s vl.bld_stage 0",
   `scoreboard players add @a[distance=..48] vl.built 1`,
   `tellraw @a[distance=..48] ${snbt(text("A village building is complete!", "green", { bold: true }))}`,
   `particle minecraft:happy_villager ~ ~3 ~ 1.5 1 1.5 0.05 24`,
@@ -1634,52 +1725,29 @@ await fn("buildings/open", [
 
 // --------------------------------------------------------------- trade board --
 
-for (const [ti, tr] of TRADES.entries()) {
-  await fn(`trades/do_${ti + 1}`, [
-    call("village/refresh"),
-    `execute if score #level ${T} matches ..${tr.minLevel - 1} run return run tellraw @s ${snbt(text(`Unlocks at village level ${tr.minLevel}.`, "red"))}`,
-    `execute store result score #have ${T} run clear @s minecraft:${tr.giveItem} 0`,
-    `execute if score #have ${T} matches ..${tr.giveCount - 1} run return run tellraw @s ${snbt(text(`Need ${tr.giveLabel}.`, "red"))}`,
-    `clear @s minecraft:${tr.giveItem} ${tr.giveCount}`,
-    `give @s minecraft:${tr.getItem} ${tr.getCount}`,
-    `playsound minecraft:entity.villager.trade master @s ~ ~ ~ 1 1`,
-    `tellraw @s ${snbt(text(`Traded ${tr.giveLabel} for ${tr.getLabel}.`, "green"))}`,
-    call("trades/open"),
-  ]);
-}
-
 await fn("trades/open", [
+  browser,
   call("village/refresh"),
-  `scoreboard players operation #gap ${T} = #today ${T}`,
-  `scoreboard players operation #gap ${T} -= ${HERE} vl.trade_day`,
-  `execute if score #gap ${T} matches ${TRADE_REFRESH_DAYS}.. run scoreboard players operation ${HERE} vl.trade_day = #today ${T}`,
-  `execute if score #gap ${T} matches ${TRADE_REFRESH_DAYS}.. run scoreboard players add ${HERE} vl.trade_offset 1`,
-  `execute if score ${HERE} vl.trade_offset matches ${TRADES.length}.. run scoreboard players set ${HERE} vl.trade_offset 0`,
-  `scoreboard players operation #toff ${T} = ${HERE} vl.trade_offset`,
+  call("trades/stock"),
   `data modify storage ${VIEW} d set value ${snbt({
-    type: "minecraft:multi_action",
-    title: text("Village Trade Board", "yellow", { bold: true }),
-    columns: 2,
-    can_close_with_escape: true,
-    pause: false,
-    body: [msg(text(`Extra rotating contracts (extends normal villager trades). Refreshes every ${TRADE_REFRESH_DAYS} in-game days.`, "gray"))],
+    type: "minecraft:multi_action", title: text("Village Trade Board", "yellow", {bold:true}),
+    columns: 2, can_close_with_escape: true, pause: false,
+    body: [msg(text(`Staples stay. Specials change every ${TRADE_REFRESH_DAYS} days. Payment uses your sack first.`, "gray"))],
     actions: [],
   })}`,
-  // Show up to 4 contracts based on village level + rotating offset.
-  ...TRADES.flatMap((tr, ti) => [
-    `execute if score #level ${T} matches ${tr.minLevel}.. run ${add("actions", button(text(`${tr.giveLabel} -> ${tr.getLabel}`, "white"), TRADE_BASE + ti, text(`Level ${tr.minLevel}+ contract`, "gray")))}`,
+  ...OFFERS.flatMap((tr,ti) => [
+    `execute if score #t${ti} vl matches 0.. run ${add("actions",button(text(`${tr.giveLabel} → ${tr.getLabel}`,tr.permanent ? "white":"gold"),TRADE_BASE+ti,text(tr.permanent?"Staple":"Rotating special","gray")))}`,
   ]),
-  add("actions", button(text("Back to village", "gray"), ACT.panel, undefined, 120)),
-  SHOW,
+  add("actions",button(text("Back to village","gray"),ACT.panel,undefined,120)), SHOW,
 ]);
 
 // The mod's table: the same levels, jobs, requests and codes as the pack, so both read one list.
 const rs = (s: string) => JSON.stringify(s);
 const rb = (b: boolean) => (b ? "true" : "false");
-const goodsOf = (p: (typeof PROFESSIONS)[number]) => {
+const goodsOf = (p: {goods:Good[]}) => {
   const total = p.goods.reduce((sum, good) => sum + good.weight, 0);
   return p.goods
-    .map((good) => `Good { item: ${rs(good.item)}, min: ${good.min}, max: ${good.max}, percent: ${Math.round((100 * good.weight) / total)}, enchanted: ${rb(!!good.modifier)} }`)
+    .map((good) => `Good { item: ${rs(good.item)}, min: ${good.min}, max: ${good.max}, percent: ${Math.round((100 * good.weight) / total)}, weight: ${good.weight}, enchanted: ${rb(!!good.modifier)} }`)
     .join(", ");
 };
 await writeFile(join(ROOT, "mod-table.generated.rs"), [
@@ -1687,7 +1755,7 @@ await writeFile(join(ROOT, "mod-table.generated.rs"), [
   "/// A perk holds from the level that lists it on: (short name, sentence).",
   "pub struct Level { pub label: &'static str, pub villagers: i32, pub requests: i32, pub per_day: i32, pub max_days: i32, pub perks: &'static [(&'static str, &'static str)], pub unlock: &'static str }",
   "/// `percent` is the chance of one roll.",
-  "pub struct Good { pub item: &'static str, pub min: i32, pub max: i32, pub percent: i32, pub enchanted: bool }",
+  "pub struct Good { pub item: &'static str, pub min: i32, pub max: i32, pub percent: i32, pub weight: i32, pub enchanted: bool }",
   "pub struct Job { pub id: &'static str, pub label: &'static str, pub icon: &'static str, pub work: &'static str, pub goods: &'static [Good] }",
   "pub struct Request { pub label: &'static str, pub why: &'static str, pub icon: &'static str, pub count: i32, pub emeralds: i32 }",
   "/// Index + 1 is the level.",
@@ -1700,6 +1768,13 @@ await writeFile(join(ROOT, "mod-table.generated.rs"), [
   `pub const STOREHOUSE_REACH: i32 = ${STOREHOUSE_REACH};`,
   "/// The view's `c` compound holds one count per job id.",
   `pub const JOBS: &[Job] = &[\n${PROFESSIONS.map((p) => `    Job { id: ${rs(p.id)}, label: ${rs(p.label)}, icon: ${rs(p.icon)}, work: ${rs(p.work)}, goods: &[${goodsOf(p)}] },`).join("\n")}\n];`,
+  "pub struct Trade { pub give: &'static str, pub cost: i32, pub get: &'static str, pub amount: i32, pub level: i32, pub permanent: bool }",
+  `pub const TRADES: &[Trade] = &[\n${OFFERS.map(t=>`    Trade { give: ${rs(t.giveItem)}, cost: ${t.giveCount}, get: ${rs(t.getItem)}, amount: ${t.getCount}, level: ${t.minLevel}, permanent: ${t.permanent} },`).join("\n")}\n];`,
+  `pub const SPECIALTIES: &[&str] = &${snbt(specs.map(s=>s.label))};`,
+  `pub const BENEFITS: &[&str] = &${snbt(specs.map(s=>s.effect))};`,
+  `pub const BUILD_BONUSES: &[&str] = &${snbt(benefits.map(b=>b.label))};`,
+  `pub const YIELDS: &[&[&[Good]]] = &[\n${yields.map(tier=>`    &[\n${tier.map(goods=>`        &[${goodsOf({goods})}],`).join("\n")}\n    ],`).join("\n")}\n];`,
+  ...Object.entries({JOB_BASE,SPEC_BASE,BULK_BASE}).map(([k,v])=>`pub const ${k}: i32 = ${v};`),
   "/// The view's `req` is index + 1; 0 is no request.",
   `pub const REQUESTS: &[Request] = &[\n${REQUESTS.map((r) => `    Request { label: ${rs(r.label)}, why: ${rs(r.why)}, icon: ${rs(r.icon)}, count: ${r.count}, emeralds: ${r.emeralds} },`).join("\n")}\n];`,
   "/// vl.act codes.",
@@ -1714,6 +1789,7 @@ await writeFile(join(ROOT, "mod-table.generated.rs"), [
   `pub const SNOOZE_DAYS: i32 = ${SNOOZE_DAYS};`,
   `pub const MIN_VILLAGERS: i32 = ${MIN_VILLAGERS};`,
   `pub const BLD_PICK_BASE: i32 = ${BLD_PICK_BASE};`,
+  `pub const TABLE: i32 = ${table};`,
   `pub const TRADE_BASE: i32 = ${TRADE_BASE};`,
   `pub const TRADE_REFRESH_DAYS: i32 = ${TRADE_REFRESH_DAYS};`,
   "",

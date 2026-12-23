@@ -443,8 +443,8 @@ fn parse_panel(s: &str) -> Option<Panel> {
         refresh: int_of(&n, "refresh"),
         msg: int_of(&n, "msg"),
         paid: int_of(&n, "paid"),
-        plans: parse_plans(&n),
-        stock: exact(&n, "t", (0..TRADES.len()).map(|i| format!("t{i}"))),
+        plans: (int_of(&n, "table") == TABLE).then(|| parse_plans(&n)).flatten(),
+        stock: (int_of(&n, "table") == TABLE).then(|| exact(&n, "t", (0..TRADES.len()).map(|i| format!("t{i}")))).flatten(),
     })
 }
 
@@ -487,11 +487,15 @@ impl Panel {
     }
     /// Loot rolls a job would bring for `days` days without the datapack's cap.
     fn uncapped_rolls(&self, job: usize, days: i32) -> i32 {
-        self.counts[job] * days * self.per_worker(job)
+        let staff = self.plan(job).limit.map_or(self.counts[job], |cap| cap.min(self.counts[job]));
+        staff * days * self.per_worker(job)
     }
     /// Loot rolls a job brings for `days` days (the datapack caps each job's rolls).
     fn rolls(&self, job: usize, days: i32) -> i32 {
         self.uncapped_rolls(job, days).min(MAX_ROLLS_PER_JOB)
+    }
+    fn can_collect(&self) -> bool {
+        self.days > 0 && (0..JOBS.len()).any(|j| self.rolls(j, 1) > 0)
     }
     fn same_village(&self, other: &Panel) -> bool {
         self.name == other.name && self.bell == other.bell
@@ -1262,9 +1266,15 @@ fn draw_work(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, x: f32, y0: f32, w
     }
     let pips = [px, y0 + 8.0, lvl.max_days as f32 * (pw + 3.0), 16.0];
     ui.hint(pips, Some("clock"), format!("Up to {} days pile up at {} level", lvl.max_days, lvl.label), "Work counts in-game days since your last collection. A higher level keeps more.");
-    let label = if p.days > 0 { format!("Collect {} of work", plural(p.days, "day", "days")) } else { "Nothing to collect yet".to_owned() };
-    let style = if p.days > 0 && p.workers > 0 { Style::Primary } else { Style::Disabled };
-    let goes = if p.store { "The goods go into the storehouse; what does not fit drops at your feet." } else { "The goods drop at your feet." };
+    let label = if p.can_collect() {
+        format!("Collect {} of work", plural(p.days, "day", "days"))
+    } else if p.days > 0 {
+        "No eligible workers · days saved".to_owned()
+    } else {
+        "Nothing to collect yet".to_owned()
+    };
+    let style = if p.can_collect() { Style::Primary } else { Style::Disabled };
+    let goes = "Job routes take priority. Other goods follow your sack and storehouse settings. Overflow drops at your feet.";
     button(d, ui, [x + 8.0, y0 + 34.0, w - 16.0, 18.0], &label, style, Click::Act(ACT_COLLECT), Some(goes));
 
     // The storehouse by the bell.
@@ -1289,10 +1299,10 @@ fn draw_work(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, x: f32, y0: f32, w
     y += 26.0;
     let days = p.days.max(1);
     let head = if p.days > 0 { "What will come" } else { "What one day brings" };
-    y += heading(d, head, &format!("{} per worker a day", plural(lvl.per_day, "roll", "rolls")), [x, y], w);
+    y += heading(d, head, &format!("Base: {} per worker/day", plural(lvl.per_day, "roll", "rolls")), [x, y], w);
     if let Some(next) = p.next_level() {
         let line = format!(
-            "At {}: {} per worker a day, and up to {} days wait. The Jobs tab shows each chance.",
+            "At {}: {} per worker a day before bonuses. Up to {} days wait. See Jobs for odds.",
             next.label, plural(next.per_day, "roll", "rolls"), next.max_days
         );
         y += paragraph(d, &line, [x, y], w, FAINT) + 4.0;
@@ -1313,7 +1323,7 @@ fn draw_job_work(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, j: usize, days
     let plan = p.plan(j);
     let goods = goods_at(p.level, j);
     let rolls = p.rolls(j, days);
-    let capped = p.uncapped_rolls(j, days) > MAX_ROLLS_PER_JOB;
+    let capped = p.uncapped_rolls(j, days) >= MAX_ROLLS_PER_JOB;
     let line = [x, y0, w, 18.0];
     let mut about = format!("{} each a day", plural(p.per_worker(j), "roll", "rolls"));
     if plan.bonus > 0 {
@@ -1330,7 +1340,7 @@ fn draw_job_work(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, j: usize, days
     d.text(&name, [x + 22.0, y0 + 5.0], TEXT, true);
     let mut fact = plural(rolls, "roll", "rolls");
     if capped {
-        fact += " (most)";
+        fact += " (cap)";
     }
     if plan.routed {
         fact += " · own container";
@@ -1399,7 +1409,7 @@ fn draw_jobs(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, pick: Pick, x: f32
     ]) + 4.0;
     y += paragraph(
         d,
-        "Stand on the block first. A villager can still take a decorative workstation for a while, and one who has traded keeps the job. Storage is a separate mark.",
+        "Stand on the block first. Limits also cap production. Reassignment can reset unused offers. Name or trade with a villager first to keep its job. Storage is separate.",
         [x, y], w, FAINT,
     ) + 6.0;
 
@@ -1744,7 +1754,7 @@ fn draw_tab_bar(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, open: Tab, [x, 
     let mut tx = x;
     for (tab, label) in TABS {
         let badge = match tab {
-            Tab::Work if p.days > 0 && p.workers > 0 => Some(GREEN_TEXT),
+            Tab::Work if p.can_collect() => Some(GREEN_TEXT),
             Tab::Request => p.request().map(|r| if p.have >= r.count { GREEN_TEXT } else { GOLD }),
             _ => None,
         };
@@ -2266,7 +2276,7 @@ mod tests {
         let per_job = |f: &dyn Fn(usize) -> i32| JOBS.iter().enumerate().map(|(j, job)| format!("{}: {}", job.id, f(j))).collect::<Vec<_>>().join(", ");
         let stock: Vec<String> = (0..TRADES.len()).map(|i| format!("t{i}: {}", if i == 1 { -1 } else { i as i32 * 700 })).collect();
         format!(
-            r#"{{c: {{{}}}, l: {{{}}}, f: {{{}}}, b: {{{}}}, route: {{{}}}, t: {{{}}}, cap: 162, spec: 1, mask: 5, refresh: 2, msg: 0, paid: 0, days: {}, done: 12, have: 13, homeless: 2, level: {level}, name: "Upper Willowbrook", r: 128, req: 11, tr: 1, villagers: 34, workers: 31, g: 3, st: 1, su: 145, cs: 0, cd: 0, x: -11234, y: 164, z: -18211}}"#,
+            r#"{{table: {TABLE}, c: {{{}}}, l: {{{}}}, f: {{{}}}, b: {{{}}}, route: {{{}}}, t: {{{}}}, cap: 162, spec: 1, mask: 5, refresh: 2, msg: 0, paid: 0, days: {}, done: 12, have: 13, homeless: 2, level: {level}, name: "Upper Willowbrook", r: 128, req: 11, tr: 1, villagers: 34, workers: 31, g: 3, st: 1, su: 145, cs: 0, cd: 0, x: -11234, y: 164, z: -18211}}"#,
             per_job(&|j| (j as i32 * 5) % 13),
             per_job(&|j| j as i32 % 4),
             per_job(&|j| j as i32 % 5),
@@ -2332,8 +2342,14 @@ mod tests {
         let offers: Vec<usize> = p.offers().iter().map(|o| o.0).collect();
         assert!(!offers.contains(&1) && offers.iter().all(|&i| TRADES[i].level <= 4) && !offers.is_empty());
         // Bonus rolls count per worker and day, under the cap.
-        assert_eq!(p.rolls(2, 1), p.counts[2] * (p.level_data().per_day + 2));
+        assert_eq!(p.rolls(1, 1), 0);
+        assert_eq!(p.rolls(2, 1), p.level_data().per_day + 2);
         assert_eq!(p.rolls(2, 99), MAX_ROLLS_PER_JOB);
+        assert!(p.can_collect());
+        let mut idle = p;
+        idle.counts.fill(0);
+        idle.counts[1] = 1;
+        assert!(!idle.can_collect());
     }
 
     #[test]
@@ -2342,6 +2358,8 @@ mod tests {
         assert!(old.plans.is_none() && old.stock.is_none());
         assert_eq!(old.store_slots, STOREHOUSE_SLOTS);
         let raw = managed(3);
+        let mismatch = parse_panel(&raw.replace("table:", "other:")).unwrap();
+        assert!(mismatch.plans.is_none() && mismatch.stock.is_none());
         for (from, to) in [("t0: ", "t99: "), ("t0: 0, ", ""), ("t0: ", "t99: 1, t0: ")] {
             assert!(parse_panel(&raw.replacen(from, to, 1)).unwrap().stock.is_none(), "{from} {to}");
         }

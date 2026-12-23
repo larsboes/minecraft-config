@@ -223,22 +223,22 @@ export const LEVELS: Level[] = [
     perks: [{ kind: "golem", short: "iron golem", text: "An iron golem comes to the bell when none guards the village." }],
   },
   {
-    label: "Town", villagers: 10, requests: 3, perDay: 2, maxDays: 5, unlock: "Twice the goods.",
+    label: "Town", villagers: 10, requests: 3, perDay: 2, maxDays: 5, unlock: "Two base rolls per worker each day.",
     perks: [
       { kind: "trader", short: "traders", text: `A wandering trader visits every ${TRADER_GAP_DAYS} days.` },
       { kind: "effect", effect: "hero_of_the_village", amplifier: 0, short: "Hero of the Village", text: "Inside the village you are its hero: villagers trade for less." },
     ],
   },
   {
-    label: "Market Town", villagers: 16, requests: 6, perDay: 3, maxDays: 7, unlock: "Three times the goods, and a week of work waits for you.",
+    label: "Market Town", villagers: 16, requests: 6, perDay: 3, maxDays: 7, unlock: "Three base rolls per worker each day. A week of work waits for you.",
     perks: [{ kind: "decor", short: "banners", text: "Banners and more lanterns dress the bell post." }],
   },
   {
-    label: "Chartered City", villagers: 22, requests: 10, perDay: 4, maxDays: 10, unlock: "Four times the goods, and 10 days of work wait for you.",
+    label: "Chartered City", villagers: 22, requests: 10, perDay: 4, maxDays: 10, unlock: "Four base rolls per worker each day. Up to 10 days of work wait for you.",
     perks: [],
   },
   {
-    label: "Grand Haven", villagers: 28, requests: 15, perDay: 5, maxDays: 14, unlock: "Peak output: five times the goods, and two weeks of work wait for you.",
+    label: "Grand Haven", villagers: 28, requests: 15, perDay: 5, maxDays: 14, unlock: "Five base rolls per worker each day. Two weeks of work wait for you.",
     perks: [],
   },
 ];
@@ -267,7 +267,7 @@ export interface Profession {
 const g = (item: string, weight: number, min = 1, max = min, modifier?: Record<string, unknown>): Good =>
   ({ item, weight, min, max, modifier });
 
-/** One loot roll per working villager per day. Weights are relative within a profession. */
+/** Base goods for one roll. Weights are relative within a profession. */
 export const PROFESSIONS: Profession[] = [
   { id: "farmer", label: "Farmer", icon: "wheat", work: "farms", goods: [g("wheat", 4, 4, 8), g("carrot", 3, 3, 6), g("potato", 3, 3, 6), g("beetroot", 2, 2, 5), g("bread", 2, 1, 3), g("pumpkin", 1, 1, 2), g("melon_slice", 1, 4, 8), g("egg", 1, 1, 2), g("sugar_cane", 2, 3, 8), g("cactus", 2, 2, 6), g("bamboo", 2, 4, 12), g("moss_block", 2, 2, 6), g("bone_meal", 2, 3, 8), g("kelp", 1, 4, 10), g("sweet_berries", 1, 3, 6)] },
   { id: "fisherman", label: "Fisherman", icon: "cod", work: "fishes", goods: [g("cod", 6, 2, 4), g("salmon", 4, 1, 3), g("tropical_fish", 1), g("pufferfish", 1), g("ink_sac", 2, 2, 5), g("glow_ink_sac", 1, 1, 3), g("kelp", 2, 3, 8), g("prismarine_shard", 2, 2, 5), g("prismarine_crystals", 1, 1, 4), g("nautilus_shell", 1)] },
@@ -343,8 +343,7 @@ export interface TradeOffer {
 }
 
 /**
- * Extra rotating barter contracts shown in the village Trade Board (extending normal
- * villager trades without touching existing villagers).
+ * Barter contracts on the Trade Board, independent of individual villager offers.
  */
 export const TRADES: TradeOffer[] = [
   { id: "wheat_bone", minLevel: 1, giveItem: "wheat", giveCount: 16, giveLabel: "16 Wheat", getItem: "bone_meal", getCount: 8, getLabel: "8 Bone Meal" },

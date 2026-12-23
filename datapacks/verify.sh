@@ -61,5 +61,7 @@ fi
 
 bun "$REPO_ROOT/test-quests.ts"
 bun "$REPO_ROOT/test-sack-costs.ts"
+bun "$REPO_ROOT/test-workforce.ts"
+bun "$REPO_ROOT/test-economy.ts"
 
 echo "Generated output is deterministic; JSON and dialog targets are valid."

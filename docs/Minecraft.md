@@ -26,7 +26,10 @@ With a local world open and Horizon Agent Control enabled, you can omit the fold
 - **Inspect** shows the last saved chunks, not live terrain. Drag to pan and scroll to zoom.
   Zoom in with **Surface** on for individual blocks. **Fit** returns to the overview.
   **Places** lists saved villages, proposals, stations, spawn points and other landmarks.
-- **Village** controls the live village you are in or your current founding proposal.
+- **Village** compares saved villages by population, estimated daily output, work waiting and shortages.
+  Older villages need a panel refresh and save before their worker counts appear.
+  Selecting a saved village only inspects it. **Jobs** and **Trades** control the village you stand in.
+  Stand still when confirming a change. Moving or spending stock can invalidate the preview.
   Install the matching [Village Life pack](../datapacks/README.md#village_life) and keep the game unpaused.
   Choose a building and preview an automatic plot or click a centre block with **Choose on the map**.
   Horizon checks the ground, entrance, clearance and village boundary. **Confirm plot** starts construction immediately.
@@ -39,18 +42,16 @@ With a local world open and Horizon Agent Control enabled, you can omit the fold
 - **Create edited copy** removes the selected terrain, entity and POI records in one dimension.
   Close the world, rescan, and check the remaining selection before confirming. Atlas locks the source
   and verifies the scan revision. It stages outside the saves list and verifies retained region records.
-  The new folder ends in `- Atlas` and a unique suffix. Check the folder name before opening it.
+  The new folder ends in `- Atlas` and a unique suffix. The in-game name can match the original.
+  Check the folder before opening it. Pass that folder to the launcher to manage the copy.
   The original keeps its chunks. The copy rebuilds distant terrain caches and regenerates missing chunks on demand.
   Regeneration uses the installed generator and packs. Terrain can change at chunk boundaries.
 
 ## Open
 
-- [ ] Verify first entry into an Atlas copy on a disposable world. Check the chunk border and distant terrain.
-  Test a plot across an unloaded chunk edge. Confirm that construction waits without taking materials.
-- [ ] Plan [village management](#village-management-proposals) after the Atlas checks.
 - [x] Tested in Horizon: the sack quest granted torches, a wheat contract gave bone meal, and supplying a Granary completed it.
   The storehouse detected six containers. The Settings toggle changed both ways.
-- [ ] Verify actual Collect routing with a full storehouse and an owned sack. Test passive construction separately.
+- [ ] Verify automatic sack pickup with a full storehouse and an owned sack.
 - [ ] Check **Build here**, adopting an existing bell and delivering a mixed sack and inventory request in Village UI.
   Refresh the Linux Village UI pin before publishing the new labels.
 - [ ] In survival, make and place a station hopper, issue a ticket while riding and check its return.
@@ -66,21 +67,12 @@ With a local world open and Horizon Agent Control enabled, you can omit the fold
   a claim, and a player with quests from before the claims. Put the new pack on the server before the new Forever UI on a client.
 - [ ] After a Horizon update, recheck the [known differences](../datapacks/README.md#horizon-differences).
 
-## Village management proposals
+## Village management
 
-1. **Jobs in [Village UI](../mods/village_ui/README.md#controls).** Test actual workstation claims before building a quota screen.
-   The [pack](../datapacks/packs/village_life/generate.ts) counts professions. Horizon assigns them.
-   Check whether the pinned build can exclude a particular workstation before a villager claims it.
-   A production cap alone leaves decorative barrels available to fishermen.
-   Try one approved barrel beside the [Granary](../datapacks/packs/village_life/buildings.manifest.ts).
-   With a limit of one, verify the approved site wins after restocking and reloading.
-   Preserve existing trades. Show occupied slots, the limit and a way to locate claimed blocks.
-   Keep storehouse eligibility separate so decorative containers need not receive goods either.
-2. **Trade Board.** The generator advances `vl.trade_offset` but never uses it to select offers.
-   Decide between a permanent catalogue and rotating offers before redesigning the screen.
-   Show cost, reward, available stock and missing items together. Keep the selected row after a trade.
-   Consider sack-first payment and previewing the total before a bulk trade. Recheck the offer and stock on payment.
-3. **Production.** The [manifest](../datapacks/packs/village_life/village_life.manifest.ts) raises rolls per worker and banked days.
-   Stack sizes and relative weights stay fixed. Compare expected units per worker and collection at each level.
-   Test larger common stacks and better rare-item odds against the per-profession roll cap and full storage.
-   Show the next level's gain and when extra workers stop adding output.
+[Village UI](../mods/village_ui/README.md#controls) and Atlas use the same [Village Life rules](../datapacks/README.md#village_life).
+Install the pack and matching mod together. The game checks the offer, stock and village before spending.
+The generated catalogue identifies the actions, prices and yields. A mismatch disables management rather than guessing indices.
+
+**Protect offers before changing jobs.** Name or trade with any novice whose offers you want to keep.
+Horizon can generate offers before a first trade. A job change can reset those unused offers.
+Limits correct claims after assignment. A blocked job can appear briefly. Storage marks never change claims.

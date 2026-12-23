@@ -16,6 +16,7 @@ import zlib
 from pathlib import Path
 
 from anvil import chunk, compact, metadata, records
+from economy import forecast
 
 FOLDERS = ("region", "entities", "poi")
 CACHES = ("data/horizon_far_summaries", "data/horizon_far_terrain", "horizon_lod")
@@ -77,6 +78,7 @@ def fingerprint(world, name):
     files = [
         world / "level.dat",
         world / "data/minecraft/scoreboard.dat",
+        world / "data/minecraft/world_clocks.dat",
         *(world / "players/data").glob("*.dat"),
     ]
     for folder in FOLDERS:
@@ -283,6 +285,12 @@ def scan(world, name, catalog, pool, progress, cache):
     revision = fingerprint(world, name)
     places = list(landmarks(world, name))
     board = world / "data/minecraft/scoreboard.dat"
+    clock = world / "data/minecraft/world_clocks.dat"
+    ticks = (
+        metadata(clock)["data"].get("minecraft:overworld", {}).get("total_ticks")
+        if clock.exists()
+        else None
+    )
     scores = collections.defaultdict(dict)
     if board.exists():
         for row in metadata(board)["data"].get("PlayerScores", []):
@@ -323,7 +331,12 @@ def scan(world, name, catalog, pool, progress, cache):
                             "plot", "Construction", [state["bld_" + a] for a in "xyz"]
                         )
                     )
-            places.append(place(kind, title or kind.title(), pos, radius))
+            landmark = place(kind, title or kind.title(), pos, radius)
+            if kind == "village":
+                if ticks is not None and "day" in state:
+                    state["days"] = ticks // 24000 - state["day"]
+                landmark.update(forecast(catalog, state))
+            places.append(landmark)
     for item in places:
         x, z = item["x"] // 16, item["z"] // 16
         r = 1 + math.ceil(min(256, item["radius"]) / 16)

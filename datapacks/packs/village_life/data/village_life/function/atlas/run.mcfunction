@@ -9,4 +9,6 @@ $scoreboard players set @s vl.act $(code)
 function village_life:act_trigger
 scoreboard players set #atlas vl 0
 data remove storage village_life:atlas target
+execute if score #msg vl matches 5 run tellraw @s {"text":"Atlas: Invalid site.","color":"gold"}
+execute if score #msg vl matches 4 run tellraw @s {"text":"Village settings updated.","color":"green"}
 function village_life:atlas/read

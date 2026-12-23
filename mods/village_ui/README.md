@@ -32,12 +32,13 @@ and only then does the server tag the player `vl.modui`.
 ### Jobs
 
 - **Limit:** *-* and *+* change how many villagers may have a job. *No limit* and *Off* are in the open row.
-  A count above its limit is gold. A villager who has traded keeps the job, so a job can stay above its limit.
+  A count above its limit is gold. Extra workers do not add production.
+  **Name or trade with villagers first to keep their jobs.** A novice can lose unused offers on reassignment.
 - **Focus:** *Next focus* steps through the job's items. A focus doubles one item's weight. The row shows the chance with and without it.
 - **Odds:** the open row lists units per roll and chance, now and at the next level, with the items a later level adds.
 - **Sites:** *Find sites* writes the claimed workstations to the chat and closes the panel.
 - **Storage:** *Store here* sends one job's goods to the container you stand on. *Usual storage* ends that.
-  The datapack skips a container marked *Not storage*.
+  A full, unloaded, missing or excluded container falls back to normal collection.
 - **The block at your feet:** stand on a workstation and choose *Decorative* to keep it out of the jobs.
   The datapack corrects a claim afterwards. It does not prevent one.
   *Use as storage* and *Not storage* set a container's use as shared storage. That mark is separate from *Decorative*.

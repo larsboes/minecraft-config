@@ -96,7 +96,9 @@ class Atlas:
             "dimensions": self.dimensions,
             "revisions": {key: view["revision"] for key, view in self.maps.items()},
             "buildings": CATALOG["buildings"],
-            "live": self.game.live(),
+            "live": None
+            if self.jobs["copy"]["state"] == "copying"
+            else self.game.live(),
             **self.jobs,
         }
 
@@ -113,7 +115,10 @@ class Atlas:
         chosen = selection(view, data.get("revision"), data.get("chunks"))
 
         def edit(job):
-            job["name"] = make_copy(self.world, name, view["revision"], chosen)
+            # A copy holds the same exclusive session lock as a running game.
+            # Never mistake our own lock for Horizon opening this save.
+            with self.game.lock:
+                job["name"] = make_copy(self.world, name, view["revision"], chosen)
 
         return self.start("copy", edit)
 
