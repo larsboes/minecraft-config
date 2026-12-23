@@ -32,7 +32,15 @@ working tree's files. `mods/<mod>/build.sh` uses the same path. macOS resolves `
 `release.toml` also pins the `cargo-horizon-mod` commit (`horizon.tool`), because the tool sets
 the compiler flags. [`tools/mod-toolchain.sh`](../tools/mod-toolchain.sh) installs it.
 
-Run `uv run tools/release.py mods --twice` to compare clean builds against the recorded Linux pins.
-The pins describe the earlier game build. The Village UI source now has synthetic test positions.
-Its archive needs a new Linux pin before the next binary distribution.
+Use **Actions → Verify UI mods → Run workflow** on the branch you want to check.
+The [manual job](../.github/workflows/mods.yml) compares two clean Linux builds.
+It checks both package hashes, SDK, WASM and embedded source. It uploads nothing.
+Ordinary pushes and pull requests run the fast gate only.
+
+After changing a mod, check its generated table and README too. Both are part of the archive.
+If the two clean builds agree but a pin fails, review the changed inputs.
+Update only the affected hashes in [release.toml](../release/release.toml) and rerun the workflow.
+Never copy the hashes from a Mac build.
+
+Run `uv run tools/release.py mods --twice` locally for a clean build comparison.
 For local development, follow [Sack UI](../mods/sack_ui/README.md) and [Village UI](../mods/village_ui/README.md).
