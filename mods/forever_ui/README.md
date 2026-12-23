@@ -1,11 +1,11 @@
 # Forever UI
 
 A client-only Horizon wasm mod. It makes the items in both hands smaller and adds two buttons to
-the inventory: beside the recipe book in Survival, right of the panel in Creative. The server needs no copy.
+the inventory: beside the recipe book in Survival, left of the panel in Creative. The server needs no copy.
 
 | Button | Opens |
 |---|---|
-| Sack | the sack, through the [sacks](../../datapacks/README.md#sacks) datapack's `/trigger sack.menu` |
+| Sack | the sack, through the [sacks](../../datapacks/README.md#sacks) datapack's `/trigger sack.menu set 1` |
 | Quest Book | the advancements screen with the [Forever Quest Book](../../datapacks/README.md#forever_guide) tab |
 
 ## Settings

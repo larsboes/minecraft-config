@@ -7,6 +7,7 @@ scoreboard objectives add sack.cap dummy
 scoreboard objectives add sack.last dummy
 scoreboard objectives add sack.uiopen dummy
 scoreboard objectives add sack.magnet_off dummy
+scoreboard objectives add sack.auto_off dummy
 scoreboard objectives add sack.ab_hold dummy
 scoreboard objectives add sacks.calc dummy
 scoreboard objectives add sack.u_magnet dummy

@@ -20,7 +20,8 @@ The header shows the result of your last action. The strip below the list shows 
 | *Hotbar loadouts* | the four sets with their items; click a set to swap your hotbar for it |
 | Left-click *Store all* | store inventory items, including Gear. This can also take materials from the hotbar. |
 | Left-click *Import chests* or *Import boxes* | import from nearby chests and barrels, or from shulker boxes and the ender chest |
-| *Settings* | Timber mode and sack magnet, the same scores as the quick menu's Settings |
+| Middle-click a block in Survival | take up to 64 of it from the sack into your hand, if you carry none |
+| *Settings* | Timber mode, sack magnet and auto-store, the same scores as the quick menu's Settings |
 
 Players without the mod get the datapack dialogs: the client sends a hello when it joins a world,
 and only then does the server tag the player `sacks.modui`.
@@ -28,11 +29,12 @@ and only then does the server tag the player `sacks.modui`.
 ## How it works
 
 - The client sends one payload, `Act { kind, arg }` (hello, refresh, withdraw, run an action,
-  set Timber, set magnet, a menu code). The payload handler only queues it.
+  set Timber, magnet or auto-store, pick a block, a menu code). The payload handler only queues it.
 - The server tick sets the trigger score a dialog button would set (`sack.withdraw` or
   `sack.menu`) and tags the player `sacks.quiet`. The datapack's own tick does the work in the
   same tick, builds no dialog for a quiet player, and removes the tag.
-- Use matching builds on both ends. Protocol 2 separates opening from reading.
+- Use matching builds on both ends. Protocol 3 adds auto-store and the pick.
+  Opening is separate from reading.
   V opens locally. Right-click sets `sack.uiopen` and the server sends an open signal without scanning the sack.
   The client shows cached rows but disables transfers until the visible section arrives.
   Disconnecting clears the cache. Other groups can show the last known contents until selected.
@@ -47,6 +49,8 @@ and only then does the server tag the player `sacks.modui`.
 - `scoreboard players get` and `data get` print their values only while the world sends command
   feedback. Each batch restores the previous rule before it yields. After a timeout, check
   `gamerule minecraft:send_command_feedback` because an interrupted call can skip that step.
+- Test on a dedicated server (`horizon-server` ships with the game). In a single-player world the server half does not answer.
+- Keep the version in `horizon-mod.toml`. A world saved with another version does not open without a confirmation.
 - The item list and the groups come from the datapack generator
   (`datapacks/packs/sacks/mod-table.generated.rs`). The build copies the file into `src/`,
   because the mod build sees only this folder.

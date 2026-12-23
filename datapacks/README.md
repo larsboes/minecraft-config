@@ -58,7 +58,7 @@ key `enchantment`, so any enchanted tool picked up spawners; it is now `enchantm
 The quick menu. Press **G** (Horizon's and vanilla's Quick Actions key) or open it from the pause
 menu: it links the sack, *Store everything*, sack upgrades, the cookbook and the relic books. The
 dialog is in the `minecraft:quick_actions` and `minecraft:pause_screen_additions` dialog tags.
-**Settings** controls Timber mode, the sack magnet and village delivery to the sack.
+**Settings** controls Timber mode, sack auto-store, the sack magnet and village delivery to the sack.
 
 **Travel** is off by default. To enable it, put an array like this outside the checkout:
 
@@ -110,6 +110,8 @@ everything is generated from [`sacks.manifest.ts`](packs/sacks/sacks.manifest.ts
   shows the next cost and takes it from the sack first, then the inventory.
 - **Unlocks:** Magnet (drops within 6 blocks fly to you, thrown items stay), Smelter (raw ores
   bank as ingots for 1 coal per 8), Mob Drops page, Nether & End page.
+- **Auto-store** (Settings, or Sack UI → Settings) turns the collection on pickup off per player (`sack.auto_off`).
+  *Store everything* and *Put back* still store.
 - **Counts belong to the player**, in the world scoreboard: losing the sack loses nothing.
   v1 owners were moved to tier 2 with the new sack; their counts kept their objectives. The old v1
   sack items are cleared from each player once.
@@ -151,7 +153,7 @@ hand of an invisible marker armor stand, because Horizon has no `contents` slot 
 
 The generator also writes `mod-table.generated.rs` (groups and entries) for the
 [Sack UI mod](../mods/sack_ui/README.md), so the mod and the pack read one list. `verify.sh` checks it.
-For that mod the pack has three hooks: `sacks.modui` (the right-click sets `sack.uiopen` instead
+For that mod the pack has three hooks: `sacks.modui` (the right-click and `/trigger sack.menu set 1` set `sack.uiopen` instead
 of showing the menu), `sacks.quiet` (every `view/*` function returns at once; the tick removes
 the tag), and `sack.ab_hold` (ticks during which the pickup line leaves the actionbar alone;
 `timber` sets it so its log count stays readable).

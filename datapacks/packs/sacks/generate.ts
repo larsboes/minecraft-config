@@ -166,6 +166,8 @@ for (const [gi, { page, mat }] of ALL.entries()) {
   await fn(`collect/${mat.id}`, [
     `advancement revoke @s only ${NS}:collect/${mat.id}`,
     `execute unless score @s sack.tier matches 1.. run return 0`,
+    // Auto-store off stops the pickup only. Store everything and Put back set #asked.
+    `execute if score @s sack.auto_off matches 1 unless score #asked ${CALC} matches 1 run return 0`,
     ...(page.unlock ? [`execute unless score @s ${owned(page.unlock)} matches 1 run return 0`] : []),
     `execute store result score #have ${CALC} run clear @s ${mc(mat.item)} 0`,
     `execute if score #have ${CALC} < @s ${keep(mat.id)} run scoreboard players operation @s ${keep(mat.id)} = #have ${CALC}`,
@@ -556,7 +558,12 @@ await fn("item/count", [`$scoreboard players operation #c ${CALC} = @s sack.$(id
 await fn("item/sub", [`$scoreboard players operation @s sack.$(id) -= #n ${CALC}`]);
 await fn("item/add", [`$scoreboard players operation @s sack.$(id) += #take ${CALC}`]);
 await fn("item/keep_add", [`$scoreboard players operation @s sack.k_$(id) += #n ${CALC}`]);
-await fn("item/keep_clear", [`$scoreboard players set @s sack.k_$(id) 0`, `$function ${NS}:collect/$(id)`]);
+await fn("item/keep_clear", [
+  `$scoreboard players set @s sack.k_$(id) 0`,
+  `scoreboard players set #asked ${CALC} 1`,
+  `$function ${NS}:collect/$(id)`,
+  `scoreboard players set #asked ${CALC} 0`,
+]);
 await fn("item/give", [`$give @s $(item) $(n)`]);
 await fn("item/carry", [`$execute store result score #carry ${CALC} run clear @s $(item) 0`]);
 const itemIcon = { object: "atlas", sprite: "$(sprite)" };
@@ -846,7 +853,9 @@ for (const [ui, up] of UPGRADES.entries()) {
 await fn("deposit", [
   ...sumInto("#before", ALL.map((e) => e.mat)),
   ...ALL.map(({ mat }) => `scoreboard players set @s ${keep(mat.id)} 0`),
+  `scoreboard players set #asked ${CALC} 1`,
   ...ALL.map(({ mat }) => `function ${NS}:collect/${mat.id}`),
+  `scoreboard players set #asked ${CALC} 0`,
   `scoreboard players set #imported ${CALC} 0`,
   `function ${NS}:bank/inventory`,
   ...sumInto("#after", ALL.map((e) => e.mat)),
@@ -1343,6 +1352,8 @@ await fn("init", [
   `scoreboard objectives add sack.uiopen dummy`,
   // 1: the player switched the magnet off (utility's Settings, the Sack UI mod).
   `scoreboard objectives add sack.magnet_off dummy`,
+  // 1: the sack collects nothing on pickup (the same two settings screens).
+  `scoreboard objectives add sack.auto_off dummy`,
   // Ticks the pickup line keeps off the actionbar, so another pack's message stays (timber sets it).
   `scoreboard objectives add sack.ab_hold dummy`,
   `scoreboard objectives add ${CALC} dummy`,
@@ -1409,7 +1420,8 @@ await fn("withdraw", [
   `execute if score #off ${CALC} matches 1..${WITHDRAW_AMOUNTS.length} run function ${NS}:item/take`,
 ]);
 await fn("menu", [
-  `execute if score @s sack.menu matches ${MENU.main} run return run function ${NS}:view/main`,
+  // Not for a sacks.quiet caller: that is the mod itself.
+  `execute if score @s sack.menu matches ${MENU.main} if entity @s[tag=!${NS}.quiet] run return run function ${NS}:open_menu`,
   `execute if score @s sack.menu matches ${MENU.upgrades} run return run function ${NS}:view/upgrades`,
   `execute if score @s sack.menu matches ${MENU.deposit} run return run function ${NS}:deposit`,
   ...PAGES.map((p, pi) =>

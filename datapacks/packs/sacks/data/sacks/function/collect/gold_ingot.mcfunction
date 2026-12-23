@@ -1,6 +1,7 @@
 # generated from sacks.manifest.ts - do not edit
 advancement revoke @s only sacks:collect/gold_ingot
 execute unless score @s sack.tier matches 1.. run return 0
+execute if score @s sack.auto_off matches 1 unless score #asked sacks.calc matches 1 run return 0
 execute store result score #have sacks.calc run clear @s minecraft:gold_ingot 0
 execute if score #have sacks.calc < @s sack.k_gold_ingot run scoreboard players operation @s sack.k_gold_ingot = #have sacks.calc
 scoreboard players operation #keep sacks.calc = @s sack.k_gold_ingot

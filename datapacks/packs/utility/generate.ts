@@ -33,11 +33,11 @@ const run = (command: string) => ({ type: "minecraft:run_command", command });
 
 // ---------------------------------------------------------------- settings --
 //
-// Per-player settings that other packs read: timber.mode (timber), sack.magnet_off (sacks),
+// Per-player settings that other packs read: timber.mode (timber), sack.magnet_off and sack.auto_off (sacks),
 // and vl.to_sack (village_life: 0 = direct to Sack when owned, 1 = storehouse only).
 // A player changes them with the trigger below; the Sack UI mod sets the same scores.
 const PREFS = "utility.prefs";
-const PREF = { timber: 1, magnet: 2, vl_sack: 3, show: 9 } as const;
+const PREF = { timber: 1, magnet: 2, vl_sack: 3, auto: 4, show: 9 } as const;
 const TIMBER_MODES = ["Always (sneak for one log)", "Only while sneaking", "Off"];
 const open = (dialog: string) => ({ type: "minecraft:show_dialog", dialog });
 
@@ -69,6 +69,7 @@ await emit(`${NS}/function/load.mcfunction`, [
   `scoreboard objectives add ${PREFS} trigger`,
   "scoreboard objectives add timber.mode dummy",
   "scoreboard objectives add sack.magnet_off dummy",
+  "scoreboard objectives add sack.auto_off dummy",
   "scoreboard objectives add vl.to_sack dummy",
   `function ${NS}:travel/load`,
   every(`${NS}:enable`, 20),
@@ -98,6 +99,7 @@ await emit(`${NS}/function/prefs.mcfunction`, [
   `execute if score @s ${PREFS} matches ${PREF.timber} run scoreboard players add @s timber.mode 1`,
   `execute if score @s ${PREFS} matches ${PREF.timber} if score @s timber.mode matches ${TIMBER_MODES.length}.. run scoreboard players set @s timber.mode 0`,
   `execute if score @s ${PREFS} matches ${PREF.magnet} store success score @s sack.magnet_off unless score @s sack.magnet_off matches 1`,
+  `execute if score @s ${PREFS} matches ${PREF.auto} store success score @s sack.auto_off unless score @s sack.auto_off matches 1`,
   `execute if score @s ${PREFS} matches ${PREF.vl_sack} store success score @s vl.to_sack unless score @s vl.to_sack matches 1`,
   `function ${NS}:settings`,
 ].join("\n"));
@@ -110,6 +112,8 @@ await emit(`${NS}/function/settings.mcfunction`, [
   `data modify storage ${NS}:settings magnet set value "Not bought"`,
   `execute if score @s sack.u_magnet matches 1 run data modify storage ${NS}:settings magnet set value "On"`,
   `execute if score @s sack.u_magnet matches 1 if score @s sack.magnet_off matches 1 run data modify storage ${NS}:settings magnet set value "Off"`,
+  `data modify storage ${NS}:settings auto set value "On"`,
+  `execute if score @s sack.auto_off matches 1 run data modify storage ${NS}:settings auto set value "Off"`,
   `data modify storage ${NS}:settings vl_sack set value "On (when Sack owned)"`,
   `execute if score @s vl.to_sack matches 1 run data modify storage ${NS}:settings vl_sack set value "Off (storehouse only)"`,
   `function ${NS}:settings_show with storage ${NS}:settings`,
@@ -123,6 +127,7 @@ const settingsDialog = {
   body: [{ type: "minecraft:plain_message", contents: { text: "Click a setting to change it. Only you are affected.", color: "gray" }, width: 300 }],
   actions: [
     { label: [{ text: "Timber: ", color: "gray" }, { text: "$(timber)", color: "white" }], width: 300, action: run(`/trigger ${PREFS} set ${PREF.timber}`) },
+    { label: [{ text: "Sack auto-store: ", color: "gray" }, { text: "$(auto)", color: "white" }], width: 300, action: run(`/trigger ${PREFS} set ${PREF.auto}`) },
     { label: [{ text: "Sack magnet: ", color: "gray" }, { text: "$(magnet)", color: "white" }], width: 300, action: run(`/trigger ${PREFS} set ${PREF.magnet}`) },
     { label: [{ text: "Village collect to Sack: ", color: "gray" }, { text: "$(vl_sack)", color: "white" }], width: 300, action: run(`/trigger ${PREFS} set ${PREF.vl_sack}`) },
   ],

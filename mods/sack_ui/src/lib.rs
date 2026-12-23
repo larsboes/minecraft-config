@@ -8,8 +8,8 @@
 //! work: a call into a mod may take about 100 ms, and an import scans thousands of blocks. The
 //! client half draws. The item table comes from the datapack generator, so both read one list.
 use mod_api::{
-    ClientHost, ClientModifiers, ClientTickPreEvent, Flow, Hooks, KeyConflictContext,
-    KeyRegistration, PayloadCodec, PayloadId, PlayerLoggedInEvent, Registrar, RegistrationContext,
+    ClientHost, ClientModifiers, ClientPickEvent, ClientTickPreEvent, CrosshairTarget, Flow, GameMode, Hooks, KeyConflictContext,
+    KeyRegistration, PayloadCodec, PayloadId, PlayerLoggedInEvent, PlayerRef, Registrar, RegistrationContext,
     ScreenCharTypedPreEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent,
     ScreenMouseScrolledPreEvent, ScreenRenderPostEvent, ServerHost, ServerTickEvent,
     ServerTickPhase, ToClient, ToServer, VarInt,
@@ -44,6 +44,11 @@ const ACT_TIMBER: i32 = 4;
 const ACT_MAGNET_OFF: i32 = 5;
 /// `arg` is a sack.menu code: GEAR_BASE + 1 + n takes Gear item n, LOADOUT_BASE + k picks set k.
 const ACT_MENU: i32 = 6;
+const ACT_AUTO_OFF: i32 = 7;
+/// `arg` is an entry index: the player middle-clicked that block without carrying it.
+const ACT_PICK: i32 = 8;
+/// The sack.withdraw offset of the largest take (`WITHDRAW_AMOUNTS` in the sacks manifest).
+const TAKE_MOST: i32 = 3;
 
 /// The datapack's sack.menu codes (`MENU` in `datapacks/packs/sacks/generate.ts`).
 const GEAR_BASE: i32 = 1000;
@@ -93,6 +98,34 @@ const HOTBAR: i32 = -5;
 const SETTINGS: i32 = -6;
 const SINGLE: i32 = GROUPS.len() as i32;
 
+/// Acts no state reply follows.
+fn silent(a: Act) -> bool {
+    matches!(a.kind.0, ACT_HELLO | ACT_PICK)
+}
+
+/// The entry of the item a block's pick gives: its own, or that of its standing form.
+/// Crops and other blocks without an item of their own have no entry, so they pick nothing.
+fn pick_entry(block: &str) -> Option<usize> {
+    let block = block.trim_start_matches("minecraft:");
+    let item = match block {
+        "redstone_wire" => "redstone".to_owned(),
+        _ => block.replace("_wall_", "_").trim_start_matches("wall_").to_owned(),
+    };
+    [block, &item].into_iter().find_map(|id| ENTRIES.iter().position(|e| e.1 == id))
+}
+
+/// A block asked from the sack: its entry and the ticks left to wait for it.
+static PICK: Mutex<Option<(usize, u32)>> = Mutex::new(None);
+const PICK_TICKS: u32 = 40;
+
+fn carries(host: &dyn ClientHost, entry: usize) -> bool {
+    host.local_inventory().is_some_and(|slots| {
+        slots.iter().take(36).flatten().any(|s| {
+            s.item().id(host).trim_start_matches("minecraft:") == ENTRIES[entry].1
+        })
+    })
+}
+
 fn read_scope(a: Act) -> i32 {
     let arg = a.arg.0;
     match a.kind.0 {
@@ -121,6 +154,8 @@ struct State {
     timber_mode: VarInt,
     /// 0 not bought, 1 on, 2 off.
     magnet: VarInt,
+    /// 1: the sack collects nothing on pickup.
+    auto_off: VarInt,
     counts: Vec<Count>,
     gear: Vec<GearItem>,
     /// The set that is in the hotbar now, 1-based.
@@ -343,6 +378,7 @@ impl SackRead {
                 cap: VarInt(0),
                 timber_mode: VarInt(0),
                 magnet: VarInt(0),
+                auto_off: VarInt(0),
                 counts: Vec::new(),
                 gear: Vec::new(),
                 active: VarInt(1),
@@ -364,6 +400,7 @@ impl SackRead {
                 });
                 state.cap = VarInt(get("sack.cap").unwrap_or(0));
                 state.timber_mode = VarInt(get("timber.mode").unwrap_or(0));
+                state.auto_off = VarInt((get("sack.auto_off") == Some(1)) as i32);
                 self.pid = get("sack.pid").unwrap_or(0);
             }
             let scope = state.scope.0;
@@ -460,6 +497,16 @@ fn act(host: &mut dyn ServerHost, who: &str, a: Act) {
         (ACT_MAGNET_OFF, off) if (0..=1).contains(&off) => {
             run(host, &format!("scoreboard players set {who} sack.magnet_off {off}"));
         }
+        (ACT_AUTO_OFF, off) if (0..=1).contains(&off) => {
+            run(host, &format!("scoreboard players set {who} sack.auto_off {off}"));
+        }
+        // An empty counter does nothing, as vanilla's pick does without the item.
+        (ACT_PICK, entry) if (0..ENTRIES.len() as i32).contains(&entry) => {
+            let id = ENTRIES[entry as usize].0;
+            if run(host, &format!("execute if score {who} sack.{id} matches 1..")) {
+                trigger(host, who, "sack.withdraw", (entry + 1) * 10 + TAKE_MOST);
+            }
+        }
         (ACT_MENU, code) if code > GEAR_BASE || (LOADOUT_BASE + 1..=LOADOUT_BASE + LOADOUTS as i32).contains(&code) => {
             trigger(host, who, "sack.menu", code);
         }
@@ -507,6 +554,7 @@ struct View {
     cap: i32,
     timber_mode: i32,
     magnet: i32,
+    auto_off: i32,
     counts: Vec<i32>,
     gear: Vec<GearItem>,
     active: i32,
@@ -580,6 +628,7 @@ fn with_view<R>(f: impl FnOnce(&mut View) -> R) -> R {
         cap: 0,
         timber_mode: 0,
         magnet: 0,
+        auto_off: 0,
         counts: vec![0; ENTRIES.len()],
         gear: Vec::new(),
         active: 1,
@@ -681,6 +730,11 @@ fn settings_rows(view: &View) -> Vec<(&'static str, String, &'static str)> {
     vec![
         ("Timber", mode.0.to_owned(), mode.1),
         ("Sack magnet", magnet.to_owned(), "Pulls dropped items within a few blocks to you. Buy it under Sack upgrades."),
+        (
+            "Auto-store",
+            if view.auto_off == 1 { "Off" } else { "On" }.to_owned(),
+            "Puts picked-up materials in the sack. Off: they stay with you until you click Store all.",
+        ),
     ]
 }
 
@@ -688,6 +742,7 @@ fn press_setting(view: &mut View, k: usize) {
     let act = match k {
         0 => (ACT_TIMBER, (view.timber_mode + 1).rem_euclid(TIMBER_MODES.len() as i32)),
         1 if view.magnet != 0 => (ACT_MAGNET_OFF, (view.magnet == 1) as i32),
+        2 => (ACT_AUTO_OFF, 1 - view.auto_off),
         _ => return,
     };
     view.outbox.push(Act { kind: VarInt(act.0), arg: VarInt(act.1) });
@@ -1130,7 +1185,7 @@ impl Hooks for Mod {
         );
         let mut payloads = r.payload_handlers();
         // Optional: a client without the mod still joins, and gets the datapack's dialogs.
-        let mut v = payloads.registrar("2").optional();
+        let mut v = payloads.registrar("3").optional();
         let act_token = v.play_to_server_typed::<Act>(PayloadId("sack_ui:act".into()), |a, cx| {
             let player = cx.player().map_err(|e| format!("{e:?}"))?;
             QUEUE.lock().unwrap().push_back((player.uuid(), a));
@@ -1155,6 +1210,7 @@ impl Hooks for Mod {
                 view.cap = s.cap.0;
                 view.timber_mode = s.timber_mode.0;
                 view.magnet = s.magnet.0;
+                view.auto_off = s.auto_off.0;
                 let mut gear_before = Vec::new();
                 if matches!(s.scope.0, ALL | GEAR) {
                     gear_before = std::mem::replace(&mut view.gear, s.gear.clone());
@@ -1223,9 +1279,11 @@ impl Hooks for Mod {
         }
         let queued = QUEUE.lock().unwrap().pop_front();
         if let Some((uuid, a)) = queued {
-            if players.iter().any(|p| p.uuid() == uuid) {
+            // Creative has its own pick.
+            let refused = |p: &PlayerRef| a.kind.0 == ACT_PICK && p.game_mode(host) != Some(GameMode::Survival);
+            if players.iter().any(|p| p.uuid() == uuid && !refused(p)) {
                 act(host, &uuid_text(uuid), a);
-                if a.kind.0 != ACT_HELLO {
+                if !silent(a) {
                     READS.lock().unwrap().push_back((uuid, SackRead::new(read_scope(a))));
                 }
                 if a.kind.0 != ACT_REFRESH { return; }
@@ -1243,6 +1301,20 @@ impl Hooks for Mod {
         }
     }
 
+    /// Survival's middle click on a block the player does not carry asks the sack for it.
+    fn client_pick(&self, host: &mut dyn ClientHost, event: &mut ClientPickEvent<'_>) -> Flow {
+        let Some(CrosshairTarget::Block { state, .. }) = host.crosshair_target() else { return Flow::Continue };
+        let Some(entry) = event.block.and_then(|_| pick_entry(&state.block().id(host))) else {
+            return Flow::Continue;
+        };
+        let mut pick = PICK.lock().unwrap();
+        if pick.is_none() && !carries(host, entry) {
+            *pick = Some((entry, PICK_TICKS));
+            send(ACT_PICK, entry as i32);
+        }
+        Flow::Continue
+    }
+
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
         if host.local_player().is_none() {
             *VIEW.lock().unwrap() = None;
@@ -1258,6 +1330,15 @@ impl Hooks for Mod {
         } else if host.mod_screen() == Some(ID) {
             with_view(View::queue_refresh);
         }
+        // Once the stack arrives, the game's own pick finds it and puts it in the hand.
+        let waiting = PICK.lock().unwrap().take();
+        if let Some((entry, ticks)) = waiting {
+            if carries(host, entry) {
+                let _ = host.click_mapping("key.pickItem");
+            } else if ticks > 0 {
+                *PICK.lock().unwrap() = Some((entry, ticks - 1));
+            }
+        }
         let outbox = with_view(|v| std::mem::take(&mut v.outbox));
         if let Some(token) = ACT.get() {
             for a in outbox {
@@ -1265,7 +1346,7 @@ impl Hooks for Mod {
                     host.mod_screen_close(ID);
                     continue;
                 }
-                if token.send(host, &a).is_ok() && a.kind.0 != ACT_HELLO {
+                if token.send(host, &a).is_ok() && !silent(a) {
                     with_view(|v| v.pending = Some(a));
                 }
             }
@@ -1484,6 +1565,17 @@ mod tests {
             }
         });
         *VIEW.lock().unwrap() = None;
+    }
+
+    #[test]
+    fn a_picked_block_finds_its_item() {
+        let item = |block| pick_entry(block).map(|i| ENTRIES[i].1);
+        assert_eq!(item("minecraft:cobblestone"), Some("cobblestone"));
+        assert_eq!(item("minecraft:wall_torch"), Some("torch"));
+        assert_eq!(item("minecraft:oak_wall_sign"), Some("oak_sign"));
+        assert_eq!(item("minecraft:cobblestone_wall"), Some("cobblestone_wall"));
+        assert_eq!(item("minecraft:redstone_wire"), Some("redstone"));
+        assert_eq!(item("minecraft:air"), None);
     }
 
     #[test]

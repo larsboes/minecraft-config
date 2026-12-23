@@ -10,7 +10,7 @@ use std::sync::Mutex;
 
 /// The trigger the sack item's own text names. The datapack answers with Sack UI's screen, or
 /// with its dialog menu for a player without that mod.
-const OPEN_SACK: &str = "/trigger sack.menu";
+const OPEN_SACK: &str = "/trigger sack.menu set 1";
 
 const ITEM_SIZE: f64 = 60.0;
 const ARM_SIZE: f64 = 75.0;
@@ -69,10 +69,10 @@ fn inside([mx, my]: [f32; 2], [x, y, w, h]: [f32; 4]) -> bool {
 }
 
 /// Each button's box: in a row beside the recipe book, or for the creative inventory, which has
-/// no room inside, in a column right of the panel.
+/// no room inside, in a column left of the panel. The status effects are on the right.
 fn boxes(panel: [f32; 4], creative: bool) -> [[f32; 4]; 2] {
-    let [x, y, w, _] = panel;
-    let at = if creative { [[w + 4.0, 4.0], [w + 4.0, 26.0]] } else { [[127.0, 61.0], [149.0, 61.0]] };
+    let [x, y, ..] = panel;
+    let at = if creative { [[-24.0, 4.0], [-24.0, 26.0]] } else { [[127.0, 61.0], [149.0, 61.0]] };
     at.map(|[dx, dy]| [x + dx, y + dy, SIZE[0], SIZE[1]])
 }
 
@@ -220,7 +220,7 @@ mod tests {
         assert_eq!(hovered(&survival, [10.0 + 104.0 + 19.0 - 7.0, 20.0 + 70.0]), None);
         assert!(survival.iter().all(|[x, y, w, h]| x + w <= 10.0 + 170.0 && y + h <= 20.0 + 83.0));
         let creative = boxes([10.0, 20.0, 195.0, 136.0], true);
-        assert!(creative.iter().all(|b| b[0] >= 10.0 + 195.0));
+        assert!(creative.iter().all(|[x, _, w, _]| x + w <= 10.0));
         for set in [survival, creative] {
             for (i, [x, y, w, h]) in set.into_iter().enumerate() {
                 assert_eq!(hovered(&set, [x + w / 2.0, y + h / 2.0]), Some(i));

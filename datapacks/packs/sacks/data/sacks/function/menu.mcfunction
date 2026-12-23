@@ -1,5 +1,5 @@
 # generated from sacks.manifest.ts - do not edit
-execute if score @s sack.menu matches 1 run return run function sacks:view/main
+execute if score @s sack.menu matches 1 if entity @s[tag=!sacks.quiet] run return run function sacks:open_menu
 execute if score @s sack.menu matches 2 run return run function sacks:view/upgrades
 execute if score @s sack.menu matches 3 run return run function sacks:deposit
 execute if score @s sack.menu matches 10 run return run function sacks:view/page/mining

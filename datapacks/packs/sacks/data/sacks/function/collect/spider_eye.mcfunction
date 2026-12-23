@@ -1,6 +1,7 @@
 # generated from sacks.manifest.ts - do not edit
 advancement revoke @s only sacks:collect/spider_eye
 execute unless score @s sack.tier matches 1.. run return 0
+execute if score @s sack.auto_off matches 1 unless score #asked sacks.calc matches 1 run return 0
 execute unless score @s sack.u_mobs matches 1 run return 0
 execute store result score #have sacks.calc run clear @s minecraft:spider_eye 0
 execute if score #have sacks.calc < @s sack.k_spider_eye run scoreboard players operation @s sack.k_spider_eye = #have sacks.calc

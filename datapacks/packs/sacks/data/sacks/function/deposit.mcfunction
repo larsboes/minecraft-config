@@ -218,6 +218,7 @@ scoreboard players set @s sack.k_warped_stem 0
 scoreboard players set @s sack.k_crying_obsidian 0
 scoreboard players set @s sack.k_end_stone 0
 scoreboard players set @s sack.k_chorus_fruit 0
+scoreboard players set #asked sacks.calc 1
 function sacks:collect/cobblestone
 function sacks:collect/cobbled_deepslate
 function sacks:collect/stone
@@ -327,6 +328,7 @@ function sacks:collect/warped_stem
 function sacks:collect/crying_obsidian
 function sacks:collect/end_stone
 function sacks:collect/chorus_fruit
+scoreboard players set #asked sacks.calc 0
 scoreboard players set #imported sacks.calc 0
 function sacks:bank/inventory
 scoreboard players set #after sacks.calc 0
