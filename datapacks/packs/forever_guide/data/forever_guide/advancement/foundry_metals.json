@@ -5,10 +5,10 @@
       "id": "minecraft:iron_ingot"
     },
     "title": {
-      "text": "Iron & Gold Without Farms"
+      "text": "Metals Without Farms"
     },
     "description": {
-      "text": "Toolsmiths and Armorers scale iron, copper and gold output as your village grows toward Chartered City (Lv 5) and Grand Haven (Lv 6)."
+      "text": "Grow a village to level 3. It can build a Foundry, and its smiths bring twice the iron, copper and gold.\nReward: 100 XP, 12 × Emerald, 8 × Iron Ingot"
     },
     "frame": "goal",
     "show_toast": true,
@@ -16,18 +16,10 @@
   },
   "criteria": {
     "completed": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:iron_block"
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     }
   },
   "rewards": {
-    "experience": 100,
-    "function": "forever_guide:reward/foundry_metals"
+    "function": "forever_guide:done/foundry_metals"
   }
 }

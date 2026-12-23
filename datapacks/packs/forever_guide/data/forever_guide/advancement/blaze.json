@@ -8,7 +8,7 @@
       "text": "Blaze & Brewing"
     },
     "description": {
-      "text": "Collect a Blaze Rod. Unlocking witch_brewer drops and higher-tier Clerics eases brewing reagent farming."
+      "text": "Get a blaze rod from a Nether fortress. You need it to brew.\nReward: 120 XP, 12 × Glass Bottle, 6 × Emerald"
     },
     "frame": "task",
     "show_toast": true,
@@ -27,7 +27,6 @@
     }
   },
   "rewards": {
-    "experience": 120,
-    "function": "forever_guide:reward/blaze"
+    "function": "forever_guide:done/blaze"
   }
 }

@@ -8,7 +8,7 @@
       "text": "Village Life"
     },
     "description": {
-      "text": "Three villagers with claimed beds form a Hamlet. Confirm the bell spot to collect daily goods from their work."
+      "text": "Find three villagers with beds and give their village a bell post. Then stand near its bell.\nReward: 50 XP, 4 × Emerald"
     },
     "frame": "task",
     "show_toast": true,
@@ -16,18 +16,10 @@
   },
   "criteria": {
     "completed": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:bell"
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     }
   },
   "rewards": {
-    "experience": 50,
-    "function": "forever_guide:reward/village_life"
+    "function": "forever_guide:done/village_life"
   }
 }

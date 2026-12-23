@@ -8,7 +8,7 @@
       "text": "Auto Replant"
     },
     "description": {
-      "text": "Break a crop and it replants itself at age 0 using one seed from its drop."
+      "text": "Break a crop. It plants itself again with one seed from its drop.\nReward: 20 XP, 8 × Bone Meal"
     },
     "frame": "task",
     "show_toast": true,
@@ -16,18 +16,10 @@
   },
   "criteria": {
     "completed": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:wheat_seeds"
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     }
   },
   "rewards": {
-    "experience": 20,
-    "function": "forever_guide:reward/replant"
+    "function": "forever_guide:done/replant"
   }
 }

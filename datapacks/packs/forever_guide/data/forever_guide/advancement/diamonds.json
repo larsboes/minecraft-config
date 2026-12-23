@@ -8,7 +8,7 @@
       "text": "Deep Delves"
     },
     "description": {
-      "text": "Mine diamonds underground. Deep Ores boosts raw ore fortune yield from deepslate veins."
+      "text": "Get a diamond. Deepslate ores drop more here.\nReward: 80 XP, 1 × Golden Apple"
     },
     "frame": "task",
     "show_toast": true,
@@ -27,7 +27,6 @@
     }
   },
   "rewards": {
-    "experience": 80,
-    "function": "forever_guide:reward/diamonds"
+    "function": "forever_guide:done/diamonds"
   }
 }

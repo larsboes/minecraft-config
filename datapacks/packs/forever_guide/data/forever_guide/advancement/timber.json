@@ -5,10 +5,10 @@
       "id": "minecraft:iron_axe"
     },
     "title": {
-      "text": "Timber & Leaf Decay"
+      "text": "Timber"
     },
     "description": {
-      "text": "Break a natural log with an axe to fell the tree and replant its stump. Sneak for one log. Toggle in G -> Settings."
+      "text": "Fell a whole tree: break its lowest log with an axe. Sneak to break one log only.\nReward: 20 XP, 8 × Bread"
     },
     "frame": "task",
     "show_toast": true,
@@ -16,18 +16,10 @@
   },
   "criteria": {
     "completed": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "#minecraft:axes"
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     }
   },
   "rewards": {
-    "experience": 20,
-    "function": "forever_guide:reward/timber"
+    "function": "forever_guide:done/timber"
   }
 }

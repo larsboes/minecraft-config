@@ -8,7 +8,7 @@
       "text": "Brush & Discover"
     },
     "description": {
-      "text": "Brush suspicious sand and gravel for upgraded archaeology_plus loot."
+      "text": "Brush suspicious sand or gravel in a desert temple, desert well, ocean ruin or trail ruin.\nReward: 40 XP, 6 × Emerald"
     },
     "frame": "task",
     "show_toast": true,
@@ -16,18 +16,20 @@
   },
   "criteria": {
     "completed": {
-      "trigger": "minecraft:inventory_changed",
+      "trigger": "minecraft:player_generates_container_loot",
       "conditions": {
-        "items": [
-          {
-            "items": "minecraft:brush"
-          }
+        "loot_tables": [
+          "minecraft:archaeology/desert_pyramid",
+          "minecraft:archaeology/desert_well",
+          "minecraft:archaeology/ocean_ruin_cold",
+          "minecraft:archaeology/ocean_ruin_warm",
+          "minecraft:archaeology/trail_ruins_common",
+          "minecraft:archaeology/trail_ruins_rare"
         ]
       }
     }
   },
   "rewards": {
-    "experience": 40,
-    "function": "forever_guide:reward/archaeology"
+    "function": "forever_guide:done/archaeology"
   }
 }

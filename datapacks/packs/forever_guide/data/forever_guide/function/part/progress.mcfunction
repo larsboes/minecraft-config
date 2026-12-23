@@ -1,0 +1,1 @@
+$data modify storage forever_guide:view d.body append value {"type":"minecraft:plain_message","contents":["",{"text":"$(done)","color":"yellow"},{"text":" of 18 quests done","color":"gray"}],"width":310}

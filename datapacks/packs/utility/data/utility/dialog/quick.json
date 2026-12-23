@@ -57,6 +57,17 @@
     },
     {
       "label": {
+        "text": "Quest Book",
+        "color": "green"
+      },
+      "width": 150,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/trigger quests set 1"
+      }
+    },
+    {
+      "label": {
         "text": "Cookbook",
         "color": "yellow"
       },

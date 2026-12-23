@@ -28,4 +28,6 @@
 - [ ] Withdraw from Sack UI with the pointer over the row. Check the result header and shortcut strip together.
 - [ ] Compare [Shallows and Forever Woods](benchmarks.md#shallows-against-forever-woods-2026-12-21) at a lake and river.
   Check distant foliage shimmer, seasonal ambience and the daytime market in motion.
+- [ ] Test the [Quest Book](../datapacks/README.md#forever_guide) in the game: the inventory button in Survival and Spectator,
+  a claim, and a player with quests from before the claims. Put the new pack on the server before the new Forever UI on a client.
 - [ ] After a Horizon update, recheck the [known differences](../datapacks/README.md#horizon-differences).

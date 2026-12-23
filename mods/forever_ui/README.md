@@ -6,7 +6,12 @@ the inventory: beside the recipe book in Survival, left of the panel in Creative
 | Button | Opens |
 |---|---|
 | Sack | the sack, through the [sacks](../../datapacks/README.md#sacks) datapack's `/trigger sack.menu set 1` |
-| Quest Book | the advancements screen with the [Forever Quest Book](../../datapacks/README.md#forever_guide) tab |
+| Quest Book | the [Forever Quest Book](../../datapacks/README.md#forever_guide), through its datapack's `/trigger quests set 1` |
+
+A button closes the inventory and sends its trigger one tick later. The datapack answers with the
+screen, so both buttons work in every game mode. A server without the pack answers with an error in chat.
+Do not open a screen through `open_inventory()`: Horizon refuses it in Spectator and in a portal, and on
+a tamed mount or a chest boat it opens the mount's inventory.
 
 ## Settings
 

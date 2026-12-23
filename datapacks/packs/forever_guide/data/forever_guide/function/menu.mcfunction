@@ -1,0 +1,26 @@
+execute if score @s quests matches 1 run return run function forever_guide:view/main
+execute if score @s quests matches 10 run return run function forever_guide:view/chapter/start
+execute if score @s quests matches 11 run return run function forever_guide:view/chapter/village
+execute if score @s quests matches 12 run return run function forever_guide:view/chapter/milestones
+execute if score @s quests matches 13 run return run function forever_guide:view/chapter/kitchen
+execute if score @s quests matches 14 run return run function forever_guide:view/chapter/explorer
+execute if entity @s[gamemode=spectator] run return run title @s actionbar {"text":"Leave Spectator mode to claim rewards.","color":"red"}
+execute if score @s quests matches 2 run return run function forever_guide:claim_all
+execute if score @s quests matches 100 run return run function forever_guide:claim_one/sacks
+execute if score @s quests matches 101 run return run function forever_guide:claim_one/timber
+execute if score @s quests matches 102 run return run function forever_guide:claim_one/replant
+execute if score @s quests matches 103 run return run function forever_guide:claim_one/seasons
+execute if score @s quests matches 104 run return run function forever_guide:claim_one/village_life
+execute if score @s quests matches 105 run return run function forever_guide:claim_one/granary
+execute if score @s quests matches 106 run return run function forever_guide:claim_one/farm_free_greens
+execute if score @s quests matches 107 run return run function forever_guide:claim_one/foundry_metals
+execute if score @s quests matches 108 run return run function forever_guide:claim_one/diamonds
+execute if score @s quests matches 109 run return run function forever_guide:claim_one/nether
+execute if score @s quests matches 110 run return run function forever_guide:claim_one/blaze
+execute if score @s quests matches 111 run return run function forever_guide:claim_one/netherite
+execute if score @s quests matches 112 run return run function forever_guide:claim_one/elytra
+execute if score @s quests matches 113 run return run function forever_guide:claim_one/cooking
+execute if score @s quests matches 114 run return run function forever_guide:claim_one/blessings
+execute if score @s quests matches 115 run return run function forever_guide:claim_one/waystones
+execute if score @s quests matches 116 run return run function forever_guide:claim_one/archaeology
+execute if score @s quests matches 117 run return run function forever_guide:claim_one/fishing
