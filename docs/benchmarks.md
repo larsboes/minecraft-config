@@ -16,6 +16,7 @@ the frame cap at 60 and 12 chunks, unless a row says otherwise. Decisions: [Mine
 - Keep the game window in front. macOS stops drawing a covered window or a locked screen, and `bench` then counts almost no frames.
 - Raise the game by its `horizon-client` process. A name match on "horizon" raises the launcher.
 - A shader round takes about 15 minutes, one day-night cycle. Set `gamerule advance_time false` and restore it afterwards.
+- To compare shaders, use a [hidden second game](../tools/shader-bench.sh). A window follows the display's refresh rate.
 - Switch shader packs with `horizon-ctl options-set pickedShaderPack <file name>`, for example `forever_woods.hshader`. The game stores it as `horizon:<id>`.
   A bare id fails silently: the log says `shader pack <id>: No such file or directory` and the game renders without a shader. Check the log or a screenshot after each switch.
   Clicking a pack that is already on turns it off.
@@ -92,7 +93,7 @@ Keep upscaling off. A 50 FPS cap showed no saving. LOD 16 saves about 0.9 W and 
 
 ## Lighter Forever Woods
 
-Measured on 2026-12-23 with [shader-bench.sh](../tools/shader-bench.sh): local dedicated server, 1920 × 1080, frozen morning,
+Measured on 2026-12-23 in a game window: local dedicated server, 1920 × 1080, frozen morning,
 no frame cap, two alternating rounds. GPU ms median of the whole frame. The old pack's rounds differ by up to 0.05 ms.
 
 | Pack | Village | Covered street |
@@ -115,6 +116,36 @@ One change at a time, one round, against 3.98 and 3.51 ms with the speed patches
 - The Shadow Cache row does not hold in play. Horizon keeps the map only for the same camera position and the same
   game tick, and only for a pack without `[vertex]` (`ShadowScene` in Horizon's `gfx/external.rs`). Walking redraws it each frame.
   So there is no second pack without wind. The first village run (0.6 ms) was an outlier and is left out.
+
+### Where the frame goes
+
+Measured on 2026-12-23 with the [hidden-game method](../tools/shader-bench.sh) on an M4 Pro: a single-player copy, frozen morning.
+Each case ran between two base runs. The base repeats within 1–3 %. Frame ms, covered street, rendered at 3840 × 2160:
+
+| Part | ms |
+| --- | --- |
+| The game without a shader | 3.5 |
+| Fixed cost of any shader pack (a bare `material` stage) | 2.6 |
+| Our sky, fog, ambient occlusion and tone map | 1.8 |
+| Our lighting | 1.9 |
+| Shadows to 64 blocks | 0.9 |
+
+Changes at 1920 × 1080, against a frame of 4.6–5.9 ms:
+
+| Change | Frame time |
+| --- | --- |
+| Far Detail `reduced` instead of `full` (LOD distance 32) | −10 %, −13 % |
+| LOD distance 24, 16, 0 | −8 to −12 %, −22 to −30 %, −32 % |
+| Full detail distance 8, 16 chunks instead of 12 | −3 %, +2 % |
+| Ambient occlusion off (`ssao`) | −6 % |
+| Shadow distance 48, 96, 128 instead of 64 blocks | −3 %, +11 to +20 %, +25 % |
+| Moving Leaves & Grass on | +1 to +3 % |
+
+- **Far Detail is `reduced`.** The view distance stays. Far hills are slightly coarser. LOD 16 hides the hills.
+- **The lighting has no single expensive part.** Coloured lights, shadow lookup, subsurface light, seasonal tint, reflections and
+  constant sky colours each changed the frame by 2 % or less at 3840 × 2160. Only removing all of them saves 16 %.
+- **Ambient occlusion keeps six samples.** Three save 2–3 % and draw a faint dot pattern on gravel. One sine for all six
+  directions saves nothing.
 
 ## Forest playtest
 

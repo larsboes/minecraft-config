@@ -20,10 +20,8 @@
   The storehouse detected six containers. The Settings toggle changed both ways.
 - [ ] Verify actual Collect routing with a full storehouse and an owned sack. Test passive construction separately.
 - [ ] Check **Build here**, adopting an existing bell and delivering a request in Village UI.
-- [ ] Make Forever Woods lighter, over several sessions. Measure each step with [shader-bench.sh](../tools/shader-bench.sh)
-  ([first results](benchmarks.md#lighter-forever-woods)). Next, in this order:
-  1. The world pass: overlapping leaves run the full material code. Try cheaper lighting beyond the shadow distance.
-  2. The hand pass took 1.3 ms at 2560 × 1440. Find out whether the shader or the game causes it.
+- [ ] The hand pass took 1.3 ms at 2560 × 1440. Find out whether the shader or the game causes it. The other parts of the shader
+  [are measured](benchmarks.md#where-the-frame-goes) and have no cheap gain left.
 - [ ] Release the sack changes to the server: auto-store switch, survival pick, menu trigger. The Sack UI build must match on both ends.
 - [ ] Check [Forever UI](../mods/forever_ui/README.md) on the live server after the sack release. All of it works on a local dedicated server.
 - [ ] Withdraw from Sack UI with the pointer over the row. Check the result header and shortcut strip together.
