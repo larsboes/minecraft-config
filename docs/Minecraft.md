@@ -46,7 +46,8 @@ With a local world open and Horizon Agent Control enabled, you can omit the fold
 ## Open
 
 - [ ] Verify first entry into an Atlas copy on a disposable world. Check the chunk border and distant terrain.
-
+  Test a plot across an unloaded chunk edge. Confirm that construction waits without taking materials.
+- [ ] Plan [village management](#village-management-proposals) after the Atlas checks.
 - [x] Tested in Horizon: the sack quest granted torches, a wheat contract gave bone meal, and supplying a Granary completed it.
   The storehouse detected six containers. The Settings toggle changed both ways.
 - [ ] Verify actual Collect routing with a full storehouse and an owned sack. Test passive construction separately.
@@ -64,3 +65,22 @@ With a local world open and Horizon Agent Control enabled, you can omit the fold
 - [ ] Test the [Quest Book](../datapacks/README.md#forever_guide) in the game: the inventory button in Survival and Spectator,
   a claim, and a player with quests from before the claims. Put the new pack on the server before the new Forever UI on a client.
 - [ ] After a Horizon update, recheck the [known differences](../datapacks/README.md#horizon-differences).
+
+## Village management proposals
+
+1. **Jobs in [Village UI](../mods/village_ui/README.md#controls).** Test actual workstation claims before building a quota screen.
+   The [pack](../datapacks/packs/village_life/generate.ts) counts professions. Horizon assigns them.
+   Check whether the pinned build can exclude a particular workstation before a villager claims it.
+   A production cap alone leaves decorative barrels available to fishermen.
+   Try one approved barrel beside the [Granary](../datapacks/packs/village_life/buildings.manifest.ts).
+   With a limit of one, verify the approved site wins after restocking and reloading.
+   Preserve existing trades. Show occupied slots, the limit and a way to locate claimed blocks.
+   Keep storehouse eligibility separate so decorative containers need not receive goods either.
+2. **Trade Board.** The generator advances `vl.trade_offset` but never uses it to select offers.
+   Decide between a permanent catalogue and rotating offers before redesigning the screen.
+   Show cost, reward, available stock and missing items together. Keep the selected row after a trade.
+   Consider sack-first payment and previewing the total before a bulk trade. Recheck the offer and stock on payment.
+3. **Production.** The [manifest](../datapacks/packs/village_life/village_life.manifest.ts) raises rolls per worker and banked days.
+   Stack sizes and relative weights stay fixed. Compare expected units per worker and collection at each level.
+   Test larger common stacks and better rare-item odds against the per-profession roll cap and full storage.
+   Show the next level's gain and when extra workers stop adding output.

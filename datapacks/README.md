@@ -324,9 +324,9 @@ Villagers work for you, and villages grow through what you do there. No bell is 
   a bed counts where they stand. Guards count too. A floating sign above the bell shows the name, level and population.
 - **The panel:** ringing the bell opens it: level and progress bars to the next level, the
   population with the guards, the jobs with icons (hover for what each makes), the work waiting,
-  the storehouse and the request. *Collect* takes the work since the last visit: one loot roll
-  per working villager per in-game day, by profession, up to the level's `maxDays`. Nothing runs
-  between visits.
+  the storehouse and the request. *Collect* rolls for each profession using the current worker count,
+  the days since collection (up to `maxDays`) and the level's `perDay` rate.
+  `MAX_ROLLS_PER_PROFESSION` caps each profession per collection.
 - **The border:** *Show border* in the panel marks the radius with glowing pillars for `BORDER_SECONDS`.
 - **The storehouse:** up to 6 barrels, chests or trapped chests (`STOREHOUSE_BLOCKS`,
   `STOREHOUSE_MAX_CONTAINERS` = 6, up to 162 slots) within `STOREHOUSE_REACH` blocks of the bell.
@@ -339,7 +339,8 @@ Villagers work for you, and villages grow through what you do there. No bell is 
   Beds, logs and small flowers can mix variants. Gear and construction supplies follow separate rules.
 - **Levels** (1–6: Hamlet → Village → Town → Market Town → Chartered City → Grand Haven) need
   villagers and delivered requests. They raise output (`perDay` up to 5×), waiting days (up to 14),
-  and unlock farm-replacement goods (iron/copper/gold, logs/bamboo/charcoal, cactus/sugar cane/moss/bone meal,
+  and grant perks. Profession loot tables include farm-replacement goods (iron/copper/gold,
+  logs/bamboo/charcoal, cactus/sugar cane/moss/bone meal,
   sand/gravel/clay/glass/quartz, wool/string/carpet, gunpowder/slime/ender pearl/phantom membrane,
   blaze/ghast/magma/nether wart/glowstone, ink/prismarine/nautilus shell). Each level's `perks` list adds:
   - `golem`: an iron golem comes to the bell when none is within the village, at most once in
@@ -360,8 +361,9 @@ Villagers work for you, and villages grow through what you do there. No bell is 
   Confirmation places the foundation. The remaining stages advance over in-game days or with **Supply materials**.
   An occupied or blocked site pauses construction before the next stage takes materials.
   Cancelling stops future work. It does not remove finished blocks or refund supplies.
-- **Trade Board:** extra rotating barter contracts (`TRADES` in `village_life.manifest.ts`, extending
-  normal villager trades without touching existing villagers), opened from **Trade Board** in the panel.
+- **Trade Board:** the panel shows every contract unlocked at the village's level.
+  Despite the refresh message, offers [do not rotate yet](../docs/Minecraft.md#village-management-proposals).
+  Contracts use inventory items and leave normal villager trades unchanged.
 - **The Village UI mod** ([`mods/village_ui`](../mods/village_ui/README.md)) shows the panel and
   the offer as Horizon screens. For a player tagged `vl.modui`, `panel/mod` and `proposal/mod`
   write one view into storage `village_life:ui p<vl.pid>` and set `vl.uiopen` instead of showing
