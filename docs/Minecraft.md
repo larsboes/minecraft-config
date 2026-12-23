@@ -30,6 +30,4 @@
   Check distant foliage shimmer, seasonal ambience and the daytime market in motion.
 - [ ] Test the [Quest Book](../datapacks/README.md#forever_guide) in the game: the inventory button in Survival and Spectator,
   a claim, and a player with quests from before the claims. Put the new pack on the server before the new Forever UI on a client.
-- [ ] The sack's craft advancement uses the 26.2 field `recipe_id`. Horizon reads `recipes`, so by its source any crafted recipe
-  starts the sack at tier 1. Fix it in the `sacks` generator and test it with a new player.
 - [ ] After a Horizon update, recheck the [known differences](../datapacks/README.md#horizon-differences).

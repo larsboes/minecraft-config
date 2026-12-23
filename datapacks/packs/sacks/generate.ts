@@ -1309,7 +1309,7 @@ await emit(`${NS}/recipe/sack.json`, json({
   result: { id: SACK_ITEM, components: SACK_COMPONENTS },
 }));
 await emit(`${NS}/advancement/craft_sack.json`, json({
-  criteria: { crafted: { trigger: "minecraft:recipe_crafted", conditions: { recipe_id: `${NS}:sack` } } },
+  criteria: { crafted: { trigger: "minecraft:recipe_crafted", conditions: { recipes: `${NS}:sack` } } },
   rewards: { function: `${NS}:first_sack` },
 }));
 await fn("first_sack", [
@@ -1494,6 +1494,8 @@ await fn("players", [
   `scoreboard players enable @a sack.buy`,
 ]);
 
+// Safe on every load: it only adds objectives and rewrites tables. Without it a new world has no sack.
+await emit("minecraft/tags/function/load.json", json({ values: [`${NS}:init`] }));
 await emit("minecraft/tags/function/tick.json", json({ values: [`${NS}:tick`] }));
 
 // The Horizon mod's screen (mods/sack_ui) reads the same entries and groups: one table for both.
