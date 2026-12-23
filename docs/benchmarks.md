@@ -141,7 +141,8 @@ Changes at 1920 × 1080, against a frame of 4.6–5.9 ms:
 | Shadow distance 48, 96, 128 instead of 64 blocks | −3 %, +11 to +20 %, +25 % |
 | Moving Leaves & Grass on | +1 to +3 % |
 
-- **Far Detail is `reduced`.** The view distance stays. Far hills are slightly coarser. LOD 16 hides the hills.
+- **LOD distance is 16 and Far Detail `reduced`.** The shorter view hides the far hills. To see them again, set LOD distance to 32:
+  `reduced` then still saves 10–13 % and draws them slightly coarser. The two settings were not measured together.
 - **The lighting has no single expensive part.** Coloured lights, shadow lookup, subsurface light, seasonal tint, reflections and
   constant sky colours each changed the frame by 2 % or less at 3840 × 2160. Only removing all of them saves 16 %.
 - **Ambient occlusion keeps six samples.** Three save 2–3 % and draw a faint dot pattern on gravel. One sine for all six
