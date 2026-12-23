@@ -20,7 +20,13 @@
   The storehouse detected six containers. The Settings toggle changed both ways.
 - [ ] Verify actual Collect routing with a full storehouse and an owned sack. Test passive construction separately.
 - [ ] Check **Build here**, adopting an existing bell and delivering a request in Village UI.
-- [ ] Check [Forever UI](../mods/forever_ui/README.md) in game: the sack and quest book buttons, in Survival and Creative. The smaller items in both hands work.
+- [ ] Make Forever Woods lighter, over several sessions. Measure each step with [shader-bench.sh](../tools/shader-bench.sh)
+  ([first results](benchmarks.md#lighter-forever-woods)). Next, in this order:
+  1. A second pack without waving blocks, for the Shadow Cache. Measure it with the sun moving. Open: is still foliage acceptable?
+  2. The world pass: overlapping leaves run the full material code. Try cheaper lighting beyond the shadow distance.
+  3. The hand pass took 1.3 ms at 2560 × 1440. Find out whether the shader or the game causes it.
+- [ ] Release the sack changes to the server: auto-store switch, survival pick, menu trigger. The Sack UI build must match on both ends.
+- [ ] Check [Forever UI](../mods/forever_ui/README.md) on the live server after the sack release. All of it works on a local dedicated server.
 - [ ] Withdraw from Sack UI with the pointer over the row. Check the result header and shortcut strip together.
 - [ ] Compare [Shallows and Forever Woods](benchmarks.md#shallows-against-forever-woods-2026-12-21) at a lake and river.
   Check distant foliage shimmer, seasonal ambience and the daytime market in motion.

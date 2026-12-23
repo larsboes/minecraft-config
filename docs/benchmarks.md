@@ -90,6 +90,31 @@ The GPU stayed at 69–73 °C and the CPU at 59–61 °C. macOS recorded no ther
 
 Keep upscaling off. A 50 FPS cap showed no saving. LOD 16 saves about 0.9 W and shortens the view.
 
+## Lighter Forever Woods
+
+Measured on 2026-12-23 with [shader-bench.sh](../tools/shader-bench.sh): local dedicated server, 1920 × 1080, frozen morning,
+no frame cap, two alternating rounds. GPU ms median of the whole frame. The old pack's rounds differ by up to 0.05 ms.
+
+| Pack | Village | Covered street |
+| --- | --- | --- |
+| Before | 4.12, 4.07 | 3.61, 3.63 |
+| Now: [speed patches](../client-packs/lighter.py), shadows to 64 blocks | 3.59, 3.65 | 3.19, 3.18 |
+| The same without waving blocks, Shadow Cache on | 3.29 | 2.82, 2.83 |
+
+One change at a time, one round, against 3.98 and 3.51 ms with the speed patches alone:
+
+| Change | Village | Covered street |
+| --- | --- | --- |
+| Shadows to 64 instead of 96 blocks | 3.61 | 3.16 |
+| Leaves cast solid shadows | 3.98 | 3.49 |
+| Shadow map 768 instead of 1024 | 3.94 | 3.50 |
+| No shadows | 3.16 | 2.73 |
+
+- The shadow distance gives almost all of the gain. The speed patches take 0.06–0.09 ms off the fog pass, 30–45 % of it.
+- The speed patches do not change the picture: old against new differs no more than two runs of the old pack.
+- The game's Shadow Cache keeps the shadow map between frames, but only for a pack that bends no blocks (`[vertex]`).
+  Time was frozen, so a moving sun saves less. The first village run (0.6 ms) was an outlier and is left out.
+
 ## Forest playtest
 
 Forever Woods, Better Leaves and Forever Nature on the client, joined to the dedicated server in Spectator.

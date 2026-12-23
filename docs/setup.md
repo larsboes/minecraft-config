@@ -165,7 +165,8 @@ Two client packs, built locally from [`client-packs/forever_nature.py`](../clien
   refracts the terrain behind the water and absorbs light by path length. Still water mirrors the
   shore through Horizon's water mirror. Options → Shaders → Water has Clear Water, Water Mirror and
   Water Clarity. Water Mirror draws the world a second time at half resolution: turn it off first
-  if GPU time is too high. The Water Mirror toggle ignores clicks in Horizon's settings screen
+  if GPU time is too high. Next, lower Shadow Distance under Terrain & Lighting (default 64 blocks,
+  [measurements](benchmarks.md#lighter-forever-woods)). The Water Mirror toggle ignores clicks in Horizon's settings screen
   (2026-12-21).
 
 Install Softlight 2.3.2 from the registry first; the build checks its hash and patches it. Then:

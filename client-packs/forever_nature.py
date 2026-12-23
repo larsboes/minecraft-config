@@ -7,10 +7,13 @@ import tomllib
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+import lighter
+
 TOOLS = Path(__file__).parent
 SOFTLIGHT = "3e97168d6c50800c55d02643e70d02ebe82db827cabbb67cc9fe0930da408378"
 PACK = "Forever-Nature.zip"
 SHADER = "forever_woods.hshader"
+FOG = "post/sky_clouds_fog.wgsl"
 # Above water only. Underwater views and the underside keep Softlight's blended water.
 CLEAR_WATER = """        if clear_water && frame.eye_in == 0u && input.normal.y > -0.01 {
             let sun_shadow = select(1.0, shadow.r, dynamic_shadows && frame.has_shadow != 0u);
@@ -182,11 +185,15 @@ def shader(source, out):
     )["days"]
     with ZipFile(source) as base:
         for path in base.namelist():
-            if path not in {"material.wgsl", "vertex.wgsl", "horizon-shaders.toml"}:
+            if path not in {"material.wgsl", "vertex.wgsl", "horizon-shaders.toml", FOG}:
                 write(out, path, base.read(path))
         material = base.read("material.wgsl").decode().replace("\r\n", "\n")
         vertex = base.read("vertex.wgsl").decode()
+        fog = base.read(FOG).decode().replace("\r\n", "\n")
         manifest = base.read("horizon-shaders.toml").decode().splitlines()
+
+    write(out, FOG, lighter.patch(fog, lighter.FOG, "fog"))
+    material = lighter.patch(material, lighter.MATERIAL, "material")
 
     options = {
         "dynamic_shadows": "true",
@@ -229,6 +236,13 @@ def shader(source, out):
         '    "water_clarity"',
     ]
     manifest.extend(WATER_OPTIONS.splitlines())
+    shadow = manifest.index('option = "dynamic_shadows"')
+    manifest.insert(shadow + 1, 'distance_option = "shadow_distance"')
+    terrain_page = manifest.index(
+        '    "dynamic_shadows",', manifest.index('id = "terrain"')
+    )
+    manifest.insert(terrain_page + 1, '    "shadow_distance",')
+    manifest.extend(lighter.SHADOW_OPTION.splitlines())
     for filename, code in (("material", material), ("vertex", vertex)):
         if "input.material == 1u" not in code:
             raise ValueError(f"Unknown leaf material in {filename}")
