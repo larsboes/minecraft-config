@@ -593,6 +593,8 @@ enum Click {
     /// Opens or closes a job's details.
     Job(usize),
     Trade(usize),
+    Confirm,
+    Cancel,
     Act(i32),
     Close,
 }
@@ -619,6 +621,8 @@ struct View {
     /// Acts waiting for the next client tick, which may send (the screen hooks may not).
     outbox: Vec<Click>,
     greeted: bool,
+    /// A local choice only. A new server view invalidates the question.
+    confirm: Option<i32>,
     /// The act sent last, until the server answers.
     pending: Option<i32>,
     /// Client ticks since that act.
@@ -645,6 +649,7 @@ fn with_view<R>(f: impl FnOnce(&mut View) -> R) -> R {
         hits: Vec::new(),
         outbox: Vec::new(),
         greeted: false,
+        confirm: None,
         pending: None,
         waited: 0,
         notice: None,
@@ -761,6 +766,8 @@ fn describe(pending: Option<i32>, before: Option<&Panel>, code: i32, panel: Opti
 /// Applies a state from the server. Returns whether the screen should open or close.
 /// The tab, the picked rows and the scroll stay while the panel shows the same village.
 fn apply_state(view: &mut View, code: i32, raw: &str) -> Option<bool> {
+    view.confirm = None;
+    view.hits.clear();
     let pending = view.pending.take();
     let before = view.panel.clone();
     let mut open = None;
@@ -1928,6 +1935,24 @@ fn draw_offer(d: &mut dyn DrawContext, ui: &mut Ui, view: &View, win: [f32; 4]) 
     }
 }
 
+/// Protected workers count toward a cap. Only the server knows which claims it can release.
+fn job_warning(p: &Panel, code: i32) -> Option<String> {
+    if code == ACT_DECOR {
+        return Some("Mark this workstation as decorative? Its current worker may lose the job.".to_owned());
+    }
+    let (j, op) = job_of(code)?;
+    let count = p.counts[j];
+    let limit = match op {
+        JOB_OFF => 0,
+        JOB_LESS => (p.plan(j).limit.unwrap_or(count) - 1).max(0),
+        _ => return None,
+    };
+    (count > limit).then(|| format!(
+        "{}: set the limit to {limit}? Up to {} of {count} workers could lose this job.",
+        JOBS[j].label, count - limit
+    ))
+}
+
 // ---------------------------------------------------------------- frame --
 
 fn draw(d: &mut dyn DrawContext, host: &dyn ClientHost, mouse: [f32; 2], view: &mut View) {
@@ -1950,6 +1975,17 @@ fn draw(d: &mut dyn DrawContext, host: &dyn ClientHost, mouse: [f32; 2], view: &
     d.fill([x + 1.0, y, w - 2.0, 1.0], 0x90F5C451);
 
     let mut ui = Ui { host, mouse, clip: None, hits: Vec::new(), strip: None, job: None, busy: view.pending.is_some(), foot_notice: None, foot_pills: false };
+    if let Some(question) = view.confirm.and_then(|code| job_warning(view.panel.as_ref()?, code)) {
+        let left = x + PAD;
+        d.text("Confirm job change", [left, y + 12.0], GOLD, true);
+        let used = paragraph(d, &question, [left, y + 32.0], w - 2.0 * PAD, TEXT);
+        paragraph(d, "Unused offers can disappear. Cancel and name or trade with villagers first to protect them.", [left, y + 40.0 + used], w - 2.0 * PAD, RED_TEXT);
+        let by = y + h - 30.0;
+        button(d, &mut ui, [left, by, 68.0, 18.0], "Cancel", Style::Primary, Click::Cancel, None);
+        button(d, &mut ui, [x + w - PAD - 86.0, by, 86.0, 18.0], "Apply change", Style::Secondary, Click::Confirm, None);
+        view.hits = ui.hits;
+        return;
+    }
     match view.screen {
         Screen::Panel => draw_panel(d, &mut ui, view, win),
         Screen::Offer => draw_offer(d, &mut ui, view, win),
@@ -2005,7 +2041,18 @@ fn draw_strip(d: &mut dyn DrawContext, ui: &mut Ui, screen: Screen, [x, fy]: [f3
 
 /// What a click does at once, and what it leaves for the next client tick.
 fn apply_click(v: &mut View, click: Click) {
+    if let Some(code) = v.confirm {
+        match click {
+            Click::Confirm => v.outbox.push(Click::Act(code)),
+            Click::Cancel | Click::Close => {}
+            _ => return,
+        }
+        v.confirm = None;
+        v.hits.clear();
+        return;
+    }
     match click {
+        Click::Confirm | Click::Cancel => {}
         Click::Tab(t) => {
             v.tab = t;
             v.scroll = 0.0;
@@ -2015,6 +2062,11 @@ fn apply_click(v: &mut View, click: Click) {
         // One act at a time: a second click before the answer must not pay twice.
         Click::Act(_) if v.pending.is_some() || v.outbox.iter().any(|c| matches!(c, Click::Act(_))) => {}
         Click::Act(code) => {
+            if v.panel.as_ref().and_then(|p| job_warning(p, code)).is_some() {
+                v.confirm = Some(code);
+                v.hits.clear();
+                return;
+            }
             if let Some((i, _)) = trade_of(code) {
                 v.pick.trade = Some(i);
             }
@@ -2143,7 +2195,7 @@ impl Hooks for Mod {
                     });
                     let _ = token.send(host, &Act { kind: VarInt(ACT_TRIGGER), arg: VarInt(code) });
                 }
-                Click::Tab(_) | Click::Job(_) | Click::Trade(_) => {}
+                Click::Tab(_) | Click::Job(_) | Click::Trade(_) | Click::Confirm | Click::Cancel => {}
             }
         }
     }
@@ -2290,7 +2342,7 @@ mod tests {
     fn blank_view(raw: &str) -> View {
         let mut v = View {
             screen: Screen::Panel, panel: None, offer: None, tab: Tab::Overview, pick: Pick::default(), scroll: 0.0, area: [0.0; 4], content_h: 0.0,
-            hits: Vec::new(), outbox: Vec::new(), greeted: true, pending: None, waited: 0, notice: None, frames: 10,
+            hits: Vec::new(), outbox: Vec::new(), greeted: true, confirm: None, pending: None, waited: 0, notice: None, frames: 10,
         };
         assert_eq!(apply_state(&mut v, UI_PANEL, raw), Some(true));
         v
@@ -2327,6 +2379,26 @@ mod tests {
                 assert!((sum - 1.0).abs() < 1e-3, "level {} {}: {sum}", l + 1, JOBS[j].id);
             }
         }
+    }
+
+    #[test]
+    fn risky_job_changes_wait_for_one_explicit_confirmation() {
+        let mut v = blank_view(&managed(4));
+        let code = job_code(3, JOB_LESS);
+        assert!(job_warning(v.panel.as_ref().unwrap(), code).unwrap().contains("1 of 2"));
+        apply_click(&mut v, Click::Act(code));
+        apply_click(&mut v, Click::Act(code));
+        assert!(v.outbox.is_empty());
+        apply_click(&mut v, Click::Cancel);
+        assert!(v.confirm.is_none() && v.outbox.is_empty());
+        apply_click(&mut v, Click::Act(ACT_DECOR));
+        apply_state(&mut v, UI_PANEL, &managed(4));
+        apply_click(&mut v, Click::Confirm);
+        assert!(v.outbox.is_empty());
+        apply_click(&mut v, Click::Act(job_code(3, JOB_OFF)));
+        apply_click(&mut v, Click::Confirm);
+        apply_click(&mut v, Click::Confirm);
+        assert_eq!(v.outbox, [Click::Act(job_code(3, JOB_OFF))]);
     }
 
     #[test]
