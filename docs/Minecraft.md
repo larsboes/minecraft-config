@@ -51,9 +51,13 @@ With a local world open and Horizon Agent Control enabled, you can omit the fold
 
 - [x] Tested in Horizon: the sack quest granted torches, a wheat contract gave bone meal, and supplying a Granary completed it.
   The storehouse detected six containers. The Settings toggle changed both ways.
+- [ ] Verify restocking after reassignment in a disposable world. Keep one working barrel beside a decorative one.
+  Check the claimed block and the protected trader's offers after a workday and a reload.
+- [ ] Check the Atlas village controls at the [narrow layout breakpoint](../tools/atlas/style.css).
+  Verify that the Jobs and Trades tables scroll and that the confirmation buttons stay reachable.
 - [ ] Verify automatic sack pickup with a full storehouse and an owned sack.
 - [ ] Check **Build here**, adopting an existing bell and delivering a mixed sack and inventory request in Village UI.
-  Refresh the Linux Village UI pin before publishing the new labels.
+- [ ] Refresh the [Linux Village UI pin](releases.md#reproducible-mod-builds) before the next release.
 - [ ] In survival, make and place a station hopper, issue a ticket while riding and check its return.
   Check a full inventory and a missing material without spending stock.
 - [ ] The hand pass took 1.3 ms at 2560 × 1440. Find out whether the shader or the game causes it. The other parts of the shader
@@ -76,3 +80,6 @@ The generated catalogue identifies the actions, prices and yields. A mismatch di
 **Protect offers before changing jobs.** Name or trade with any novice whose offers you want to keep.
 Horizon can generate offers before a first trade. A job change can reset those unused offers.
 Limits correct claims after assignment. A blocked job can appear briefly. Storage marks never change claims.
+
+Should Village UI show how many novices could lose offers before applying a lower limit?
+Atlas asks for confirmation. Village UI applies the limit immediately and shows a warning in the Jobs tab.
