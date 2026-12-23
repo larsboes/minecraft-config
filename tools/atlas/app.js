@@ -32,19 +32,27 @@
     plot:     { label: 'Plot',     priority: 50,  color: '#d7a1e8', shape: 'cross' },
   };
 
+  function proposalKind(v) {
+    const p = String(v?.proposal || '').trim();
+    if (p.startsWith('Post')) return 'post';
+    if (p.startsWith('Bell')) return 'bell';
+    if (p.startsWith('No site')) return 'none';
+    return '';
+  }
+
   const ACTION_META = {
-    preview: { label: 'Preview plot',    confirm: false, needsBuilding: true,  desc: 'Place a preview marker for the selected building at the local village.' },
-    another: { label: 'Another plot',    confirm: false, needsBuilding: false, desc: 'Move the building preview to another candidate plot.' },
-    confirm: { label: 'Confirm plot',    confirm: true,  needsBuilding: false, desc: 'Commit the previewed building plot in the live village.' },
-    cancel:  { label: 'Cancel',          confirm: true,  needsBuilding: false, desc: 'Cancel the current building preview or active build.' },
-    supply:  { label: 'Supply stage',    confirm: true,  needsBuilding: false, desc: 'Spend materials to advance the active building stage in the live game.' },
-    deliver: { label: 'Deliver request', confirm: true,  needsBuilding: false, desc: 'Deliver requested items for the local village in the live game.' },
-    collect: { label: 'Collect',         confirm: true,  needsBuilding: false, desc: 'Collect ready output from the local village in the live game.' },
-    border:  { label: 'Show border',     confirm: false, needsBuilding: false, desc: 'Toggle the village border display in the live game.' },
-    found:   { label: 'Found post',      confirm: true,  needsBuilding: false, desc: 'Found a village post from your active proposal in the live game.' },
-    adopt:   { label: 'Adopt bell',      confirm: true,  needsBuilding: false, desc: 'Adopt an existing bell as a village in the live game.' },
-    next:    { label: 'Next proposal',   confirm: false, needsBuilding: false, desc: 'Advance to the next village proposal.' },
-    later:   { label: 'Later',           confirm: true,  needsBuilding: false, desc: 'Dismiss the active village proposal for now.' },
+    preview: { label: 'Preview plot',    confirm: false, needsBuilding: true,  enabled: (v, b) => Boolean(v.name && !v.active && b), desc: 'Place a preview marker for the selected building at the local village.' },
+    another: { label: 'Another plot',    confirm: false, needsBuilding: false, enabled: (v) => Boolean(v.active && v.stage === -1), desc: 'Move the building preview to another candidate plot.' },
+    confirm: { label: 'Confirm plot',    confirm: true,  needsBuilding: false, enabled: (v) => Boolean(v.active && v.stage === -1), desc: 'Commit the previewed building plot in the live village.' },
+    cancel:  { label: 'Cancel',          confirm: true,  needsBuilding: false, enabled: (v) => Boolean(v.active), desc: 'Cancel the current building preview or active build.' },
+    supply:  { label: 'Supply stage',    confirm: true,  needsBuilding: false, enabled: (v) => Boolean(v.active && v.stage >= 0 && v.stage <= 3), desc: 'Spend materials to advance the active building stage in the live game.' },
+    deliver: { label: 'Deliver request', confirm: true,  needsBuilding: false, enabled: (v) => Boolean(v.name && v.request), desc: 'Deliver requested items for the local village in the live game.' },
+    collect: { label: 'Collect',         confirm: true,  needsBuilding: false, enabled: (v) => Boolean(v.name), desc: 'Collect ready output from the local village in the live game.' },
+    border:  { label: 'Show border',     confirm: false, needsBuilding: false, enabled: (v) => Boolean(v.name), desc: 'Toggle the village border display in the live game.' },
+    found:   { label: 'Found post',      confirm: true,  needsBuilding: false, enabled: (v) => proposalKind(v) === 'post', desc: 'Found a village post from your active proposal in the live game.' },
+    adopt:   { label: 'Adopt bell',      confirm: true,  needsBuilding: false, enabled: (v) => proposalKind(v) === 'bell', desc: 'Adopt an existing bell as a village in the live game.' },
+    next:    { label: 'Next proposal',   confirm: false, needsBuilding: false, enabled: (v) => ['post', 'none'].includes(proposalKind(v)), desc: 'Advance to the next village proposal.' },
+    later:   { label: 'Later',           confirm: true,  needsBuilding: false, enabled: (v) => Boolean(v.proposal), desc: 'Dismiss the active village proposal for now.' },
   };
 
   const BIOME_RULES = [
@@ -102,6 +110,7 @@
     hoveredIdx: -1,
     activeIdx: -1,
     undoStack: [],
+    village: null,
     villageIndex: 0,
     placeFilterText: '',
     placeFilterKind: '',
@@ -874,11 +883,17 @@
   function getRenderPlaces(map) {
     const live = app.state?.live;
     const hasLiveHere = Boolean(live && live.dimension === app.dimension);
-    const list = hasLiveHere
-      ? map.places.filter((p) => p.kind !== 'player')
-      : map.places.slice();
+    const livePlot = app.village?.plot && (!live || hasLiveHere) ? app.village.plot : null;
+    const list = map.places.filter((p) => !(hasLiveHere && p.kind === 'player') && !(livePlot && p.kind === 'plot'));
     if (hasLiveHere) {
       list.push({ kind: 'player', name: live.paused ? 'Player (paused)' : 'Player', x: live.x, y: live.y, z: live.z });
+    }
+    if (livePlot) {
+      list.push({
+        kind: 'plot',
+        name: app.village.stage === -1 ? 'Live preview plot' : 'Live active plot',
+        x: livePlot.x, y: livePlot.y, z: livePlot.z,
+      });
     }
     list.sort((a, b) => (PLACE_META[b.kind]?.priority || 0) - (PLACE_META[a.kind]?.priority || 0));
     return list;
@@ -1361,8 +1376,8 @@
       el.scanStatus.textContent = `Scanning ${scan.total > 0 ? `${pct}%` : '…'}`;
       el.scanStatus.className = 'pill pill-warn';
       el.btnRescan.disabled = true;
+      el.overlay.hidden = Boolean(app.map);
       if (!app.map) {
-        el.overlay.hidden = false;
         el.overlayTitle.textContent = 'Scanning world…';
         el.overlayText.textContent = scan.total > 0 ? `${formatInt(scan.done)} of ${formatInt(scan.total)} regions` : 'Reading saved region files.';
         el.overlayProgress.hidden = scan.total <= 0;
@@ -1444,6 +1459,16 @@
     el.bMinLevel.textContent = b ? `Level ${b.minLevel}` : '—';
     el.bSupply.textContent = b?.supply || '—';
     el.bEffect.textContent = b?.effect || '—';
+    updateActionButtons();
+  }
+
+  function updateActionButtons() {
+    const v = app.village;
+    const b = el.buildingSelect.value;
+    for (const btn of document.querySelectorAll('[data-action]')) {
+      const meta = ACTION_META[btn.dataset.action];
+      btn.disabled = !meta || !v || !meta.enabled(v, b);
+    }
   }
 
   let loadingMap = false;
@@ -1568,6 +1593,7 @@
   }
 
   function renderVillage(v) {
+    app.village = v;
     el.vName.textContent = v.name || '—';
     el.vLevel.textContent = v.level > 0 ? String(v.level) : '—';
     el.vRadius.textContent = v.radius > 0 ? `${v.radius} blocks` : '—';
@@ -1578,6 +1604,8 @@
     else el.vStage.textContent = `Stage ${v.stage} / 3`;
     el.vProposal.textContent = v.proposal || 'None';
     el.vPlot.textContent = v.plot ? `${v.plot.x}, ${v.plot.y}, ${v.plot.z}` : 'None';
+    updateActionButtons();
+    scheduleRender();
   }
 
   // Named village actions
@@ -1879,5 +1907,6 @@
   resizeCanvas();
 
   // Boot
+  updateActionButtons();
   pollStateNow();
 })();
