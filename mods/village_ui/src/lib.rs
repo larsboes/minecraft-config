@@ -1,7 +1,7 @@
 //! Village UI: the village_life datapack's village panel and village offer as Horizon screens.
 //! Ringing a village bell (or the "Open village" key, J) opens the panel: a header with a villager,
 //! the village's name, level and progress to the next level, then tabs for the overview, the
-//! waiting work, the request and the level roadmap. When villagers form a new village, the offer
+//! waiting work, the jobs, the trades, the request and the level roadmap. When villagers form a new village, the offer
 //! opens with a compass to the proposed bell spot.
 //!
 //! The datapack stays the owner of every village. For a player tagged `vl.modui` (this mod's
@@ -57,6 +57,64 @@ static QUEUE: Mutex<Vec<(u128, Act)>> = Mutex::new(Vec::new());
 /// Players whose client said hello: only they get views, so only they are polled.
 static MODUI: Mutex<Vec<u128>> = Mutex::new(Vec::new());
 
+// ----------------------------------------------------------------- codes --
+
+/// A job's codes are JOB_BASE + JOB_STRIDE * job + one of these.
+const JOB_STRIDE: i32 = 10;
+const JOB_AUTO: i32 = 0;
+const JOB_OFF: i32 = 1;
+const JOB_LESS: i32 = 2;
+const JOB_MORE: i32 = 3;
+const JOB_LOCATE: i32 = 4;
+const JOB_FOCUS: i32 = 5;
+const JOB_ROUTE: i32 = 6;
+const JOB_UNROUTE: i32 = 7;
+
+/// BULK_BASE + trade trades this many times; BULK_BASE + BULK_MAX + trade as often as the goods
+/// allow, up to MAX_TRADES.
+const BULK_TIMES: i32 = 5;
+const BULK_MAX: i32 = 100;
+const MAX_TRADES: i32 = 64;
+
+/// The view's `msg`: how the last management action or trade went.
+const MSG_TRADED: i32 = 1;
+/// The offer rotated out, or the goods at hand are not those the *Max* preview showed.
+const MSG_GONE: i32 = 2;
+const MSG_SHORT: i32 = 3;
+const MSG_UPDATED: i32 = 4;
+const MSG_SITE: i32 = 5;
+const MSG_FIXED: i32 = 6;
+
+fn job_code(job: usize, offset: i32) -> i32 {
+    JOB_BASE + JOB_STRIDE * job as i32 + offset
+}
+
+/// The job and the offset of a job code.
+fn job_of(code: i32) -> Option<(usize, i32)> {
+    let at = code.checked_sub(JOB_BASE).filter(|a| *a >= 0)?;
+    let (job, offset) = ((at / JOB_STRIDE) as usize, at % JOB_STRIDE);
+    (job < JOBS.len() && offset <= JOB_UNROUTE).then_some((job, offset))
+}
+
+/// The trade of a trade code, and how often it asks to trade (None: as often as possible).
+fn trade_of(code: i32) -> Option<(usize, Option<i32>)> {
+    [(TRADE_BASE, Some(1)), (BULK_BASE, Some(BULK_TIMES)), (BULK_BASE + BULK_MAX, None)]
+        .into_iter()
+        .find_map(|(base, times)| index_in(code, base, TRADES.len()).map(|i| (i, times)))
+}
+
+fn index_in(code: i32, base: i32, len: usize) -> Option<usize> {
+    (code >= base && code < base + len as i32).then(|| (code - base) as usize)
+}
+
+/// Whether the server half accepts this code from a client.
+fn is_button(code: i32) -> bool {
+    (ACT_COLLECT..=ACT_TRADES).contains(&code)
+        || [ACT_BORDER, ACT_DECOR, ACT_UNMARK, ACT_STORAGE, ACT_EXCLUDE].contains(&code)
+        || job_of(code).is_some()
+        || trade_of(code).is_some()
+        || index_in(code, SPEC_BASE, SPECIALTIES.len()).is_some()
+}
 
 // ---------------------------------------------------------------- server --
 
@@ -92,7 +150,7 @@ fn score(host: &mut dyn ServerHost, who: &str, objective: &str) -> Option<i32> {
 }
 
 /// The SNBT `data get` prints after "has the following contents: ". One line keeps at most 4096
-/// bytes (`MAX_FEEDBACK_LINE_BYTES`); a view is a few hundred.
+/// bytes (`MAX_FEEDBACK_LINE_BYTES`); the tests hold the longest view below that.
 fn data_get_raw(host: &mut dyn ServerHost, target: &str) -> Option<String> {
     let out = host.commands().run_command_with_output(&format!("data get {target}"));
     if !out.success {
@@ -108,8 +166,7 @@ fn act(host: &mut dyn ServerHost, who: &str, a: Act) {
         (ACT_HELLO, _) => {
             run(host, &format!("tag {who} add vl.modui"));
         }
-        // Only the codes a screen button sends; close is the client's own.
-        (ACT_TRIGGER, code) if (ACT_COLLECT..=ACT_TRADES).contains(&code) || code == ACT_BORDER => {
+        (ACT_TRIGGER, code) if is_button(code) => {
             run(host, &format!("scoreboard players set {who} vl.act {code}"));
         }
         _ => {}
@@ -263,6 +320,19 @@ fn parse_snbt(s: &str) -> Option<Nbt> {
 
 // ------------------------------------------------------------------ view --
 
+/// How the village runs one job.
+#[derive(Clone, Copy, Debug, PartialEq, Default)]
+struct Plan {
+    /// The most villagers the job may have. None: no limit.
+    limit: Option<i32>,
+    /// The favoured item, index + 1 into the job's goods, or 0.
+    focus: i32,
+    /// Rolls the village adds per worker and day.
+    bonus: i32,
+    /// The goods go to a container the player chose.
+    routed: bool,
+}
+
 /// A village as the panel shows it (`panel/mod` in the datapack).
 #[derive(Clone, Debug, PartialEq)]
 struct Panel {
@@ -283,14 +353,29 @@ struct Panel {
     guards: i32,
     /// A chest or barrel by the bell takes the collected work.
     store: bool,
-    /// Its filled slots, of STOREHOUSE_SLOTS.
+    /// The filled slots, and all slots.
     store_used: i32,
+    store_slots: i32,
     /// Stacks the last collect put into the storehouse and dropped at the player's feet.
     stored: i32,
     dropped: i32,
     bell: [i32; 3],
     /// Villagers per job, in `JOBS` order.
     counts: Vec<i32>,
+    /// The specialty, an index into SPECIALTIES.
+    spec: usize,
+    /// One bit per building whose benefit the village has.
+    built: i32,
+    /// Days until the trades change.
+    refresh: i32,
+    /// How the last management action or trade went (MSG_*), and how often it traded.
+    msg: i32,
+    paid: i32,
+    /// Per job, in `JOBS` order. None: the pack has no job controls for this table.
+    plans: Option<Vec<Plan>>,
+    /// Per trade, the units of its price in the sack and inventory, or -1 when it is not offered.
+    /// None: the pack's trades are not this table's.
+    stock: Option<Vec<i32>>,
 }
 
 /// A village offer (`proposal/mod` in the datapack).
@@ -311,6 +396,26 @@ fn int_of(n: &Nbt, field: &str) -> i32 {
     n.get(field).and_then(Nbt::int).unwrap_or(0)
 }
 
+/// The fields of compound `field`, when they are exactly `keys`. Trades and jobs go to the server
+/// by index, so another set means another table: the caller must not offer the controls.
+fn exact(n: &Nbt, field: &str, keys: impl ExactSizeIterator<Item = String>) -> Option<Vec<i32>> {
+    let c = n.get(field)?;
+    if !matches!(c, Nbt::Compound(fields) if fields.len() == keys.len()) {
+        return None;
+    }
+    keys.map(|k| c.get(&k).and_then(Nbt::int)).collect()
+}
+
+fn parse_plans(n: &Nbt) -> Option<Vec<Plan>> {
+    let of = |field: &str| exact(n, field, JOBS.iter().map(|j| j.id.to_owned()));
+    let (limits, focus, bonus, route) = (of("l")?, of("f")?, of("b")?, of("route")?);
+    Some(
+        (0..JOBS.len())
+            .map(|j| Plan { limit: (limits[j] > 0).then(|| limits[j] - 1), focus: focus[j], bonus: bonus[j], routed: route[j] > 0 })
+            .collect(),
+    )
+}
+
 fn parse_panel(s: &str) -> Option<Panel> {
     let n = parse_snbt(s)?;
     Some(Panel {
@@ -328,10 +433,18 @@ fn parse_panel(s: &str) -> Option<Panel> {
         guards: int_of(&n, "g"),
         store: int_of(&n, "st") > 0,
         store_used: int_of(&n, "su"),
+        store_slots: n.get("cap").and_then(Nbt::int).unwrap_or(STOREHOUSE_SLOTS),
         stored: int_of(&n, "cs"),
         dropped: int_of(&n, "cd"),
         bell: [int_of(&n, "x"), int_of(&n, "y"), int_of(&n, "z")],
         counts: JOBS.iter().map(|j| n.get("c").map_or(0, |c| int_of(c, j.id))).collect(),
+        spec: int_of(&n, "spec").max(0) as usize,
+        built: int_of(&n, "mask"),
+        refresh: int_of(&n, "refresh"),
+        msg: int_of(&n, "msg"),
+        paid: int_of(&n, "paid"),
+        plans: parse_plans(&n),
+        stock: exact(&n, "t", (0..TRADES.len()).map(|i| format!("t{i}"))),
     })
 }
 
@@ -365,9 +478,28 @@ impl Panel {
     fn request(&self) -> Option<&'static Request> {
         (self.req > 0).then(|| REQUESTS.get(self.req as usize - 1)).flatten()
     }
+    fn plan(&self, job: usize) -> Plan {
+        self.plans.as_ref().and_then(|p| p.get(job)).copied().unwrap_or_default()
+    }
+    /// Loot rolls of one worker a day.
+    fn per_worker(&self, job: usize) -> i32 {
+        self.level_data().per_day + self.plan(job).bonus
+    }
+    /// Loot rolls a job would bring for `days` days without the datapack's cap.
+    fn uncapped_rolls(&self, job: usize, days: i32) -> i32 {
+        self.counts[job] * days * self.per_worker(job)
+    }
     /// Loot rolls a job brings for `days` days (the datapack caps each job's rolls).
     fn rolls(&self, job: usize, days: i32) -> i32 {
-        (self.counts[job] * days * self.level_data().per_day).min(MAX_ROLLS_PER_JOB)
+        self.uncapped_rolls(job, days).min(MAX_ROLLS_PER_JOB)
+    }
+    fn same_village(&self, other: &Panel) -> bool {
+        self.name == other.name && self.bell == other.bell
+    }
+    /// The trades on offer: (index, units of the price at hand).
+    fn offers(&self) -> Vec<(usize, i32)> {
+        let stock = self.stock.iter().flatten().copied().enumerate();
+        stock.filter(|&(i, have)| have >= 0 && TRADES[i].level <= self.level).collect()
     }
     /// The job most villagers have, for the header's villager.
     fn main_job(&self) -> Option<usize> {
@@ -375,19 +507,88 @@ impl Panel {
     }
 }
 
+/// What a job can bring at a village level. The original goods keep their index at every level.
+fn goods_at(level: i32, job: usize) -> &'static [Good] {
+    YIELDS.get((level - 1).max(0) as usize).and_then(|jobs| jobs.get(job)).copied().unwrap_or(JOBS[job].goods)
+}
+
+/// The chance (0 to 1) that one roll brings `goods[i]`. The focus doubles its item's weight.
+fn chance(goods: &[Good], i: usize, focus: i32) -> f32 {
+    let weight = |k: usize| goods[k].weight * if focus == k as i32 + 1 { 2 } else { 1 };
+    let total: i32 = (0..goods.len()).map(weight).sum();
+    if total > 0 { weight(i) as f32 / total as f32 } else { 0.0 }
+}
+
+/// The units of `goods[i]` that `rolls` rolls bring on average.
+fn expected(goods: &[Good], i: usize, focus: i32, rolls: i32) -> f32 {
+    chance(goods, i, focus) * rolls as f32 * (goods[i].min + goods[i].max) as f32 / 2.0
+}
+
+fn percent(chance: f32) -> String {
+    let p = chance * 100.0;
+    if p > 0.0 && p < 1.0 { "<1%".to_owned() } else { format!("{}%", p.round() as i32) }
+}
+
+fn units(n: f32) -> String {
+    if n < 9.95 { format!("{n:.1}") } else { format!("{}", n.round() as i32) }
+}
+
+fn amount(g: &Good) -> String {
+    if g.min == g.max { g.min.to_string() } else { format!("{}–{}", g.min, g.max) }
+}
+
+fn good_name(g: &Good) -> String {
+    if g.enchanted { format!("enchanted {}", words(g.item)) } else { words(g.item) }
+}
+
+fn good_icon(g: &Good) -> &'static str {
+    if g.enchanted && g.item == "book" { "enchanted_book" } else { g.item }
+}
+
+/// What `times` trades cost and bring.
+fn deal(t: &Trade, times: i32) -> String {
+    format!("{}× {} → {}× {}", t.cost * times, words(t.give), t.amount * times, words(t.get))
+}
+
+/// How often `have` units pay for a trade in one go.
+fn affordable(t: &Trade, have: i32) -> i32 {
+    if t.cost > 0 { (have / t.cost).clamp(0, MAX_TRADES) } else { 0 }
+}
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Tab {
     Overview,
     Work,
+    Jobs,
+    Trades,
     Request,
     Levels,
 }
 
-const TABS: [(Tab, &str); 4] = [(Tab::Overview, "Overview"), (Tab::Work, "Work"), (Tab::Request, "Request"), (Tab::Levels, "Levels")];
+const TABS: [(Tab, &str); 6] = [
+    (Tab::Overview, "Overview"),
+    (Tab::Work, "Work"),
+    (Tab::Jobs, "Jobs"),
+    (Tab::Trades, "Trades"),
+    (Tab::Request, "Request"),
+    (Tab::Levels, "Levels"),
+];
+
+/// The row a player picked in a tab.
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+struct Pick {
+    /// The job whose details are open.
+    job: Option<usize>,
+    /// The trade whose amounts are open. None: the first one on offer.
+    trade: Option<usize>,
+}
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Click {
     Tab(Tab),
+    /// Opens or closes a job's details.
+    Job(usize),
+    Trade(usize),
     Act(i32),
     Close,
 }
@@ -404,6 +605,7 @@ struct View {
     panel: Option<Panel>,
     offer: Option<Offer>,
     tab: Tab,
+    pick: Pick,
     scroll: f32,
     /// The scrolled area and its content height at the last draw.
     area: [f32; 4],
@@ -415,6 +617,8 @@ struct View {
     greeted: bool,
     /// The act sent last, until the server answers.
     pending: Option<i32>,
+    /// Client ticks since that act.
+    waited: u32,
     /// The result of the last action, its colour, and the frames left to show it.
     notice: Option<(String, u32, u32)>,
     /// Frames since the screen opened, for the fade in.
@@ -430,6 +634,7 @@ fn with_view<R>(f: impl FnOnce(&mut View) -> R) -> R {
         panel: None,
         offer: None,
         tab: Tab::Overview,
+        pick: Pick::default(),
         scroll: 0.0,
         area: [0.0; 4],
         content_h: 0.0,
@@ -437,6 +642,7 @@ fn with_view<R>(f: impl FnOnce(&mut View) -> R) -> R {
         outbox: Vec::new(),
         greeted: false,
         pending: None,
+        waited: 0,
         notice: None,
         frames: 0,
     });
@@ -445,9 +651,69 @@ fn with_view<R>(f: impl FnOnce(&mut View) -> R) -> R {
 
 /// Frames a result stays in the header (about four seconds at 60 fps).
 const NOTICE_FRAMES: u32 = 240;
+/// Client ticks to wait for an answer before the buttons work again (five seconds).
+const ANSWER_TICKS: u32 = 100;
 
 fn plural(n: i32, one: &str, many: &str) -> String {
     format!("{n} {}", if n == 1 { one } else { many })
+}
+
+/// What a management action or a trade did, from the view's `msg`.
+fn describe_managed(code: i32, after: &Panel) -> Option<(String, u32)> {
+    let job = job_of(code);
+    let trade = trade_of(code).map(|(i, times)| (&TRADES[i], times));
+    let spec = index_in(code, SPEC_BASE, SPECIALTIES.len());
+    let site = [ACT_DECOR, ACT_UNMARK, ACT_STORAGE, ACT_EXCLUDE].contains(&code);
+    if job.is_none() && trade.is_none() && spec.is_none() && !site {
+        return None;
+    }
+    Some(match (after.msg, trade) {
+        (MSG_TRADED, Some((t, times))) => match times.filter(|n| after.paid < *n) {
+            Some(n) => (format!("Traded {} of {n} times: {}", after.paid, deal(t, after.paid)), GOLD),
+            None => (format!("Traded {}", deal(t, after.paid)), GREEN_TEXT),
+        },
+        (MSG_GONE, _) => ("The offer or your goods changed. Check the amounts again.".to_owned(), RED_TEXT),
+        (MSG_SHORT, Some((t, _))) => (format!("Not enough {}: one trade takes {}", words(t.give), t.cost), RED_TEXT),
+        (MSG_SHORT, None) => ("Not enough goods".to_owned(), RED_TEXT),
+        (MSG_UPDATED, _) => {
+            let text = match (job, spec) {
+                (Some((j, offset)), _) => {
+                    let (label, plan) = (JOBS[j].label, after.plan(j));
+                    match offset {
+                        JOB_FOCUS => match goods_at(after.level, j).get((plan.focus - 1).max(0) as usize).filter(|_| plan.focus > 0) {
+                            Some(g) => format!("{label} focus: {}", good_name(g)),
+                            None => format!("{label}: no focus"),
+                        },
+                        JOB_ROUTE => format!("{label} goods go to this container"),
+                        JOB_UNROUTE => format!("{label} goods go the usual way"),
+                        _ => match plan.limit {
+                            None => format!("{label}: no limit"),
+                            Some(0) => format!("{label}: off"),
+                            Some(n) => format!("{label}: limit {n}"),
+                        },
+                    }
+                }
+                (_, Some(s)) => format!("Specialty: {}", SPECIALTIES[s]),
+                _ => match code {
+                    ACT_DECOR => "Marked as decorative".to_owned(),
+                    ACT_UNMARK => "No longer decorative".to_owned(),
+                    ACT_STORAGE => "Shared storage uses this container".to_owned(),
+                    _ => "Shared storage leaves this container alone".to_owned(),
+                },
+            };
+            (text, GREEN_TEXT)
+        }
+        (MSG_SITE, _) => {
+            let text = match code {
+                ACT_DECOR => "Stand on a workstation first",
+                ACT_UNMARK => "Stand on a decorative workstation first",
+                _ => "Stand on a chest or barrel first",
+            };
+            (text.to_owned(), RED_TEXT)
+        }
+        (MSG_FIXED, _) => ("Already traded or reserved: this cannot change".to_owned(), RED_TEXT),
+        _ => return None,
+    })
 }
 
 /// What a state means after the act the player sent: the line the header shows, and its colour.
@@ -456,7 +722,7 @@ fn describe(pending: Option<i32>, before: Option<&Panel>, code: i32, panel: Opti
         return Some(((*text).to_owned(), RED_TEXT));
     }
     let after = panel?;
-    if let Some(b) = before.filter(|b| b.name == after.name)
+    if let Some(b) = before.filter(|b| b.same_village(after))
         && after.level > b.level
     {
         return Some((format!("{} grew into a {}!", after.name, after.level_data().label), GOLD));
@@ -484,19 +750,24 @@ fn describe(pending: Option<i32>, before: Option<&Panel>, code: i32, panel: Opti
             })
         }
         ACT_BUILD | ACT_STAND | ACT_ADOPT => Some((format!("{} is founded. Ring its bell to open this panel.", after.name), GOLD)),
-        _ => None,
+        code => describe_managed(code, after),
     }
 }
 
 /// Applies a state from the server. Returns whether the screen should open or close.
+/// The tab, the picked rows and the scroll stay while the panel shows the same village.
 fn apply_state(view: &mut View, code: i32, raw: &str) -> Option<bool> {
     let pending = view.pending.take();
     let before = view.panel.clone();
     let mut open = None;
+    let mut same_view = false;
     if code == UI_PANEL {
         view.panel = parse_panel(raw);
-        if view.screen != Screen::Panel {
+        same_view = before.as_ref().zip(view.panel.as_ref()).is_some_and(|(b, p)| b.same_village(p));
+        if view.screen != Screen::Panel || !same_view {
             view.tab = Tab::Overview;
+            view.pick = Pick::default();
+            view.scroll = 0.0;
         }
         view.screen = Screen::Panel;
         open = Some(true);
@@ -507,7 +778,6 @@ fn apply_state(view: &mut View, code: i32, raw: &str) -> Option<bool> {
     } else if code == UI_DONE {
         open = Some(false);
     }
-    let same_view = code == UI_PANEL && before.as_ref().map(|b| &b.name) == view.panel.as_ref().map(|p| &p.name);
     let text = describe(pending, if same_view || pending.is_some() { before.as_ref() } else { None }, code, view.panel.as_ref().filter(|_| code == UI_PANEL));
     let text = text.or_else(|| (pending == Some(ACT_ANOTHER) && code == UI_PROPOSAL).then(|| ("Here is the next best spot".to_owned(), GOLD)));
     if let Some((t, colour)) = text {
@@ -565,6 +835,9 @@ struct Ui<'a> {
     /// The job the mouse is over, for the header's villager.
     job: Option<usize>,
     busy: bool,
+    /// The tab bar had no room: the footer takes the result line, or the panel's buttons.
+    foot_notice: Option<(String, u32)>,
+    foot_pills: bool,
 }
 
 impl Ui<'_> {
@@ -577,6 +850,16 @@ impl Ui<'_> {
             self.strip = Some((icon, head.into(), line.into()));
         }
         hover
+    }
+    /// Makes the visible part of `r` clickable.
+    fn hit(&mut self, r: [f32; 4], click: Click) {
+        let [x, y, w, h] = r;
+        let [cx, cy, cw, ch] = self.clip.unwrap_or(r);
+        let (left, top) = (x.max(cx), y.max(cy));
+        let (right, bottom) = ((x + w).min(cx + cw), (y + h).min(cy + ch));
+        if right > left && bottom > top {
+            self.hits.push(([left, top, right - left, bottom - top], click));
+        }
     }
 }
 
@@ -675,17 +958,21 @@ enum Style {
     Primary,
     Secondary,
     Quiet,
+    /// The choice in force: shown, not clickable.
+    Current,
     Disabled,
 }
 
 /// A button. A click is recorded only when it can act.
 fn button(d: &mut dyn DrawContext, ui: &mut Ui, r: [f32; 4], label: &str, style: Style, click: Click, hint: Option<&str>) {
-    let style = if ui.busy && matches!(click, Click::Act(_)) && style != Style::Disabled { Style::Disabled } else { style };
-    let hover = ui.hover(r) && style != Style::Disabled;
+    let style = if ui.busy && matches!(click, Click::Act(_)) && style != Style::Current { Style::Disabled } else { style };
+    let live = !matches!(style, Style::Disabled | Style::Current);
+    let hover = ui.hover(r) && live;
     let (fill, edge, colour) = match style {
         Style::Primary => (if hover { GREEN_HOVER } else { GREEN }, 0x50FFFFFF, TEXT),
         Style::Secondary => (if hover { 0x38FFFFFF } else { 0x20FFFFFF }, EDGE, TEXT),
         Style::Quiet => (if hover { 0x24FFFFFF } else { 0x00000000 }, LINE, DIM),
+        Style::Current => (GOLD_BG, 0x60F5C451, GOLD_SOFT),
         Style::Disabled => (0x10FFFFFF, LINE, FAINT),
     };
     rounded(d, r, fill);
@@ -699,9 +986,35 @@ fn button(d: &mut dyn DrawContext, ui: &mut Ui, r: [f32; 4], label: &str, style:
     if let Some(h) = hint {
         ui.hint(r, None, label.to_owned(), h.to_owned());
     }
-    if style != Style::Disabled {
-        ui.hits.push((r, click));
+    if live {
+        ui.hit(r, click);
     }
+}
+
+const FLOW_H: f32 = 16.0;
+
+/// Buttons as wide as their labels, on as many lines as the width needs. Returns the height.
+fn flow(d: &mut dyn DrawContext, ui: &mut Ui, [x, y0]: [f32; 2], w: f32, buttons: &[(&str, Style, i32, &str)]) -> f32 {
+    let gap = 4.0;
+    let (mut bx, mut y) = (x, y0);
+    for &(label, style, code, hint) in buttons {
+        let bw = (d.text_width(label) + 12.0).min(w);
+        if bx > x && bx + bw > x + w {
+            bx = x;
+            y += FLOW_H + gap;
+        }
+        button(d, ui, [bx, y, bw, FLOW_H], label, style, Click::Act(code), Some(hint));
+        bx += bw + gap;
+    }
+    y + FLOW_H - y0
+}
+
+/// A section's title, with a fact at the right. Returns its height.
+fn heading(d: &mut dyn DrawContext, title: &str, fact: &str, [x, y]: [f32; 2], w: f32) -> f32 {
+    d.text(title, [x, y], DIM, true);
+    let shown = fit(d, fact, w - d.text_width(title) - 10.0);
+    text_right(d, &shown, [x + w, y], FAINT);
+    12.0
 }
 
 /// A villager standing in `r`, turned toward the mouse, in the clothes of job `job`.
@@ -773,9 +1086,13 @@ fn draw_header(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, [x, y, w, _]: [f
     villager(d, ui, face, job);
 
     let tx = face[0] + face[2] + 8.0;
-    d.text(&p.name, [tx, y + 9.0], GOLD, true);
-    let nw = d.text_width(&p.name);
-    let badge = format!("{} · level {} of {}", p.level_data().label, p.level, LEVELS.len());
+    // The name and the level share the room left of the progress block.
+    let room = w - (tx - x) - 170.0;
+    let full = format!("{} · level {} of {}", p.level_data().label, p.level, LEVELS.len());
+    let badge = if d.text_width(&p.name) + d.text_width(&full) + 14.0 <= room { full } else { format!("level {}", p.level) };
+    let name = fit(d, &p.name, room - d.text_width(&badge) - 14.0);
+    d.text(&name, [tx, y + 9.0], GOLD, true);
+    let nw = d.text_width(&name);
     let bw = d.text_width(&badge) + 8.0;
     let br = [tx + nw + 6.0, y + 7.0, bw, 12.0];
     rounded(d, br, GOLD_BG);
@@ -786,14 +1103,13 @@ fn draw_header(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, [x, y, w, _]: [f
     if let Some(dist) = dist {
         line += &format!(" · {} m away", dist.round() as i32);
     }
-    let info_w = w - (tx - x) - 170.0;
-    d.text(&fit(d, &line, info_w), [tx, y + 22.0], DIM, true);
+    d.text(&fit(d, &line, room), [tx, y + 22.0], DIM, true);
     let mut people = plural(p.villagers, "villager", "villagers");
     if p.guards > 0 {
         people += &format!(" · {}", plural(p.guards, "guard", "guards"));
     }
     people += &format!(" · reach {} blocks", p.radius);
-    d.text(&fit(d, &people, info_w), [tx, y + 33.0], FAINT, true);
+    d.text(&fit(d, &people, room), [tx, y + 33.0], FAINT, true);
 
     // Progress to the next level.
     let rx = x + w - PAD - 156.0;
@@ -819,10 +1135,12 @@ fn draw_header(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, [x, y, w, _]: [f
 }
 
 /// Draws the open tab into `r` from `y0` (scrolled); returns the content height.
-fn draw_tab(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, tab: Tab, [x, y0, w, _]: [f32; 4]) -> f32 {
+fn draw_tab(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, tab: Tab, pick: Pick, [x, y0, w, _]: [f32; 4]) -> f32 {
     match tab {
         Tab::Overview => draw_overview(d, ui, p, x, y0, w),
         Tab::Work => draw_work(d, ui, p, x, y0, w),
+        Tab::Jobs => draw_jobs(d, ui, p, pick, x, y0, w),
+        Tab::Trades => draw_trades(d, ui, p, pick, x, y0, w),
         Tab::Request => draw_request(d, ui, p, x, y0, w),
         Tab::Levels => draw_levels(d, ui, p, x, y0, w),
     }
@@ -851,12 +1169,11 @@ fn draw_overview(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, x: f32, y0: f3
     d.text("Jobs", [x, y], DIM, true);
     text_right(d, &format!("{} of {} at work", p.workers, p.villagers), [x + w, y], FAINT);
     y += 12.0;
-    let per_day = p.level_data().per_day;
     let about = |j: usize| -> String {
         let job = &JOBS[j];
         let goods: Vec<String> = dedup(job.goods.iter().map(|g| words(g.item))).into_iter().take(5).collect();
         if p.counts[j] > 0 {
-            format!("Makes {}… · {} a day", goods.join(", "), plural(p.counts[j] * per_day, "roll", "rolls"))
+            format!("Makes {}… · {} a day", goods.join(", "), plural(p.rolls(j, 1), "roll", "rolls"))
         } else {
             format!("Nobody {} yet. A villager with this job makes {}…", job.work, goods.join(", "))
         }
@@ -936,7 +1253,8 @@ fn draw_work(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, x: f32, y0: f32, w
     let ready = if p.days > 0 { format!("{} of {} ready", plural(p.days, "day", "days"), lvl.max_days) } else { "Nothing ready".to_owned() };
     d.text(&ready, [x + 30.0, y0 + 19.0], if p.days > 0 { GREEN_TEXT } else { FAINT }, true);
     // One pip per day the level lets pile up.
-    let pw = 14.0;
+    let taken = 40.0 + d.text_width(&ready).max(d.text_width("Work waiting"));
+    let pw = ((w - 10.0 - taken) / lvl.max_days as f32 - 3.0).floor().clamp(2.0, 14.0);
     let px = x + w - 10.0 - lvl.max_days as f32 * (pw + 3.0);
     for k in 0..lvl.max_days {
         let r = [px + k as f32 * (pw + 3.0), y0 + 11.0, pw, 10.0];
@@ -953,15 +1271,15 @@ fn draw_work(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, x: f32, y0: f32, w
     let mut y = y0 + 64.0;
     let line = [x, y, w, 20.0];
     if p.store {
-        let full = p.store_used >= STOREHOUSE_SLOTS;
-        ui.hint(line, Some("barrel"), format!("Storehouse: {} of {} slots full", p.store_used, STOREHOUSE_SLOTS), "The chest or barrel nearest the bell. Collected work goes in while a slot is free.");
+        let full = p.store_used >= p.store_slots;
+        ui.hint(line, Some("barrel"), format!("Storehouse: {} of {} slots full", p.store_used, p.store_slots), "The village's shared containers. Collected work goes in while a slot is free.");
         item(d, ui.host, "barrel", [x + 2.0, y + 2.0], 16.0);
         d.text("Storehouse", [x + 22.0, y + 6.0], TEXT, true);
-        let used = format!("{}/{} slots", p.store_used, STOREHOUSE_SLOTS);
+        let used = format!("{}/{} slots", p.store_used, p.store_slots);
         text_right(d, &used, [x + w, y + 6.0], if full { RED_TEXT } else { DIM });
         let bx = x + 26.0 + d.text_width("Storehouse");
         let bw = x + w - 8.0 - d.text_width(&used) - bx;
-        bar(d, [bx, y + 9.0, bw, 3.0], p.store_used, STOREHOUSE_SLOTS, if full { RED_TEXT } else { GREEN });
+        bar(d, [bx, y + 9.0, bw, 3.0], p.store_used, p.store_slots, if full { RED_TEXT } else { GREEN });
     } else {
         let about = format!("Put a chest or barrel within {STOREHOUSE_REACH} blocks of the bell: collected work goes into it.");
         ui.hint(line, Some("chest"), "No storehouse", about.clone());
@@ -971,38 +1289,339 @@ fn draw_work(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, x: f32, y0: f32, w
     y += 26.0;
     let days = p.days.max(1);
     let head = if p.days > 0 { "What will come" } else { "What one day brings" };
-    d.text(head, [x, y], DIM, true);
-    text_right(d, &format!("{} per worker a day", plural(lvl.per_day, "roll", "rolls")), [x + w, y], FAINT);
-    y += 12.0;
+    y += heading(d, head, &format!("{} per worker a day", plural(lvl.per_day, "roll", "rolls")), [x, y], w);
+    if let Some(next) = p.next_level() {
+        let line = format!(
+            "At {}: {} per worker a day, and up to {} days wait. The Jobs tab shows each chance.",
+            next.label, plural(next.per_day, "roll", "rolls"), next.max_days
+        );
+        y += paragraph(d, &line, [x, y], w, FAINT) + 4.0;
+    }
     let working: Vec<usize> = (0..JOBS.len()).filter(|&j| p.counts[j] > 0).collect();
     if working.is_empty() {
         y += paragraph(d, "Nobody works yet. Put workstations (composter, barrel, smithing table…) near the beds.", [x, y], w, DIM);
     }
     for j in working {
-        let job = &JOBS[j];
-        let r = [x, y, w, 20.0];
-        let rolls = p.rolls(j, days);
-        let chances: Vec<String> = job.goods.iter().map(|g| format!("{} {}%", words(g.item), g.percent)).collect();
-        let hover = ui.hint(r, Some(job.icon), format!("{} ×{}: {}", job.label, p.counts[j], plural(rolls, "roll", "rolls")), format!("Each roll: {}", chances.join(", ")));
-        if hover {
-            ui.job = Some(j);
-            rounded(d, r, CARD);
-        }
-        item(d, ui.host, job.icon, [x + 2.0, y + 2.0], 16.0);
-        d.text(&format!("{} ×{}", job.label, p.counts[j]), [x + 22.0, y + 6.0], TEXT, true);
-        let roll_text = format!("≈{}", plural(rolls, "roll", "rolls"));
-        d.text(&roll_text, [x + 118.0, y + 6.0], GOLD_SOFT, true);
-        let mut gx = x + 176.0;
-        for g in job.goods.iter().filter(|g| !g.enchanted) {
-            if gx + 16.0 > x + w {
-                break;
-            }
-            item(d, ui.host, g.item, [gx, y + 2.0], 16.0);
-            gx += 18.0;
-        }
-        d.fill([x, y + 20.0, w, 1.0], LINE);
-        y += 21.0;
+        y += draw_job_work(d, ui, p, j, days, [x, y], w);
     }
+    y - y0
+}
+
+/// One job's expected goods: its rolls, then every item with the average it brings.
+fn draw_job_work(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, j: usize, days: i32, [x, y0]: [f32; 2], w: f32) -> f32 {
+    let job = &JOBS[j];
+    let plan = p.plan(j);
+    let goods = goods_at(p.level, j);
+    let rolls = p.rolls(j, days);
+    let capped = p.uncapped_rolls(j, days) > MAX_ROLLS_PER_JOB;
+    let line = [x, y0, w, 18.0];
+    let mut about = format!("{} each a day", plural(p.per_worker(j), "roll", "rolls"));
+    if plan.bonus > 0 {
+        about += &format!(", {} of them from the village's bonuses", plan.bonus);
+    }
+    if capped {
+        about = format!("One job brings at most {MAX_ROLLS_PER_JOB} rolls. Collect sooner: more workers add nothing.");
+    }
+    if ui.hint(line, Some(job.icon), format!("{} ×{}: {}", job.label, p.counts[j], plural(rolls, "roll", "rolls")), about) {
+        ui.job = Some(j);
+    }
+    item(d, ui.host, job.icon, [x + 2.0, y0 + 1.0], 16.0);
+    let name = format!("{} ×{}", job.label, p.counts[j]);
+    d.text(&name, [x + 22.0, y0 + 5.0], TEXT, true);
+    let mut fact = plural(rolls, "roll", "rolls");
+    if capped {
+        fact += " (most)";
+    }
+    if plan.routed {
+        fact += " · own container";
+    }
+    let shown = fit(d, &fact, w - 32.0 - d.text_width(&name));
+    text_right(d, &shown, [x + w, y0 + 5.0], if capped { GOLD } else { GOLD_SOFT });
+
+    let left = x + 22.0;
+    let (mut gx, mut y) = (left, y0 + 18.0);
+    for (i, g) in goods.iter().enumerate().filter(|(_, g)| g.weight > 0) {
+        let count = format!("≈{}", units(expected(goods, i, plan.focus, rolls)));
+        let cell_w = 17.0 + d.text_width(&count);
+        if gx > left && gx + cell_w > x + w {
+            gx = left;
+            y += 17.0;
+        }
+        let r = [gx, y, cell_w, 16.0];
+        let focused = plan.focus == i as i32 + 1;
+        let odds = format!("{} per roll, {} a roll{}", amount(g), percent(chance(goods, i, plan.focus)), if focused { ", in focus" } else { "" });
+        if ui.hint(r, Some(good_icon(g)), format!("{} {count}", good_name(g)), odds) {
+            ui.job = Some(j);
+        }
+        item(d, ui.host, good_icon(g), [gx, y], 16.0);
+        d.text(&count, [gx + 17.0, y + 4.0], if focused { GOLD } else { DIM }, true);
+        gx += cell_w + 7.0;
+    }
+    y += 18.0;
+    d.fill([x, y, w, 1.0], LINE);
+    y + 3.0 - y0
+}
+
+/// The card of a tab whose controls the installed datapack does not know.
+fn draw_mismatch(d: &mut dyn DrawContext, what: &str, [x, y]: [f32; 2], w: f32) -> f32 {
+    let line = format!("{what} need the Village Life datapack from the same release as this mod. Everything else still works.");
+    let h = 28.0 + wrap(d, &line, w - 20.0).len() as f32 * 10.0;
+    card(d, [x, y, w, h], false);
+    d.text("The datapack does not match", [x + 10.0, y + 8.0], GOLD, true);
+    paragraph(d, &line, [x + 10.0, y + 21.0], w - 20.0, DIM);
+    h
+}
+
+fn draw_jobs(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, pick: Pick, x: f32, y0: f32, w: f32) -> f32 {
+    if p.plans.is_none() {
+        return draw_mismatch(d, "Job controls", [x, y0], w);
+    }
+    let mut y = y0;
+    let spec = SPECIALTIES.get(p.spec).copied().unwrap_or("unknown");
+    y += heading(d, &format!("Specialty: {spec}"), "", [x, y], w);
+    let specs: Vec<(&str, Style, i32, &str)> = SPECIALTIES
+        .iter()
+        .enumerate()
+        .map(|(i, name)| {
+            let style = if i == p.spec { Style::Current } else { Style::Secondary };
+            (*name, style, SPEC_BASE + i as i32, BENEFITS.get(i).copied().unwrap_or(""))
+        })
+        .collect();
+    y += flow(d, ui, [x, y], w, &specs) + 4.0;
+    y += paragraph(d, BENEFITS.get(p.spec).copied().unwrap_or(""), [x, y], w, FAINT) + 6.0;
+
+    y += heading(d, "The block at your feet", "", [x, y], w);
+    y += flow(d, ui, [x, y], w, &[
+        ("Decorative", Style::Secondary, ACT_DECOR, "Marks the workstation you stand on as decoration, not a job."),
+        ("Not decorative", Style::Secondary, ACT_UNMARK, "Lets villagers work at this block again."),
+        ("Use as storage", Style::Secondary, ACT_STORAGE, "Collected goods may go into the container you stand on."),
+        ("Not storage", Style::Secondary, ACT_EXCLUDE, "Collected goods stay out of the container you stand on."),
+    ]) + 4.0;
+    y += paragraph(
+        d,
+        "Stand on the block first. A villager can still take a decorative workstation for a while, and one who has traded keeps the job. Storage is a separate mark.",
+        [x, y], w, FAINT,
+    ) + 6.0;
+
+    y += heading(d, "Jobs", &format!("{} of {} at work", p.workers, p.villagers), [x, y], w);
+    for j in 0..JOBS.len() {
+        y += draw_job_row(d, ui, p, j, pick.job == Some(j), [x, y], w);
+    }
+
+    y += 6.0;
+    let earned = |i: usize| i < 31 && p.built & (1 << i) != 0;
+    let count = (0..BUILD_BONUSES.len()).filter(|&i| earned(i)).count();
+    y += heading(d, "Building benefits", &format!("{count} of {} active", BUILD_BONUSES.len()), [x, y], w);
+    for (i, text) in BUILD_BONUSES.iter().enumerate() {
+        d.text(if earned(i) { "✔" } else { "·" }, [x + 2.0, y], if earned(i) { GREEN_TEXT } else { FAINT }, true);
+        y += paragraph(d, text, [x + 14.0, y], w - 14.0, if earned(i) { TEXT } else { FAINT }) + 2.0;
+    }
+    y - y0
+}
+
+/// A job with its limit; its focus, goods and storage when it is open.
+fn draw_job_row(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, j: usize, open: bool, [x, y0]: [f32; 2], w: f32) -> f32 {
+    let job = &JOBS[j];
+    let plan = p.plan(j);
+    let count = p.counts[j];
+    let r = [x, y0, w, 20.0];
+    let (state, colour) = match plan.limit {
+        None => (format!("{count} · no limit"), if count > 0 { TEXT } else { FAINT }),
+        Some(0) => (format!("{count} · off"), if count > 0 { GOLD } else { FAINT }),
+        Some(n) => (format!("{count} of {n}"), if count > n { GOLD } else { TEXT }),
+    };
+    let about = match plan.limit {
+        Some(n) if count > n => "Over its limit. A villager who has traded keeps the job.".to_owned(),
+        _ => format!("Click for its focus, goods and storage. This villager {}.", job.work),
+    };
+    let hover = ui.hint(r, Some(job.icon), format!("{}: {state}", job.label), about);
+    if hover {
+        ui.job = Some(j);
+    }
+    card(d, r, hover);
+    if open {
+        outline(d, r, 0x60F5C451);
+    }
+    ui.hit(r, Click::Job(j));
+    item(d, ui.host, job.icon, [x + 3.0, y0 + 2.0], 16.0);
+    d.text(job.label, [x + 23.0, y0 + 6.0], if open { GOLD } else { TEXT }, true);
+    text_right(d, &state, [x + w - 42.0, y0 + 6.0], colour);
+    let less = if plan.limit == Some(0) { Style::Disabled } else { Style::Secondary };
+    button(d, ui, [x + w - 37.0, y0 + 3.0, 16.0, 14.0], "-", less, Click::Act(job_code(j, JOB_LESS)), None);
+    button(d, ui, [x + w - 19.0, y0 + 3.0, 16.0, 14.0], "+", Style::Secondary, Click::Act(job_code(j, JOB_MORE)), None);
+    if !open {
+        return 22.0;
+    }
+
+    let (left, inner) = (x + 8.0, w - 8.0);
+    let mut y = y0 + 24.0;
+    let set = |on: bool| if on { Style::Current } else { Style::Secondary };
+    let mut buttons = vec![
+        ("No limit", set(plan.limit.is_none()), job_code(j, JOB_AUTO), "Any number of villagers may take this job."),
+        ("Off", set(plan.limit == Some(0)), job_code(j, JOB_OFF), "No villager should have this job. One who has traded keeps it."),
+        ("Next focus", Style::Secondary, job_code(j, JOB_FOCUS), "Favours the next item of the list. After the last one, no item."),
+        ("Find sites", Style::Secondary, job_code(j, JOB_LOCATE), "Writes the claimed workstations to the chat and closes this panel."),
+        ("Store here", Style::Secondary, job_code(j, JOB_ROUTE), "This job's goods go into the container you stand on, before the sack."),
+    ];
+    if plan.routed {
+        buttons.push(("Usual storage", Style::Secondary, job_code(j, JOB_UNROUTE), "This job's goods go the usual way again."));
+    }
+    y += flow(d, ui, [left, y], inner, &buttons) + 4.0;
+    let store = if plan.routed { "Goods go to the container you chose." } else { "Goods go the usual way." };
+    y += paragraph(d, store, [left, y], inner, FAINT);
+
+    let goods = goods_at(p.level, j);
+    let focus = goods.get((plan.focus - 1).max(0) as usize).filter(|_| plan.focus > 0);
+    let line = match focus {
+        Some(g) => {
+            let i = plan.focus as usize - 1;
+            format!("Focus: {}, {} instead of {} a roll.", good_name(g), percent(chance(goods, i, plan.focus)), percent(chance(goods, i, 0)))
+        }
+        None => "No focus. A focus doubles one item's weight.".to_owned(),
+    };
+    y += paragraph(d, &line, [left, y], inner, if focus.is_some() { GOLD_SOFT } else { FAINT }) + 4.0;
+    y += draw_odds(d, ui, p, j, [left, y], inner) + 4.0;
+    d.fill([x + 2.0, y0 + 22.0, 1.0, y - y0 - 24.0], 0x60F5C451);
+    y + 2.0 - y0
+}
+
+/// Every item of a job: units per roll and chance now, and at the next level.
+fn draw_odds(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, j: usize, [x, y0]: [f32; 2], w: f32) -> f32 {
+    let focus = p.plan(j).focus;
+    let now = goods_at(p.level, j);
+    let next = p.next_level().map(|l| (l, goods_at(p.level + 1, j)));
+    let title = "Per roll";
+    let fact = next.map_or("highest level".to_owned(), |(l, _)| format!("now → {}", l.label));
+    let mut y = y0 + heading(d, title, &fact, [x, y0], w);
+    let cols = if w > 360.0 { 2 } else { 1 };
+    let cw = (w / cols as f32).floor();
+    for (i, g) in now.iter().enumerate() {
+        let (cx, cy) = (x + (i % cols) as f32 * cw, y + (i / cols) as f32 * 21.0);
+        let after = next.and_then(|(l, goods)| goods.get(i).map(|n| (l, n, chance(goods, i, focus))));
+        let odds = if g.weight > 0 {
+            let mut amounts = amount(g);
+            let mut odds = percent(chance(now, i, focus));
+            if let Some((_, n, c)) = after {
+                if amount(n) != amounts {
+                    amounts += &format!(" → {}", amount(n));
+                }
+                if percent(c) != odds {
+                    odds += &format!(" → {}", percent(c));
+                }
+            }
+            format!("{amounts} units · {odds}")
+        } else {
+            let first = (p.level + 1..=LEVELS.len() as i32).find(|&l| goods_at(l, j).get(i).is_some_and(|g| g.weight > 0));
+            match first {
+                Some(l) => format!("from level {l}: {} · {}", amount(&goods_at(l, j)[i]), percent(chance(goods_at(l, j), i, focus))),
+                None => "not at any level".to_owned(),
+            }
+        };
+        let name = good_name(g);
+        ui.hint([cx, cy, cw, 20.0], Some(good_icon(g)), name.clone(), odds.clone());
+        item(d, ui.host, good_icon(g), [cx, cy + 1.0], 16.0);
+        let colour = if focus == i as i32 + 1 { GOLD } else if g.weight > 0 { TEXT } else { FAINT };
+        d.text(&fit(d, &name, cw - 24.0), [cx + 20.0, cy + 1.0], colour, true);
+        d.text(&fit(d, &odds, cw - 24.0), [cx + 20.0, cy + 11.0], if g.weight > 0 { DIM } else { FAINT }, true);
+    }
+    y += now.len().div_ceil(cols) as f32 * 21.0;
+    y - y0
+}
+
+fn draw_trades(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, pick: Pick, x: f32, y0: f32, w: f32) -> f32 {
+    if p.stock.is_none() {
+        let h = draw_mismatch(d, "The trades on this tab", [x, y0], w);
+        let old = [("Open the Trade Board", Style::Secondary, ACT_TRADES, "Opens the datapack's own trade menu.")];
+        return h + 6.0 + flow(d, ui, [x, y0 + h + 6.0], w, &old);
+    }
+    let mut y = y0;
+    let change = if p.refresh > 0 { format!("new offers in {}", plural(p.refresh, "day", "days")) } else { "new offers are due".to_owned() };
+    y += heading(d, "On offer", &change, [x, y], w);
+    let offers = p.offers();
+    let picked = pick.trade.or(offers.first().map(|o| o.0));
+    if offers.is_empty() {
+        y += paragraph(d, "Nothing on offer now.", [x, y], w, FAINT) + 4.0;
+    }
+    for &(i, have) in &offers {
+        y += draw_offered(d, ui, i, have, picked == Some(i), [x, y], w);
+    }
+    y += paragraph(d, "You pay from your sack and your inventory.", [x, y + 2.0], w, FAINT) + 8.0;
+
+    let rest: Vec<usize> = (0..TRADES.len()).filter(|i| offers.iter().all(|o| o.0 != *i)).collect();
+    if !rest.is_empty() {
+        y += heading(d, "Not on offer", "", [x, y], w);
+    }
+    for i in rest {
+        let t = &TRADES[i];
+        let why = if t.level > p.level { format!("from level {}", t.level) } else { "another time".to_owned() };
+        let (h, _) = trade_line(d, ui, t, (&why, FAINT), false, [x, y], w);
+        y += h;
+    }
+    y - y0
+}
+
+/// A trade as one row: its price, its goods and a note. Narrow windows put the note below.
+fn trade_line(d: &mut dyn DrawContext, ui: &mut Ui, t: &Trade, (note, note_colour): (&str, u32), live: bool, [x, y]: [f32; 2], w: f32) -> (f32, [f32; 4]) {
+    let narrow = w < 380.0;
+    let r = [x, y, w, if narrow { 31.0 } else { 20.0 }];
+    let hover = ui.hint(r, Some(t.get), deal(t, 1), note.to_owned());
+    card(d, r, hover && live);
+    let half = if narrow { ((w - 6.0) / 2.0).floor() } else { ((w - 126.0) / 2.0).floor() };
+    let colour = if live { TEXT } else { FAINT };
+    for (k, (count, id)) in [(t.cost, t.give), (t.amount, t.get)].into_iter().enumerate() {
+        let cx = x + 3.0 + k as f32 * half;
+        item(d, ui.host, id, [cx, y + 2.0], 16.0);
+        d.text(&fit(d, &format!("{count}× {}", words(id)), half - 32.0), [cx + 19.0, y + 6.0], colour, true);
+    }
+    d.text("→", [x + half - 8.0, y + 6.0], FAINT, true);
+    if narrow {
+        d.text(&fit(d, note, w - 30.0), [x + 22.0, y + 20.0], note_colour, true);
+    } else {
+        text_right(d, note, [x + w - 6.0, y + 6.0], note_colour);
+    }
+    (r[3] + 2.0, r)
+}
+
+/// A trade on offer; the amounts to trade when it is picked.
+fn draw_offered(d: &mut dyn DrawContext, ui: &mut Ui, i: usize, have: i32, open: bool, [x, y0]: [f32; 2], w: f32) -> f32 {
+    let t = &TRADES[i];
+    let most = affordable(t, have);
+    let (note, colour) = if most > 0 { (format!("you have {have}"), GREEN_TEXT) } else { (format!("have {have}, missing {}", t.cost - have), RED_TEXT) };
+    let (h, r) = trade_line(d, ui, t, (&note, colour), true, [x, y0], w);
+    ui.hit(r, Click::Trade(i));
+    if !open {
+        return h;
+    }
+    outline(d, r, 0x60F5C451);
+    let mut y = y0 + h + 2.0;
+    let left = x + 8.0;
+    let bw = 62.0;
+    let tx = left + bw + 8.0;
+    let tw = x + w - tx;
+    let max_label = format!("Max {most}×");
+    let rows = [
+        ("Trade 1×", 1, TRADE_BASE + i as i32, Style::Primary),
+        ("Trade 5×", BULK_TIMES, BULK_BASE + i as i32, Style::Secondary),
+        (max_label.as_str(), most, BULK_BASE + BULK_MAX + i as i32, Style::Secondary),
+    ];
+    for (label, times, code, style) in rows {
+        let can = times > 0 && times <= most;
+        let line = if can {
+            deal(t, times)
+        } else if times > 0 {
+            format!("{}, missing {}", deal(t, times), t.cost * times - have)
+        } else {
+            "You cannot pay for one yet.".to_owned()
+        };
+        let lines = wrap(d, &line, tw).len() as f32;
+        let hint = format!("Costs and brings: {line}");
+        button(d, ui, [left, y, bw, FLOW_H], label, if can { style } else { Style::Disabled }, Click::Act(code), Some(&hint));
+        paragraph(d, &line, [tx, y + if lines > 1.0 { 0.0 } else { 4.0 }], tw, if can { TEXT } else { FAINT });
+        y += (lines * 10.0).max(FLOW_H) + 3.0;
+    }
+    let stays = if t.permanent { "Always on offer." } else { "On offer until the next change." };
+    y += paragraph(d, stays, [left, y], x + w - left, FAINT) + 4.0;
+    d.fill([x + 2.0, y0 + h, 1.0, y - y0 - h - 4.0], 0x60F5C451);
     y - y0
 }
 
@@ -1095,26 +1714,34 @@ fn draw_levels(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, x: f32, y0: f32,
         for (short, _) in lvl.perks {
             perks += &format!(" · {short}");
         }
-        d.text(&fit(d, &perks, w - 44.0), [tx, y + 17.0], if reached { DIM } else { FAINT }, true);
+        let mut room = w - 44.0;
         if current && TRADER_LEVEL > 0 && n >= TRADER_LEVEL {
             let wait = (TRADER_GAP_DAYS - p.trader_days).max(0);
             let t = if wait == 0 { "trader due".to_owned() } else { format!("trader in {}", plural(wait, "day", "days")) };
             text_right(d, &t, [x + w - 8.0, y + 17.0], GOLD_SOFT);
+            room -= d.text_width(&t) + 8.0;
         }
+        d.text(&fit(d, &perks, room), [tx, y + 17.0], if reached { DIM } else { FAINT }, true);
     }
     LEVELS.len() as f32 * row_h
 }
 
-fn draw_panel(d: &mut dyn DrawContext, ui: &mut Ui, view: &mut View, win: [f32; 4]) {
-    let Some(p) = view.panel.clone() else {
-        text_centre(d, "Reading the village…", win, win[3] / 2.0, DIM);
-        return;
-    };
-    let [x, y, w, h] = win;
-    // Tabs.
-    let ty = y + HEADER_H + 2.0;
-    d.fill([x + 1.0, ty + TABS_H, w - 2.0, 1.0], LINE);
-    let mut tx = x + PAD;
+/// The panel's buttons beside the tabs: label, short label, code, what it does.
+const PILLS: [(&str, &str, i32, &str); 2] = [
+    ("Buildings", "Build", ACT_BUILDINGS, "Self-building village structures (preview + confirm)."),
+    ("Border", "Border", ACT_BORDER, "Marks the village's edge in the world for a while."),
+];
+
+/// The tab bar in `[x, y, w]`: the tabs, then the pills, tighter as the room shrinks. Returns
+/// where the free room starts, and whether the pills found a place.
+fn draw_tab_bar(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, open: Tab, [x, ty, w]: [f32; 3]) -> (f32, bool) {
+    let tab_text: f32 = TABS.iter().map(|(_, l)| d.text_width(l)).sum();
+    let tabs_w = |pad: f32| tab_text + TABS.len() as f32 * (2.0 * pad + 2.0);
+    let pills_w = |short: bool| 8.0 + PILLS.iter().map(|p| d.text_width(if short { p.1 } else { p.0 }) + 16.0).sum::<f32>();
+    let fitting = [(7.0, false), (5.0, false), (4.0, false), (4.0, true)].into_iter().find(|&(pad, short)| tabs_w(pad) + pills_w(short) <= w);
+    // Without the pills, the tabs shrink until they fit.
+    let pad = fitting.map_or_else(|| ((w - tab_text) / (2.0 * TABS.len() as f32) - 1.0).floor().clamp(1.0, 7.0), |f| f.0);
+    let mut tx = x;
     for (tab, label) in TABS {
         let badge = match tab {
             Tab::Work if p.days > 0 && p.workers > 0 => Some(GREEN_TEXT),
@@ -1122,50 +1749,57 @@ fn draw_panel(d: &mut dyn DrawContext, ui: &mut Ui, view: &mut View, win: [f32; 
             _ => None,
         };
         let lw = d.text_width(label);
-        let r = [tx, ty, lw + 14.0 + if badge.is_some() { 6.0 } else { 0.0 }, TABS_H];
-        let active = view.tab == tab;
+        let r = [tx, ty, lw + 2.0 * pad, TABS_H];
+        let active = open == tab;
         let hover = ui.hover(r);
         if hover && !active {
             rounded(d, [r[0], r[1] + 1.0, r[2], r[3] - 2.0], 0x18FFFFFF);
         }
-        d.text(label, [tx + 7.0, ty + 5.0], if active { TEXT } else if hover { DIM } else { FAINT }, true);
+        d.text(label, [tx + pad, ty + 5.0], if active { TEXT } else if hover { DIM } else { FAINT }, true);
         if let Some(c) = badge {
-            d.fill([tx + 9.0 + lw, ty + 5.0, 3.0, 3.0], c);
+            d.fill([tx + pad + lw + 1.0, ty + 4.0, 3.0, 3.0], c);
         }
         if active {
-            d.fill([r[0] + 4.0, ty + TABS_H - 2.0, r[2] - 8.0, 2.0], GOLD);
+            d.fill([tx + 2.0, ty + TABS_H - 2.0, r[2] - 4.0, 2.0], GOLD);
         }
-        ui.hits.push((r, Click::Tab(tab)));
+        ui.hit(r, Click::Tab(tab));
         tx += r[2] + 2.0;
     }
-    // Subtle separator and secondary pill buttons for the datapack's Buildings, Trade Board and border.
+    let Some((_, short)) = fitting else { return (tx, false) };
     d.fill([tx + 3.0, ty + 4.0, 1.0, TABS_H - 8.0], LINE);
     tx += 8.0;
-    let compact = w < 380.0;
-    for (label, code, tip) in [
-        (if compact { "Build" } else { "Buildings" }, ACT_BUILDINGS, "Self-building village structures (preview + confirm)."),
-        (if compact { "Trade" } else { "Trades" }, ACT_TRADES, "Rotating extra barter contracts extending normal trades."),
-        ("Border", ACT_BORDER, "Marks the village's edge in the world for a while."),
-    ] {
-        let lw = d.text_width(label);
-        let r = [tx, ty + 2.0, lw + 12.0, TABS_H - 4.0];
-        let hover = ui.hover(r);
+    for (long, brief, code, tip) in PILLS {
+        let label = if short { brief } else { long };
+        let r = [tx, ty + 2.0, d.text_width(label) + 12.0, TABS_H - 4.0];
+        let hover = ui.hint(r, None, label, tip);
         rounded(d, r, if hover { CARD_HOVER } else { CARD });
         outline(d, r, if hover { GOLD } else { LINE });
         d.text(label, [tx + 6.0, ty + 5.0], if hover { GOLD_SOFT } else { DIM }, true);
-        ui.hits.push((r, Click::Act(code)));
-        if hover {
-            ui.strip = Some((None, label.into(), tip.into()));
-        }
+        ui.hit(r, Click::Act(code));
         tx += r[2] + 4.0;
     }
+    (tx, true)
+}
+
+fn draw_panel(d: &mut dyn DrawContext, ui: &mut Ui, view: &mut View, win: [f32; 4]) {
+    let [x, y, w, h] = win;
+    let Some(p) = view.panel.clone() else {
+        text_centre(d, "This village's data is not readable.", win, h / 2.0 - 10.0, DIM);
+        text_centre(d, "Install the pack and the mod of one release.", win, h / 2.0 + 2.0, FAINT);
+        return;
+    };
+    let ty = y + HEADER_H + 2.0;
+    d.fill([x + 1.0, ty + TABS_H, w - 2.0, 1.0], LINE);
+    let (free, pills) = draw_tab_bar(d, ui, &p, view.tab, [x + PAD, ty, w - 2.0 * PAD]);
+    ui.foot_pills = !pills;
+    let room = x + w - PAD - free - 8.0;
     if let Some((text, colour, _)) = &view.notice {
-        let room = x + w - PAD - tx - 8.0;
-        if room > 30.0 {
-            let shown = fit(d, text, room);
-            text_right(d, &shown, [x + w - PAD, ty + 5.0], *colour);
+        if d.text_width(text) <= room {
+            text_right(d, text, [x + w - PAD, ty + 5.0], *colour);
+        } else {
+            ui.foot_notice = Some((text.clone(), *colour));
         }
-    } else if view.pending.is_some() {
+    } else if view.pending.is_some() && d.text_width("Working…") <= room {
         text_right(d, "Working…", [x + w - PAD, ty + 5.0], FAINT);
     }
 
@@ -1174,10 +1808,12 @@ fn draw_panel(d: &mut dyn DrawContext, ui: &mut Ui, view: &mut View, win: [f32; 
     view.area = area;
     let _ = d.push_clip(area);
     ui.clip = Some(area);
-    let content = draw_tab(d, ui, &p, view.tab, [area[0], area[1] - view.scroll, area[2], area[3]]);
+    let content = draw_tab(d, ui, &p, view.tab, view.pick, [area[0], area[1] - view.scroll, area[2], area[3]]);
     ui.clip = None;
     let _ = d.pop_clip();
     view.content_h = content;
+    // Content that shrank (a closed row, a new view) must not leave the tab scrolled past its end.
+    view.scroll = view.scroll.min((content - area[3]).max(0.0));
     if content > area[3] {
         let bar_h = (area[3] * area[3] / content).max(12.0);
         let bar_y = area[1] + (area[3] - bar_h) * (view.scroll / (content - area[3])).clamp(0.0, 1.0);
@@ -1303,7 +1939,7 @@ fn draw(d: &mut dyn DrawContext, host: &dyn ClientHost, mouse: [f32; 2], view: &
     // A gold rule along the top edge.
     d.fill([x + 1.0, y, w - 2.0, 1.0], 0x90F5C451);
 
-    let mut ui = Ui { host, mouse, clip: None, hits: Vec::new(), strip: None, job: None, busy: view.pending.is_some() };
+    let mut ui = Ui { host, mouse, clip: None, hits: Vec::new(), strip: None, job: None, busy: view.pending.is_some(), foot_notice: None, foot_pills: false };
     match view.screen {
         Screen::Panel => draw_panel(d, &mut ui, view, win),
         Screen::Offer => draw_offer(d, &mut ui, view, win),
@@ -1314,26 +1950,80 @@ fn draw(d: &mut dyn DrawContext, host: &dyn ClientHost, mouse: [f32; 2], view: &
     d.fill([x + 1.0, fy, w - 2.0, 1.0], LINE);
     let close = [x + w - PAD - 56.0, fy + 4.0, 56.0, FOOTER_H - 8.0];
     button(d, &mut ui, close, "Close", Style::Secondary, Click::Close, None);
-    let strip_w = close[0] - x - PAD - 8.0;
-    let (icon, head, line) = ui.strip.take().unwrap_or_else(|| match view.screen {
-        Screen::Panel => (Some("bell"), "Village panel".to_owned(), "Ring the bell or press the Open village key to come back.".to_owned()),
-        Screen::Offer => (Some("bell"), "Village offer".to_owned(), "Answer here, or walk away: the offer waits a while.".to_owned()),
-    });
-    let mut tx = x + PAD;
-    if let Some(icon) = icon {
-        item(d, host, icon, [tx, fy + 4.0], 16.0);
-        tx += 20.0;
+    let mut strip_end = close[0];
+    if ui.foot_pills {
+        for (_, label, code, tip) in PILLS.into_iter().rev() {
+            let pw = d.text_width(label) + 10.0;
+            strip_end -= pw + 4.0;
+            button(d, &mut ui, [strip_end, close[1], pw, close[3]], label, Style::Secondary, Click::Act(code), Some(tip));
+        }
     }
-    let room = strip_w - (tx - x - PAD);
-    let head_shown = fit(d, &head, room);
-    d.text(&head_shown, [tx, fy + 3.0], TEXT, true);
-    d.text(&fit(d, &line, room), [tx, fy + 13.0], FAINT, true);
+    let strip_w = strip_end - x - PAD - 8.0;
+    if let Some((text, colour)) = ui.foot_notice.take() {
+        for (k, line) in wrap(d, &text, strip_w).iter().take(2).enumerate() {
+            d.text(&fit(d, line, strip_w), [x + PAD, fy + 3.0 + k as f32 * 10.0], colour, true);
+        }
+    } else {
+        draw_strip(d, &mut ui, view.screen, [x + PAD, fy], strip_w);
+    }
 
     view.hits = ui.hits;
     if let Some((_, _, frames)) = view.notice.as_mut() {
         *frames = frames.saturating_sub(1);
         if *frames == 0 {
             view.notice = None;
+        }
+    }
+}
+
+/// What the thing under the mouse is or does.
+fn draw_strip(d: &mut dyn DrawContext, ui: &mut Ui, screen: Screen, [x, fy]: [f32; 2], strip_w: f32) {
+    let (icon, head, line) = ui.strip.take().unwrap_or_else(|| match screen {
+        Screen::Panel => (Some("bell"), "Village panel".to_owned(), "Ring the bell or press the Open village key to come back.".to_owned()),
+        Screen::Offer => (Some("bell"), "Village offer".to_owned(), "Answer here, or walk away: the offer waits a while.".to_owned()),
+    });
+    let mut tx = x;
+    if let Some(icon) = icon {
+        item(d, ui.host, icon, [tx, fy + 4.0], 16.0);
+        tx += 20.0;
+    }
+    let room = strip_w - (tx - x);
+    let head_shown = fit(d, &head, room);
+    d.text(&head_shown, [tx, fy + 3.0], TEXT, true);
+    d.text(&fit(d, &line, room), [tx, fy + 13.0], FAINT, true);
+}
+
+/// What a click does at once, and what it leaves for the next client tick.
+fn apply_click(v: &mut View, click: Click) {
+    match click {
+        Click::Tab(t) => {
+            v.tab = t;
+            v.scroll = 0.0;
+        }
+        Click::Job(j) => v.pick.job = (v.pick.job != Some(j)).then_some(j),
+        Click::Trade(i) => v.pick.trade = Some(i),
+        // One act at a time: a second click before the answer must not pay twice.
+        Click::Act(_) if v.pending.is_some() || v.outbox.iter().any(|c| matches!(c, Click::Act(_))) => {}
+        Click::Act(code) => {
+            if let Some((i, _)) = trade_of(code) {
+                v.pick.trade = Some(i);
+            }
+            v.outbox.push(click);
+        }
+        Click::Close => v.outbox.push(click),
+    }
+}
+
+/// Counts a client tick without an answer. A server without this code never answers it.
+fn wait_for_answer(v: &mut View, open: bool) {
+    if v.pending.is_none() {
+        return;
+    }
+    v.waited += 1;
+    if v.waited > ANSWER_TICKS {
+        v.pending = None;
+        if open {
+            v.notice = Some(("No answer. Reopen the panel before you try again.".to_owned(), RED_TEXT, NOTICE_FRAMES));
         }
     }
 }
@@ -1365,10 +2055,7 @@ impl Hooks for Mod {
             if let Ok(host) = cx.client_host() {
                 match open {
                     Some(true) if host.mod_screen() != Some(ID) => {
-                        with_view(|v| {
-                            v.frames = 0;
-                            v.scroll = 0.0;
-                        });
+                        with_view(|v| v.frames = 0);
                         host.mod_screen_open(ID);
                     }
                     Some(false) => host.mod_screen_close(ID),
@@ -1432,6 +2119,8 @@ impl Hooks for Mod {
         if host.consume_click(ID, OPEN_MAPPING) {
             with_view(|v| v.outbox.push(Click::Act(ACT_PANEL)));
         }
+        let open = host.mod_screen() == Some(ID);
+        with_view(|v| wait_for_answer(v, open));
         let outbox = with_view(|v| std::mem::take(&mut v.outbox));
         for click in outbox {
             match click {
@@ -1439,11 +2128,12 @@ impl Hooks for Mod {
                 Click::Act(code) => {
                     with_view(|v| {
                         v.pending = Some(code);
+                        v.waited = 0;
                         v.notice = None;
                     });
                     let _ = token.send(host, &Act { kind: VarInt(ACT_TRIGGER), arg: VarInt(code) });
                 }
-                Click::Tab(_) => {}
+                Click::Tab(_) | Click::Job(_) | Click::Trade(_) => {}
             }
         }
     }
@@ -1466,14 +2156,7 @@ impl Hooks for Mod {
         }
         with_view(|v| {
             let Some(click) = v.hits.iter().rev().find(|(r, _)| inside(at, *r)).map(|(_, c)| *c) else { return };
-            match click {
-                Click::Tab(t) => {
-                    v.tab = t;
-                    v.scroll = 0.0;
-                }
-                Click::Act(_) if v.pending.is_some() => {}
-                c => v.outbox.push(c),
-            }
+            apply_click(v, click);
         });
         Flow::Cancel
     }
@@ -1519,12 +2202,6 @@ mod tests {
         assert_eq!(parse_offer("{kind: 2}").unwrap().style_label(), STYLES[0]);
         assert_eq!(o.dir, "north-east");
         assert_eq!(o.spot, [30, 70, -15]);
-    }
-
-    #[test]
-    fn a_view_fits_one_feedback_line() {
-        // Horizon keeps 4096 bytes of a line; the panel view with every job is far below that.
-        assert!(PANEL.len() + 80 < 4096);
     }
 
     #[test]
@@ -1581,6 +2258,322 @@ mod tests {
             } else if size[1] >= 240.0 {
                 assert!(4.0 * LEVEL_ROW_H <= area + 4.0, "{size:?}: {area}");
             }
+        }
+    }
+
+    /// The view of a village that uses everything, with long numbers.
+    fn managed(level: i32) -> String {
+        let per_job = |f: &dyn Fn(usize) -> i32| JOBS.iter().enumerate().map(|(j, job)| format!("{}: {}", job.id, f(j))).collect::<Vec<_>>().join(", ");
+        let stock: Vec<String> = (0..TRADES.len()).map(|i| format!("t{i}: {}", if i == 1 { -1 } else { i as i32 * 700 })).collect();
+        format!(
+            r#"{{c: {{{}}}, l: {{{}}}, f: {{{}}}, b: {{{}}}, route: {{{}}}, t: {{{}}}, cap: 162, spec: 1, mask: 5, refresh: 2, msg: 0, paid: 0, days: {}, done: 12, have: 13, homeless: 2, level: {level}, name: "Upper Willowbrook", r: 128, req: 11, tr: 1, villagers: 34, workers: 31, g: 3, st: 1, su: 145, cs: 0, cd: 0, x: -11234, y: 164, z: -18211}}"#,
+            per_job(&|j| (j as i32 * 5) % 13),
+            per_job(&|j| j as i32 % 4),
+            per_job(&|j| j as i32 % 5),
+            per_job(&|j| j as i32 % 3),
+            per_job(&|j| j as i32 % 2),
+            stock.join(", "),
+            LEVELS[level as usize - 1].max_days,
+        )
+    }
+
+    fn blank_view(raw: &str) -> View {
+        let mut v = View {
+            screen: Screen::Panel, panel: None, offer: None, tab: Tab::Overview, pick: Pick::default(), scroll: 0.0, area: [0.0; 4], content_h: 0.0,
+            hits: Vec::new(), outbox: Vec::new(), greeted: true, pending: None, waited: 0, notice: None, frames: 10,
+        };
+        assert_eq!(apply_state(&mut v, UI_PANEL, raw), Some(true));
+        v
+    }
+
+    #[test]
+    fn button_codes_do_not_collide() {
+        let mut codes: Vec<i32> = (ACT_COLLECT..=ACT_BORDER).chain([ACT_DECOR, ACT_UNMARK, ACT_STORAGE, ACT_EXCLUDE]).collect();
+        codes.extend((0..JOBS.len()).flat_map(|j| (JOB_AUTO..=JOB_UNROUTE).map(move |o| job_code(j, o))));
+        codes.extend((0..TRADES.len() as i32).flat_map(|i| [TRADE_BASE + i, BULK_BASE + i, BULK_BASE + BULK_MAX + i]));
+        codes.extend((0..SPECIALTIES.len() as i32).map(|i| SPEC_BASE + i));
+        let all = codes.len();
+        codes.sort();
+        codes.dedup();
+        assert_eq!(codes.len(), all);
+        assert!((0..JOBS.len()).all(|j| job_of(job_code(j, JOB_FOCUS)) == Some((j, JOB_FOCUS))));
+        assert_eq!(trade_of(BULK_BASE + 2), Some((2, Some(BULK_TIMES))));
+        assert_eq!(trade_of(BULK_BASE + BULK_MAX + 2), Some((2, None)));
+        // A client cannot set a code no button has.
+        for code in [0, -1, job_code(0, 8), job_code(JOBS.len(), 0), BULK_BASE + TRADES.len() as i32, SPEC_BASE + SPECIALTIES.len() as i32, i32::MIN, i32::MAX] {
+            assert!(!is_button(code), "{code}");
+        }
+    }
+
+    #[test]
+    fn the_table_fits_the_tabs() {
+        assert_eq!((YIELDS.len(), BENEFITS.len()), (LEVELS.len(), SPECIALTIES.len()));
+        for (l, jobs) in YIELDS.iter().enumerate() {
+            assert_eq!(jobs.len(), JOBS.len());
+            for (j, goods) in jobs.iter().enumerate() {
+                assert!(goods.len() >= JOBS[j].goods.len());
+                assert!(JOBS[j].goods.iter().zip(*goods).all(|(a, b)| a.item == b.item), "level {} {}", l + 1, JOBS[j].id);
+                let sum: f32 = (0..goods.len()).map(|i| chance(goods, i, 0)).sum();
+                assert!((sum - 1.0).abs() < 1e-3, "level {} {}: {sum}", l + 1, JOBS[j].id);
+            }
+        }
+    }
+
+    #[test]
+    fn reads_the_job_and_trade_controls() {
+        let raw = managed(4);
+        // Horizon keeps 4096 bytes of a line.
+        assert!(raw.len() < 3000, "{}", raw.len());
+        let p = parse_panel(&raw).unwrap();
+        assert_eq!((p.store_slots, p.spec, p.built, p.refresh), (162, 1, 5, 2));
+        assert_eq!((p.plan(0).limit, p.plan(1).limit, p.plan(3).limit), (None, Some(0), Some(2)));
+        assert_eq!((p.plan(2).focus, p.plan(2).bonus, p.plan(3).routed), (2, 2, true));
+        // Trade 1 rotated out; the later levels are not on offer although the pack counts them.
+        let offers: Vec<usize> = p.offers().iter().map(|o| o.0).collect();
+        assert!(!offers.contains(&1) && offers.iter().all(|&i| TRADES[i].level <= 4) && !offers.is_empty());
+        // Bonus rolls count per worker and day, under the cap.
+        assert_eq!(p.rolls(2, 1), p.counts[2] * (p.level_data().per_day + 2));
+        assert_eq!(p.rolls(2, 99), MAX_ROLLS_PER_JOB);
+    }
+
+    #[test]
+    fn another_pack_gets_no_controls() {
+        let old = parse_panel(PANEL).unwrap();
+        assert!(old.plans.is_none() && old.stock.is_none());
+        assert_eq!(old.store_slots, STOREHOUSE_SLOTS);
+        let raw = managed(3);
+        for (from, to) in [("t0: ", "t99: "), ("t0: 0, ", ""), ("t0: ", "t99: 1, t0: ")] {
+            assert!(parse_panel(&raw.replacen(from, to, 1)).unwrap().stock.is_none(), "{from} {to}");
+        }
+        assert!(parse_panel(&raw.replacen("l: {farmer: ", "l: {baker: 1, farmer: ", 1)).unwrap().plans.is_none());
+        // The Trades tab still opens the pack's own board; nothing buys by index.
+        let v = drawn(PANEL, Tab::Trades, [427.0, 240.0]).0;
+        assert!(v.hits.iter().any(|h| h.1 == Click::Act(ACT_TRADES)));
+        assert!(v.hits.iter().all(|h| !matches!(h.1, Click::Act(c) if trade_of(c).is_some())));
+    }
+
+    #[test]
+    fn a_focus_doubles_one_weight() {
+        let good = |weight| Good { item: "wheat", min: 2, max: 4, percent: 0, weight, enchanted: false };
+        let goods = [good(1), good(3), good(0)];
+        assert_eq!(chance(&goods, 0, 0), 0.25);
+        assert_eq!(chance(&goods, 0, 1), 0.4);
+        assert_eq!(chance(&goods, 1, 1), 0.6);
+        assert_eq!(chance(&goods, 2, 3), 0.0);
+        assert_eq!(expected(&goods, 0, 1, 10), 12.0);
+        assert_eq!((percent(0.004), percent(0.0), units(0.44), units(12.4)), ("<1%".into(), "0%".into(), "0.4".into(), "12".into()));
+    }
+
+    #[test]
+    fn says_what_a_trade_costs_and_did() {
+        let t = &TRADES[0];
+        assert_eq!(affordable(t, t.cost * 5 - 1), 4);
+        assert_eq!(affordable(t, i32::MAX), MAX_TRADES);
+        assert_eq!(affordable(t, -1), 0);
+        let mut p = parse_panel(&managed(4)).unwrap();
+        (p.msg, p.paid) = (MSG_TRADED, 5);
+        let five = format!("{}× {} → {}× {}", t.cost * 5, words(t.give), t.amount * 5, words(t.get));
+        assert_eq!(describe(Some(BULK_BASE), Some(&p), UI_PANEL, Some(&p)), Some((format!("Traded {five}"), GREEN_TEXT)));
+        p.paid = 3;
+        let (text, colour) = describe(Some(BULK_BASE), Some(&p), UI_PANEL, Some(&p)).unwrap();
+        assert!(text.starts_with("Traded 3 of 5 times: ") && colour == GOLD, "{text}");
+        p.msg = MSG_GONE;
+        assert_eq!(describe(Some(TRADE_BASE), Some(&p), UI_PANEL, Some(&p)).unwrap().1, RED_TEXT);
+        // The message belongs to the act: a view the bell opened says nothing.
+        assert!(describe(None, Some(&p), UI_PANEL, Some(&p)).is_none());
+        assert!(describe(Some(ACT_PANEL), Some(&p), UI_PANEL, Some(&p)).is_none());
+        p.msg = MSG_UPDATED;
+        assert_eq!(describe(Some(job_code(3, JOB_MORE)), Some(&p), UI_PANEL, Some(&p)).unwrap().0, format!("{}: limit 2", JOBS[3].label));
+        p.msg = MSG_FIXED;
+        assert_eq!(describe(Some(ACT_DECOR), Some(&p), UI_PANEL, Some(&p)).unwrap().1, RED_TEXT);
+    }
+
+    #[test]
+    fn an_answer_keeps_the_place_and_another_village_does_not() {
+        let mut v = blank_view(&managed(4));
+        apply_click(&mut v, Click::Tab(Tab::Trades));
+        apply_click(&mut v, Click::Trade(2));
+        v.scroll = 30.0;
+        apply_state(&mut v, UI_PANEL, &managed(4).replace("msg: 0", "msg: 1"));
+        assert_eq!((v.tab, v.pick.trade, v.scroll), (Tab::Trades, Some(2), 30.0));
+        // Closed by "Find sites", and opened again.
+        apply_state(&mut v, UI_DONE, "");
+        apply_state(&mut v, UI_PANEL, &managed(4));
+        assert_eq!((v.tab, v.pick.trade), (Tab::Trades, Some(2)));
+        // The same name at another bell is another village.
+        apply_state(&mut v, UI_PANEL, &managed(4).replace("y: 164", "y: 70"));
+        assert_eq!((v.tab, v.pick, v.scroll), (Tab::Overview, Pick::default(), 0.0));
+    }
+
+    #[test]
+    fn one_act_at_a_time() {
+        let mut v = blank_view(&managed(4));
+        apply_click(&mut v, Click::Act(BULK_BASE + BULK_MAX + 3));
+        apply_click(&mut v, Click::Act(TRADE_BASE + 4));
+        assert_eq!(v.outbox, [Click::Act(BULK_BASE + BULK_MAX + 3)]);
+        assert_eq!(v.pick.trade, Some(3));
+        v.outbox.clear();
+        v.pending = Some(TRADE_BASE);
+        apply_click(&mut v, Click::Act(TRADE_BASE));
+        assert!(v.outbox.is_empty());
+        // A server that never answers gives the buttons back.
+        for _ in 0..=ANSWER_TICKS {
+            wait_for_answer(&mut v, true);
+        }
+        assert!(v.pending.is_none() && v.notice.is_some());
+        apply_click(&mut v, Click::Job(5));
+        apply_click(&mut v, Click::Job(5));
+        assert_eq!(v.pick.job, None);
+    }
+
+    // -------------------------------------------------------------- layout --
+
+    /// A client with a camera and every item, and nothing else.
+    struct TestHost(Mutex<Vec<String>>);
+    impl mod_api::Host for TestHost {}
+    mod_api::impl_host_areas!(TestHost, except(items));
+    impl ClientHost for TestHost {}
+    mod_api::impl_client_host_areas!(TestHost, except(client_view, screens));
+    impl mod_api::prelude::ItemsHost for TestHost {
+        fn item_key(&self, id: &mod_api::Identifier) -> Option<mod_api::ItemKey> {
+            let mut seen = self.0.lock().unwrap();
+            seen.push(id.to_string());
+            // SAFETY: ItemKey is one u32 without a public constructor. The recorder only stores it.
+            Some(unsafe { std::mem::transmute::<u32, mod_api::ItemKey>(seen.len() as u32 - 1) })
+        }
+    }
+    impl mod_api::prelude::ClientViewClientHost for TestHost {
+        fn camera(&self) -> Option<mod_api::Camera> {
+            None
+        }
+    }
+    impl mod_api::prelude::ScreensClientHost for TestHost {
+        fn apply_screen_blur(&self) -> bool {
+            true
+        }
+    }
+
+    /// Records where text and items go. The widths are close to the game font's.
+    struct Recorder {
+        size: [f32; 2],
+        clip: Option<[f32; 4]>,
+        /// The rectangle, whether the scrolled area clips it, and the text (empty: an item).
+        marks: Vec<([f32; 4], bool, String)>,
+    }
+    impl DrawContext for Recorder {
+        fn size(&self) -> [f32; 2] {
+            self.size
+        }
+        fn fill(&mut self, _: [f32; 4], _: u32) {}
+        fn fill_gradient(&mut self, _: [f32; 4], _: u32, _: u32) {}
+        fn item(&mut self, _: mod_api::ItemKey, [x, y]: [f32; 2], size: f32) -> bool {
+            self.marks.push(([x, y, size, size], self.clip.is_some(), String::new()));
+            true
+        }
+        fn text(&mut self, text: &str, [x, y]: [f32; 2], _: u32, _: bool) {
+            let w = self.text_width(text);
+            self.marks.push(([x, y, w, 8.0], self.clip.is_some(), text.to_owned()));
+        }
+        fn text_width(&self, text: &str) -> f32 {
+            let width = |c| match c {
+                'i' | '!' | '.' | ',' | ':' | '\'' | '·' => 2.0,
+                'l' => 3.0,
+                ' ' | 't' | 'I' => 4.0,
+                'f' | 'k' | '(' | ')' => 5.0,
+                '→' | '…' | '≈' | '✔' => 8.0,
+                _ => 6.0,
+            };
+            text.chars().map(width).sum()
+        }
+        fn push_clip(&mut self, r: [f32; 4]) -> Result<(), mod_api::GuiClipRefusal> {
+            self.clip = Some(r);
+            Ok(())
+        }
+        fn pop_clip(&mut self) -> Result<(), mod_api::GuiClipRefusal> {
+            self.clip = None;
+            Ok(())
+        }
+    }
+
+    fn draw_once(v: &mut View, size: [f32; 2]) -> Recorder {
+        let mut d = Recorder { size, clip: None, marks: Vec::new() };
+        draw(&mut d, &TestHost(Mutex::default()), [-1.0, -1.0], v);
+        d
+    }
+
+    fn drawn(raw: &str, tab: Tab, size: [f32; 2]) -> (View, Recorder) {
+        let mut v = blank_view(raw);
+        v.tab = tab;
+        let d = draw_once(&mut v, size);
+        (v, d)
+    }
+
+    const SIZES: [[f32; 2]; 6] = [[320.0, 200.0], [320.0, 240.0], [427.0, 240.0], [480.0, 270.0], [640.0, 360.0], [960.0, 540.0]];
+
+    #[test]
+    fn no_text_overlaps_or_leaves_the_window() {
+        let mut checked = 0;
+        for size in SIZES {
+            for raw in [PANEL.to_owned(), managed(1), managed(4), managed(LEVELS.len() as i32)] {
+                for (tab, _) in TABS {
+                    // Every row a tab can open, one at a time.
+                    let picks = match tab {
+                        Tab::Jobs => (0..JOBS.len()).map(|j| Pick { job: Some(j), trade: None }).collect(),
+                        Tab::Trades => (0..TRADES.len()).map(|i| Pick { job: None, trade: Some(i) }).collect(),
+                        _ => vec![Pick::default()],
+                    };
+                    for pick in picks {
+                        let mut v = blank_view(&raw);
+                        (v.tab, v.pick) = (tab, pick);
+                        v.notice = Some(("Traded 3 of 5 times: 48× copper ingot → 48× redstone".to_owned(), GOLD, NOTICE_FRAMES));
+                        let d = draw_once(&mut v, size);
+                        let at = format!("{size:?} {tab:?} {pick:?}");
+                        let [x, _, w, _] = window(size);
+                        for (k, (a, clipped, text)) in d.marks.iter().enumerate() {
+                            assert!(a[0] >= x && a[0] + a[2] <= x + w, "{at}: {text:?} {a:?} leaves the window");
+                            for (b, _, other) in d.marks[..k].iter().filter(|m| m.1 == *clipped) {
+                                let apart = a[0] >= b[0] + b[2] || b[0] >= a[0] + a[2] || a[1] >= b[1] + b[3] || b[1] >= a[1] + a[3];
+                                assert!(apart, "{at}: {text:?} {a:?} is on {other:?} {b:?}");
+                                checked += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(checked > 100_000, "{checked}");
+    }
+
+    #[test]
+    fn every_tab_and_control_stays_reachable() {
+        for size in SIZES {
+            let (v, _) = drawn(&managed(4), Tab::Overview, size);
+            for (tab, _) in TABS {
+                assert!(v.hits.iter().any(|h| h.1 == Click::Tab(tab)), "{size:?} {tab:?}");
+            }
+            for click in [Click::Act(ACT_BUILDINGS), Click::Act(ACT_BORDER), Click::Close] {
+                assert!(v.hits.iter().any(|h| h.1 == click), "{size:?} {click:?}");
+            }
+            // Scrolled content must not take clicks outside its area.
+            let mut v = blank_view(&managed(4));
+            (v.tab, v.scroll) = (Tab::Jobs, 60.0);
+            draw_once(&mut v, size);
+            let [ax, ay, aw, ah] = v.area;
+            for (r, click) in v.hits.iter().filter(|h| matches!(h.1, Click::Job(_)) || matches!(h.1, Click::Act(c) if job_of(c).is_some())) {
+                assert!(r[0] >= ax && r[1] >= ay && r[0] + r[2] <= ax + aw && r[1] + r[3] <= ay + ah + 0.01, "{size:?} {click:?} {r:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn bulk_buttons_need_the_goods_and_show_the_totals() {
+        let t = &TRADES[0];
+        let raw = managed(4).replace("t0: 0", &format!("t0: {}", t.cost * 5 - 1));
+        let (v, d) = drawn(&raw, Tab::Trades, [960.0, 540.0]);
+        let live = |code: i32| v.hits.iter().any(|h| h.1 == Click::Act(code));
+        assert!(live(TRADE_BASE) && !live(BULK_BASE) && live(BULK_BASE + BULK_MAX));
+        for line in [deal(t, 4), format!("{}, missing 1", deal(t, 5))] {
+            assert!(d.marks.iter().any(|m| m.2 == line), "{line}");
         }
     }
 }
