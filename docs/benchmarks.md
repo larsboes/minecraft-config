@@ -117,6 +117,25 @@ One change at a time, one round, against 3.98 and 3.51 ms with the speed patches
   game tick, and only for a pack without `[vertex]` (`ShadowScene` in Horizon's `gfx/external.rs`). Walking redraws it each frame.
   So there is no second pack without wind. The first village run (0.6 ms) was an outlier and is left out.
 
+### Hand pass and water comparison (2026-12-23)
+
+On `c666da0`, **Hand is not the time you save by hiding the hand**. Horizon
+[draws it in the world pass](https://github.com/horizon-rust/horizon/blob/c666da0ce8ba97d5542e9d321d40f9df10455e29/crates/horizon-client-render/src/gfx.rs#L13174-L13183)
+when no intermediate work separates them. With Forever Woods or Shallows the profiler showed a separate
+[overlay pass](https://github.com/horizon-rust/horizon/blob/c666da0ce8ba97d5542e9d321d40f9df10455e29/crates/horizon-client-render/src/gfx.rs#L16148-L16181).
+Neither pack is required to draw the hand. With no shader, there was no separate timing.
+
+In a disposable Creative world at 1920 × 1240, four chunks, frozen noon, Forever Woods with bloom off:
+run `horizon-ctl gpu-passes on`, then `horizon-ctl bench 4` five times, alternating F1 between runs.
+GPU frame medians with the hand and HUD visible were 6.55, 6.14 and 6.02 ms. Hidden: 6.17 and 6.41 ms.
+Hand alone reported 1.44–2.57 ms. The frame change stayed inside the 0.53 ms spread of visible runs.
+F1 also hides the HUD. This does not isolate a hand-only cost or justify a shader edit.
+
+In short pans across a river and a shallow test lake, Shallows showed the bed more clearly.
+Forever Woods gave the water a stronger blue tint and the daytime stall a warmer shadow.
+Both showed autumn particles. Neither short sequence established a clear advantage for distant foliage shimmer.
+No default changed.
+
 ### Where the frame goes
 
 Measured on 2026-12-23 with the [hidden-game method](../tools/shader-bench.sh) on an M4 Pro: a single-player copy, frozen morning.

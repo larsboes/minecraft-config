@@ -68,6 +68,14 @@ Our own mods build with `cargo horizon-mod`: [Sack UI](../mods/sack_ui/README.md
 [Forever UI](../mods/forever_ui/README.md) is client-only: smaller held items, and Sack, Quest Book and Tickets
 buttons in the inventory. The datapacks work without them; the mods replace the datapack dialogs with Horizon screens.
 
+### A saved mod version differs
+
+A world saved with Village UI 0.1.0 can warn after installing 0.2.0.
+Check the game version and the entire mod list first. If only Village UI changed on the same game build,
+**Back Up and Open** records the current mod version on the next save.
+This worked on a disposable 26.3 copy. It does not test a Minecraft upgrade.
+If Horizon lists missing mods or a different game version, cancel and use the original profile.
+
 ### When a registry build fails
 
 A registry mod is built for one Horizon SDK. After a Horizon update, the game can refuse it
@@ -87,8 +95,11 @@ beside the unpacked `atlas/` folder.
 
 ## Datapacks in Horizon
 
-[`tools/install-packs.sh`](../tools/install-packs.sh) copies the generated packs into a world and,
-when the game is open, reloads them and fails if Horizon could not load a function. Horizon
+Set `HORIZON_GAME_HOME` to the separate game directory for every install. The launcher manages registry mods separately.
+Skip registry installation unless the launcher also points to the test profile.
+
+[`tools/install-packs.sh`](../tools/install-packs.sh) checks the saved data version with Python before replacing packs.
+With jq and Agent Control, it can reload a local world with the matching name. Otherwise restart the world. Horizon
 differs from vanilla in a few places; the packs work around each one
 ([Horizon differences](../datapacks/README.md#horizon-differences)).
 

@@ -22,6 +22,7 @@ if [[ ! -d "$world" ]]; then
   exit 1
 fi
 
+python3 "$root/tools/atlas/anvil.py" "$world"
 packs=("$@")
 if (( ${#packs[@]} == 0 )); then
   for d in "$root"/datapacks/packs/*/; do packs+=("$(basename "$d")"); done
@@ -40,7 +41,9 @@ done
 echo "Installed ${#packs[@]} pack(s) into $world"
 
 ctl="$(horizon_ctl || true)"
-if [[ -n "$ctl" ]] && "$ctl" status >/dev/null 2>&1; then
+if [[ -n "$ctl" ]] && command -v jq >/dev/null &&
+  [[ "$("$ctl" status 2>/dev/null | jq -r '.server.address // empty')" == local ]] &&
+  [[ "$("$ctl" state | jq -r '.world // empty')" == "$HORIZON_WORLD" ]]; then
   log="$game_home/logs/latest.log"
   before="$(wc -l <"$log")"
   "$ctl" command reload >/dev/null
@@ -51,5 +54,5 @@ if [[ -n "$ctl" ]] && "$ctl" status >/dev/null 2>&1; then
   fi
   echo "Reloaded in the running game: the reload succeeded and no function failed to load."
 else
-  echo "Game not running with Agent Control: open the world, or run /reload."
+  echo "Open the selected world, or run /reload in it."
 fi

@@ -230,17 +230,20 @@
       overflow: auto;
     }
     .workspace {
-      grid-template-columns: 1fr;
-      grid-template-rows: 58dvh auto;
+      flex: none;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: max(280px, 58dvh) auto;
       overflow: visible;
     }
     .inspector {
       border-inline-start: 0;
       border-block-start: 1px solid var(--border-subtle);
       min-block-size: 40dvh;
+      overflow: visible;
     }
     .inspector-scroll {
-      overflow-y: visible;
+      flex: none;
+      overflow: visible;
     }
   }
 }
@@ -784,7 +787,7 @@
 
   .table-scroll {
     overflow: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior-x: contain;
     max-block-size: 185px;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);

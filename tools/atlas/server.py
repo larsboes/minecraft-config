@@ -15,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from anvil import checked_level
 from game import CATALOG, Game
 from surface import surface
 from world import dimension, make_copy, scan, selection
@@ -33,6 +34,7 @@ class Atlas:
         ]
         if not self.dimensions or not (world / "level.dat").is_file():
             raise ValueError("Choose an existing Java 26.4.1 Anvil save.")
+        checked_level(world)
         self.lock = threading.Lock()
         self.jobs = {"scan": {"state": "idle"}, "copy": {"state": "idle"}}
         self.maps = {}

@@ -210,8 +210,8 @@ Open **Tickets** in the [Forever UI](../mods/forever_ui/README.md) inventory or 
 Choose a destination to turn one paper from the sack into a ticket. Keep the ticket in your inventory.
 Leave a slot free. Neither tickets nor station hoppers cost XP.
 
-1. Select **New station**, type a name and choose **Make hopper**. This uses one hopper from the sack.
-   The text field needs permission to run `/function`. Without it, name a hopper in an anvil.
+1. Select **New station**, type a name and choose **Make hopper**. If Horizon asks, verify the name and select **Run Command**.
+   This uses one hopper from the sack. The text field needs permission to run `/function`. Without it, name a hopper in an anvil.
 2. Place the hopper on a solid block within 8 blocks of the track. Chat confirms the station.
 3. Put a comparator behind the hopper. Lead its signal to your junction. The signal stays on while the hopper holds a ticket.
 
@@ -506,16 +506,15 @@ screen, and `logs/latest.log` names it under `Errors in`.
 
 ### Horizon differences
 
-Found on Horizon nightly 2026-12-13. Each is worked around in the packs; recheck after an update.
+Checked on the [pinned 26.4.1 nightly](../release/release.toml) in a fresh single-player world.
 
-- **Predicates fail in tick and scheduled functions.** `execute if predicate`, `@s[predicate=…]`
-  and `@a[predicate=…]` match nothing there, though the same line works from chat or as a player.
-  `if items` and scores work. Tick code uses those, and statistics such as `sneak_time`.
-- **Entities tick before tick functions.** A fresh drop has Age 0 or 1 when the tick function
-  runs. `lib/logs.ts` therefore tags every item it has seen at the end of each scan, and an
+- **Selector predicates can miss players.** An always-true predicate passed with `execute if predicate`
+  from chat, a tick function and a scheduled function. The same test with `@s[predicate=…]` and
+  `@a[predicate=…]` failed in all three contexts. Keep the score and `if items` checks.
+- **Check for fresh drops by tag.** The tick function saw a new item at Age 0. `lib/logs.ts` therefore tags every item it has seen at the end of each scan, and an
   untagged item is a fresh drop.
-- **Every command line is parsed again each time it runs** (nightly 2026-12-20,
-  [`functions.rs`](https://github.com/horizon-rust/horizon/blob/c666da0ce8ba97d5542e9d321d40f9df10455e29/crates/horizon-client/src/game/administration/functions.rs)).
+- **Every command line is parsed again each time it runs** ([function loop](https://github.com/horizon-rust/horizon/blob/fe2aeab55844548807f4d4569ef6d4eae54906b1/crates/horizon-client/src/game/administration/functions.rs#L1282),
+  [command parser](https://github.com/horizon-rust/horizon/blob/fe2aeab55844548807f4d4569ef6d4eae54906b1/crates/horizon-client/src/game/administration/commands/execute.rs#L497-L500)).
   A tick-tag line costs parse time on every tick, even when its selector matches nothing.
   About 95 tick lines cost 16.4 ms per tick on the dedicated server.
   Packs therefore run periodic work in loops scheduled with `every()` from `lib/datapack.ts`.
@@ -525,8 +524,9 @@ Found on Horizon nightly 2026-12-13. Each is worked around in the packs; recheck
   data-pack dialogs register. Build the dialog inline with a macro (`sacks`), or put it in a
   dialog tag (`utility`).
 - **The `location` trigger checks about once a second**, as in vanilla: walk onto a waystone and stop.
-- **An item sub-predicate in `inventory_changed` never matches** (`repair_cost`): `anvil_repair`
-  triggers on every inventory change and filters with `if items … *[!minecraft:repair_cost=0]`.
+- **A repair cost range cannot reliably filter `inventory_changed`.** A minimum of one matched both a plain sword
+  and a sword with a penalty. An exact component check distinguished them. `anvil_repair` checks each slot
+  with `if items … *[!minecraft:repair_cost=0]`.
 - **A dialog cannot send text through a numeric trigger.** [New station](#stations) uses `/function` for players with permission.
   The sack's Find works by letter (see [`sacks`](#sacks)).
 

@@ -15,10 +15,9 @@ import uuid
 import zlib
 from pathlib import Path
 
-from anvil import chunk, compact, metadata, records
+from anvil import DATA_VERSION, checked_level, chunk, compact, metadata, records
 from economy import forecast
 
-DATA_VERSION = 5141
 FOLDERS = ("region", "entities", "poi")
 CACHES = ("data/horizon_far_summaries", "data/horizon_far_terrain", "horizon_lod")
 BUILT = (
@@ -109,9 +108,7 @@ def place(kind, label, pos, radius=0):
 
 
 def landmarks(world, name):
-    level = metadata(world / "level.dat")["Data"]
-    if level.get("DataVersion") != DATA_VERSION:
-        raise ValueError("This editor supports Java 26.4.1 Anvil saves only.")
+    level = checked_level(world)
     starts = [level["spawn"]]
     for file in (world / "players/data").glob("*.dat"):
         player = metadata(file)

@@ -22,10 +22,10 @@ for arg in "$@"; do
 done
 
 : "${HORIZON_WORLD:?Set HORIZON_WORLD to an existing world folder name.}"
+"$root/tools/install-packs.sh"
 if [[ "$skip_mods" == false ]]; then
   "$root/tools/install-mods.sh"
 fi
-"$root/tools/install-packs.sh"
 if [[ "$skip_shader" == false ]]; then
   "$root/tools/install-shader.sh"
 fi

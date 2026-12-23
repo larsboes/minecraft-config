@@ -2,9 +2,11 @@
 
 import gzip
 import struct
+import sys
 import zlib
 from pathlib import Path
 
+DATA_VERSION = 5141
 SECTOR = 4096
 LIMIT = 16 << 20
 
@@ -65,6 +67,13 @@ def unpack(data):
 def metadata(path):
     with gzip.open(path) as stream:
         return unpack(stream.read(LIMIT))
+
+
+def checked_level(world):
+    level = metadata(world / "level.dat")["Data"]
+    if level.get("DataVersion") != DATA_VERSION:
+        raise ValueError("Select a fresh Java 26.4.1 world. Do not upgrade an older save.")
+    return level
 
 
 def chunk(record):
@@ -131,3 +140,11 @@ def compact(source, destination, selected):
         if records(destination) != keep:
             raise ValueError(f"Verification failed: {source.name}")
     return len(entries) - len(keep)
+
+
+if __name__ == "__main__":
+    # The installer needs the same version gate before replacing any packs.
+    try:
+        checked_level(Path(sys.argv[1]))
+    except (OSError, EOFError, KeyError, ValueError, zlib.error) as error:
+        sys.exit(f"Cannot install packs: {error}")

@@ -47,29 +47,27 @@ With a local world open and Horizon Agent Control enabled, you can omit the fold
   The original keeps its chunks. The copy rebuilds distant terrain caches and regenerates missing chunks on demand.
   Regeneration uses the installed generator and packs. Terrain can change at chunk boundaries.
 
+## Local checks
+
+**Verified in a disposable 26.3 world.** A reassigned fisherman restocked at the working barrel next to a decorative barrel.
+The claim and offer survived a reload. Overflow reached an owned sack when the storehouse was full.
+Village UI founded a post with **Build here**, adopted an existing bell and paid a request from both stores.
+Narrow Atlas layouts allow scrolling through Jobs and Trades to the confirmation controls.
+
+Survival Tickets placed a named hopper, issued a ticket while riding and returned it after arrival.
+A full inventory or missing material spent no stock. Sack UI showed the withdrawal result and shortcuts together.
+The Quest Book opened in Survival and Spectator. Claiming worked. Migration marked old rewards claimed without paying twice.
+
+**26.4.1 is separate.** A fresh world loaded the generated packs and all three local UI mods.
+The installer and Atlas reject older saves. Keep existing worlds and third-party generation packs on 26.3.
+See [Horizon differences](../datapacks/README.md#horizon-differences) for the updated command checks.
+
+[Shader checks](benchmarks.md#hand-pass-and-water-comparison-2026-12-23) did not establish a frame-time gain from hiding the hand.
+
 ## Open
 
-- [x] Tested in Horizon: the sack quest granted torches, a wheat contract gave bone meal, and supplying a Granary completed it.
-  The storehouse detected six containers. The Settings toggle changed both ways.
-- [ ] Verify restocking after reassignment in a disposable world. Keep one working barrel beside a decorative one.
-  Check the claimed block and the protected trader's offers after a workday and a reload.
-- [ ] Check the Atlas village controls at the [narrow layout breakpoint](../tools/atlas/style.css).
-  Verify that the Jobs and Trades tables scroll and that the confirmation buttons stay reachable.
-- [ ] Verify automatic sack pickup with a full storehouse and an owned sack.
-- [ ] Check **Build here**, adopting an existing bell and delivering a mixed sack and inventory request in Village UI.
-- [ ] Refresh the [Linux Village UI pin](releases.md#reproducible-mod-builds) before the next release.
-- [ ] In survival, make and place a station hopper, issue a ticket while riding and check its return.
-  Check a full inventory and a missing material without spending stock.
-- [ ] The hand pass took 1.3 ms at 2560 × 1440. Find out whether the shader or the game causes it. The other parts of the shader
-  [are measured](benchmarks.md#where-the-frame-goes) and have no cheap gain left.
 - [ ] Release the sack changes to the server: auto-store switch, survival pick, menu trigger. The Sack UI build must match on both ends.
 - [ ] Check [Forever UI](../mods/forever_ui/README.md) on the live server after the sack release. All of it works on a local dedicated server.
-- [ ] Withdraw from Sack UI with the pointer over the row. Check the result header and shortcut strip together.
-- [ ] Compare [Shallows and Forever Woods](benchmarks.md#shallows-against-forever-woods-2026-12-21) at a lake and river.
-  Check distant foliage shimmer, seasonal ambience and the daytime market in motion.
-- [ ] Test the [Quest Book](../datapacks/README.md#forever_guide) in the game: the inventory button in Survival and Spectator,
-  a claim, and a player with quests from before the claims. Put the new pack on the server before the new Forever UI on a client.
-- [ ] After a Horizon update, recheck the [known differences](../datapacks/README.md#horizon-differences).
 
 ## Village management
 
@@ -81,5 +79,5 @@ The generated catalogue identifies the actions, prices and yields. A mismatch di
 Horizon can generate offers before a first trade. A job change can reset those unused offers.
 Limits correct claims after assignment. A blocked job can appear briefly. Storage marks never change claims.
 
-Should Village UI show how many novices could lose offers before applying a lower limit?
-Atlas asks for confirmation. Village UI applies the limit immediately and shows a warning in the Jobs tab.
+Village UI asks before marking a workstation decorative or lowering a limit below the current worker count.
+The count includes protected workers. It cannot predict how many novices will lose offers.

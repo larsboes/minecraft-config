@@ -16,10 +16,11 @@ Not an official Minecraft product. Not approved by or associated with Mojang or 
 3. Clone this repository or download and extract the source ZIP. In the repository root, run:
 
    ```sh
+   export HORIZON_GAME_HOME="/path/to/separate/game-folder"
    HORIZON_WORLD="My World" tools/install-packs.sh
    ```
 
-   Use your existing world folder name. The script replaces pack directories with matching names.
+   Use the fresh world’s folder name. The script checks its saved version with Python 3 before replacing any packs.
    To install without Bash, copy each folder's `pack.mcmeta` and `data/` from
    [datapacks/packs](datapacks/packs/) into `saves/<world>/datapacks/<pack>/` in the [game folder](docs/setup.md).
 4. Open the world and press **G**. The quick menu should show the sack, cookbook and settings.
@@ -44,7 +45,7 @@ The generated packs work without the UI mods. They are tested only on Horizon.
 ```sh
 tools/install-mods.sh                  # registry mods, not the two custom screens
 tools/install-shader.sh                # requires uv
-HORIZON_WORLD="My World" tools/setup.sh  # registry mods, datapacks and client packs
+HORIZON_WORLD="My World" tools/setup.sh --skip-mods  # datapacks and client packs
 ```
 
 ## Develop

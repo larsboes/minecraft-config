@@ -9,7 +9,7 @@ import unittest
 import zlib
 from pathlib import Path
 
-from anvil import SECTOR, chunk, records
+from anvil import SECTOR, checked_level, chunk, records
 from game import CATALOG, Game, action_code, target, village
 from surface import packed
 from world import (
@@ -32,11 +32,11 @@ def number(name, n):
     return tag(3, name, struct.pack(">i", n))
 
 
-def synthetic_world(world):
+def synthetic_world(world, version=5141):
     base = dimension(world, "overworld")
     fixture(base / "region/r.-1.-1.mca")
     data = (
-        number("DataVersion", 5141)
+        number("DataVersion", version)
         + tag(8, "LevelName", b"\x00\x04Test")
         + tag(10, "spawn", b"\0")
         + b"\0"
@@ -92,6 +92,14 @@ class CopyTests(unittest.TestCase):
         return self.world.parent / make_copy(
             self.world, "overworld", self.revision, {(-1, -32)}
         )
+
+    def test_installer_and_atlas_reject_previous_world_format(self):
+        synthetic_world(self.world, version=5023)
+        with self.assertRaisesRegex(ValueError, "Do not upgrade"):
+            checked_level(self.world)
+        current = self.world.with_name("current")
+        synthetic_world(current)
+        self.assertEqual(checked_level(current)["DataVersion"], 5141)
 
     def test_keeps_exact_payloads_timestamps_and_other_dimensions(self):
         other = dimension(self.world, "the_nether") / self.rel
