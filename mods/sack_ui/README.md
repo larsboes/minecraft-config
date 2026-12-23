@@ -53,13 +53,13 @@ and only then does the server tag the player `sacks.modui`.
 
 ## Build and install
 
-Needs rustup and `cargo-horizon-mod` at the commit `release.toml` pins:
-`tools/mod-toolchain.sh` installs both. `build.sh` builds in a fixed folder, so that the same
-source gives the same package ([reproducible mod builds](../../docs/releases.md#reproducible-mod-builds)).
-Build locally. This repository does not publish binaries.
+Install rustup, then run `tools/mod-toolchain.sh` from the repository root.
+It installs the pinned build tool. The [build folder](../../docs/releases.md#reproducible-mod-builds)
+holds the SDK and generated table for the tests. This repository does not publish binaries.
+The install example below uses the macOS game folder.
 
 ```sh
-mods/sack_ui/build.sh
+mods/sack_ui/build.sh  # builds and runs cargo test --locked with the pinned SDK
 H="$HOME/Library/Application Support/horizon"
 cp mods/sack_ui/target/horizon-mod/sack_ui.hmod "$H/horizon-mods/"
 grep -q '^mod.sack_ui:' "$H/horizon-mods.txt" || echo 'mod.sack_ui:true' >> "$H/horizon-mods.txt"

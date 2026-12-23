@@ -106,6 +106,13 @@ class ModTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "src/lib.rs differs"):
             self.check(pinned(SACK, data), data)
 
+    def test_own_mod_with_changed_readme(self):
+        files = sack_files()
+        files["README.md"] += b"outdated"
+        data = package(files)
+        with self.assertRaisesRegex(ValueError, "README.md differs"):
+            self.check(pinned(SACK, data), data)
+
     def test_own_mod_with_other_wasm(self):
         files = sack_files()
         files["mod.wasm"] = b"other"
@@ -132,6 +139,10 @@ class ModTests(unittest.TestCase):
             build.reset_mock()
             release.build_mods(twice=True, out=out)
             self.assertEqual(build.call_count, 4)
+            self.assertEqual(
+                [call.kwargs.get("test", True) for call in build.call_args_list],
+                [True, False, True, False],
+            )
 
     def test_old_pin_with_changed_source_rebuilds(self):
         files = sack_files()

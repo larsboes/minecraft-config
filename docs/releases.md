@@ -34,7 +34,8 @@ the compiler flags. [`tools/mod-toolchain.sh`](../tools/mod-toolchain.sh) instal
 
 Use **Actions → Verify UI mods → Run workflow** on the branch you want to check.
 The [manual job](../.github/workflows/mods.yml) compares two clean Linux builds.
-It checks both package hashes, SDK, WASM and embedded source. It uploads nothing.
+It runs the Rust tests once per mod in the build folder, where Cargo can find the pinned SDK.
+It checks both package hashes, SDK, WASM, embedded source and README. It uploads nothing.
 Ordinary pushes and pull requests run the fast gate only.
 
 After changing a mod, check its generated table and README too. Both are part of the archive.

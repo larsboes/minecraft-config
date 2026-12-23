@@ -52,21 +52,20 @@ and only then does the server tag the player `vl.modui`.
 
 ## Build and install
 
-Needs rustup and `cargo-horizon-mod` at the commit `release.toml` pins:
-`tools/mod-toolchain.sh` installs both. `build.sh` builds in a fixed folder, so that the same
-source gives the same package ([reproducible mod builds](../../docs/releases.md#reproducible-mod-builds)).
-Build locally. This repository does not publish binaries.
+Install rustup, then run `tools/mod-toolchain.sh` from the repository root.
+It installs the pinned build tool. The [build folder](../../docs/releases.md#reproducible-mod-builds)
+holds the SDK and generated table for the tests. This repository does not publish binaries.
+The install example below uses the macOS game folder.
 
 ```sh
-mods/village_ui/build.sh
-(cd mods/village_ui && cargo test)
+mods/village_ui/build.sh  # builds and runs cargo test --locked with the pinned SDK
 H="$HOME/Library/Application Support/horizon"
 cp mods/village_ui/target/horizon-mod/village_ui.hmod "$H/horizon-mods/"
 grep -q '^mod.village_ui:' "$H/horizon-mods.txt" || echo 'mod.village_ui:true' >> "$H/horizon-mods.txt"
 ```
 
 After a datapack change, run `datapacks/generate.sh village_life` and
-`tools/install-packs.sh village_life` first. The game loads mods at start: save and quit with
+`HORIZON_WORLD="My World" tools/install-packs.sh village_life` first. The game loads mods at start: save and quit with
 `horizon-ctl quit`, then start it signed in with
 `"/Applications/Horizon.app/Contents/MacOS/horizon-launcher" play --world "My World"`.
 `logs/latest.log` lists the loaded wasm mods.

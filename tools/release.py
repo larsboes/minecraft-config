@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "release/release.toml"
 VERSION = re.compile(r"v\d{4}\.(0[1-9]|1[0-2])\.(0[1-9]|[12]\d|3[01])(\.[1-9]\d*)?")
 EPOCH = (1980, 1, 1, 0, 0, 0)
-BUILD_FILES = ("Cargo.toml", "Cargo.lock", "horizon-mod.toml")
+BUILD_FILES = ("Cargo.toml", "Cargo.lock", "horizon-mod.toml", "README.md")
 # Our mods build in this fixed folder. Cargo puts the absolute path of the Horizon SDK crates
 # into their symbol names, so a build in another folder gives another mod.wasm
 # (docs/releases.md#reproducible-mod-builds). macOS resolves /tmp to /private/tmp.
@@ -205,7 +205,7 @@ def check_tool(cfg):
         )
 
 
-def build_mod(mod, clean):
+def build_mod(mod, clean, *, test=True):
     """Build one of our mods in STAGE from its working-tree files and return the package.
     Also copy it to <source>/target/horizon-mod/ and the copied files into <source>."""
     source = ROOT / mod["source"]
@@ -243,6 +243,9 @@ def build_mod(mod, clean):
         subprocess.run(
             ["cargo", "horizon-mod", "build", "--wasm"], cwd=stage, check=True
         )
+        # The SDK and generated table live together only in this locked workspace.
+        if test:
+            subprocess.run(["cargo", "test", "--locked"], cwd=stage, check=True)
         package = (stage / "target/horizon-mod" / f"{mod['id']}.hmod").read_bytes()
     for dest, origin in mod.get("copied", {}).items():
         shutil.copyfile(ROOT / origin, source / dest)
@@ -271,7 +274,7 @@ def build_mods(twice=False, out=None):
                     packages[mod["id"]] = cached
                     continue
         package = build_mod(mod, clean=True)
-        if twice and build_mod(mod, clean=True) != package:
+        if twice and build_mod(mod, clean=True, test=False) != package:
             raise ValueError(f"Two clean builds of {mod['id']} differ")
         packages[mod["id"]] = package
         if out:
@@ -600,7 +603,9 @@ def main():
     elif args.command == "attach":
         attach(args.version, args.mods)
     elif args.command == "mod":
-        mod = next(m for m in own_mods(config()) if m["id"] == args.id)
+        cfg = config()
+        check_tool(cfg)
+        mod = next(m for m in own_mods(cfg) if m["id"] == args.id)
         build_mod(mod, clean=False)
         print(f"Built {mod['source']}/target/horizon-mod/{args.id}.hmod")
     elif args.command in ("mods", "ci-mods"):
