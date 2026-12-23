@@ -37,7 +37,8 @@ These form one chain, so nothing overlaps:
 Horizon's own keys stay at their defaults: Friends `O`, Quick Actions `G`, hotbar toolbars `C`
 and `X`. World Atlas uses M for the map and N for the minimap. Our mods use V (Sack UI) and J
 (Village UI). `B` opens Horizon's emote wheel, so a mod key on `B` never fires. Check Controls
-before remapping.
+before remapping. Horizon's shader pack toggle also defaults to `K`: unbind it, or Advancements on `K`
+turns the shader off too.
 
 ## Mods
 
@@ -64,8 +65,9 @@ horizon-launcher mods list
 ```
 
 Our own mods build with `cargo horizon-mod`: [Sack UI](../mods/sack_ui/README.md) (V) and
-[Village UI](../mods/village_ui/README.md) (J, and a ring of a village bell). The datapacks work
-without them; the mods replace the datapack dialogs with Horizon screens.
+[Village UI](../mods/village_ui/README.md) (J, and a ring of a village bell).
+[Forever UI](../mods/forever_ui/README.md) is client-only: smaller held items, and sack and quest book
+buttons in the inventory. The datapacks work without them; the mods replace the datapack dialogs with Horizon screens.
 
 ### When a registry build fails
 

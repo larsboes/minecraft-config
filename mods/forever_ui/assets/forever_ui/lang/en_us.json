@@ -1,0 +1,8 @@
+{
+  "forever_ui.setting.item_size": "Held item size (%)",
+  "forever_ui.setting.item_size.tooltip": "Size of the items in both hands. 100 is vanilla.",
+  "forever_ui.setting.arm_size": "Empty hand size (%)",
+  "forever_ui.setting.arm_size.tooltip": "Size of the empty main hand. 100 is vanilla.",
+  "forever_ui.setting.buttons": "Inventory buttons",
+  "forever_ui.setting.buttons.tooltip": "Show the sack and the quest book beside the recipe book."
+}

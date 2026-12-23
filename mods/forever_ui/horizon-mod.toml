@@ -1,0 +1,10 @@
+id = "forever_ui"
+name = "Forever UI"
+version = "0.1.0"
+description = "Smaller held items, and sack and quest book buttons in the inventory."
+authors = []
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins.
+api = "0.2"
+side = "client"
+# registries: "May add blocks, items, mob effects and entity types to your worlds"; the build requires it.
+capabilities = ["registries"]

@@ -20,6 +20,7 @@
   The storehouse detected six containers. The Settings toggle changed both ways.
 - [ ] Verify actual Collect routing with a full storehouse and an owned sack. Test passive construction separately.
 - [ ] Check **Build here**, adopting an existing bell and delivering a request in Village UI.
+- [ ] Check [Forever UI](../mods/forever_ui/README.md) in game: item size in both hands, the sack button and the quest book button.
 - [ ] Withdraw from Sack UI with the pointer over the row. Check the result header and shortcut strip together.
 - [ ] Compare [Shallows and Forever Woods](benchmarks.md#shallows-against-forever-woods-2026-12-21) at a lake and river.
   Check distant foliage shimmer, seasonal ambience and the daytime market in motion.
