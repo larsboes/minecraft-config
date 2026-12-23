@@ -4,5 +4,5 @@
   "forever_ui.setting.arm_size": "Empty hand size (%)",
   "forever_ui.setting.arm_size.tooltip": "Size of the empty main hand. 100 is vanilla.",
   "forever_ui.setting.buttons": "Inventory buttons",
-  "forever_ui.setting.buttons.tooltip": "Show the sack and the quest book beside the recipe book."
+  "forever_ui.setting.buttons.tooltip": "Show Sack, Quest Book and Tickets beside the recipe book."
 }

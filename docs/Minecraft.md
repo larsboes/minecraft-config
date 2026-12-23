@@ -9,7 +9,9 @@
   The [Linux package pins](../release/release.toml) cover the embedded README as well as code and generated tables.
 - Publish source, generated datapacks and [releases built by GitHub](releases.md#publish-a-release). A release holds nothing about one world.
   Keep destinations, chest tables and operational records outside this repository. A [private world pack](releases.md#private-world-pack) adds them.
-- Keep the gameplay in datapacks. The two optional Horizon screens set trigger scores instead of running pack functions.
+- Keep gameplay in datapacks. The optional Horizon screens use triggers.
+  [Tickets](../datapacks/README.md#stations) remembers registered stations across chunk unloads.
+  Only the typed hopper name needs function permission. Village requests use the sack before inventory.
 - [Travel](../datapacks/README.md#utility) has no default destinations. Configure it for each world.
 - Run periodic work in scheduled loops. Horizon parses each function line on each run ([measurements](benchmarks.md#server-tick-cost)).
 - [Village Life](../datapacks/README.md#village_life) offers an alternative to building resource farms.
@@ -20,7 +22,10 @@
 - [x] Tested in Horizon: the sack quest granted torches, a wheat contract gave bone meal, and supplying a Granary completed it.
   The storehouse detected six containers. The Settings toggle changed both ways.
 - [ ] Verify actual Collect routing with a full storehouse and an owned sack. Test passive construction separately.
-- [ ] Check **Build here**, adopting an existing bell and delivering a request in Village UI.
+- [ ] Check **Build here**, adopting an existing bell and delivering a mixed sack and inventory request in Village UI.
+  Refresh the Linux Village UI pin before publishing the new labels.
+- [ ] In survival, make and place a station hopper, issue a ticket while riding and check its return.
+  Check a full inventory and a missing material without spending stock.
 - [ ] The hand pass took 1.3 ms at 2560 × 1440. Find out whether the shader or the game causes it. The other parts of the shader
   [are measured](benchmarks.md#where-the-frame-goes) and have no cheap gain left.
 - [ ] Release the sack changes to the server: auto-store switch, survival pick, menu trigger. The Sack UI build must match on both ends.

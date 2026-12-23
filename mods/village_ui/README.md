@@ -13,7 +13,7 @@ same trigger score the dialog buttons set.
 | Header | name, level, distance, villagers, guards (Guard Villagers) and the village's reach |
 | *Overview* | population, the jobs with their counts, and the jobs nobody has yet. Hover a job: what it makes, and the header's villager wears its clothes. |
 | *Work* | the days of work waiting (one pip per day the level keeps), *Collect*, the storehouse with its used slots (or how to get one), and what each job brings with its chances per roll |
-| *Request* | the item, why the village wants it, what you carry, the reward, and *Deliver* |
+| *Request* | the item, why the village wants it, your total in the sack and inventory, the reward, and *Deliver* (sack first) |
 | *Levels* | the roadmap: requirements, output and perks of every level, the current one highlighted. Hover a level for what its perks do. |
 | *Buildings*, *Trades*, *Border* | bordered pill buttons in the tab bar (shortened to *Build*, *Trade* on narrow windows) opening the 2-column datapack Buildings (preview + confirm + supply) and Trade Board menus; *Border* closes the panel and marks the village's edge in the world |
 | Village offer | opens when villagers form a village: a compass that turns with you and points to the spot, and names the post's style, then *Build the post*, *Another spot*, *Build here* (where you stand) or *Not now* |

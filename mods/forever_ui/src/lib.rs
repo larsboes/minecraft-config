@@ -1,5 +1,5 @@
-//! Forever UI: smaller items in both hands, and two buttons in the survival inventory that open
-//! the sack and the quest book. Client only: each button sends a trigger, and the datapack that
+//! Forever UI: smaller items in both hands, and inventory buttons for the sack, quest book
+//! and minecart tickets. Client only: each button sends a trigger, and the datapack that
 //! owns it answers with its screen. This works in every game mode, also in Spectator.
 use mod_api::{
     ClientHost, ClientTickPreEvent, DrawContext, Flow, Hand, Hooks, Identifier, ItemKey, Registrar,
@@ -16,12 +16,11 @@ const ARM_SIZE: f64 = 75.0;
 const ITEM_ANCHOR: [f32; 3] = [0.75, -0.72, -0.72];
 const ARM_ANCHOR: [f32; 3] = [1.0, -1.0, -0.72];
 
-/// The buttons, sized as the recipe book's (20 x 18 at 104, 61 of the inventory panel).
-const SIZE: [f32; 2] = [20.0, 18.0];
-const BUTTONS: [Button; 2] = [
+const BUTTONS: [Button; 3] = [
     // The sacks pack answers with Sack UI's screen, or with its dialog menu without that mod.
     Button { item: "bundle", name: "Sack", command: "/trigger sack.menu set 1" },
     Button { item: "written_book", name: "Quest Book", command: "/trigger quests set 1" },
+    Button { item: "minecart", name: "Tickets", command: "/trigger tickets set 1" },
 ];
 
 struct Button {
@@ -68,21 +67,27 @@ fn inside([mx, my]: [f32; 2], [x, y, w, h]: [f32; 4]) -> bool {
 
 /// Each button's box: in a row beside the recipe book, or for the creative inventory, which has
 /// no room inside, in a column left of the panel. The status effects are on the right.
-fn boxes(panel: [f32; 4], creative: bool) -> [[f32; 4]; 2] {
+fn boxes(panel: [f32; 4], creative: bool) -> [[f32; 4]; BUTTONS.len()] {
     let [x, y, ..] = panel;
-    let at = if creative { [[-24.0, 4.0], [-24.0, 26.0]] } else { [[127.0, 61.0], [149.0, 61.0]] };
-    at.map(|[dx, dy]| [x + dx, y + dy, SIZE[0], SIZE[1]])
+    std::array::from_fn(|i| {
+        if creative {
+            [x - 24.0, y + 4.0 + 22.0 * i as f32, 20.0, 18.0]
+        } else {
+            // The recipe book ends at 124. The inventory slots start at 83 vertically.
+            [x + 125.0 + 15.0 * i as f32, y + 61.0, 15.0, 18.0]
+        }
+    })
 }
 
 /// The boxes on the player's own inventory. Chests and stations share its id, but have a menu.
-fn shown(host: &dyn ClientHost, screen: &ScreenView<'_>) -> Option<[[f32; 4]; 2]> {
+fn shown(host: &dyn ClientHost, screen: &ScreenView<'_>) -> Option<[[f32; 4]; BUTTONS.len()]> {
     let creative = screen.id == "creative";
     let own = creative || (screen.id == "inventory" && screen.menu.is_none());
     (own && host.setting_bool("buttons").unwrap_or(true)).then(|| boxes(screen.rect, creative))
 }
 
 /// The index in [`BUTTONS`] of the button under the mouse.
-fn hovered(boxes: &[[f32; 4]; 2], mouse: [f32; 2]) -> Option<usize> {
+fn hovered(boxes: &[[f32; 4]], mouse: [f32; 2]) -> Option<usize> {
     boxes.iter().position(|b| inside(mouse, *b))
 }
 
@@ -96,7 +101,8 @@ fn button(d: &mut dyn DrawContext, host: &dyn ClientHost, [x, y, w, h]: [f32; 4]
     d.fill([x + 2.0, y + 2.0, w - 3.0, h - 3.0], 0xFF555555);
     d.fill([x + 2.0, y + 2.0, w - 4.0, h - 4.0], if hover { 0xFFA0A8D0 } else { 0xFFC6C6C6 });
     if let Some(item) = vanilla(host, item) {
-        d.item(item, [x + 2.0, y + 1.0], 16.0);
+        let size = (w - 2.0).min(h - 2.0);
+        d.item(item, [x + (w - size) / 2.0, y + (h - size) / 2.0], size);
     }
 }
 
@@ -198,7 +204,10 @@ mod tests {
     fn buttons_miss_the_recipe_book_the_slots_and_each_other() {
         let panel = [10.0, 20.0, 176.0, 166.0];
         let survival = boxes(panel, false);
-        assert_eq!(hovered(&survival, [10.0 + 104.0 + 19.0 - 7.0, 20.0 + 70.0]), None);
+        assert_eq!(hovered(&survival, [10.0 + 124.0, 20.0 + 70.0]), None);
+        assert!(survival.windows(2).all(|pair| pair[0][0] + pair[0][2] <= pair[1][0]));
+        let index = hovered(&survival, [10.0 + 162.0, 20.0 + 70.0]).unwrap();
+        assert_eq!(BUTTONS[index].command, "/trigger tickets set 1");
         assert!(survival.iter().all(|[x, y, w, h]| x + w <= 10.0 + 170.0 && y + h <= 20.0 + 83.0));
         let creative = boxes([10.0, 20.0, 195.0, 136.0], true);
         assert!(creative.iter().all(|[x, _, w, _]| x + w <= 10.0));

@@ -206,13 +206,18 @@ not exist.
 
 ### `stations`
 
-Turns a paper into a ticket for a minecart station.
+Open **Tickets** in the [Forever UI](../mods/forever_ui/README.md) inventory or use `/trigger tickets`, even while riding.
+Choose a destination to turn one paper from the sack into a ticket. Keep the ticket in your inventory.
+Leave a slot free. Neither tickets nor station hoppers cost XP.
 
-1. Rename a hopper in an anvil, for example to `Harbour`. Place it within 8 blocks of the track, on top of a solid block.
-   Chat confirms the station. For a hopper that already stands there, an operator looks at it and runs `/function stations:register`.
-   To rename a station, right-click its hopper with a renamed name tag. This also turns a plain hopper into a station.
-2. Put a comparator behind the hopper. Lead its signal to your junction. The signal is on while the ticket is in the hopper.
-3. Rename a paper to `Harbour` and keep it in your inventory.
+1. Select **New station**, type a name and choose **Make hopper**. This uses one hopper from the sack.
+   The text field needs permission to run `/function`. Without it, name a hopper in an anvil.
+2. Place the hopper on a solid block within 8 blocks of the track. Chat confirms the station.
+3. Put a comparator behind the hopper. Lead its signal to your junction. The signal stays on while the hopper holds a ticket.
+
+The directory remembers stations after their chunks unload. Visit older stations once to add them.
+If a named hopper has no marker, an operator can look at it and run `/function stations:register`.
+Right-click a hopper with a renamed name tag to name or rename it. Anvil-named paper still works.
 
 Ride past with the paper: it jumps into the hopper before you reach the junction, and returns to you after 6 seconds.
 Without it, the cart stays on the line. Names must match exactly.
@@ -330,6 +335,8 @@ Villagers work for you, and villages grow through what you do there. No bell is 
   Otherwise *Collect* fills the storehouse containers and drops only overflow at the player's feet.
 - **Guards** from Guard Villagers (`GUARD_TAGS`) count as guards, not as villagers or workers.
 - **Requests** are optional deliveries for emeralds and XP. They count toward the next level.
+  **Deliver** uses plain stock from the sack first, then takes the difference from your inventory.
+  Beds, logs and small flowers can mix variants. Gear and construction supplies follow separate rules.
 - **Levels** (1–6: Hamlet → Village → Town → Market Town → Chartered City → Grand Haven) need
   villagers and delivered requests. They raise output (`perDay` up to 5×), waiting days (up to 14),
   and unlock farm-replacement goods (iron/copper/gold, logs/bamboo/charcoal, cactus/sugar cane/moss/bone meal,
@@ -501,8 +508,8 @@ Found on Horizon nightly 2026-12-13. Each is worked around in the packs; recheck
 - **The `location` trigger checks about once a second**, as in vanilla: walk onto a waystone and stop.
 - **An item sub-predicate in `inventory_changed` never matches** (`repair_cost`): `anvil_repair`
   triggers on every inventory change and filters with `if items … *[!minecraft:repair_cost=0]`.
-- **A dialog text field cannot reach a datapack** for a non-operator: it can only run
-  `/function`. The sack's Find therefore works by letter (see [`sacks`](#sacks)).
+- **A dialog cannot send text through a numeric trigger.** [New station](#stations) uses `/function` for players with permission.
+  The sack's Find works by letter (see [`sacks`](#sacks)).
 
 Remember that a new or changed **dialog needs a full restart**, not a reload.
 

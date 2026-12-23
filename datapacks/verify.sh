@@ -57,5 +57,6 @@ if [[ "$missing_dialog" == true ]]; then
 fi
 
 bun "$REPO_ROOT/test-quests.ts"
+bun "$REPO_ROOT/test-sack-costs.ts"
 
 echo "Generated output is deterministic; JSON and dialog targets are valid."

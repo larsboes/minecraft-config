@@ -18,7 +18,7 @@
 import { join } from "node:path";
 import { writeFile } from "node:fs/promises";
 import { createEmitter, createPackMeta, every } from "../../lib/datapack.ts";
-import { SPRITES } from "../../lib/items.generated.ts";
+import { ITEM_TABLE, SPRITES } from "../../lib/items.generated.ts";
 import {
   CLEAR, CLUSTER, CROWD_PENALTY, DETECT_EVERY, DISTANCE_PENALTY, GOLEM_GAP_DAYS, GROUND, GUARD_TAGS, KEEP_APART,
   BORDER_PILLARS, BORDER_SECONDS, BURIED, LEVELS, MARGIN, MAX_RADIUS, MAX_ROLLS_PER_PROFESSION, MIN_RADIUS, MIN_VILLAGERS, NAMES, PATHS, PATH_BONUS,
@@ -1029,10 +1029,30 @@ await fn("request/roll", [
   `playsound minecraft:entity.villager.ambient master @s ~ ~ ~ 1 1`,
 ]);
 
-/** #have: how many of the open request's items the player carries. */
+// The same item list drives both the displayed total and the debit. Tags can span
+// multiple sack entries, such as beds of different colours. Gear is not plain stock.
+const stock = REQUESTS.map(({ item }) => {
+  const ids = ITEM_TABLE.filter(([id, , , tags]) => item === id || tags.some(tag => item === `#minecraft:${tag}`))
+    .map(([id]) => id);
+  if (!ids.length) throw new Error(`No sack items match ${item}`);
+  return ids;
+});
+
 await fn("request/have", [
   `scoreboard players set #have ${T} 0`,
-  ...REQUESTS.map((r, i) => `execute if score #req ${T} matches ${i + 1} store result score #have ${T} run clear @s ${itemId(r.item)} 0`),
+  `scoreboard players set #stock ${T} 0`,
+  ...REQUESTS.map((_, i) => `execute if score #req ${T} matches ${i + 1} run ${call(`request/count/${i + 1}`)}`),
+  `scoreboard players operation #have ${T} += #stock ${T}`,
+]);
+
+await fn("request/take", [
+  `$scoreboard players operation #take ${T} = @s sack.$(id)`,
+  `scoreboard players operation #take ${T} < #left ${T}`,
+  `$scoreboard players operation @s sack.$(id) -= #take ${T}`,
+  `scoreboard players operation #left ${T} -= #take ${T}`,
+]);
+await fn("request/clear", [
+  `$execute store result score #paid ${T} run clear @s $(item) $(count)`,
 ]);
 
 await fn("village/deliver", [
@@ -1047,8 +1067,23 @@ await fn("village/deliver", [
 ]);
 
 for (const [i, r] of REQUESTS.entries()) {
+  await fn(`request/count/${i + 1}`, [
+    `execute store result score #have ${T} run clear @s ${itemId(r.item)} 0`,
+    ...stock[i].map(id => `execute if score @s sack.${id} matches 1.. run scoreboard players operation #stock ${T} += @s sack.${id}`),
+  ]);
   await fn(`request/deliver/${i + 1}`, [
-    `clear @s ${itemId(r.item)} ${r.count}`,
+    // Verify the inventory shortfall before touching any sack score.
+    `scoreboard players set #left ${T} ${r.count}`,
+    `scoreboard players operation #left ${T} < #stock ${T}`,
+    `scoreboard players set #need ${T} ${r.count}`,
+    `scoreboard players operation #need ${T} -= #left ${T}`,
+    `execute store result storage ${ARG} payment.count int 1 run scoreboard players get #need ${T}`,
+    `data modify storage ${ARG} payment.item set value "${itemId(r.item)}"`,
+    `scoreboard players set #paid ${T} 0`,
+    `execute if score #need ${T} matches 1.. run ${call("request/clear")} with storage ${ARG} payment`,
+    `execute unless score #paid ${T} = #need ${T} run return 0`,
+    ...stock[i].map(id => `execute if score #left ${T} matches 1.. if score @s sack.${id} matches 1.. run ${call("request/take")} {id:"${id}"}`),
+    `execute unless score #left ${T} matches 0 run return 0`,
     `give @s minecraft:emerald ${r.emeralds}`,
     `xp add @s ${r.emeralds * 5} points`,
     `scoreboard players add #done ${T} 1`,
@@ -1153,7 +1188,7 @@ await fn("panel/open", [
   `execute if score #days ${T} matches 1.. if score #store ${T} matches 1 run ${await addMacro("collect_store", "actions", button(text("Collect $(days) day(s) of work", "green"), ACT.collect, text("The goods go into the storehouse.", "gray")))}`,
   `execute if score #days ${T} matches 1.. if score #store ${T} matches 0 run ${await addMacro("collect", "actions", button(text("Collect $(days) day(s) of work", "green"), ACT.collect, text("The goods drop at your feet.", "gray")))}`,
   `execute if score #days ${T} matches 0 run ${add("actions", button(text("Nothing to collect yet", "dark_gray"), ACT.close))}`,
-  ...REQUESTS.map((r, i) => `execute if score #req ${T} matches ${i + 1} if score #have ${T} matches ${r.count}.. run ${add("actions", button(text(`Deliver ${r.label}`, "green"), ACT.deliver, text(`Reward: ${r.emeralds} emeralds and XP.`, "gray")))}`),
+  ...REQUESTS.map((r, i) => `execute if score #req ${T} matches ${i + 1} if score #have ${T} matches ${r.count}.. run ${add("actions", button(text(`Deliver ${r.label}`, "green"), ACT.deliver, text(`Uses the sack first, then inventory. Reward: ${r.emeralds} emeralds and XP.`, "gray")))}`),
   ...REQUESTS.map((r, i) => `execute if score #req ${T} matches ${i + 1} if score #have ${T} matches ..${r.count - 1} run ${add("actions", button(text(`Bring ${r.label}`, "dark_gray"), ACT.close))}`),
   add("actions", button(text("Buildings", "aqua"), ACT.buildings, text("Self-building village structures (preview + confirm).", "gray"), 140)),
   add("actions", button(text("Trade Board", "yellow"), ACT.trades, text("Rotating extra barter contracts.", "gray"), 140)),
@@ -1205,7 +1240,7 @@ for (const [i, r] of REQUESTS.entries()) {
   await fn(`panel/request_${i + 1}`, [`function ${NS}:ui/part/request_${i + 1} with storage ${ARG}`]);
   await fn(`ui/part/request_${i + 1}`, [`$data modify storage ${VIEW} d.body append value ${snbt(msg([
     icon(r.icon), text(" The village asks for ", "gray"), text(r.label, "yellow"), text(` ${r.why}.`, "gray"),
-    text(`\nYou carry $(have)/${r.count}.  Reward: ${r.emeralds} emeralds and XP.  Optional.`, "dark_gray"),
+    text(`\nSack + inventory: $(have)/${r.count}.  Reward: ${r.emeralds} emeralds and XP.  Optional.`, "dark_gray"),
   ]))}`]);
 }
 

@@ -480,7 +480,7 @@ fn describe(pending: Option<i32>, before: Option<&Panel>, code: i32, panel: Opti
             Some(if after.done > b.done {
                 (format!("Delivered {}: {} emeralds", r.label, r.emeralds), GREEN_TEXT)
             } else {
-                (format!("You carry {} of {}", after.have, r.count), RED_TEXT)
+                (format!("Available: {} of {}", after.have, r.count), RED_TEXT)
             })
         }
         ACT_BUILD | ACT_STAND | ACT_ADOPT => Some((format!("{} is founded. Ring its bell to open this panel.", after.name), GOLD)),
@@ -1034,12 +1034,12 @@ fn draw_request(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, x: f32, y0: f32
     d.text(&format!("{} emeralds", r.emeralds), [rx + 24.0, y0 + 14.0], GREEN_TEXT, true);
     d.text(&format!("+{} XP", r.emeralds * 5), [rx + 24.0, y0 + 26.0], DIM, true);
     ui.hint(reward, Some("emerald"), "Reward", "Emeralds and experience. A delivered request also counts toward the next level.");
-    // What you carry.
     let have = p.have.min(r.count);
-    d.text("You carry", [x + 10.0, y0 + 56.0], FAINT, true);
+    let source = "Sack + inventory";
+    d.text(source, [x + 10.0, y0 + 56.0], FAINT, true);
     let carried = format!("{} / {}", p.have, r.count);
     text_right(d, &carried, [x + w - 10.0, y0 + 56.0], if p.have >= r.count { GREEN_TEXT } else { TEXT });
-    let bx = x + 18.0 + d.text_width("You carry");
+    let bx = x + 18.0 + d.text_width(source);
     let bw = x + w - 18.0 - d.text_width(&carried) - bx;
     bar(d, [bx, y0 + 59.0, bw, 4.0], have, r.count, if p.have >= r.count { GREEN_TEXT } else { GOLD });
     let (label, style) = if p.have >= r.count {
@@ -1047,7 +1047,7 @@ fn draw_request(d: &mut dyn DrawContext, ui: &mut Ui, p: &Panel, x: f32, y0: f32
     } else {
         (format!("Bring {} more", r.count - p.have), Style::Disabled)
     };
-    button(d, ui, [x + 8.0, y0 + 68.0, w - 16.0, 18.0], &label, style, Click::Act(ACT_DELIVER), Some("Takes the items from your inventory."));
+    button(d, ui, [x + 8.0, y0 + 68.0, w - 16.0, 18.0], &label, style, Click::Act(ACT_DELIVER), Some("Uses your sack first, then your inventory."));
     92.0 + draw_request_footer(d, p, x, y0 + 100.0, w)
 }
 
