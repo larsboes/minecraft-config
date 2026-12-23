@@ -29,7 +29,7 @@ copied = { "src/table.generated.rs" = "datapacks/packs/sacks/mod-table.generated
 
 [[guest.mods]]
 id = "village_ui"
-sha256 = "61c75d105927a1a4183845a0a4cd2d7fde86c64862d1971f34bc7e0baa88bbed"
+sha256 = "28c741fff981878e137d7009c4b00f2be4eac4cebe492b9178dc516d7f5b4831"
 source = "mods/village_ui"
 copied = { "src/table.generated.rs" = "datapacks/packs/village_life/mod-table.generated.rs" }
 
