@@ -8,7 +8,7 @@
       "text": "Netherite"
     },
     "description": {
-      "text": "Forge a Netherite Ingot. Endless anvil repairs keep your gear upgradeable forever."
+      "text": "Get a netherite ingot. Anvil repairs never get too expensive here, so your gear lasts.\nReward: 250 XP, 16 × Emerald, 2 × Golden Apple"
     },
     "frame": "challenge",
     "show_toast": true,
@@ -27,7 +27,6 @@
     }
   },
   "rewards": {
-    "experience": 250,
-    "function": "forever_guide:reward/netherite"
+    "function": "forever_guide:done/netherite"
   }
 }

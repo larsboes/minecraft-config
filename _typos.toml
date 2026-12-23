@@ -5,3 +5,7 @@ clonable = "clonable"
 LOD = "LOD"
 # Shading term for how metal-like a surface is.
 metalness = "metalness"
+
+# Licence texts stay verbatim.
+[files]
+extend-exclude = ["release/licences/"]

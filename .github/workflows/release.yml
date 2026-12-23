@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: vYYYY.MM.DD, or vYYYY.MM.DD.N for a second release on one day
+        required: true
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tools/mod-toolchain.sh
+      - name: Build the mods and check them against the pins
+        run: |
+          python3 tools/release.py ci-mods "$RUNNER_TEMP/mods"
+          python3 tools/release.py licences "$RUNNER_TEMP/mods"
+          python3 tools/release.py verify-mods "$RUNNER_TEMP/mods"
+      - name: Build the release
+        run: python3 tools/release.py build "$VERSION" --mods "$RUNNER_TEMP/mods" --out "$RUNNER_TEMP/release"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+      - name: Publish
+        run: |
+          (cd "$RUNNER_TEMP/release" && sha256sum --check SHA256SUMS)
+          gh release create "$VERSION" --target "$GITHUB_SHA" --title "Forever $VERSION" \
+            --notes-file release/notes.md "$RUNNER_TEMP"/release/*

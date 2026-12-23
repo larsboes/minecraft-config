@@ -8,7 +8,7 @@
       "text": "Wings of the End"
     },
     "description": {
-      "text": "Obtain an Elytra. Ender Dragon re-fights also drop a Dragon Egg and Elytra for multiplayer."
+      "text": "Get an elytra from an End ship. Later dragon fights drop one too.\nReward: 250 XP, 32 × Firework Rocket"
     },
     "frame": "challenge",
     "show_toast": true,
@@ -27,7 +27,6 @@
     }
   },
   "rewards": {
-    "experience": 250,
-    "function": "forever_guide:reward/elytra"
+    "function": "forever_guide:done/elytra"
   }
 }

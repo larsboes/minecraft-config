@@ -1,7 +1,7 @@
 # Credits and licences
 
-This repository distributes source and generated datapacks, not game binaries or guest bundles.
-[Local builds](docs/releases.md) can contain third-party work. Its licences still apply.
+This repository distributes source, generated datapacks and [releases](#releases), never the game.
+Third-party work keeps its own licence.
 
 Licences below were checked on 2026-12-21 from the source named in each row: the Modrinth API
 (`https://api.modrinth.com/v2/project/<slug>`), the Horizon registry
@@ -34,31 +34,24 @@ committed. The six optional [chest overrides](datapacks/README.md#forever_loot) 
 | `datapacks/packs/*/data/minecraft/` | Overrides of vanilla loot tables, recipes and tags; most start from the vanilla file | The pack generators |
 | [Forever Nature](client-packs/forever_nature.py) | Block models that point at vanilla textures; no texture is copied | The build script |
 
-## Local builds
+## Releases
 
-The optional builder can combine these parts. This repository does not publish those builds.
+Checked on 2026-12-23 against the upstream files at the versions below.
 
-| Asset | Third-party part | Licence | How the terms are met |
+| Asset | Contains | Licence | How the terms are met |
 | --- | --- | --- | --- |
-| `forever_woods.hshader` | Softlight 2.3.2 (liqttt), based on Mellow v3.5 (TheCMK) | MIT OR Apache-2.0 | The original `LICENSE` and a README with the credits are in the pack. The pack has its own name and says "A fork of Softlight 2.3.2, based on Mellow by TheCMK", as Mellow's author asks. |
-| `Forever-guest-<version>.zip` | Guard Villagers 0.8.0 (CGRLabs), rebuilt against the pinned SDK | MIT | `NOTICES.txt` holds the MIT text. The `.hmod` holds its source. |
-| `Forever-guest-<version>.zip` | Jade for Horizon 0.1.2 (Pierddev), rebuilt against the pinned SDK | CC-BY-NC-SA-4.0 | Attribution and licence link in `NOTICES.txt`. `LICENSE` and `NOTICE` stay in the `.hmod`. Shared free of charge only (non-commercial), and the rebuild stays under the same licence. |
+| Datapacks, Forever Nature | Our own work, plus the [vanilla data](#vanilla-game-data-in-this-repository) that this repository already holds | MIT for our work | `LICENSE` is a release file. |
+| `forever_woods.hshader` | Fork of Softlight 2.3.2 (liqttt), based on Mellow v3.5 (TheCMK) | MIT OR Apache-2.0 | The original `LICENSE` and the credits are in the pack. It has its own name, as Mellow's author asks. |
+| Sack UI, Village UI | Our own code | MIT | `LICENSE` is in each `.hmod`. |
+| Guard Villagers 0.8.0 (CGRLabs), in the guest ZIP | [Tagged source](https://github.com/CGRLabs/guard-villagers/tree/v0.8.0-hmod/hmod), rebuilt for our SDK | MIT | `LICENSE` is in the `.hmod`. |
+| Jade for Horizon 0.1.2 (Pierddev), in the guest ZIP | [Tagged source](https://github.com/Pierddev/jade-horizon/tree/v0.1.2), rebuilt for our SDK | CC-BY-NC-SA-4.0 | **Free of charge only.** Attribution, licence link and the change are in the notices. `LICENSE` and `NOTICE` are in the `.hmod`. The rebuild keeps the licence. |
+| Every `.hmod` | Horizon's `horizon-core` and `horizon-mod-runtime`, linked statically | LGPL-3.0-or-later | [Notices](release/guest-notices.txt), both licence texts, the exact Horizon source commit and a [rebuild guide](docs/releases.md#rebuild-a-mod). Each `.hmod` holds its full source, which replaces object files for relinking. |
+| Every `.hmod` | Rust crates, the Rust standard library and wasi-libc | Permissive | `THIRD_PARTY_LICENSES.txt`, collected from the linked crates at build time. A crate without a licence text stops the build. |
 
-`NOTICES.txt` is [`release/guest-notices.txt`](release/guest-notices.txt). Our own assets (the
-datapacks, Forever Nature, Sack UI, Village UI) are MIT-licensed ([above](#licence-of-this-repository)).
-Every `.hmod` statically links Horizon's `horizon-core` and `horizon-mod-runtime` crates
-(LGPL-3.0-or-later) into its `mod.wasm` (Sack UI build log, 2026-12-21). Under LGPL-3.0 §4(d)(0),
-distributing the binary requires: (1) a prominent LGPL-3.0 notice, (2) copies of the
-GPL-3.0 and LGPL-3.0 licence texts, (3) the Corresponding Source of Horizon at the pinned commit
-(`horizon-rust/horizon`), and (4) relinkable object files or complete mod source + `Cargo.lock` +
-build instructions so a recipient can modify the LGPL library and rebuild `mod.wasm`. Each `.hmod`
-already embeds its source and `Cargo.lock`, and [`release/guest-notices.txt`](release/guest-notices.txt)
-now carries the LGPL notice and upstream links. Before any binary distribution, include both full licence texts and verify corresponding source and rebuild instructions.
+This is a review of the licence texts, not legal advice.
 
-For `jade_horizon.hmod` (`CC-BY-NC-SA-4.0`), public redistribution is permitted only
-non-commercially, with creator attribution, a link to the licence, an explicit indication that it
-was modified (rebuilt against the pinned Horizon SDK), and the rebuild remaining under
-`CC-BY-NC-SA-4.0`. All of those are recorded in [`release/guest-notices.txt`](release/guest-notices.txt).
+Not in a release: Horizon and Minecraft themselves, the structure packs, Tectonic, and the other client mods.
+Get them from their authors. The six optional chest tables stay local, because they start from game files.
 
 ## Used at run time, not redistributed
 

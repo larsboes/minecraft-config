@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Stations: a paper named like a hopper is a minecart ticket",
+    "max_format": 121,
+    "min_format": [
+      121,
+      0
+    ]
+  }
+}

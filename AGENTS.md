@@ -11,4 +11,6 @@
 - Run `./check.sh`. Test changed packs in an approved world with `HORIZON_WORLD="My World" tools/install-packs.sh <pack>`.
   Leave the player where they were. Do not start a dedicated server or accept the EULA for anyone.
 - Use Python with uv, TypeScript with Bun and shell scripts checked by ShellCheck.
-- Use only GitHub-hosted CI. Do not publish binary releases from this repository.
+- Use only GitHub-hosted CI. Only the [release workflow](docs/releases.md#publish-a-release) publishes builds.
+  Never upload a local build, a [world pack](docs/releases.md#private-world-pack) or anything made from the game jar.
+- Before you add or update a shipped dependency, check its terms in [CREDITS.md](CREDITS.md#releases).

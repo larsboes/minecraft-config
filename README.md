@@ -22,7 +22,7 @@ Not an official Minecraft product. Not approved by or associated with Mojang or 
    To install without Bash, copy each folder's `pack.mcmeta` and `data/` from
    [datapacks/packs](datapacks/packs/) into `saves/<world>/datapacks/<pack>/` in the [game folder](docs/setup.md).
 4. Open the world and press **G**. The quick menu should show the sack, cookbook and settings.
-   Open Advancements to find the Forever Quest Book.
+   Press G and open the Quest Book to see quests and claim rewards.
 
 The generated packs work without the UI mods. They are tested only on Horizon.
 [Travel](datapacks/README.md#utility) has no preset destinations.
@@ -72,6 +72,6 @@ tools/upgrade-26.3/fetch-vanilla.sh 26.2 26.3
 uv run tools/upgrade-26.3/rosetta.py --vanilla .local/vanilla advancement loot_table recipe enchantment
 ```
 
-[Project notes](docs/Minecraft.md) · [Local builds](docs/releases.md) · [Contributor rules](AGENTS.md)
+[Project notes](docs/Minecraft.md) · [Releases](docs/releases.md) · [Contributor rules](AGENTS.md)
 
 Original work: [MIT](LICENSE). See [credits and licences](CREDITS.md) for other work and game data.

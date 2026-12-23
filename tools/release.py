@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""Build Forever assets locally. See release/release.toml for the pinned inputs.
+"""Build Forever assets, locally or in the release workflow. See release/release.toml for the pinned inputs.
 
 Versions are CalVer tags: vYYYY.MM.DD, and vYYYY.MM.DD.N for a second release on one day.
 """
@@ -15,8 +15,10 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import tomllib
+import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -24,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "release/release.toml"
 VERSION = re.compile(r"v\d{4}\.(0[1-9]|1[0-2])\.(0[1-9]|[12]\d|3[01])(\.[1-9]\d*)?")
 EPOCH = (1980, 1, 1, 0, 0, 0)
-BUILD_FILES = ("Cargo.toml", "Cargo.lock", "horizon-mod.toml", "README.md")
+BUILD_FILES = ("Cargo.toml", "Cargo.lock", "horizon-mod.toml", "README.md", "LICENSE")
 # Our mods build in this fixed folder. Cargo puts the absolute path of the Horizon SDK crates
 # into their symbol names, so a build in another folder gives another mod.wasm
 # (docs/releases.md#reproducible-mod-builds). macOS resolves /tmp to /private/tmp.
@@ -33,6 +35,7 @@ TOOL = "https://github.com/horizon-rust/horizon"
 sys.path.insert(0, str(ROOT / "client-packs"))
 import forever_nature
 
+THIRD_PARTY = "THIRD_PARTY_LICENSES.txt"
 # Stable manifest order, independent of the order in which the assets were built.
 ASSETS = (
     "forever-datapacks-{v}.zip",
@@ -41,7 +44,18 @@ ASSETS = (
     "sack_ui.hmod",
     "village_ui.hmod",
     "Forever-guest-{v}.zip",
+    "LICENSE",
+    THIRD_PARTY,
 )
+# What the mods link statically besides the crates in their Cargo.lock.
+RUNTIME = """Rust standard library, https://github.com/rust-lang/rust
+Licence: MIT OR Apache-2.0. Used under Apache-2.0, text below.
+
+wasi-libc, https://github.com/WebAssembly/wasi-libc
+Licence: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT. Used under Apache-2.0, text below.
+It contains parts of musl:
+
+"""
 
 
 def git(*args):
@@ -147,6 +161,10 @@ def check_mod(package, mod, commit, cfg):
                 )
 
 
+def guest_mods(cfg):
+    return cfg["guest"]["mods"]
+
+
 def own_mods(cfg):
     return [mod for mod in cfg["guest"]["mods"] if "source" in mod]
 
@@ -171,12 +189,62 @@ def check_tool(cfg):
         )
 
 
+def upstream_files(mod, cfg):
+    """{path: bytes} of an outside mod at its pinned commit, moved to our Horizon SDK."""
+    up = mod["upstream"]
+    url = f"https://codeload.github.com/{up['repo']}/tar.gz/{up['commit']}"
+    with urllib.request.urlopen(url, timeout=60) as reply:
+        data = reply.read()
+    prefix = f"{up['path']}/" if up.get("path") else ""
+    files = {}
+    with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+        for member in archive.getmembers():
+            path = member.name.partition("/")[2]
+            if not member.isfile() or ".." in path.split("/"):
+                continue
+            if path.startswith(prefix):
+                files[path.removeprefix(prefix)] = archive.extractfile(member).read()
+            elif path == "LICENSE":
+                files.setdefault("LICENSE", archive.extractfile(member).read())
+    cargo, count = re.subn(
+        rb'(?m)^sdk = "[0-9a-f]{40}"',
+        f'sdk = "{cfg["horizon"]["commit"]}"'.encode(),
+        files["Cargo.toml"],
+    )
+    if count != 1:
+        raise ValueError(f"{mod['id']}: Cargo.toml has {count} SDK pins")
+    files["Cargo.toml"] = cargo
+    files["Cargo.lock"] = (ROOT / up["lock"]).read_bytes()
+    return files
+
+
+def own_files(mod):
+    listing = git(
+        "ls-files",
+        "-z",
+        "--cached",
+        "--others",
+        "--exclude-standard",
+        "--",
+        mod["source"],
+    )
+    files = {
+        path.removeprefix(mod["source"] + "/"): (ROOT / path).read_bytes()
+        for path in listing.decode().split("\0")
+        if path and (ROOT / path).is_file()
+    }
+    for dest, origin in mod.get("copied", {}).items():
+        files[dest] = (ROOT / origin).read_bytes()
+    return files
+
+
 def build_mod(mod, clean, *, test=True):
-    """Build one of our mods in STAGE from its working-tree files and return the package.
-    Also copy it to <source>/target/horizon-mod/ and the copied files into <source>."""
-    source = ROOT / mod["source"]
+    """Build a mod in STAGE from our working tree or its upstream commit. Return the package.
+    For our own mods, also copy it to <source>/target/horizon-mod/ and the copied files into
+    <source>."""
     stage = STAGE / mod["id"]
     stage.mkdir(parents=True, exist_ok=True)
+    files = own_files(mod) if "source" in mod else upstream_files(mod, config())
     with open(STAGE / f"{mod['id']}.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         # Keep the fetched SDK. Keep Cargo's target folder unless the build must be clean.
@@ -188,36 +256,98 @@ def build_mod(mod, clean, *, test=True):
                 shutil.rmtree(entry)
             else:
                 entry.unlink()
-        listing = git(
-            "ls-files",
-            "-z",
-            "--cached",
-            "--others",
-            "--exclude-standard",
-            "--",
-            mod["source"],
-        )
-        files = {
-            path.removeprefix(mod["source"] + "/"): ROOT / path
-            for path in listing.decode().split("\0")
-            if path and (ROOT / path).is_file()
-        }
-        files |= {dest: ROOT / origin for dest, origin in mod.get("copied", {}).items()}
-        for name, origin in files.items():
+        for name, data in files.items():
             (stage / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(origin, stage / name)
+            (stage / name).write_bytes(data)
         subprocess.run(
             ["cargo", "horizon-mod", "build", "--wasm"], cwd=stage, check=True
         )
         # The SDK and generated table live together only in this locked workspace.
-        if test:
+        if test and "source" in mod:
             subprocess.run(["cargo", "test", "--locked"], cwd=stage, check=True)
         package = (stage / "target/horizon-mod" / f"{mod['id']}.hmod").read_bytes()
-    for dest, origin in mod.get("copied", {}).items():
-        shutil.copyfile(ROOT / origin, source / dest)
-    (source / "target/horizon-mod").mkdir(parents=True, exist_ok=True)
-    (source / "target/horizon-mod" / f"{mod['id']}.hmod").write_bytes(package)
+    if "source" in mod:
+        source = ROOT / mod["source"]
+        for dest, origin in mod.get("copied", {}).items():
+            shutil.copyfile(ROOT / origin, source / dest)
+        (source / "target/horizon-mod").mkdir(parents=True, exist_ok=True)
+        (source / "target/horizon-mod" / f"{mod['id']}.hmod").write_bytes(package)
     return package
+
+
+def linked_crates(stage):
+    """Every crate a built mod links: name, version, licence and its licence files."""
+    meta = json.loads(
+        subprocess.run(
+            [
+                *("cargo", "metadata", "--locked", "--format-version", "1"),
+                *("--filter-platform", "wasm32-wasip1"),
+            ],
+            cwd=stage,
+            check=True,
+            capture_output=True,
+        ).stdout
+    )
+    packages = {p["id"]: p for p in meta["packages"]}
+    nodes = {n["id"]: n for n in meta["resolve"]["nodes"]}
+    root = meta["resolve"]["root"]
+    seen, todo, crates = set(), [root], {}
+    while todo:
+        key = todo.pop()
+        if key in seen:
+            continue
+        seen.add(key)
+        package = packages[key]
+        # Macros run at build time. Nothing they link reaches mod.wasm.
+        if any("proc-macro" in t["kind"] for t in package["targets"]):
+            continue
+        todo += [
+            d["pkg"]
+            for d in nodes[key]["deps"]
+            if any(k["kind"] is None for k in d["dep_kinds"])
+        ]
+        if key == root:
+            continue
+        folder = Path(package["manifest_path"]).parent
+        texts = {
+            f.name: f.read_text(errors="replace")
+            for f in sorted(folder.iterdir())
+            if f.is_file()
+            and f.name.upper().startswith(("LICEN", "COPYING", "NOTICE", "UNLICENSE"))
+        }
+        name = f"{package['name']} {package['version']}"
+        crates[name] = (package["license"], package["repository"], texts)
+    return crates
+
+
+def third_party(cfg):
+    """The licence texts for everything the staged builds link. Fail on a crate without one."""
+    crates = {}
+    for mod in cfg["guest"]["mods"]:
+        crates |= linked_crates(STAGE / mod["id"])
+    commit = cfg["horizon"]["commit"]
+    rule = "=" * 78 + "\n"
+    intro = f"""Licences of the code inside Forever's .hmod files
+
+Horizon (LGPL-3.0-or-later), source: {TOOL}/tree/{commit}
+Each .hmod holds its own source and Cargo.lock. To rebuild it, also against a changed Horizon:
+https://github.com/larsboes/minecraft-config/blob/main/docs/releases.md#rebuild-a-mod
+"""
+    parts = [intro, RUNTIME + (ROOT / "release/licences/musl.txt").read_text()]
+    for name, (licence, repository, texts) in sorted(crates.items()):
+        text = f"{name}\nLicence: {licence}\n{repository or ''}\n"
+        if name.startswith("horizon-"):
+            text += "Part of Horizon, see the LGPL-3.0 and GPL-3.0 texts below.\n"
+        elif texts:
+            text += "".join(f"\n--- {n}\n{t.strip()}\n" for n, t in texts.items())
+        elif licence and "Apache-2.0" in licence:
+            text += "No licence file in the crate. Used under Apache-2.0, text below.\n"
+        else:
+            raise ValueError(f"{name} ({licence}) has no licence text")
+        parts.append(text)
+    for spdx in ("LGPL-3.0", "GPL-3.0", "Apache-2.0"):
+        parts.append((ROOT / f"release/licences/{spdx}.txt").read_text())
+    return rule.join(parts)
 
 
 def build_mods(twice=False, out=None):
@@ -225,7 +355,7 @@ def build_mods(twice=False, out=None):
     cfg = config()
     check_tool(cfg)
     packages = {}
-    for mod in own_mods(cfg):
+    for mod in guest_mods(cfg):
         if out and not twice:
             path = out / f"{mod['id']}.hmod"
             if path.is_file():
@@ -266,6 +396,8 @@ def mods(out, version, mods_dir, commit):
             write(archive, f"horizon-mods/{name}.hmod", guest[name])
         write(archive, "horizon-mods.txt", "".join(f"mod.{n}:true\n" for n in names))
         write(archive, "NOTICES.txt", (ROOT / cfg["guest"]["notices"]).read_bytes())
+        write(archive, THIRD_PARTY, (mods_dir / THIRD_PARTY).read_bytes())
+    shutil.copyfile(mods_dir / THIRD_PARTY, out / THIRD_PARTY)
 
 
 def sha256(path):
@@ -294,6 +426,7 @@ def build(version, out, mods_dir=None):
     commit = git("rev-parse", "HEAD").decode().strip()
     packs = datapacks(out / f"forever-datapacks-{version}.zip")
     client_packs(out)
+    shutil.copyfile(ROOT / "LICENSE", out / "LICENSE")
     if mods_dir:
         mods(out, version, mods_dir, commit)
     manifest = {
@@ -311,10 +444,11 @@ def verified_mods(folder, commit):
     """Check pins and embedded source even on a cache hit or artifact download."""
     cfg = config()
     packages = {
-        mod["id"]: (folder / f"{mod['id']}.hmod").read_bytes() for mod in own_mods(cfg)
+        mod["id"]: (folder / f"{mod['id']}.hmod").read_bytes()
+        for mod in guest_mods(cfg)
     }
     report_mods(packages)
-    for mod in own_mods(cfg):
+    for mod in guest_mods(cfg):
         check_mod(packages[mod["id"]], mod, commit, cfg)
     return packages
 
@@ -353,7 +487,7 @@ def check():
 def report_mods(packages):
     """Print each build's SHA-256 and fail if one is not its pin."""
     cfg = config()
-    pins = {mod["id"]: mod["sha256"] for mod in own_mods(cfg)}
+    pins = {mod["id"]: mod["sha256"] for mod in guest_mods(cfg)}
     wrong = []
     for name, package in packages.items():
         digest = hashlib.sha256(package).hexdigest()
@@ -393,6 +527,10 @@ def main():
     ci = sub.add_parser("ci-mods", help="build CI candidates before checking pins")
     ci.add_argument("out", type=Path)
     ci.add_argument("--twice", action="store_true")
+    third = sub.add_parser(
+        "licences", help="after ci-mods: write the texts for all linked code"
+    )
+    third.add_argument("folder", type=Path)
     verify = sub.add_parser("verify-mods", help="verify the CI candidates against HEAD")
     verify.add_argument("folder", type=Path)
     args = parser.parse_args()
@@ -414,6 +552,8 @@ def main():
             report_mods(packages)
     elif args.command == "verify-mods":
         verified_mods(args.folder, "HEAD")
+    elif args.command == "licences":
+        (args.folder / THIRD_PARTY).write_text(third_party(config()))
     else:
         check()
 

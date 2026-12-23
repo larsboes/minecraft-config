@@ -1,3 +1,4 @@
+scoreboard players add @s timber.trees 1
 execute if items entity @s weapon.mainhand minecraft:wooden_axe store result storage timber:wear damage double -0.01694915 run scoreboard players get #felled timber
 execute if items entity @s weapon.mainhand minecraft:stone_axe store result storage timber:wear damage double -0.00763359 run scoreboard players get #felled timber
 execute if items entity @s weapon.mainhand minecraft:copper_axe store result storage timber:wear damage double -0.00526316 run scoreboard players get #felled timber

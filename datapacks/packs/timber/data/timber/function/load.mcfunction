@@ -1,6 +1,7 @@
 scoreboard objectives add timber dummy
 scoreboard objectives add timber.sneak minecraft.custom:minecraft.sneak_time
 scoreboard objectives add timber.mode dummy
+scoreboard objectives add timber.trees dummy
 scoreboard objectives add timber.mined.oak_log minecraft.mined:minecraft.oak_log
 scoreboard objectives add timber.mined.spruce_log minecraft.mined:minecraft.spruce_log
 scoreboard objectives add timber.mined.birch_log minecraft.mined:minecraft.birch_log

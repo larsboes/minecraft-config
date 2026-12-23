@@ -8,7 +8,7 @@
       "text": "Cooking"
     },
     "description": {
-      "text": "Open the Cookbook from the G menu for 23 dishes that add status effects while keeping vanilla hunger."
+      "text": "Make a dish in a crafting table or furnace. Press G and open the Cookbook for the recipes.\nReward: 40 XP, 8 × Sugar, 4 × Egg"
     },
     "frame": "task",
     "show_toast": true,
@@ -16,18 +16,33 @@
   },
   "criteria": {
     "completed": {
-      "trigger": "minecraft:inventory_changed",
+      "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "items": [
-          {
-            "items": "minecraft:honey_bottle"
-          }
+        "recipes": [
+          "cooking:baked_apple",
+          "cooking:crispy_kelp",
+          "cooking:honey_toast",
+          "cooking:honey_ginger_tea",
+          "cooking:chocolate_cookies",
+          "cooking:sweet_berry_jam",
+          "cooking:pickled_beetroot",
+          "cooking:pickled_mushrooms",
+          "cooking:spiced_pumpkin_pie",
+          "cooking:fishermans_chowder",
+          "cooking:rabbit_stew_supreme",
+          "cooking:warped_stroganoff",
+          "cooking:chorus_mochi",
+          "cooking:golden_pumpkin_pie",
+          "cooking:golden_empanada",
+          "cooking:ramen_feast",
+          "cooking:golden_curry",
+          "cooking:glow_berry_jam",
+          "cooking:apple_empanada"
         ]
       }
     }
   },
   "rewards": {
-    "experience": 40,
-    "function": "forever_guide:reward/cooking"
+    "function": "forever_guide:done/cooking"
   }
 }

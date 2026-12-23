@@ -1,20 +1,42 @@
-# Local builds
+# Releases
 
-This repository publishes source and generated datapacks. CI runs [the gate](../check.sh) on GitHub-hosted runners.
-Neither CI nor the local builder uploads releases. Do not upload world-specific builds or guest profiles.
+[GitHub releases](https://github.com/larsboes/minecraft-config/releases) hold the datapacks, Forever Nature, Forever Woods,
+our two mods and a guest ZIP. [GitHub Actions](../.github/workflows/release.yml) builds every file from the tagged commit.
+A release holds nothing about one world.
 
-## Assets
+## Publish a release
+
+1. If a mod, its generated table or its README changed, run [the mod check](#reproducible-mod-builds) and update the pins.
+2. If a shipped dependency changed, check its terms and update [CREDITS.md](../CREDITS.md#releases)
+   and the [guest notices](../release/guest-notices.txt).
+3. Merge to `main`. Wait for the gate.
+4. Run **Actions → Release → Run workflow** on `main` with the version `vYYYY.MM.DD`.
+
+The job stops if a mod does not match its pin or if a linked library has no licence text.
+
+For a local test, run `uv run tools/release.py build vYYYY.MM.DD`. It writes to `.local/release/`, without mods.
+Never upload a local build.
+
+## Private world pack
+
+Destinations and [chest loot](../datapacks/README.md#forever_loot) belong to one world. Build them as one extra pack:
 
 ```sh
-uv run tools/release.py build vYYYY.MM.DD
+HORIZON_TRAVEL_FILE=/path/travel.json MINECRAFT_26_3_JAR=/path/26.3.jar tools/world-pack.py /path/forever_world.zip
 ```
 
-Replace the date with the build date. The output under `.local/release/` contains a ZIP of tracked datapack files,
-Forever Nature, Forever Woods, a manifest and SHA-256 checksums. The builder reads working files, including local Travel destinations.
-It omits untracked chest overrides. Install those directly into your own world.
-Pass `--mods <directory>` for a local guest profile.
-It requires exact package and source matches to the [build configuration](../release/release.toml).
-Check [third-party terms](../CREDITS.md#local-builds) before sharing any build.
+Use the checkout of the release that the world runs. The pack `forever_world` holds only the changed files.
+It must load after the other Forever packs. A pack that is new to a world loads last.
+Never publish it: it contains coordinates and game data.
+
+## Rebuild a mod
+
+Each `.hmod` is a ZIP with its source, `Cargo.lock` and the Horizon commit in `Cargo.toml`.
+
+1. Install Rust and the build tool with [`tools/mod-toolchain.sh`](../tools/mod-toolchain.sh).
+2. Unpack the `.hmod` into an empty folder.
+3. To use a changed Horizon, replace the SDK in `.horizon/sdk/` after the first build, or set another commit as `sdk` in `Cargo.toml`.
+4. Run `cargo horizon-mod build --wasm`. The result is in `target/horizon-mod/`.
 
 ## Reproducible mod builds
 
@@ -27,12 +49,12 @@ in the original build comparison. The tool's own flags already make everything e
 one codegen unit, no incremental build, remapped paths and a fixed date in the package.
 
 So [`tools/release.py`](../tools/release.py) builds every mod in the folder `STAGE`, from the
-working tree's files. `mods/<mod>/build.sh` uses the same path. macOS resolves `/tmp` to
+working tree's files, or from the pinned commit of another author's mod. `mods/<mod>/build.sh` uses the same path. macOS resolves `/tmp` to
 `/private/tmp`, so a Mac build never equals the Linux build; only Linux builds reproduce the pins.
 `release.toml` also pins the `cargo-horizon-mod` commit (`horizon.tool`), because the tool sets
 the compiler flags. [`tools/mod-toolchain.sh`](../tools/mod-toolchain.sh) installs it.
 
-Use **Actions → Verify UI mods → Run workflow** on the branch you want to check.
+Use **Actions → Verify mods → Run workflow** on the branch you want to check.
 The [manual job](../.github/workflows/mods.yml) compares two clean Linux builds.
 It runs the Rust tests once per mod in the build folder, where Cargo can find the pinned SDK.
 It checks both package hashes, SDK, WASM, embedded source and README. It uploads nothing.

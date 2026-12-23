@@ -8,7 +8,7 @@
       "text": "Tide Fishing"
     },
     "description": {
-      "text": "Fish in open water for rebalanced tide_fishing treasure catches."
+      "text": "Catch a fish. Treasure from open water is better here.\nReward: 40 XP, 8 × Raw Cod"
     },
     "frame": "task",
     "show_toast": true,
@@ -16,18 +16,15 @@
   },
   "criteria": {
     "completed": {
-      "trigger": "minecraft:inventory_changed",
+      "trigger": "minecraft:fishing_rod_hooked",
       "conditions": {
-        "items": [
-          {
-            "items": "minecraft:fishing_rod"
-          }
-        ]
+        "item": {
+          "items": "#minecraft:fishes"
+        }
       }
     }
   },
   "rewards": {
-    "experience": 40,
-    "function": "forever_guide:reward/fishing"
+    "function": "forever_guide:done/fishing"
   }
 }

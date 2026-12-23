@@ -1,0 +1,1 @@
+$data modify storage forever_guide:view d.actions append value {"label":{"text":"Claim all rewards ($(ready))","color":"green"},"width":310,"action":{"type":"minecraft:run_command","command":"/trigger quests set 2"},"tooltip":{"text":"Puts every waiting reward into your inventory.","color":"gray"}}

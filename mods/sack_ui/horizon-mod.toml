@@ -3,6 +3,7 @@ name = "Sack UI"
 version = "0.1.0"
 description = ""
 authors = []
+license = "MIT"
 # A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins, beside data/ and assets/.
 api = "0.2"
 side = "both"

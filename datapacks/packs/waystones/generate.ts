@@ -71,6 +71,7 @@ $execute in $(dimension) positioned $(x) $(y) $(z) unless block ~ ~ ~ minecraft:
 $execute in $(dimension) positioned $(x) $(y) $(z) unless block ~ ~1 ~ minecraft:air unless block ~ ~1 ~ minecraft:cave_air run return run tellraw @s {"text":"The space above the target Lodestone is blocked.","color":"red"}
 $execute in $(dimension) positioned $(x) $(y) $(z) unless block ~ ~2 ~ minecraft:air unless block ~ ~2 ~ minecraft:cave_air run return run tellraw @s {"text":"The space above the target Lodestone is blocked.","color":"red"}
 $execute in $(dimension) positioned $(x) $(y) $(z) run tp @s ~ ~1 ~
+scoreboard players add @s waystones.trips 1
 playsound minecraft:block.portal.travel master @s ~ ~ ~ 0.5 1.2
 particle minecraft:portal ~ ~1 ~ 0.5 0.5 0.5 0.1 50
 title @s actionbar {"text":"Lodestone reached","color":"light_purple"}
@@ -83,7 +84,11 @@ execute as @a[advancements={waystones:use_lodestone=true}] at @s unless block ~ 
 execute as @a[advancements={waystones:use_lodestone=true}] unless items entity @s weapon.mainhand minecraft:compass[minecraft:lodestone_tracker] run advancement revoke @s only waystones:use_lodestone
 `.trim());
 
-await emit("waystones/function/load.mcfunction", every("waystones:rearm", 4));
+// Trips per player. The Quest Book reads it.
+await emit("waystones/function/load.mcfunction", [
+  "scoreboard objectives add waystones.trips dummy",
+  every("waystones:rearm", 4),
+].join("\n"));
 await emit("minecraft/tags/function/load.json", { values: ["waystones:load"] });
 
 console.log("Generated waystones pack files successfully.");

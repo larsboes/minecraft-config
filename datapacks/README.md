@@ -1,6 +1,6 @@
 # Datapacks
 
-32 vanilla datapacks for Minecraft 26.3, generated from TypeScript with [Bun](https://bun.sh).
+33 vanilla datapacks for Minecraft 26.3, generated from TypeScript with [Bun](https://bun.sh).
 They are plain JSON and functions that the game reads from the world folder, so vanilla clients
 join without installing anything, and the packs travel with the world. They are tested in
 [Horizon](https://github.com/horizon-rust/horizon), which differs from vanilla in a few places
@@ -8,7 +8,7 @@ join without installing anything, and the packs travel with the world. They are 
 
 ```sh
 ./generate.sh [pack ...]   # regenerate every pack, or the named ones
-bash verify.sh             # output is deterministic, JSON and dialog targets are valid
+bash verify.sh             # output is deterministic, JSON and dialog targets are valid, quests pay once
 ```
 
 Each pack lives in `packs/<pack>/`: `generate.ts` (and usually a `<pack>.manifest.ts` with the
@@ -56,7 +56,7 @@ key `enchantment`, so any enchanted tool picked up spawners; it is now `enchantm
 ### `utility`
 
 The quick menu. Press **G** (Horizon's and vanilla's Quick Actions key) or open it from the pause
-menu: it links the sack, *Store everything*, sack upgrades, the cookbook and the relic books. The
+menu: it links the sack, *Store everything*, sack upgrades, the Quest Book, the cookbook and the relic books. The
 dialog is in the `minecraft:quick_actions` and `minecraft:pause_screen_additions` dialog tags.
 **Settings** controls Timber mode, sack auto-store, the sack magnet and village delivery to the sack.
 
@@ -203,6 +203,22 @@ not exist.
 ```bash
 ./generate.sh blessings
 ```
+
+### `stations`
+
+Turns a paper into a ticket for a minecart station.
+
+1. Rename a hopper in an anvil, for example to `Harbour`. Place it within 8 blocks of the track, on top of a solid block.
+   Chat confirms the station. For a hopper that already stands there, an operator looks at it and runs `/function stations:register`.
+2. Put a comparator behind the hopper. Lead its signal to your junction. The signal is on while the ticket is in the hopper.
+3. Rename a paper to `Harbour` and keep it in your inventory.
+
+Ride past with the paper: it jumps into the hopper before you reach the junction, and returns to you after 6 seconds.
+Without it, the cart stays on the line. Names must match exactly.
+
+- A rider must come from more than 16 blocks away. So a departure from the platform takes no ticket.
+- One ticket at a time: while a paper lies in the hopper, the next rider keeps theirs.
+- Keep the junction at least 4 blocks behind the hopper, seen from the arriving cart.
 
 ### `waystones`
 
@@ -421,9 +437,27 @@ Override specific vanilla loot tables with zero tick functions:
 
 ### `forever_guide`
 
-Adds a **Forever Quest Book** advancement tab organized into 5 chapters (Getting Started & QoL,
-Village Builder, Classic Milestones, Cooking & Relics, Explorer & World) with one-shot XP and item
-rewards (`rewards.function`). Zero tick functions. Remove this pack if you prefer no guide tab.
+The **Forever Quest Book**: 18 quests in 5 chapters, each with a reward to claim. The table is
+[`quests.manifest.ts`](packs/forever_guide/quests.manifest.ts).
+
+- **Open it** with the Quest Book button in the inventory ([Forever UI](../mods/forever_ui/README.md)),
+  from the quick menu (**G**) or with `/trigger quests`. It works in every game mode.
+- **The book** shows the next quest, the progress of each chapter and every reward before you earn it.
+  *Claim all rewards* or *Claim* pays into the inventory. In Spectator you can read but not claim.
+- **The advancement tab** stays as the overview. It also shows each reward.
+- **What completes a quest:** an advancement trigger, or a check once a second. The checks read scores
+  that other packs count (`timber.trees`, `replant.crops`, `waystones.trips`, `vl.built`), the sleep
+  statistic, and the level of a village near the player. A quest whose pack is missing stays open.
+- **State:** the score `quests.<id>` is unset (open), 1 (ready to claim) or 2 (claimed).
+- **Players from before the claims:** the old pack paid when an advancement finished and set no score.
+  So the first run marks a finished quest without a score as claimed. It is not paid again.
+  Finished quests stay finished, also where the goal is now harder.
+- **Never** rename a quest id or the criterion `completed`. The game drops the progress of a renamed
+  one, and the player could finish the quest and claim again.
+
+There is no tick function. A loop looks at the trigger every 4 ticks (`TRIGGER_TICKS`). The book is
+built like the sack's menus, so a reload is enough after a change.
+[`test-quests.ts`](test-quests.ts) plays the migration, the claims and every page; `verify.sh` runs it.
 
 ## Installing
 
