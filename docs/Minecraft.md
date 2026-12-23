@@ -6,6 +6,7 @@
 
 - Target Minecraft Java 26.3 on the [pinned Horizon build](../release/release.toml). Do not upgrade existing worlds for a test.
 - Run [Linux mod verification](releases.md#reproducible-mod-builds) manually. The job tests each mod with its pinned SDK, compares two clean builds and keeps no packages.
+  The [Linux package pins](../release/release.toml) cover the embedded README as well as code and generated tables.
 - Publish source and generated datapacks. The [local builder](releases.md) cannot upload releases. Keep world configuration, guest profiles and operational records outside this repository.
 - Keep the gameplay in datapacks. The two optional Horizon screens set trigger scores instead of running pack functions.
 - [Travel](../datapacks/README.md#utility) has no default destinations. Configure it for each world.

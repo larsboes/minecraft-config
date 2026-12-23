@@ -30,13 +30,13 @@ notices = "release/guest-notices.txt"
 # copies in.
 [[guest.mods]]
 id = "sack_ui"
-sha256 = "e1ca06fe4fe54a6c41e9221ba1e598ec8d6299c33e3aa450901d7b6145e02bb5"
+sha256 = "ee7d663dc70ca79a7b00b58322f43008a32f686fec120037d301bfeea4bc1d5b"
 source = "mods/sack_ui"
 copied = { "src/table.generated.rs" = "datapacks/packs/sacks/mod-table.generated.rs" }
 
 [[guest.mods]]
 id = "village_ui"
-sha256 = "923e007aa73dbfb2987efbdec6235e6c7b6de8ca25dbfd46c36c62ec44c58b30"
+sha256 = "06d3523db270fc0b912f529543ca98872e7b4d3a78f8aa14bc909e0c5fdba211"
 source = "mods/village_ui"
 copied = { "src/table.generated.rs" = "datapacks/packs/village_life/mod-table.generated.rs" }
 
