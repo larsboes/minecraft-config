@@ -19,6 +19,7 @@ execute unless entity @e[type=minecraft:marker,tag=vl.here,limit=1] run return r
 execute if score #act vl matches 1 run return run function village_life:village/collect
 execute if score #act vl matches 2 run return run function village_life:village/deliver
 execute if score #act vl matches 10 run return run function village_life:buildings/open
+execute if score #act vl matches 15 run return run function village_life:border/show
 execute if score #act vl matches 11 run return run function village_life:trades/open
 execute if score #act vl matches 12 run return run function village_life:build/confirm
 execute if score #act vl matches 13 run return run function village_life:build/cancel

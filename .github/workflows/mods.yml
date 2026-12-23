@@ -3,6 +3,7 @@ name: Verify mods
 on: workflow_dispatch
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -13,10 +14,31 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: tools/mod-toolchain.sh
-      - name: Compare two clean builds
+      - name: Reuse finished builds
+        id: mods
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/release.py reuse "$RUNNER_TEMP/mods"
+      # The pins check every result, so a cached tool cannot change a release.
+      - if: steps.mods.outputs.build != ''
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/cargo-horizon-mod
+            ~/.cargo/.crates.toml
+            ~/.cargo/.crates2.json
+          key: cargo-horizon-mod-${{ runner.os }}-${{ steps.mods.outputs.tool }}
+      - if: steps.mods.outputs.build != ''
+        run: tools/mod-toolchain.sh
+      - name: Compare two clean builds of each changed mod
         run: python3 tools/release.py ci-mods "$RUNNER_TEMP/mods" --twice
       - name: Collect the licences of all linked code
         run: python3 tools/release.py licences "$RUNNER_TEMP/mods"
+      # Before the pin check: a new build has no pin yet, and the release reuses this file.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mods
+          path: ${{ runner.temp }}/mods
+          if-no-files-found: error
       - name: Verify package hashes, SDK, WASM and source
         run: python3 tools/release.py verify-mods "$RUNNER_TEMP/mods"

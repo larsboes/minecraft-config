@@ -210,6 +210,7 @@ Turns a paper into a ticket for a minecart station.
 
 1. Rename a hopper in an anvil, for example to `Harbour`. Place it within 8 blocks of the track, on top of a solid block.
    Chat confirms the station. For a hopper that already stands there, an operator looks at it and runs `/function stations:register`.
+   To rename a station, right-click its hopper with a renamed name tag. This also turns a plain hopper into a station.
 2. Put a comparator behind the hopper. Lead its signal to your junction. The signal is on while the ticket is in the hopper.
 3. Rename a paper to `Harbour` and keep it in your inventory.
 
@@ -321,6 +322,7 @@ Villagers work for you, and villages grow through what you do there. No bell is 
   the storehouse and the request. *Collect* takes the work since the last visit: one loot roll
   per working villager per in-game day, by profession, up to the level's `maxDays`. Nothing runs
   between visits.
+- **The border:** *Show border* in the panel marks the radius with glowing pillars for `BORDER_SECONDS`.
 - **The storehouse:** up to 6 barrels, chests or trapped chests (`STOREHOUSE_BLOCKS`,
   `STOREHOUSE_MAX_CONTAINERS` = 6, up to 162 slots) within `STOREHOUSE_REACH` blocks of the bell.
   When the player owns a Sack and keeps *Village collect to Sack* on in `G → Settings`

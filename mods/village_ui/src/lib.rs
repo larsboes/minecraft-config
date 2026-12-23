@@ -109,7 +109,7 @@ fn act(host: &mut dyn ServerHost, who: &str, a: Act) {
             run(host, &format!("tag {who} add vl.modui"));
         }
         // Only the codes a screen button sends; close is the client's own.
-        (ACT_TRIGGER, code) if (ACT_COLLECT..=ACT_TRADES).contains(&code) => {
+        (ACT_TRIGGER, code) if (ACT_COLLECT..=ACT_TRADES).contains(&code) || code == ACT_BORDER => {
             run(host, &format!("scoreboard players set {who} vl.act {code}"));
         }
         _ => {}
@@ -1138,13 +1138,14 @@ fn draw_panel(d: &mut dyn DrawContext, ui: &mut Ui, view: &mut View, win: [f32; 
         ui.hits.push((r, Click::Tab(tab)));
         tx += r[2] + 2.0;
     }
-    // Subtle separator and secondary pill buttons for the datapack Buildings and Trade Board menus.
+    // Subtle separator and secondary pill buttons for the datapack's Buildings, Trade Board and border.
     d.fill([tx + 3.0, ty + 4.0, 1.0, TABS_H - 8.0], LINE);
     tx += 8.0;
     let compact = w < 380.0;
     for (label, code, tip) in [
         (if compact { "Build" } else { "Buildings" }, ACT_BUILDINGS, "Self-building village structures (preview + confirm)."),
         (if compact { "Trade" } else { "Trades" }, ACT_TRADES, "Rotating extra barter contracts extending normal trades."),
+        ("Border", ACT_BORDER, "Marks the village's edge in the world for a while."),
     ] {
         let lw = d.text_width(label);
         let r = [tx, ty + 2.0, lw + 12.0, TABS_H - 4.0];

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import io
+import json
 import tempfile
 import unittest
 import zipfile
@@ -71,17 +72,32 @@ class PublicationTests(unittest.TestCase):
 class LicenceTests(unittest.TestCase):
     def texts(self, crate):
         cfg = {"horizon": {"commit": SDK}, "guest": {"mods": [{"id": "sack_ui"}]}}
-        with patch.object(release, "linked_crates", return_value=crate):
-            return release.third_party(cfg)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for mod in cfg["guest"]["mods"]:
+                (folder / f"{mod['id']}.hmod").write_bytes(b"built")
+            known = {hashlib.sha256(b"built").hexdigest(): crate}
+            (folder / release.MOD_LICENCES).write_text(json.dumps(known))
+            return release.third_party(cfg, folder)
 
     def test_holds_crate_and_horizon_texts(self):
         text = self.texts(
             {
                 "horizon-core 0.1.0": ("LGPL-3.0-or-later", None, {}),
-                "rand 0.8.8": ("MIT OR Apache-2.0", None, {"LICENSE-MIT": "Rand terms"}),
+                "rand 0.8.8": (
+                    "MIT OR Apache-2.0",
+                    None,
+                    {"LICENSE-MIT": "Rand terms"},
+                ),
             }
         )
-        for part in ("Rand terms", "GNU LESSER GENERAL", "GNU GENERAL", "Rich Felker", SDK):
+        for part in (
+            "Rand terms",
+            "GNU LESSER GENERAL",
+            "GNU GENERAL",
+            "Rich Felker",
+            SDK,
+        ):
             self.assertIn(part, text)
 
     def test_rejects_a_crate_without_a_licence_text(self):
@@ -140,20 +156,61 @@ class ModTests(unittest.TestCase):
             patch.object(release, "check_tool"),
             patch.object(release, "guest_mods", return_value=[sack, village]),
             patch.object(release, "build_mod", return_value=b"new") as build,
+            patch.object(release, "linked_crates", return_value={"new 1.0.0": []}),
         ):
             out = Path(tmp)
             (out / "sack_ui.hmod").write_bytes(data)
             (out / "village_ui.hmod").write_bytes(b"old")
-            release.build_mods(out=out)
-            build.assert_called_once_with(village, clean=True)
-            self.assertEqual((out / "village_ui.hmod").read_bytes(), b"new")
-            build.reset_mock()
+            (out / release.MOD_LICENCES).write_text(json.dumps({sack["sha256"]: {}}))
             release.build_mods(twice=True, out=out)
-            self.assertEqual(build.call_count, 4)
             self.assertEqual(
-                [call.kwargs.get("test", True) for call in build.call_args_list],
-                [True, False, True, False],
+                [(c.args[0], c.kwargs.get("test", True)) for c in build.call_args_list],
+                [(village, True), (village, False)],
             )
+            self.assertEqual((out / "village_ui.hmod").read_bytes(), b"new")
+            new = hashlib.sha256(b"new").hexdigest()
+            self.assertEqual(
+                release.mod_licences(out), {sack["sha256"]: {}, new: {"new 1.0.0": []}}
+            )
+
+    def test_reuse_takes_only_pinned_builds_with_licences(self):
+        data = package(sack_files())
+        cfg = dict(CFG, guest={"mods": [pinned(SACK, data)]})
+        good = {hashlib.sha256(data).hexdigest(): {"rand 0.8.8": []}}
+        cases = (
+            ("no licences", data, {}, ["sack_ui"]),
+            ("other bytes", data + b"x", good, ["sack_ui"]),
+            ("pinned", data, good, []),
+        )
+        for name, content, known, missing in cases:
+            with (
+                self.subTest(name),
+                tempfile.TemporaryDirectory() as tmp,
+                patch.object(release, "config", return_value=cfg),
+            ):
+                source, out = Path(tmp) / "source", Path(tmp) / "out"
+                source.mkdir()
+                (source / "sack_ui.hmod").write_bytes(content)
+                (source / release.MOD_LICENCES).write_text(json.dumps(known))
+                self.assertEqual(release.reuse(out, [source]), missing)
+                self.assertEqual((out / "sack_ui.hmod").is_file(), not missing)
+                self.assertEqual(release.mod_licences(out), {} if missing else good)
+
+    def test_reuse_rejects_a_pinned_build_of_other_source(self):
+        files = sack_files()
+        files["src/lib.rs"] += b"// previous commit"
+        data = package(files)
+        cfg = dict(CFG, guest={"mods": [pinned(SACK, data)]})
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(release, "config", return_value=cfg),
+        ):
+            source = Path(tmp) / "source"
+            source.mkdir()
+            (source / "sack_ui.hmod").write_bytes(data)
+            known = {hashlib.sha256(data).hexdigest(): {}}
+            (source / release.MOD_LICENCES).write_text(json.dumps(known))
+            self.assertEqual(release.reuse(Path(tmp) / "out", [source]), ["sack_ui"])
 
     def test_old_pin_with_changed_source_rebuilds(self):
         files = sack_files()
@@ -165,9 +222,11 @@ class ModTests(unittest.TestCase):
             patch.object(release, "check_tool"),
             patch.object(release, "guest_mods", return_value=[sack]),
             patch.object(release, "build_mod", return_value=b"new") as build,
+            patch.object(release, "linked_crates", return_value={"new 1.0.0": []}),
         ):
             out = Path(tmp)
             (out / "sack_ui.hmod").write_bytes(data)
+            (out / release.MOD_LICENCES).write_text(json.dumps({sack["sha256"]: {}}))
             release.build_mods(out=out)
             build.assert_called_once_with(sack, clean=True)
 
@@ -199,6 +258,7 @@ class ModTests(unittest.TestCase):
             out.mkdir()
             (out / "sack_ui.hmod").write_bytes(data)
             (folder / release.THIRD_PARTY).write_text("texts")
+            (folder / release.MOD_LICENCES).write_text("{}")
             with self.assertRaises(FileNotFoundError):
                 release.mods(out, "v2026.01.01", folder, "HEAD")
             (folder / "sack_ui.hmod").write_bytes(data)

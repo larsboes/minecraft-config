@@ -7,5 +7,7 @@ execute as @e[type=minecraft:marker,tag=vl.village,scores={vl.bld_active=1..,vl.
 scoreboard players remove @e[type=minecraft:marker,tag=vl.proposal] vl.ttl 1
 execute as @e[type=minecraft:marker,tag=vl.proposal,scores={vl.ttl=..0}] at @s run function village_life:proposal/snooze
 execute as @e[type=minecraft:marker,tag=vl.proposal,scores={vl.kind=1..2}] at @s run particle minecraft:end_rod ~ ~2.5 ~ 0.7 1.2 0.7 0.01 6
+scoreboard players remove @a[scores={vl.border=1..}] vl.border 1
+execute unless entity @a[scores={vl.border=1..}] run kill @e[type=minecraft:block_display,tag=vl.pillar]
 execute as @a[gamemode=!spectator] at @s run function village_life:detect/check
 execute as @a[gamemode=!spectator] at @s run function village_life:perk/inside

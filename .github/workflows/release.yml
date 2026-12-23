@@ -17,14 +17,23 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    permissions:
+      actions: read
+      contents: read
     env:
       VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: tools/mod-toolchain.sh
-      - name: Build the mods and check them against the pins
+      - name: Reuse finished builds
+        id: mods
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/release.py reuse "$RUNNER_TEMP/mods"
+      - if: steps.mods.outputs.build != ''
+        run: tools/mod-toolchain.sh
+      - name: Build the missing mods and check all against the pins
         run: |
           python3 tools/release.py ci-mods "$RUNNER_TEMP/mods"
           python3 tools/release.py licences "$RUNNER_TEMP/mods"

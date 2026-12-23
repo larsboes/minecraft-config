@@ -36,6 +36,10 @@ export const RADIUS_STEP = 4;
 /** No new village is offered within this many blocks of an existing village's edge. */
 export const KEEP_APART = 32;
 
+/** "Show border": how long the ring stays, and its pillars. 72 are 11 blocks apart at MAX_RADIUS. */
+export const BORDER_SECONDS = 30;
+export const BORDER_PILLARS = 72;
+
 /** Ticks between two detection passes. */
 export const DETECT_EVERY = 40;
 

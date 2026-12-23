@@ -7,12 +7,15 @@ A release holds nothing about one world.
 ## Publish a release
 
 1. If a mod, its generated table or its README changed, run [the mod check](#reproducible-mod-builds) and update the pins.
+   It builds only the changed mods.
 2. If a shipped dependency changed, check its terms and update [CREDITS.md](../CREDITS.md#releases)
    and the [guest notices](../release/guest-notices.txt).
 3. Merge to `main`. Wait for the gate.
 4. Run **Actions → Release → Run workflow** on `main` with the version `vYYYY.MM.DD`.
 
 The job stops if a mod does not match its pin or if a linked library has no licence text.
+It takes each mod from the latest release or a recent mod check, if the file equals its pin and holds the tagged source.
+It builds only what it does not find. `mod-licences.json` keeps the licence texts of each build for this.
 
 For a local test, run `uv run tools/release.py build vYYYY.MM.DD`. It writes to `.local/release/`, without mods.
 Never upload a local build.
@@ -55,9 +58,10 @@ working tree's files, or from the pinned commit of another author's mod. `mods/<
 the compiler flags. [`tools/mod-toolchain.sh`](../tools/mod-toolchain.sh) installs it.
 
 Use **Actions → Verify mods → Run workflow** on the branch you want to check.
-The [manual job](../.github/workflows/mods.yml) compares two clean Linux builds.
+The [manual job](../.github/workflows/mods.yml) builds each changed mod twice on Linux and compares the results.
 It runs the Rust tests once per mod in the build folder, where Cargo can find the pinned SDK.
-It checks both package hashes, SDK, WASM, embedded source and README. It uploads nothing.
+It checks both package hashes, SDK, WASM, embedded source and README.
+Its artifact `mods` holds the builds for the next release. A new build stops at the pin check: take its hash from the log.
 Ordinary pushes and pull requests run the fast gate only.
 
 After changing a mod, check its generated table and README too. Both are part of the archive.
