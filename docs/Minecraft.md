@@ -18,6 +18,9 @@
 - [x] Tested in Horizon: the sack quest granted torches, a wheat contract gave bone meal, and supplying a Granary completed it.
   The storehouse detected six containers. The Settings toggle changed both ways.
 - [ ] Verify actual Collect routing with a full storehouse and an owned sack. Test passive construction separately.
-- [ ] Check the lake and river shaders in motion, distant foliage shimmer and the village market.
+- [ ] Check **Build here**, adopting an existing bell and delivering a request in Village UI.
+- [ ] Withdraw from Sack UI with the pointer over the row. Check the result header and shortcut strip together.
+- [ ] Compare [Shallows and Forever Woods](benchmarks.md#shallows-against-forever-woods-2026-12-21) at a lake and river.
+  Check distant foliage shimmer, seasonal ambience and the daytime market in motion.
 - [ ] After a Horizon update, recheck the [known differences](../datapacks/README.md#horizon-differences).
 - [ ] Before distributing binaries, verify the [licence and rebuild requirements](../CREDITS.md#local-builds).

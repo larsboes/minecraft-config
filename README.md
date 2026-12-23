@@ -54,6 +54,24 @@ datapacks/generate.sh utility  # regenerate one pack, or omit its name for all
 ./check.sh                     # compare generated data, run tests and check links
 ```
 
+### Convert older packs
+
+The [converter](tools/upgrade-26.3/upgrade.py) takes a folder of 26.2 packs, not a world save.
+Write to a separate directory. Inspect the result before installing it.
+
+```sh
+uv run tools/upgrade-26.3/upgrade.py .local/packs-26.2 .local/packs-26.3
+```
+
+To compare the conversion rules with vanilla data, run these optional checks.
+The first command downloads Mojang's server archives, extracts the data and removes the jars.
+It does not start a server.
+
+```sh
+tools/upgrade-26.3/fetch-vanilla.sh 26.2 26.3
+uv run tools/upgrade-26.3/rosetta.py --vanilla .local/vanilla advancement loot_table recipe enchantment
+```
+
 [Project notes](docs/Minecraft.md) · [Local builds](docs/releases.md) · [Contributor rules](AGENTS.md)
 
 Original work: [MIT](LICENSE). See [credits and licences](CREDITS.md) for other work and game data.

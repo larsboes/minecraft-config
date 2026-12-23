@@ -91,6 +91,16 @@ when the game is open, reloads them and fails if Horizon could not load a functi
 differs from vanilla in a few places; the packs work around each one
 ([Horizon differences](../datapacks/README.md#horizon-differences)).
 
+### Optional game control
+
+For manual checks, run the `horizon-ctl` that ships with the selected build.
+Use `status` to confirm the client is running. Use `screen` to inspect the open dialog.
+A reload can leave an old dialog on screen. Restart the client before testing menu changes.
+
+To connect an MCP client, configure the local Horizon launcher executable with the single argument `mcp`.
+Run `horizon-launcher mcp --help` to check availability. Horizon refuses this command when **No AI** is on.
+Keep machine-specific paths and control permissions in your local settings.
+
 ## World-generation datapacks
 
 These come from Modrinth as release zips. They are never committed. Put them in

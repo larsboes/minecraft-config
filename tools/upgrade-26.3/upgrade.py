@@ -1,8 +1,8 @@
 """Rewrite 26.2 data-pack JSON to the 26.3 format (rules derived from vanilla 26.2 vs 26.3)."""
 
+import argparse
 import json
 import pathlib
-import sys
 
 CRIT_KEYS = {
     "cause",
@@ -192,8 +192,18 @@ def upgrade_pack(src, dst):
 
 
 if __name__ == "__main__":
-    # Usage: upgrade.py <folder of 26.2 packs> <output folder>
-    src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-    for pack in sorted(p for p in src.iterdir() if (p / "pack.mcmeta").is_file()):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("src", type=pathlib.Path, help="folder of 26.2 packs")
+    parser.add_argument("dst", type=pathlib.Path, help="separate output directory")
+    args = parser.parse_args()
+    src, dst = args.src.resolve(), args.dst.resolve()
+    if not src.is_dir():
+        parser.error(f"Source directory not found: {src}")
+    if dst.is_relative_to(src) or src.is_relative_to(dst):
+        parser.error("Choose separate input and output directories. Do not nest them.")
+    packs = sorted(p for p in src.iterdir() if (p / "pack.mcmeta").is_file())
+    if not packs:
+        parser.error(f"No pack folders found in {src}")
+    for pack in packs:
         upgrade_pack(pack, dst / pack.name)
         print("upgraded", pack.name)

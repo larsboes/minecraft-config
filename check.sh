@@ -18,6 +18,8 @@ step "Python"
 if command -v ruff >/dev/null; then ruff check tools client-packs; else uvx ruff check tools client-packs; fi
 python3 client-packs/test_forever_nature.py
 python3 tools/test_release.py
+python3 tools/upgrade-26.3/upgrade.py --help >/dev/null
+python3 tools/hzperf.py stacks --help >/dev/null
 
 step "Release: config matches the mods, two builds are identical"
 python3 tools/release.py check

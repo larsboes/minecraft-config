@@ -20,8 +20,8 @@ the frame cap at 60 and 12 chunks, unless a row says otherwise. Decisions: [Mine
   A bare id fails silently: the log says `shader pack <id>: No such file or directory` and the game renders without a shader. Check the log or a screenshot after each switch.
   Clicking a pack that is already on turns it off.
 - For the server, `horizon-server status` gives TPS and MSPT, and `horizon-server report 30` writes a profile.
-  Read a profile with `uv run tools/hzperf.py spans FILE` and `uv run tools/hzperf.py stacks FILE 20 parse`,
-  or open it with `horizon-ctl profile open FILE`.
+  Read timings with `uv run tools/hzperf.py spans FILE` or open the profile with `horizon-ctl profile open FILE`.
+  If the recording includes stack samples, filter them with `uv run tools/hzperf.py stacks FILE 20 parse`.
 - GPU time varies by about 1 ms between runs, because the sun moves. Run each case twice.
 
 ## Shader bench

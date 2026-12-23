@@ -425,14 +425,14 @@ rewards (`rewards.function`). Zero tick functions. Remove this pack if you prefe
 
 ## Installing
 
-`HORIZON_WORLD=<world> ../tools/install-packs.sh [pack ...]` copies each generated pack into the
+`HORIZON_WORLD="My World" ../tools/install-packs.sh [pack ...]` copies each generated pack into the
 Horizon world and reloads it in the running game. A new or changed dialog needs the world
 reopened. For a server, copy each pack's `pack.mcmeta` and `data/` into
 `<world>/datapacks/<pack>/` while the server is stopped.
 
 ## Verifying
 
-Run `../tools/install-packs.sh <pack>` with the game open. It reloads, and exits 1 if Horizon
+Run `HORIZON_WORLD="My World" ../tools/install-packs.sh <pack>` with the game open. It reloads, and exits 1 if Horizon
 could not load a function or refused the whole reload. A data file that does not parse (a
 predicate, an advancement) fails the reload, and the game then keeps the old data without an
 error on screen. In vanilla 26.3, a pack that fails to parse stops the world with the Safe Mode

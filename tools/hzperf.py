@@ -12,9 +12,9 @@ nightly-2026-12-20-c666da0 and can change with a Horizon update:
   18     samples: 6.1 = frame name ids, 7.1 = stack parent, 7.2 = stack frame, 9.1 = sample stack
 """
 
+import argparse
 import gzip
 import struct
-import sys
 from collections import Counter
 
 
@@ -89,7 +89,10 @@ def spans(top: list, limit: int) -> None:
 
 def stacks(top: list, limit: int, needle: str) -> None:
     names = strings(top)
-    section = {n: v for n, _, v in fields(next(v for n, _, v in top if n == 18))}
+    samples_section = next((v for n, _, v in top if n == 18), None)
+    if samples_section is None:
+        raise ValueError("This capture has no stack samples. Try the spans command.")
+    section = {n: v for n, _, v in fields(samples_section)}
 
     def column(sub: int, field: int) -> list[int]:
         return packed(next(v for n, _, v in fields(section[sub]) if n == field))
@@ -118,15 +121,24 @@ def stacks(top: list, limit: int, needle: str) -> None:
 
 
 def main() -> None:
-    if len(sys.argv) < 3 or sys.argv[1] not in ("spans", "stacks"):
-        sys.exit(__doc__)
-    with gzip.open(sys.argv[2]) as capture:
-        top = fields(capture.read())
-    limit = int(sys.argv[3]) if len(sys.argv) > 3 else 20
-    if sys.argv[1] == "spans":
-        spans(top, limit)
-    else:
-        stacks(top, limit, sys.argv[4] if len(sys.argv) > 4 else "")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("spans", "stacks"):
+        command = commands.add_parser(name)
+        command.add_argument("capture", help="Horizon .hzperf file")
+        command.add_argument("limit", type=int, nargs="?", default=20)
+        if name == "stacks":
+            command.add_argument("filter", nargs="?", default="", help="name substring")
+    args = parser.parse_args()
+    try:
+        with gzip.open(args.capture) as capture:
+            top = fields(capture.read())
+        if args.command == "spans":
+            spans(top, args.limit)
+        else:
+            stacks(top, args.limit, args.filter)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":
