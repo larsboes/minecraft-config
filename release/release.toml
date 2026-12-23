@@ -23,7 +23,7 @@ notices = "release/guest-notices.txt"
 # copies in.
 [[guest.mods]]
 id = "sack_ui"
-sha256 = "ee7d663dc70ca79a7b00b58322f43008a32f686fec120037d301bfeea4bc1d5b"
+sha256 = "07c1be6f62c39b998b8fe5364f17ecf7d8999363b7d14f60f8720df95ca5f007"
 source = "mods/sack_ui"
 copied = { "src/table.generated.rs" = "datapacks/packs/sacks/mod-table.generated.rs" }
 
