@@ -1,14 +1,7 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""Build and publish Forever releases. What a release ships is in release/release.toml.
-
-  build VERSION    build the assets into .local/release/VERSION (or --out)
-  publish VERSION  CI: package the tagged commit with its verified mod artifact and create a draft
-  attach VERSION   host: add the guest ZIP to the draft, then publish it
-  check            the gate: config matches the mods, and two builds are identical
-  mod ID           build one of our mods for development (the mod's build.sh)
-  mods             build our mods from clean and compare them with their pins
+"""Build Forever assets locally. See release/release.toml for the pinned inputs.
 
 Versions are CalVer tags: vYYYY.MM.DD, and vYYYY.MM.DD.N for a second release on one day.
 """
@@ -18,7 +11,6 @@ import fcntl
 import hashlib
 import io
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -41,16 +33,15 @@ TOOL = "https://github.com/horizon-rust/horizon"
 sys.path.insert(0, str(ROOT / "client-packs"))
 import forever_nature
 
-# Release assets and what each one is. The release notes list them in this order.
-ASSETS = {
-    "forever-datapacks-{v}.zip": "The datapacks. Extract into the world's datapacks/ folder.",
-    forever_nature.PACK: "Forever Nature resource pack. Put it in resourcepacks/.",
-    forever_nature.SHADER: "Forever Woods shader (modified Softlight 2.3.2). Put it in shaderpacks/.",
-    "sack_ui.hmod": "Sack UI mod. Put it in horizon-mods/.",
-    "village_ui.hmod": "Village UI mod. Put it in horizon-mods/.",
-    "Forever-guest-{v}.zip": "Guest profile: drag it onto the Horizon launcher to join the server.",
-    "manifest.json": "Versions, commit and the SHA-256 of every asset.",
-}
+# Stable manifest order, independent of the order in which the assets were built.
+ASSETS = (
+    "forever-datapacks-{v}.zip",
+    forever_nature.PACK,
+    forever_nature.SHADER,
+    "sack_ui.hmod",
+    "village_ui.hmod",
+    "Forever-guest-{v}.zip",
+)
 
 
 def git(*args):
@@ -61,10 +52,6 @@ def git(*args):
 
 def config():
     return tomllib.loads(CONFIG.read_text())
-
-
-def asset_names(version):
-    return [name.format(v=version) for name in ASSETS]
 
 
 def checked_version(value):
@@ -103,26 +90,6 @@ def client_packs(out, softlight):
     if softlight:
         with zipfile.ZipFile(out / forever_nature.SHADER, "w") as archive:
             forever_nature.shader(softlight, archive)
-
-
-def fetch_softlight(source, dest):
-    """Download the Softlight archive from its GitHub release with gh, which reads system certificates."""
-    gh(
-        "release",
-        "download",
-        source["tag"],
-        "--repo",
-        source["repo"],
-        "--pattern",
-        source["asset"],
-        "--output",
-        str(dest),
-    )
-    if sha256(dest) != forever_nature.SOFTLIGHT:
-        raise ValueError(
-            f"{source['asset']} is not the Softlight archive forever_nature.py expects"
-        )
-    return dest
 
 
 def built_manifest(archive, name):
@@ -284,14 +251,12 @@ def build_mods(twice=False, out=None):
 
 
 def mods(out, version, mods_dir, commit):
-    """Write our own mods and the guest ZIP from the pinned builds. Our mods come from out when
-    CI built them there, else from mods_dir."""
+    """Verify local packages before including them in the guest ZIP."""
     cfg = config()
     guest = {}
     for mod in cfg["guest"]["mods"]:
         name = f"{mod['id']}.hmod"
-        ci = "source" in mod and (out / name).is_file()
-        package = (out / name if ci else mods_dir / name).read_bytes()
+        package = (mods_dir / name).read_bytes()
         check_mod(package, mod, commit, cfg)
         guest[mod["id"]] = package
         if "source" in mod:
@@ -310,7 +275,7 @@ def sha256(path):
 
 def finish(out, version, manifest):
     """Record every asset in out in manifest.json and SHA256SUMS."""
-    names = [n for n in asset_names(version) if n != "manifest.json"]
+    names = [name.format(v=version) for name in ASSETS]
     manifest["assets"] = [
         {"name": n, "sha256": sha256(out / n), "size": (out / n).stat().st_size}
         for n in names
@@ -343,33 +308,6 @@ def build(version, out, softlight=None, mods_dir=None):
     return manifest
 
 
-def notes(manifest, url):
-    present = {a["name"] for a in manifest["assets"]} | {"manifest.json"}
-    lines = [
-        f"Minecraft Java {manifest['minecraft']} on Horizon `{manifest['horizon']['tag']}`.",
-        "Use exactly this Horizon build. A newer build cannot open the world again.",
-        "",
-        f"Install: {url}/blob/{manifest['version']}/README.md#install",
-        "",
-        "| Asset | What |",
-        "| --- | --- |",
-    ]
-    for template, what in ASSETS.items():
-        name = template.format(v=manifest["version"])
-        if name in present:
-            lines.append(f"| `{name}` | {what} |")
-    missing = [n for n in asset_names(manifest["version"]) if n not in present]
-    if missing:
-        lines += ["", "Draft: the host still attaches " + ", ".join(missing) + "."]
-    lines += ["", "Check downloads with `shasum -a 256 -c SHA256SUMS`.", ""]
-    return "\n".join(lines)
-
-
-def gh(*args, capture=False):
-    result = subprocess.run(["gh", *args], check=True, capture_output=capture, cwd=ROOT)
-    return result.stdout.decode() if capture else None
-
-
 def verified_mods(folder, commit):
     """Check pins and embedded source even on a cache hit or artifact download."""
     cfg = config()
@@ -380,109 +318,6 @@ def verified_mods(folder, commit):
     for mod in own_mods(cfg):
         check_mod(packages[mod["id"]], mod, commit, cfg)
     return packages
-
-
-def release_mods(commit):
-    """Only promote a successful main build of the exact tag target."""
-    runs = json.loads(
-        gh(
-            "run",
-            "list",
-            "--workflow",
-            "mods.yml",
-            "--branch",
-            "main",
-            "--commit",
-            commit,
-            "--status",
-            "success",
-            "--json",
-            "databaseId,attempt,event,headSha,headBranch,conclusion",
-            capture=True,
-        )
-    )
-    for run in runs:
-        if (
-            run["event"] not in ("push", "workflow_dispatch")
-            or run["headBranch"] != "main"
-            or run["headSha"] != commit
-            or run["conclusion"] != "success"
-        ):
-            continue
-        with tempfile.TemporaryDirectory() as tmp:
-            print(f"Checking UI mods from run {run['databaseId']} for {commit}")
-            gh(
-                "run",
-                "download",
-                str(run["databaseId"]),
-                "--name",
-                f"forever-ui-{run['attempt']}",
-                "--dir",
-                tmp,
-            )
-            return verified_mods(Path(tmp), commit)
-    raise ValueError(f"No successful mods build on main for {commit}")
-
-
-def publish(version):
-    if git("status", "--porcelain", "--untracked-files=no").strip():
-        raise ValueError(
-            "The working tree has changes. Publish from the tagged commit."
-        )
-    head = git("rev-parse", "HEAD").decode().strip()
-    tagged = git("rev-list", "-n", "1", version).decode().strip()
-    if head != tagged:
-        raise ValueError(f"HEAD is not the commit of tag {version}")
-    packages = release_mods(head)
-    out = ROOT / ".local/release" / version
-    with tempfile.TemporaryDirectory() as tmp:
-        softlight = fetch_softlight(
-            config()["softlight"], Path(tmp) / "softlight.hshader"
-        )
-        manifest = build(version, out, softlight)
-    for name, package in packages.items():
-        (out / f"{name}.hmod").write_bytes(package)
-    finish(out, version, manifest)
-    url = gh("repo", "view", "--json", "url", "--jq", ".url", capture=True).strip()
-    files = [str(out / a["name"]) for a in manifest["assets"]]
-    files += [str(out / "manifest.json"), str(out / "SHA256SUMS")]
-    gh(
-        "release",
-        "create",
-        version,
-        "--draft",
-        "--verify-tag",
-        "--title",
-        f"Forever {version}",
-        "--notes",
-        notes(manifest, url),
-        *files,
-    )
-
-
-def attach(version, mods_dir):
-    with tempfile.TemporaryDirectory() as tmp:
-        out = Path(tmp)
-        gh("release", "download", version, "--dir", tmp, "--pattern", "*")
-        manifest = json.loads((out / "manifest.json").read_text())
-        for asset in manifest["assets"]:
-            if sha256(out / asset["name"]) != asset["sha256"]:
-                raise ValueError(
-                    f"{asset['name']} on the release does not match its manifest"
-                )
-        mods(out, version, mods_dir, manifest["commit"])
-        finish(out, version, manifest)
-        new = [f"Forever-guest-{version}.zip"]
-        gh(
-            "release",
-            "upload",
-            version,
-            "--clobber",
-            *[str(out / n) for n in new + ["manifest.json", "SHA256SUMS"]],
-        )
-        url = gh("repo", "view", "--json", "url", "--jq", ".url", capture=True).strip()
-        gh("release", "edit", version, "--draft=false", "--notes", notes(manifest, url))
-    print(f"Published {version}.")
 
 
 def check():
@@ -534,17 +369,6 @@ def report_mods(packages):
         )
 
 
-def default_mods_dir():
-    if sys.platform == "darwin":
-        home = Path.home() / "Library/Application Support/horizon"
-    else:
-        home = (
-            Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
-            / "horizon"
-        )
-    return Path(os.environ.get("HORIZON_GAME_HOME", home)) / "horizon-mods"
-
-
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -565,16 +389,6 @@ def main():
         type=Path,
         help="folder with the pinned .hmod builds; without it, no mods",
     )
-    p = sub.add_parser("publish", help="CI: create the draft release for a tag")
-    p.add_argument("version", type=checked_version)
-    a = sub.add_parser("attach", help="host: add mods and guest ZIP, then publish")
-    a.add_argument("version", type=checked_version)
-    a.add_argument(
-        "--mods",
-        type=Path,
-        default=default_mods_dir(),
-        help="default: Horizon's horizon-mods/",
-    )
     sub.add_parser("check", help="the gate's smoke test")
     m = sub.add_parser("mod", help="build one of our mods for development")
     m.add_argument("id", choices=[mod["id"] for mod in own_mods(config())])
@@ -588,20 +402,10 @@ def main():
     verify = sub.add_parser("verify-mods", help="verify the CI candidates against HEAD")
     verify.add_argument("folder", type=Path)
     args = parser.parse_args()
-    if args.command in ("publish", "attach"):
-        visibility = gh(
-            "repo", "view", "--json", "visibility", "--jq", ".visibility", capture=True
-        )
-        if visibility.strip() != "PRIVATE":
-            parser.error("Guest builds can only be published to a private repository.")
     if args.command == "build":
         out = args.out or ROOT / ".local/release" / args.version
         manifest = build(args.version, out, args.softlight, args.mods)
         print(f"Built {len(manifest['assets'])} assets in {out}")
-    elif args.command == "publish":
-        publish(args.version)
-    elif args.command == "attach":
-        attach(args.version, args.mods)
     elif args.command == "mod":
         cfg = config()
         check_tool(cfg)

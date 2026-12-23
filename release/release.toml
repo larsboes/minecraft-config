@@ -24,8 +24,8 @@ asset = "softlight-2.3.2.hshader"
 [guest]
 notices = "release/guest-notices.txt"
 
-# Our own mods. CI builds them for the release, which also ships them as separate assets.
-# `sha256` is the CI build (`tools/release.py mods` on Linux). `source` is the crate.
+# The manual Linux job verifies these package hashes without uploading the builds.
+# Local guest builds also write each UI mod as a separate file.
 # Every src/ file in the package must match the tagged commit; `copied` maps the files the build
 # copies in.
 [[guest.mods]]

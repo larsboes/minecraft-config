@@ -1,7 +1,7 @@
 # Local builds
 
 This repository publishes source and generated datapacks. CI runs [the gate](../check.sh) on GitHub-hosted runners.
-It does not publish binaries. Do not upload world-specific builds or guest profiles.
+Neither CI nor the local builder uploads releases. Do not upload world-specific builds or guest profiles.
 
 ## Assets
 

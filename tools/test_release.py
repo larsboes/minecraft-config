@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import io
-import json
 import tempfile
 import unittest
 import zipfile
@@ -55,27 +54,18 @@ def sack_files(wasm=b"\0asm"):
 
 
 class PublicationTests(unittest.TestCase):
-    def test_guest_commands_refuse_public_repositories(self):
+    def test_no_publication_commands(self):
         for command in ("publish", "attach"):
             with (
                 self.subTest(command=command),
                 patch("sys.argv", ["release.py", command, "v2026.01.01"]),
-                patch.object(release, "gh", return_value="PUBLIC") as gh,
-                patch("sys.stderr", new_callable=io.StringIO) as stderr,
+                patch("subprocess.run") as run,
+                patch("sys.stderr", new_callable=io.StringIO),
                 self.assertRaises(SystemExit) as result,
             ):
                 release.main()
             self.assertEqual(result.exception.code, 2)
-            self.assertIn("private repository", stderr.getvalue())
-            gh.assert_called_once_with(
-                "repo",
-                "view",
-                "--json",
-                "visibility",
-                "--jq",
-                ".visibility",
-                capture=True,
-            )
+            run.assert_not_called()
 
 
 class ModTests(unittest.TestCase):
@@ -160,53 +150,40 @@ class ModTests(unittest.TestCase):
             release.build_mods(out=out)
             build.assert_called_once_with(sack, clean=True)
 
-    def test_promote_exact_run_without_building(self):
+    def test_verify_local_packages_without_building(self):
         data = package(sack_files())
         cfg = dict(CFG, guest={"mods": [pinned(SACK, data)]})
-        run = {
-            "databaseId": 42,
-            "attempt": 2,
-            "headBranch": "main",
-            "headSha": "HEAD",
-            "event": "push",
-            "conclusion": "success",
-        }
-
-        def download(*args, **kwargs):
-            if args[:2] == ("run", "list"):
-                return json.dumps([run])
-            self.assertEqual(
-                args[:5], ("run", "download", "42", "--name", "forever-ui-2")
-            )
-            (Path(args[-1]) / "sack_ui.hmod").write_bytes(data)
-
         with (
+            tempfile.TemporaryDirectory() as tmp,
             patch.object(release, "config", return_value=cfg),
-            patch.object(release, "gh", side_effect=download),
             patch.object(release, "build_mods", side_effect=AssertionError),
         ):
-            self.assertEqual(release.release_mods("HEAD"), {"sack_ui": data})
-            data += b"tampered"
+            folder = Path(tmp)
+            path = folder / "sack_ui.hmod"
+            path.write_bytes(data)
+            self.assertEqual(release.verified_mods(folder, "HEAD"), {"sack_ui": data})
+            path.write_bytes(data + b"tampered")
             with self.assertRaisesRegex(ValueError, "not the pin"):
-                release.release_mods("HEAD")
+                release.verified_mods(folder, "HEAD")
 
-    def test_no_fallback_to_stale_or_untrusted_artifacts(self):
-        run = {
-            "headBranch": "main",
-            "headSha": "HEAD",
-            "event": "push",
-            "conclusion": "success",
-        }
-        runs = [
-            dict(run, headSha="old"),
-            dict(run, event="pull_request"),
-            dict(run, headBranch="other"),
-            dict(run, conclusion="failure"),
-        ]
-        with patch.object(release, "gh", return_value=json.dumps(runs)) as gh:
-            with self.assertRaisesRegex(ValueError, "No successful mods build"):
-                release.release_mods("HEAD")
-            gh.assert_called_once()
+    def test_guest_uses_only_supplied_packages(self):
+        data = package(sack_files())
+        guest = dict(CFG["guest"], mods=[pinned(SACK, data)])
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(release, "config", return_value=dict(CFG, guest=guest)),
+        ):
+            folder = Path(tmp)
+            out = folder / "out"
+            out.mkdir()
+            (out / "sack_ui.hmod").write_bytes(data)
+            with self.assertRaises(FileNotFoundError):
+                release.mods(out, "v2026.01.01", folder, "HEAD")
+            (folder / "sack_ui.hmod").write_bytes(data)
+            release.mods(out, "v2026.01.01", folder, "HEAD")
+            with zipfile.ZipFile(out / "Forever-guest-v2026.01.01.zip") as archive:
+                self.assertEqual(archive.read("horizon-mods/sack_ui.hmod"), data)
+                self.assertIn("NOTICES.txt", archive.namelist())
 
     def test_versions(self):
         for good in ("v2026.12.21", "v2026.12.21.2"):
