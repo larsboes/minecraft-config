@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forever Atlas — World Cartography</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <polygon points="12,3.5 14.4,10.2 12,9.2 9.6,10.2" fill="currentColor"/>
+        <polygon points="12,20.5 9.6,13.8 12,14.8 14.4,13.8" fill="currentColor" opacity="0.45"/>
+        <circle cx="12" cy="12" r="1.4" fill="currentColor"/>
+      </svg>
+      <div class="brand-text">
+        <h1>Forever Atlas</h1>
+        <span id="world-name" class="world-name">Connecting…</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="field-inline">
+        <label for="dimension-select">Dimension</label>
+        <select id="dimension-select" disabled></select>
+      </div>
+
+      <div class="status-cluster">
+        <span id="scan-status" class="pill pill-muted" role="status" aria-live="polite">Checking…</span>
+        <button id="btn-rescan" type="button" class="btn btn-subtle">Rescan</button>
+      </div>
+
+      <span id="live-status" class="pill pill-offline" role="status" aria-live="polite">Offline</span>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <main class="map-stage" aria-label="World map">
+      <canvas id="atlas-canvas" tabindex="0" aria-label="Interactive chunk map. Use arrow keys to pan, plus and minus to zoom, F to fit, P for player, V for village."></canvas>
+
+      <div class="map-toolbar" role="toolbar" aria-label="Map controls">
+        <div class="tool-group" role="group" aria-label="Pointer mode">
+          <button type="button" class="btn btn-tool" data-mode="pan" aria-pressed="true">Pan</button>
+          <button type="button" class="btn btn-tool" data-mode="add" aria-pressed="false">Select box</button>
+          <button type="button" class="btn btn-tool" data-mode="remove" aria-pressed="false">Remove box</button>
+        </div>
+
+        <div class="tool-group" role="group" aria-label="Zoom">
+          <button id="btn-zoom-out" type="button" class="btn btn-tool" aria-label="Zoom out">−</button>
+          <output id="zoom-readout" class="zoom-readout">100%</output>
+          <button id="btn-zoom-in" type="button" class="btn btn-tool" aria-label="Zoom in">+</button>
+          <button id="btn-fit" type="button" class="btn btn-tool">Fit</button>
+        </div>
+
+        <div class="tool-group" role="group" aria-label="Jump">
+          <button id="btn-jump-player" type="button" class="btn btn-tool" disabled>Player</button>
+          <button id="btn-jump-village" type="button" class="btn btn-tool" disabled>Village</button>
+        </div>
+      </div>
+
+      <div class="map-legend-bar">
+        <div class="filter-group" role="group" aria-label="Map filters">
+          <label class="chip chip-keep"><input id="flt-keep" type="checkbox" checked><span class="swatch swatch-keep" aria-hidden="true"></span>Keep</label>
+          <label class="chip chip-review"><input id="flt-review" type="checkbox" checked><span class="swatch swatch-review" aria-hidden="true"></span>Review</label>
+          <label class="chip chip-cold"><input id="flt-cold" type="checkbox" checked><span class="swatch swatch-cold" aria-hidden="true"></span>Cold</label>
+          <label class="chip chip-manual"><input id="flt-manual" type="checkbox" checked><span class="swatch swatch-manual" aria-hidden="true"></span>Manual</label>
+          <label class="chip chip-selected"><input id="flt-selected" type="checkbox" checked><span class="swatch swatch-selected" aria-hidden="true"></span>Selected</label>
+        </div>
+        <div class="filter-group" role="group" aria-label="Display layers">
+          <label class="chip"><input id="opt-biomes" type="checkbox" checked>Biomes</label>
+          <label class="chip"><input id="opt-places" type="checkbox" checked>Places</label>
+          <label class="chip"><input id="opt-labels" type="checkbox" checked>Labels</label>
+        </div>
+      </div>
+
+      <div id="coord-hud" class="coord-hud" aria-live="off">
+        <span id="hud-block">Block: —</span>
+        <span id="hud-chunk">Chunk: —</span>
+        <span id="hud-summary">Hover a chunk</span>
+      </div>
+
+      <div id="map-overlay" class="map-overlay" hidden>
+        <div class="overlay-card">
+          <h2 id="overlay-title">Scanning world…</h2>
+          <p id="overlay-text">Reading saved region files.</p>
+          <progress id="overlay-progress" max="1" value="0" hidden></progress>
+          <button id="overlay-retry" type="button" class="btn btn-primary" hidden>Retry scan</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="inspector" aria-label="Atlas inspector">
+      <div class="tabs" role="tablist" aria-label="Inspector sections">
+        <button id="tab-inspect" type="button" role="tab" aria-selected="true" aria-controls="panel-inspect">Inspect</button>
+        <button id="tab-plan" type="button" role="tab" aria-selected="false" aria-controls="panel-plan" tabindex="-1">Plan</button>
+        <button id="tab-places" type="button" role="tab" aria-selected="false" aria-controls="panel-places" tabindex="-1">Places</button>
+        <button id="tab-village" type="button" role="tab" aria-selected="false" aria-controls="panel-village" tabindex="-1">Village</button>
+      </div>
+
+      <div class="inspector-scroll">
+        <section id="panel-inspect" class="tab-panel" role="tabpanel" aria-labelledby="tab-inspect">
+          <div class="panel-block">
+            <h2>Selected chunk</h2>
+            <div id="inspect-empty" class="empty-state">
+              Click a chunk on the map to inspect its status, biome, inhabited time, and protection reasons.
+            </div>
+            <div id="inspect-detail" hidden>
+              <div class="chunk-head">
+                <strong id="ins-coords" class="mono">0, 0</strong>
+                <span id="ins-badge" class="badge">Keep</span>
+              </div>
+              <dl class="kv-grid">
+                <dt>Blocks</dt><dd id="ins-blocks" class="mono">—</dd>
+                <dt>Biome</dt><dd id="ins-biome">—</dd>
+                <dt>Inhabited</dt><dd id="ins-inhabited">—</dd>
+                <dt>Est. size</dt><dd id="ins-bytes" class="mono">—</dd>
+                <dt>Nearest place</dt><dd id="ins-nearest">—</dd>
+              </dl>
+
+              <div class="btn-row">
+                <button id="btn-ins-select" type="button" class="btn btn-subtle">Select for reset</button>
+                <button id="btn-ins-protect" type="button" class="btn btn-subtle">Protect manually</button>
+              </div>
+              <p id="ins-lock-note" class="note" hidden>
+                Protected chunks cannot be selected for reset.
+              </p>
+
+              <h3>Reasons</h3>
+              <ul id="ins-reasons" class="reason-list"></ul>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <h2>Map summary</h2>
+            <dl class="kv-grid">
+              <dt>Total chunks</dt><dd id="sum-total" class="mono">0</dd>
+              <dt>Keep (protected)</dt><dd id="sum-keep" class="mono">0</dd>
+              <dt>Review candidates</dt><dd id="sum-review" class="mono">0</dd>
+              <dt>Suggested cold</dt><dd id="sum-cold" class="mono">0</dd>
+              <dt>Manual protection</dt><dd id="sum-manual" class="mono">0</dd>
+              <dt>Revision</dt><dd id="sum-revision" class="mono">—</dd>
+            </dl>
+          </div>
+
+          <div class="panel-block">
+            <h2>Controls</h2>
+            <ul class="shortcut-list">
+              <li><kbd>Wheel</kbd> Zoom at cursor</li>
+              <li><kbd>Drag</kbd> Pan or box-select</li>
+              <li><kbd>Shift</kbd> + drag: add box</li>
+              <li><kbd>Alt</kbd> + drag: remove box</li>
+              <li><kbd>F</kbd> Fit map · <kbd>P</kbd> Player · <kbd>V</kbd> Village</li>
+              <li><kbd>Ctrl/⌘+Z</kbd> Undo selection</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="panel-plan" class="tab-panel" role="tabpanel" aria-labelledby="tab-plan" hidden>
+          <div class="callout">
+            <strong>Regenerate on next visit and prune are the same operation.</strong>
+            Removing a chunk from the save causes Minecraft to generate it fresh the next time a player visits it.
+            This tool only creates an edited <strong>copy</strong> — the original world is never modified.
+          </div>
+
+          <div class="panel-block">
+            <h2>Reset selection</h2>
+            <dl class="kv-grid">
+              <dt>Selected chunks</dt><dd id="plan-count" class="mono">0</dd>
+              <dt>Cold selected</dt><dd id="plan-cold-count" class="mono">0</dd>
+              <dt>Review selected</dt><dd id="plan-review-count" class="mono">0</dd>
+              <dt>Estimated bytes</dt><dd id="plan-bytes" class="mono">0 B</dd>
+              <dt>Manual protects</dt><dd id="plan-manual-count" class="mono">0</dd>
+            </dl>
+
+            <div class="btn-stack">
+              <button id="btn-select-cold" type="button" class="btn btn-subtle">Select suggested cold chunks</button>
+              <div class="btn-row">
+                <button id="btn-undo" type="button" class="btn btn-subtle" disabled>Undo</button>
+                <button id="btn-clear" type="button" class="btn btn-subtle" disabled>Clear selection</button>
+              </div>
+            </div>
+            <p class="note">No chunks are selected automatically. Protected and manually protected chunks are always excluded.</p>
+          </div>
+
+          <div class="panel-block">
+            <h2>Local plan file</h2>
+            <p class="note">Export or import your selection and manual protections for this world and dimension as JSON.</p>
+            <div class="btn-row">
+              <button id="btn-export-plan" type="button" class="btn btn-subtle">Export plan</button>
+              <label class="btn btn-subtle file-btn" for="input-import-plan">Import plan</label>
+              <input id="input-import-plan" type="file" accept="application/json,.json" class="visually-hidden">
+            </div>
+            <p id="plan-file-msg" class="feedback" role="status" aria-live="polite" hidden></p>
+          </div>
+
+          <div class="panel-block">
+            <h2>Create edited copy</h2>
+            <p class="note">Close the world in the game before creating a copy. The original folder stays untouched.</p>
+            <button id="btn-open-copy-dialog" type="button" class="btn btn-danger" disabled>Create edited copy…</button>
+            <div id="copy-status-box" class="status-box" role="status" aria-live="polite" hidden></div>
+          </div>
+        </section>
+
+        <section id="panel-places" class="tab-panel" role="tabpanel" aria-labelledby="tab-places" hidden>
+          <div class="panel-block">
+            <h2>Places in dimension</h2>
+            <search class="search-box">
+              <label for="place-search" class="visually-hidden">Filter places</label>
+              <input id="place-search" type="search" placeholder="Search villages, stations, sites…">
+            </search>
+            <div id="place-kind-filters" class="kind-filters" role="group" aria-label="Filter by kind"></div>
+            <ul id="places-list" class="places-list"></ul>
+            <p id="places-empty" class="empty-state" hidden>No matching places in this dimension.</p>
+          </div>
+        </section>
+
+        <section id="panel-village" class="tab-panel" role="tabpanel" aria-labelledby="tab-village" hidden>
+          <div class="callout callout-warn">
+            <strong>Last-save map · local village only.</strong>
+            Map data comes from the last save. Actions apply only to the village the local player is inside or their active proposal — never a remote village.
+          </div>
+
+          <div class="panel-block">
+            <div class="row-between">
+              <h2>Active village</h2>
+              <span id="village-poll-badge" class="pill pill-muted">Idle</span>
+            </div>
+            <p id="village-error" class="feedback feedback-error" role="alert" hidden></p>
+            <dl class="kv-grid">
+              <dt>Name</dt><dd id="v-name">—</dd>
+              <dt>Level</dt><dd id="v-level" class="mono">—</dd>
+              <dt>Radius</dt><dd id="v-radius" class="mono">—</dd>
+              <dt>Request</dt><dd id="v-request">—</dd>
+              <dt>Active build</dt><dd id="v-active">—</dd>
+              <dt>Stage</dt><dd id="v-stage">—</dd>
+              <dt>Proposal</dt><dd id="v-proposal">—</dd>
+              <dt>Plot</dt><dd id="v-plot" class="mono">—</dd>
+            </dl>
+          </div>
+
+          <div class="panel-block">
+            <h2>Buildings</h2>
+            <label for="building-select" class="field-label">Choose a building</label>
+            <select id="building-select"></select>
+            <dl id="building-info" class="kv-grid kv-compact">
+              <dt>Min level</dt><dd id="b-min-level" class="mono">—</dd>
+              <dt>Supply</dt><dd id="b-supply">—</dd>
+              <dt>Effect</dt><dd id="b-effect">—</dd>
+            </dl>
+            <div class="btn-grid">
+              <button type="button" class="btn btn-primary" data-action="preview">Preview plot</button>
+              <button type="button" class="btn btn-subtle" data-action="another">Another plot</button>
+              <button type="button" class="btn btn-subtle" data-action="confirm">Confirm plot</button>
+              <button type="button" class="btn btn-subtle" data-action="cancel">Cancel</button>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <h2>Village actions</h2>
+            <div class="btn-grid">
+              <button type="button" class="btn btn-subtle" data-action="supply">Supply stage</button>
+              <button type="button" class="btn btn-subtle" data-action="deliver">Deliver request</button>
+              <button type="button" class="btn btn-subtle" data-action="collect">Collect</button>
+              <button type="button" class="btn btn-subtle" data-action="border">Show border</button>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <h2>Proposals &amp; founding</h2>
+            <div class="btn-grid">
+              <button type="button" class="btn btn-subtle" data-action="found">Found post</button>
+              <button type="button" class="btn btn-subtle" data-action="adopt">Adopt bell</button>
+              <button type="button" class="btn btn-subtle" data-action="next">Next proposal</button>
+              <button type="button" class="btn btn-subtle" data-action="later">Later</button>
+            </div>
+          </div>
+
+          <div class="panel-block">
+            <h2>Server reply</h2>
+            <p class="note">Sending a command does not guarantee success. Check the reply below and verify in game.</p>
+            <div id="action-reply" class="status-box" role="status" aria-live="polite">No actions sent in this session.</div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <dialog id="copy-dialog" class="modal" aria-labelledby="copy-dialog-title">
+    <form method="dialog" class="modal-form">
+      <div class="modal-head">
+        <h2 id="copy-dialog-title">Create edited copy</h2>
+        <button type="submit" value="cancel" class="btn btn-ghost" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          This creates a <strong>new copy</strong> of <strong id="dlg-world">this world</strong> with the selected chunks omitted.
+          The original world is never modified. Removed chunks regenerate fresh on the next visit.
+        </p>
+        <dl class="kv-grid">
+          <dt>Dimension</dt><dd id="dlg-dim" class="mono">—</dd>
+          <dt>Revision</dt><dd id="dlg-rev" class="mono">—</dd>
+          <dt>Chunks omitted</dt><dd id="dlg-count" class="mono">0</dd>
+          <dt>Estimated bytes</dt><dd id="dlg-bytes" class="mono">0 B</dd>
+        </dl>
+        <label class="confirm-check">
+          <input id="dlg-world-closed" type="checkbox">
+          <span>I have closed the world in Minecraft and understand these chunks will regenerate when visited again.</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" value="cancel" class="btn btn-subtle">Cancel</button>
+        <button id="dlg-copy-confirm" type="submit" value="confirm" class="btn btn-danger" disabled>Create copy</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="action-dialog" class="modal" aria-labelledby="action-dialog-title">
+    <form method="dialog" class="modal-form">
+      <div class="modal-head">
+        <h2 id="action-dialog-title">Confirm live game action</h2>
+        <button type="submit" value="cancel" class="btn btn-ghost" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="action-dialog-desc">Send this action to the live game?</p>
+        <p class="note">Applies only to the village the local player is in or their active proposal.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" value="cancel" class="btn btn-subtle">Cancel</button>
+        <button type="submit" value="confirm" class="btn btn-primary">Send action</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
