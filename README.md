@@ -72,6 +72,6 @@ tools/upgrade-26.3/fetch-vanilla.sh 26.2 26.3
 uv run tools/upgrade-26.3/rosetta.py --vanilla .local/vanilla advancement loot_table recipe enchantment
 ```
 
-[Project notes](docs/Minecraft.md) · [Local builds](docs/releases.md) · [Contributor rules](AGENTS.md)
+[Project notes](docs/Minecraft.md) · [Releases](docs/releases.md) · [Contributor rules](AGENTS.md)
 
 Original work: [MIT](LICENSE). See [credits and licences](CREDITS.md) for other work and game data.

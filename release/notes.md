@@ -1,0 +1,19 @@
+Minecraft Java 26.3 on the Horizon build named in `manifest.json`. A newer build cannot open the world again.
+
+| File | Use |
+| --- | --- |
+| `forever-datapacks-*.zip` | Extract into the world's `datapacks/` folder. |
+| `Forever-Nature.zip` | Resource pack, for `resourcepacks/`. |
+| `forever_woods.hshader` | Shader, for `shaderpacks/`. |
+| `sack_ui.hmod`, `village_ui.hmod` | Mods, for `horizon-mods/` on client and server. |
+| `Forever-guest-*.zip` | Everything a player needs to join. Drag it onto the Horizon launcher. |
+| `manifest.json`, `SHA256SUMS` | Source commit and checksums. Check with `shasum -a 256 -c SHA256SUMS`. |
+
+GitHub built these files from the tagged commit. They are free of charge.
+
+**Licences:** our own work is under the MIT License (`LICENSE`). The shader is a fork of Softlight, based on Mellow by TheCMK, MIT OR Apache-2.0.
+The guest ZIP contains Guard Villagers (MIT) and Jade for Horizon, which is **CC BY-NC-SA 4.0: non-commercial use only**.
+All mods link Horizon (LGPL-3.0-or-later). `THIRD_PARTY_LICENSES.txt` holds the texts, the source link and the rebuild guide.
+See [CREDITS](https://github.com/larsboes/minecraft-config/blob/main/CREDITS.md).
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.

@@ -68,6 +68,27 @@ class PublicationTests(unittest.TestCase):
             run.assert_not_called()
 
 
+class LicenceTests(unittest.TestCase):
+    def texts(self, crate):
+        cfg = {"horizon": {"commit": SDK}, "guest": {"mods": [{"id": "sack_ui"}]}}
+        with patch.object(release, "linked_crates", return_value=crate):
+            return release.third_party(cfg)
+
+    def test_holds_crate_and_horizon_texts(self):
+        text = self.texts(
+            {
+                "horizon-core 0.1.0": ("LGPL-3.0-or-later", None, {}),
+                "rand 0.8.8": ("MIT OR Apache-2.0", None, {"LICENSE-MIT": "Rand terms"}),
+            }
+        )
+        for part in ("Rand terms", "GNU LESSER GENERAL", "GNU GENERAL", "Rich Felker", SDK):
+            self.assertIn(part, text)
+
+    def test_rejects_a_crate_without_a_licence_text(self):
+        with self.assertRaisesRegex(ValueError, "odd 1.0.0"):
+            self.texts({"odd 1.0.0": ("MIT", None, {})})
+
+
 class ModTests(unittest.TestCase):
     def check(self, mod, data):
         release.check_mod(data, mod, "HEAD", CFG)
@@ -117,7 +138,7 @@ class ModTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch.object(release, "check_tool"),
-            patch.object(release, "own_mods", return_value=[sack, village]),
+            patch.object(release, "guest_mods", return_value=[sack, village]),
             patch.object(release, "build_mod", return_value=b"new") as build,
         ):
             out = Path(tmp)
@@ -142,7 +163,7 @@ class ModTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch.object(release, "check_tool"),
-            patch.object(release, "own_mods", return_value=[sack]),
+            patch.object(release, "guest_mods", return_value=[sack]),
             patch.object(release, "build_mod", return_value=b"new") as build,
         ):
             out = Path(tmp)
@@ -177,6 +198,7 @@ class ModTests(unittest.TestCase):
             out = folder / "out"
             out.mkdir()
             (out / "sack_ui.hmod").write_bytes(data)
+            (folder / release.THIRD_PARTY).write_text("texts")
             with self.assertRaises(FileNotFoundError):
                 release.mods(out, "v2026.01.01", folder, "HEAD")
             (folder / "sack_ui.hmod").write_bytes(data)
@@ -184,6 +206,7 @@ class ModTests(unittest.TestCase):
             with zipfile.ZipFile(out / "Forever-guest-v2026.01.01.zip") as archive:
                 self.assertEqual(archive.read("horizon-mods/sack_ui.hmod"), data)
                 self.assertIn("NOTICES.txt", archive.namelist())
+                self.assertEqual(archive.read(release.THIRD_PARTY), b"texts")
 
     def test_versions(self):
         for good in ("v2026.12.21", "v2026.12.21.2"):

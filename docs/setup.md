@@ -115,7 +115,15 @@ generated from then on. Removing one leaves built structures as blocks.
 | [Dungeons and Taverns](https://modrinth.com/mod/dungeons-and-taverns) | 6.2.0 | All rights reserved |
 | [Structory](https://modrinth.com/mod/structory) | 1.3.18+26.3 | [Stardust Labs License](https://github.com/Stardust-Labs-MC/license/blob/main/license.txt) |
 
-Check each file's SHA-512 against its Modrinth version record. Tested in Horizon:
+SHA-512 of the tested files:
+
+```text
+49d52b3dc11439d87c6b01b0cbaed9b9f15a27c1db709d66970892eeb558fbc64bc7ff160199e361a936a6f1479c438faf94576d9723c0e2eed35fca85d6896b  t_and_t-datapack-26.3.zip
+baadb520b0c5b8c6265291841927ad0ff7de58c814b7592e219ce7d6fa72ddb5a67f5e657413eeaa5818c3146e16087712976dae9b3dfa0d3cbae9e3672d072b  Dungeons and Taverns v6.2.0.zip
+7f1a8d98726383250e42e294ffd690b7ac26cb1ae860a83b9b74d2d374d9e50bd1b9563acfee0f2ddc70eb683f85fd5e6ed0c4062076b2eac7792e0f9d2cbb52  Structory_v1.3.18+26.3.zip
+```
+
+Check Tectonic against its [Modrinth record](https://api.modrinth.com/v2/version/pxgiJaJp). Tested in Horizon:
 
 - All four generate. `locate structure` finds their structures. Dungeons and Taverns' taverns are
   structure tags: `locate structure #nova_structures:tavern_classic`.

@@ -1,4 +1,4 @@
-name: Verify UI mods
+name: Verify mods
 
 on: workflow_dispatch
 
@@ -16,5 +16,7 @@ jobs:
       - run: tools/mod-toolchain.sh
       - name: Compare two clean builds
         run: python3 tools/release.py ci-mods "$RUNNER_TEMP/mods" --twice
+      - name: Collect the licences of all linked code
+        run: python3 tools/release.py licences "$RUNNER_TEMP/mods"
       - name: Verify package hashes, SDK, WASM and source
         run: python3 tools/release.py verify-mods "$RUNNER_TEMP/mods"

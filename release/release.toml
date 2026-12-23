@@ -17,7 +17,7 @@ tool = "2497ecf6bd85987158f9f8ad5b50031e638e04ed"
 [guest]
 notices = "release/guest-notices.txt"
 
-# The manual Linux job verifies these package hashes without uploading the builds.
+# The Linux jobs check these package hashes. Only the release job publishes the builds.
 # Local guest builds also write each UI mod as a separate file.
 # Every src/ file in the package must match the tagged commit; `copied` maps the files the build
 # copies in.
@@ -33,11 +33,14 @@ sha256 = "06d3523db270fc0b912f529543ca98872e7b4d3a78f8aa14bc909e0c5fdba211"
 source = "mods/village_ui"
 copied = { "src/table.generated.rs" = "datapacks/packs/village_life/mod-table.generated.rs" }
 
-# Registry mods rebuilt locally against the pinned SDK (docs/setup.md#when-a-registry-build-fails).
+# Other authors' mods, built unchanged from their tagged commit. Only the SDK pin moves to ours.
+# `lock` fixes the crates that this SDK needs.
 [[guest.mods]]
 id = "guard_villagers"
 sha256 = "a30df9db2cdb882dab750de3ca605d1897535a63ff8d2446cf8672d7d4f88ce5"
+upstream = { repo = "CGRLabs/guard-villagers", commit = "cd571cd13eb1f60a865a93de407b14c122af2f0d", path = "hmod", lock = "release/upstream/guard_villagers/Cargo.lock" }
 
 [[guest.mods]]
 id = "jade_horizon"
 sha256 = "e72e5cf652f981142db35fe3a2e2da7cc94f7c25a3be094f908d517b8838537b"
+upstream = { repo = "Pierddev/jade-horizon", commit = "4200a7f8f6146dcf6e49e58c11572b259f747964", lock = "release/upstream/jade_horizon/Cargo.lock" }
