@@ -58,9 +58,11 @@ working tree's files, or from the pinned commit of another author's mod. `mods/<
 the compiler flags. [`tools/mod-toolchain.sh`](../tools/mod-toolchain.sh) installs it.
 
 Use **Actions → Verify mods → Run workflow** on the branch you want to check.
-The [manual job](../.github/workflows/mods.yml) builds each changed mod twice on Linux and compares the results.
-It runs the Rust tests once per mod in the build folder, where Cargo can find the pinned SDK.
-It checks both package hashes, SDK, WASM, embedded source and README.
+The [manual workflow](../.github/workflows/mods.yml) reuses verified packages and builds missing mods in parallel.
+The plan job saves the pinned build tool before package verification. Each worker uses the same fixed directory for both builds.
+The worker tests local mods once. It compares a new package with a second clean build, or an unchanged package with its pin.
+Select **Rebuild all packages** to test a cold package build without discarding the compiler cache.
+The final job combines packages and linked licences. It rejects missing or duplicate packages before checking hashes, SDK and source.
 Its artifact `mods` holds the builds for the next release. A new build stops at the pin check: take its hash from the log.
 Ordinary pushes and pull requests run the fast gate only.
 

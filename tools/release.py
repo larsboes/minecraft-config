@@ -171,7 +171,9 @@ def guest_mods(cfg):
 
 
 def own_mods(cfg):
-    return [mod for mod in cfg["guest"]["mods"] if "source" in mod]
+    """Include client-only mods in development, never in the guest ZIP."""
+    guests = [mod for mod in guest_mods(cfg) if "source" in mod]
+    return guests + cfg.get("client", {}).get("mods", [])
 
 
 def check_tool(cfg):
@@ -418,12 +420,14 @@ def reuse(out, sources):
     return sorted(missing)
 
 
-def build_mods(twice=False, out=None):
+def build_mods(twice=False, out=None, *, only=None):
     """Build the packages that out does not hold yet, or all without out."""
     cfg = config()
     packages = {}
     licences = mod_licences(out) if out else {}
     for mod in guest_mods(cfg):
+        if only is not None and mod["id"] != only:
+            continue
         if out:
             path = out / f"{mod['id']}.hmod"
             if path.is_file() and sha256(path) in licences:
@@ -438,11 +442,14 @@ def build_mods(twice=False, out=None):
                     packages[mod["id"]] = cached
                     continue
         check_tool(cfg)
+        print(f"Building {mod['id']} (clean, with tests for local mods)", flush=True)
         package = build_mod(mod, clean=True)
         # A build that equals its pin repeats the build that set the pin.
         new = hashlib.sha256(package).hexdigest() != mod["sha256"]
-        if twice and new and build_mod(mod, clean=True, test=False) != package:
-            raise ValueError(f"Two clean builds of {mod['id']} differ")
+        if twice and new:
+            print(f"Rebuilding {mod['id']} (clean, byte comparison)", flush=True)
+            if build_mod(mod, clean=True, test=False) != package:
+                raise ValueError(f"Two clean builds of {mod['id']} differ")
         packages[mod["id"]] = package
         if out:
             out.mkdir(parents=True, exist_ok=True)
@@ -452,6 +459,29 @@ def build_mods(twice=False, out=None):
             )
             (out / MOD_LICENCES).write_text(json.dumps(licences, sort_keys=True) + "\n")
     return packages
+
+
+def assemble(parts, out):
+    """Combine matrix outputs without letting one worker overwrite another's licences."""
+    expected = {m["id"] for m in guest_mods(config())}
+    packages, licences = {}, {}
+    for folder in sorted(parts.iterdir()):
+        known = mod_licences(folder)
+        for path in folder.glob("*.hmod"):
+            if path.stem not in expected or path.stem in packages:
+                raise ValueError(f"Unexpected or duplicate package: {path.name}")
+            digest = sha256(path)
+            if digest not in known:
+                raise ValueError(f"Missing linked licences for {path.name}")
+            packages[path.stem] = path
+            licences[digest] = known[digest]
+    missing = expected - packages.keys()
+    if missing:
+        raise ValueError(f"Missing packages: {', '.join(sorted(missing))}")
+    out.mkdir(parents=True)
+    for path in packages.values():
+        shutil.copyfile(path, out / path.name)
+    (out / MOD_LICENCES).write_text(json.dumps(licences, sort_keys=True) + "\n")
 
 
 def mods(out, version, mods_dir, commit):
@@ -531,7 +561,7 @@ def verified_mods(folder, commit):
 
 def check():
     cfg = config()
-    for mod in (m for m in cfg["guest"]["mods"] if "source" in m):
+    for mod in own_mods(cfg):
         cargo = tomllib.loads((ROOT / mod["source"] / "Cargo.toml").read_text())
         if cargo["package"]["metadata"]["horizon"]["sdk"] != cfg["horizon"]["commit"]:
             raise ValueError(
@@ -603,10 +633,15 @@ def main():
     ci = sub.add_parser("ci-mods", help="build CI candidates before checking pins")
     ci.add_argument("out", type=Path)
     ci.add_argument("--twice", action="store_true")
+    ci.add_argument("--only", choices=[m["id"] for m in guest_mods(config())])
+    join = sub.add_parser("assemble", help="combine verified and newly built mod parts")
+    join.add_argument("parts", type=Path)
+    join.add_argument("out", type=Path)
     again = sub.add_parser(
         "reuse", help="before ci-mods: fetch finished builds that match the pins"
     )
     again.add_argument("folder", type=Path)
+    again.add_argument("--rebuild", action="store_true", help="skip package reuse")
     third = sub.add_parser(
         "licences", help="after ci-mods: write the texts for all linked code"
     )
@@ -625,20 +660,26 @@ def main():
         build_mod(mod, clean=False)
         print(f"Built {mod['source']}/target/horizon-mod/{args.id}.hmod")
     elif args.command in ("mods", "ci-mods"):
-        packages = build_mods(args.twice, getattr(args, "out", None))
+        packages = build_mods(
+            args.twice, getattr(args, "out", None), only=getattr(args, "only", None)
+        )
         if args.twice:
             print("Two clean builds of each built mod are identical.")
         if args.command == "mods":
             report_mods(packages)
+    elif args.command == "assemble":
+        assemble(args.parts, args.out)
     elif args.command == "verify-mods":
         verified_mods(args.folder, "HEAD")
     elif args.command == "reuse":
         with tempfile.TemporaryDirectory() as tmp:
-            missing = reuse(args.folder, fetch_builds(Path(tmp)))
+            sources = () if args.rebuild else fetch_builds(Path(tmp))
+            missing = reuse(args.folder, sources)
         print(f"To build: {', '.join(missing) or 'nothing'}")
         if output := os.environ.get("GITHUB_OUTPUT"):
             with open(output, "a") as file:
                 file.write(f"build={' '.join(missing)}\n")
+                file.write(f"matrix={json.dumps(missing)}\n")
                 file.write(f"tool={config()['horizon']['tool']}\n")
     elif args.command == "licences":
         (args.folder / THIRD_PARTY).write_text(third_party(config(), args.folder))

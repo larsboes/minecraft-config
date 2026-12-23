@@ -173,6 +173,50 @@ class ModTests(unittest.TestCase):
                 release.mod_licences(out), {sack["sha256"]: {}, new: {"new 1.0.0": []}}
             )
 
+    def test_matrix_builds_only_requested_mod_and_keeps_both_checks(self):
+        with (
+            patch.object(release, "check_tool"),
+            patch.object(
+                release, "build_mod", side_effect=[b"first", b"second"]
+            ) as build,
+            self.assertRaisesRegex(ValueError, "Two clean builds of village_ui differ"),
+        ):
+            release.build_mods(twice=True, only="village_ui")
+        self.assertEqual(
+            [c.args[0]["id"] for c in build.call_args_list], ["village_ui"] * 2
+        )
+        self.assertEqual(
+            [c.kwargs["clean"] for c in build.call_args_list], [True, True]
+        )
+
+    def test_assemble_requires_exactly_one_package_and_licence_per_mod(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            parts = root / "parts"
+            out = root / "mods"
+            expected = {}
+            for mod in release.guest_mods(CFG):
+                name = mod["id"]
+                part = parts / name
+                part.mkdir(parents=True)
+                payload = name.encode()
+                (part / f"{name}.hmod").write_bytes(payload)
+                entry = {hashlib.sha256(payload).hexdigest(): {name: []}}
+                expected.update(entry)
+                (part / release.MOD_LICENCES).write_text(json.dumps(entry))
+            release.assemble(parts, out)
+            self.assertEqual(release.mod_licences(out), expected)
+            self.assertEqual((out / "sack_ui.hmod").read_bytes(), b"sack_ui")
+            with self.assertRaisesRegex(ValueError, "Missing packages"):
+                release.assemble(parts / "sack_ui", root / "empty")
+            (parts / "village_ui/sack_ui.hmod").write_bytes(b"sack_ui")
+            with self.assertRaisesRegex(ValueError, "duplicate package"):
+                release.assemble(parts, root / "duplicate")
+            (parts / "village_ui/sack_ui.hmod").unlink()
+            (parts / "sack_ui/sack_ui.hmod").write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "Missing linked licences"):
+                release.assemble(parts, root / "corrupt")
+
     def test_reuse_takes_only_pinned_builds_with_licences(self):
         data = package(sack_files())
         cfg = dict(CFG, guest={"mods": [pinned(SACK, data)]})

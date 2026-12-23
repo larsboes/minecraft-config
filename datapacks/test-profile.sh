@@ -10,6 +10,14 @@ jq -e 'all(.actions[]; .action.dialog != "utility:travel")' packs/utility/data/u
   echo "Regenerate utility without HORIZON_TRAVEL_FILE before publication." >&2
   exit 1
 }
+# Multiple jq inputs can join into one valid document. Each file must stand alone.
+printf '{"split":' > "$tmp/left.json"
+printf 'true}' > "$tmp/right.json"
+if bun check-json.ts "$tmp/left.json" "$tmp/right.json" 2>"$tmp/error"; then
+  echo "Accepted a document split across two files." >&2
+  exit 1
+fi
+grep -Fq "$tmp/left.json" "$tmp/error"
 mkdir "$tmp/packs"
 cp -R lib "$tmp/lib"
 cp -R packs/utility "$tmp/packs/"

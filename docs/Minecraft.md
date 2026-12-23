@@ -5,7 +5,8 @@
 ## Decisions
 
 - Target Minecraft Java 26.4.1 on the [pinned Horizon build](../release/release.toml). Do not upgrade existing worlds for a test.
-- Run [Linux mod verification](releases.md#reproducible-mod-builds) manually. The job tests each mod with its pinned SDK, compares two clean builds and keeps no packages.
+- Run [Linux mod verification](releases.md#reproducible-mod-builds) manually. Only missing packages need a worker.
+  A new package must match a second clean build. Keep the candidate artifact for the pin check.
   The [Linux package pins](../release/release.toml) cover the embedded README as well as code and generated tables.
 - Publish source, generated datapacks and [releases built by GitHub](releases.md#publish-a-release). A release holds nothing about one world.
   Keep destinations, chest tables and operational records outside this repository. A [private world pack](releases.md#private-world-pack) adds them.
@@ -68,18 +69,6 @@ See [Horizon differences](../datapacks/README.md#horizon-differences) for the up
 
 - [ ] Release the sack changes to the server: auto-store switch, survival pick, menu trigger. The Sack UI build must match on both ends.
 - [ ] Check [Forever UI](../mods/forever_ui/README.md) on the live server after the sack release. All of it works on a local dedicated server.
-
-## Build tooling proposals
-
-- [Verify mods](../.github/workflows/mods.yml) puts every clean build in one step.
-  [One cold run](https://github.com/larsboes/minecraft-config/actions/runs/51454811444) spent longer building the tool than rebuilding Village UI twice.
-  Save the pinned tool after installation, before a new package can fail the pin check.
-  Verify a second changed build on the same branch restores it.
-- [The builder](../tools/release.py) processes changed mods in sequence. Try one job per changed mod after reuse.
-  Keep both clean builds in the same fixed directory and combine licences before checking pins.
-  Compare wall time and runner minutes for an SDK change. Parallel jobs may cost more runner time.
-- [Pack verification](../datapacks/verify.sh) starts jq once per file. A local comparison favored Bun parsing each file separately.
-  Test a split JSON document before switching. A single jq invocation can accept two broken files as one document.
 
 ## Village management
 

@@ -28,7 +28,7 @@ while IFS= read -r pack_dir; do
 done < <(find "$REPO_ROOT/packs" -mindepth 1 -maxdepth 1 -type d -exec test -f '{}/generate.ts' ';' -print | sort)
 
 find "$REPO_ROOT/packs" -type f \( -name '*.json' -o -name 'pack.mcmeta' \) -print0 \
-  | xargs -0 -n 1 jq empty
+  | xargs -0 bun "$REPO_ROOT/check-json.ts"
 
 if grep -rnE --include='*.json' '"(on_click|button_width)"' "$REPO_ROOT/packs"; then
   echo "Obsolete dialog fields found." >&2
