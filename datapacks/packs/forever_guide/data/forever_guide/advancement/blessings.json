@@ -8,7 +8,7 @@
       "text": "Relic Books"
     },
     "description": {
-      "text": "Open Relic Books from the G menu to craft multi-enchantment mythological books."
+      "text": "Craft a relic book. Press G and open Relic books for the recipes.\nReward: 60 XP, 16 × Lapis Lazuli, 4 × Bottle o' Enchanting"
     },
     "frame": "goal",
     "show_toast": true,
@@ -16,18 +16,23 @@
   },
   "criteria": {
     "completed": {
-      "trigger": "minecraft:inventory_changed",
+      "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "items": [
-          {
-            "items": "minecraft:book"
-          }
+        "recipes": [
+          "blessings:blessing_daedalus",
+          "blessings:blessing_ares",
+          "blessings:blessing_yamm",
+          "blessings:blessing_icarus",
+          "blessings:blessing_lu_ban",
+          "blessings:blessing_yama",
+          "blessings:blessing_glaucus",
+          "blessings:blessing_talos",
+          "blessings:blessing_apollo"
         ]
       }
     }
   },
   "rewards": {
-    "experience": 60,
-    "function": "forever_guide:reward/blessings"
+    "function": "forever_guide:done/blessings"
   }
 }

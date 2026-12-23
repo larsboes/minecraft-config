@@ -8,7 +8,7 @@
       "text": "Universal Sack"
     },
     "description": {
-      "text": "Craft a Sack (string, chest, string / leather, bundle, leather / leather) to bank bulk items. Right-click or press G."
+      "text": "Craft a Sack. Top row: string, chest, string. Middle row: leather, bundle, leather. Leather in the bottom middle.\nReward: 30 XP, 16 × Torch"
     },
     "frame": "task",
     "show_toast": true,
@@ -16,18 +16,15 @@
   },
   "criteria": {
     "completed": {
-      "trigger": "minecraft:inventory_changed",
+      "trigger": "minecraft:recipe_crafted",
       "conditions": {
-        "items": [
-          {
-            "items": "minecraft:leather"
-          }
+        "recipes": [
+          "sacks:sack"
         ]
       }
     }
   },
   "rewards": {
-    "experience": 30,
-    "function": "forever_guide:reward/sacks"
+    "function": "forever_guide:done/sacks"
   }
 }

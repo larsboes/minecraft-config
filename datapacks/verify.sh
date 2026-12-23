@@ -56,4 +56,6 @@ if [[ "$missing_dialog" == true ]]; then
   exit 1
 fi
 
+bun "$REPO_ROOT/test-quests.ts"
+
 echo "Generated output is deterministic; JSON and dialog targets are valid."

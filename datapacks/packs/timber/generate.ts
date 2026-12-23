@@ -40,6 +40,8 @@ await emit(`${NS}/function/load.mcfunction`, [
   // predicates in tick functions (see atBrokenLog).
   `scoreboard objectives add ${NS}.sneak minecraft.custom:minecraft.sneak_time`,
   `scoreboard objectives add ${NS}.mode dummy`,
+  // Trees felled per player. The Quest Book reads it.
+  `scoreboard objectives add ${NS}.trees dummy`,
   ...minedObjectiveSetup(NS),
   every(`${NS}:scan`, SCAN_TICKS),
 ].join("\n"));
@@ -125,6 +127,7 @@ await emit(`${NS}/function/fell.mcfunction`, [
 // Each extra log costs one durability point. set_damage works in fractions of the item's
 // maximum, so the felled count is scaled by -1/max for the axe in hand. Unbreaking is ignored.
 await emit(`${NS}/function/wear.mcfunction`, [
+  `scoreboard players add @s ${NS}.trees 1`,
   ...AXES.map(
     (axe) =>
       `execute if items entity @s weapon.mainhand ${axe.item} store result storage ${NS}:wear damage double ${(-1 / axe.maxDamage).toFixed(8)} run scoreboard players get #felled ${NS}`,

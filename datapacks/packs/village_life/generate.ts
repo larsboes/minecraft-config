@@ -175,6 +175,8 @@ await fn("load", [
   `scoreboard objectives add vl.pid dummy`,
   `scoreboard objectives add vl.market dummy`,
   `scoreboard objectives add vl.uiopen dummy`,
+  // Buildings a player saw finished. The Quest Book reads it.
+  `scoreboard objectives add vl.built dummy`,
   ...STATE.map((s) => `scoreboard objectives add vl.${s} dummy`),
   // On a proposal marker: time left, kind, middle of the homes, homed villager count.
   ...["ttl", "kind", "cx", "cy", "cz", "count"].map((s) => `scoreboard objectives add vl.${s} dummy`),
@@ -1266,6 +1268,7 @@ await fn("build/finish", [
   `kill @e[type=minecraft:block_display,tag=vl.bld_ghost]`,
   `scoreboard players set @s vl.bld_active 0`,
   `scoreboard players set @s vl.bld_stage 0`,
+  `scoreboard players add @a[distance=..48] vl.built 1`,
   `tellraw @a[distance=..48] ${snbt(text("A village building is complete!", "green", { bold: true }))}`,
   `particle minecraft:happy_villager ~ ~3 ~ 1.5 1 1.5 0.05 24`,
   `playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.6 1.1`,

@@ -53,6 +53,7 @@ await emit("utility/dialog/quick.json", {
     { label: { text: "Store everything", color: "aqua" }, width: 150, action: run("/trigger sack.menu set 3") },
     { label: { text: "Hotbar loadouts", color: "aqua" }, width: 150, action: run("/trigger sack.menu set 6") },
     { label: { text: "Sack upgrades", color: "yellow" }, width: 150, action: run("/trigger sack.menu set 2") },
+    { label: { text: "Quest Book", color: "green" }, width: 150, action: run("/trigger quests set 1") },
     { label: { text: "Cookbook", color: "yellow" }, width: 150, action: open("cooking:cookbook") },
     { label: { text: "Relic books", color: "light_purple" }, width: 150, action: open("blessings:menu") },
     ...(PLACES.length ? [{ label: { text: "Travel", color: "green" }, width: 150, action: open("utility:travel") }] : []),

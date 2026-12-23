@@ -1,321 +1,272 @@
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+#!/usr/bin/env bun
+/**
+ * Emits the Forever Quest Book: an advancement tab, and a dialog book with rewards to claim.
+ *
+ * Run: bun generate.ts
+ *
+ * State: one score per player and quest, `quests.<id>` (STATE below). An advancement completes the
+ * quest and its reward function sets the score to `ready`. The claim sets `claimed` before it pays.
+ *
+ * Before the claims, the advancement paid at once and set no score. So a finished advancement
+ * without a score was paid by the old pack, and `migrate` marks it claimed. Two rules keep that
+ * true: every advancement keeps its id and its criterion name CRITERION (the game drops the
+ * progress of a renamed one), and only the reward function sets `ready`.
+ */
+import { join } from "node:path";
 import { writeFile } from "node:fs/promises";
-import { createEmitter, createPackMeta } from "../../lib/datapack.ts";
+import { createEmitter, createPackMeta, every } from "../../lib/datapack.ts";
+import { ITEM_TABLE, SPRITES } from "../../lib/items.generated.ts";
+import { CHAPTERS, QUESTS, VILLAGE_REACH, type Quest } from "./quests.manifest.ts";
 
-const ROOT = dirname(fileURLToPath(import.meta.url));
-const emitter = createEmitter(ROOT);
+const ROOT = new URL(".", import.meta.url).pathname;
+const { clean, emit } = createEmitter(ROOT);
+const NS = "forever_guide";
+const CRITERION = "completed";
 
-interface QuestReward {
-  xp?: number;
-  items?: Array<{ id: string; count: number }>;
-  note?: string;
-}
+/** The trigger objective, and what each value asks for. */
+const MENU = "quests";
+const ASK = { main: 1, claimAll: 2, chapterBase: 10, claimBase: 100 } as const;
+/** Unset: open. */
+const STATE = { ready: 1, claimed: 2 } as const;
+const CALC = "quests.calc";
+const VIEW = `${NS}:view`;
+const ARG = `${NS}:arg`;
+/** Ticks between two looks at the trigger. */
+const TRIGGER_TICKS = 4;
+const WIDTH = 310;
 
-interface Quest {
-  id: string;
-  parent: string;
-  icon: string;
-  title: string;
-  description: string;
-  frame?: "task" | "goal" | "challenge";
-  trigger: "minecraft:inventory_changed" | "minecraft:changed_dimension" | "minecraft:tick";
-  items?: string;
-  toDimension?: string;
-  reward?: QuestReward;
-}
+const NAMES = Object.fromEntries(ITEM_TABLE.map(([item, name]) => [item, name]));
+const T = (text: string, color = "white", extra: object = {}) => ({ text, color, ...extra });
+const icon = (item: string) => {
+  const sprite = SPRITES[item];
+  if (!sprite) throw new Error(`No sprite for ${item}: run bun tools/item-table.ts`);
+  return { object: "atlas", sprite };
+};
+const state = (q: Quest) => `quests.${q.id}`;
+const adv = (q: Quest) => `${NS}:${q.id}`;
+const rewardText = (q: Quest) =>
+  [`${q.reward.xp} XP`, ...(q.reward.items ?? []).map(([item, n]) => {
+    if (!NAMES[item]) throw new Error(`Unknown reward item ${item}`);
+    return `${n} × ${NAMES[item]}`;
+  })].join(", ");
+const fn = (path: string, lines: string[]) => emit(`${NS}/function/${path}.mcfunction`, lines.join("\n"));
+const call = (path: string) => `function ${NS}:${path}`;
+const ask = (value: number) => `/trigger ${MENU} set ${value}`;
+const OPEN_LINK = T("[Open the Quest Book]", "green", { click_event: { action: "run_command", command: ask(ASK.main) } });
 
-const QUESTS: Quest[] = [
-  // ---- Chapter 1: Getting Started & QoL ----
-  {
-    id: "sacks",
-    parent: "root",
-    icon: "minecraft:bundle",
-    title: "Universal Sack",
-    description:
-      "Craft a Sack (string, chest, string / leather, bundle, leather / leather) to bank bulk items. Right-click or press G.",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:leather",
-    reward: { xp: 30, items: [{ id: "minecraft:torch", count: 16 }], note: "Starter torches" }
-  },
-  {
-    id: "timber",
-    parent: "sacks",
-    icon: "minecraft:iron_axe",
-    title: "Timber & Leaf Decay",
-    description:
-      "Break a natural log with an axe to fell the tree and replant its stump. Sneak for one log. Toggle in G -> Settings.",
-    trigger: "minecraft:inventory_changed",
-    items: "#minecraft:axes",
-    reward: { xp: 20, items: [{ id: "minecraft:bread", count: 8 }] }
-  },
-  {
-    id: "replant",
-    parent: "timber",
-    icon: "minecraft:wheat_seeds",
-    title: "Auto Replant",
-    description:
-      "Break a crop and it replants itself at age 0 using one seed from its drop.",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:wheat_seeds",
-    reward: { xp: 20, items: [{ id: "minecraft:bone_meal", count: 8 }] }
-  },
-  {
-    id: "seasons",
-    parent: "replant",
-    icon: "minecraft:oak_sapling",
-    title: "Seasons",
-    description:
-      "Eight days per season with woodland petals, fireflies, falling leaves and snow. Use /tag @s add seasons.off to opt out.",
-    trigger: "minecraft:tick",
-    reward: { xp: 10 }
-  },
-
-  // ---- Chapter 2: Village Builder (Farm-Free Path) ----
-  {
-    id: "village_life",
-    parent: "root",
-    icon: "minecraft:bell",
-    title: "Village Life",
-    description:
-      "Three villagers with claimed beds form a Hamlet. Confirm the bell spot to collect daily goods from their work.",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:bell",
-    reward: { xp: 50, items: [{ id: "minecraft:emerald", count: 4 }] }
-  },
-  {
-    id: "granary",
-    parent: "village_life",
-    icon: "minecraft:barrel",
-    title: "Granary Storage",
-    description:
-      "Place up to 6 barrels or chests near the bell (162 slots), or keep Direct-to-Sack on in G -> Settings.",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:barrel",
-    reward: { xp: 40, items: [{ id: "minecraft:chest", count: 2 }, { id: "minecraft:oak_log", count: 16 }] }
-  },
-  {
-    id: "farm_free_greens",
-    parent: "granary",
-    icon: "minecraft:moss_block",
-    title: "No Duping Needed",
-    description:
-      "Level up Farmers, Masons and Shepherds to produce cactus, bamboo, moss, sand, gravel, clay and wool passively.",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:moss_block",
-    reward: { xp: 60, items: [{ id: "minecraft:emerald", count: 8 }, { id: "minecraft:bone_meal", count: 16 }] }
-  },
-  {
-    id: "foundry_metals",
-    parent: "farm_free_greens",
-    icon: "minecraft:iron_ingot",
-    title: "Iron & Gold Without Farms",
-    description:
-      "Toolsmiths and Armorers scale iron, copper and gold output as your village grows toward Chartered City (Lv 5) and Grand Haven (Lv 6).",
-    frame: "goal",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:iron_block",
-    reward: { xp: 100, items: [{ id: "minecraft:emerald", count: 12 }, { id: "minecraft:iron_ingot", count: 8 }] }
-  },
-
-  // ---- Chapter 3: Classic Milestones ----
-  {
-    id: "diamonds",
-    parent: "root",
-    icon: "minecraft:diamond",
-    title: "Deep Delves",
-    description:
-      "Mine diamonds underground. Deep Ores boosts raw ore fortune yield from deepslate veins.",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:diamond",
-    reward: { xp: 80, items: [{ id: "minecraft:golden_apple", count: 1 }] }
-  },
-  {
-    id: "nether",
-    parent: "diamonds",
-    icon: "minecraft:obsidian",
-    title: "Into the Nether",
-    description:
-      "Cross into the Nether. High-level Clerics can later supply quartz, glowstone, nether wart and magma cream.",
-    trigger: "minecraft:changed_dimension",
-    toDimension: "minecraft:the_nether",
-    reward: { xp: 100, items: [{ id: "minecraft:gold_ingot", count: 8 }] }
-  },
-  {
-    id: "blaze",
-    parent: "nether",
-    icon: "minecraft:blaze_rod",
-    title: "Blaze & Brewing",
-    description:
-      "Collect a Blaze Rod. Unlocking witch_brewer drops and higher-tier Clerics eases brewing reagent farming.",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:blaze_rod",
-    reward: { xp: 120, items: [{ id: "minecraft:glass_bottle", count: 12 }, { id: "minecraft:emerald", count: 6 }] }
-  },
-  {
-    id: "netherite",
-    parent: "blaze",
-    icon: "minecraft:netherite_ingot",
-    title: "Netherite",
-    description:
-      "Forge a Netherite Ingot. Endless anvil repairs keep your gear upgradeable forever.",
-    frame: "challenge",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:netherite_ingot",
-    reward: { xp: 250, items: [{ id: "minecraft:emerald", count: 16 }, { id: "minecraft:golden_apple", count: 2 }] }
-  },
-  {
-    id: "elytra",
-    parent: "nether",
-    icon: "minecraft:elytra",
-    title: "Wings of the End",
-    description:
-      "Obtain an Elytra. Ender Dragon re-fights also drop a Dragon Egg and Elytra for multiplayer.",
-    frame: "challenge",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:elytra",
-    reward: { xp: 250, items: [{ id: "minecraft:firework_rocket", count: 32 }] }
-  },
-
-  // ---- Chapter 4: Cooking & Relics ----
-  {
-    id: "cooking",
-    parent: "root",
-    icon: "minecraft:pumpkin_pie",
-    title: "Cooking",
-    description:
-      "Open the Cookbook from the G menu for 23 dishes that add status effects while keeping vanilla hunger.",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:honey_bottle",
-    reward: { xp: 40, items: [{ id: "minecraft:sugar", count: 8 }, { id: "minecraft:egg", count: 4 }] }
-  },
-  {
-    id: "blessings",
-    parent: "cooking",
-    icon: "minecraft:enchanted_book",
-    title: "Relic Books",
-    description:
-      "Open Relic Books from the G menu to craft multi-enchantment mythological books.",
-    frame: "goal",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:book",
-    reward: { xp: 60, items: [{ id: "minecraft:lapis_lazuli", count: 16 }, { id: "minecraft:experience_bottle", count: 4 }] }
-  },
-
-  // ---- Chapter 5: Explorer & World ----
-  {
-    id: "waystones",
-    parent: "root",
-    icon: "minecraft:lodestone",
-    title: "Lodestone Waystones",
-    description:
-      "Stand on a lodestone holding a compass tuned to another lodestone to travel there.",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:lodestone",
-    reward: { xp: 60, items: [{ id: "minecraft:compass", count: 1 }, { id: "minecraft:emerald", count: 4 }] }
-  },
-  {
-    id: "archaeology",
-    parent: "waystones",
-    icon: "minecraft:brush",
-    title: "Brush & Discover",
-    description:
-      "Brush suspicious sand and gravel for upgraded archaeology_plus loot.",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:brush",
-    reward: { xp: 40, items: [{ id: "minecraft:emerald", count: 6 }] }
-  },
-  {
-    id: "fishing",
-    parent: "archaeology",
-    icon: "minecraft:fishing_rod",
-    title: "Tide Fishing",
-    description:
-      "Fish in open water for rebalanced tide_fishing treasure catches.",
-    trigger: "minecraft:inventory_changed",
-    items: "minecraft:fishing_rod",
-    reward: { xp: 40, items: [{ id: "minecraft:cod", count: 8 }] }
-  }
-];
-
-await emitter.clean();
 await writeFile(
   join(ROOT, "pack.mcmeta"),
-  JSON.stringify(
-    createPackMeta("Forever Quest Book — 5-chapter advancement guide with one-shot rewards"),
-    null,
-    2
-  ) + "\n"
+  `${JSON.stringify(createPackMeta("Forever Quest Book — five chapters of quests with rewards to claim"), null, 2)}\n`,
 );
+await clean();
 
-await emitter.emit("forever_guide/advancement/root.json", {
+// ----------------------------------------------------------- advancements --
+
+await emit(`${NS}/advancement/root.json`, {
   display: {
     icon: { id: "minecraft:compass" },
     title: { text: "Forever Quest Book" },
-    description: {
-      text: "Vanilla-plus milestones, village building and farm-free progression. Press G for the Quick Menu."
-    },
+    description: { text: "Open the Quest Book from the inventory or with G to claim your rewards." },
     background: "minecraft:gui/advancements/backgrounds/adventure",
     frame: "task",
     show_toast: false,
-    announce_to_chat: false
+    announce_to_chat: false,
   },
-  criteria: {
-    joined: {
-      trigger: "minecraft:tick"
-    }
-  }
+  criteria: { joined: { trigger: "minecraft:tick" } },
 });
-
-for (const quest of QUESTS) {
-  let criterion: Record<string, unknown>;
-  if (quest.trigger === "minecraft:inventory_changed" && quest.items) {
-    criterion = {
-      trigger: "minecraft:inventory_changed",
-      conditions: { items: [{ items: quest.items }] }
-    };
-  } else if (quest.trigger === "minecraft:changed_dimension" && quest.toDimension) {
-    criterion = {
-      trigger: "minecraft:changed_dimension",
-      conditions: { to: quest.toDimension }
-    };
-  } else {
-    criterion = { trigger: quest.trigger };
-  }
-
-  const adv: Record<string, unknown> = {
-    parent: `forever_guide:${quest.parent}`,
+for (const q of QUESTS) {
+  await emit(`${NS}/advancement/${q.id}.json`, {
+    parent: `${NS}:${q.parent}`,
     display: {
-      icon: { id: quest.icon },
-      title: { text: quest.title },
-      description: { text: quest.description },
-      frame: quest.frame ?? "task",
+      icon: { id: `minecraft:${q.icon}` },
+      title: { text: q.title },
+      description: { text: `${q.how}\nReward: ${rewardText(q)}` },
+      frame: q.frame ?? "task",
       show_toast: true,
-      announce_to_chat: false
+      announce_to_chat: false,
     },
-    criteria: {
-      completed: criterion
-    }
-  };
-
-  if (quest.reward && (quest.reward.xp || quest.reward.items?.length)) {
-    adv.rewards = {
-      ...(quest.reward.xp ? { experience: quest.reward.xp } : {}),
-      ...(quest.reward.items?.length ? { function: `forever_guide:reward/${quest.id}` } : {})
-    };
-  }
-
-  await emitter.emit(`forever_guide/advancement/${quest.id}.json`, adv);
-
-  if (quest.reward?.items?.length) {
-    const lines = [
-      ...quest.reward.items.map((it) => `give @s ${it.id} ${it.count}`),
-      `tellraw @s ${JSON.stringify([
-        { text: "Quest complete: ", color: "gold" },
-        { text: quest.title, color: "yellow" },
-        ...(quest.reward.note ? [{ text: ` (${quest.reward.note})`, color: "gray" }] : [])
-      ])}`
-    ];
-    await emitter.emit(`forever_guide/function/reward/${quest.id}.mcfunction`, lines.join("\n"));
-  }
+    // The `players` loop grants a quest without a trigger.
+    criteria: { [CRITERION]: "trigger" in q.done ? q.done : { trigger: "minecraft:impossible" } },
+    rewards: { function: `${NS}:done/${q.id}` },
+  });
+  await fn(`done/${q.id}`, [
+    `execute if score @s ${state(q)} matches 1.. run return 0`,
+    `scoreboard players set @s ${state(q)} ${STATE.ready}`,
+    `tellraw @s ${JSON.stringify([
+      T("Quest done: ", "gold"), T(q.title, "yellow"), T(`. Reward: ${rewardText(q)}. `, "gray"), OPEN_LINK,
+    ])}`,
+  ]);
 }
+
+// ------------------------------------------------------------------ loops --
+
+const checks = QUESTS.flatMap((q) => ("trigger" in q.done ? [] : [{ q, done: q.done }]));
+const objectives = checks.flatMap(({ done }) => ("objective" in done ? [`${done.objective} ${done.criterion}`] : []));
+
+await emit("minecraft/tags/function/load.json", { values: [`${NS}:load`] });
+await fn("load", [
+  `scoreboard objectives add ${MENU} trigger`,
+  `scoreboard objectives add ${CALC} dummy`,
+  "scoreboard objectives add quests.migrated dummy",
+  ...QUESTS.map((q) => `scoreboard objectives add ${state(q)} dummy`),
+  ...objectives.map((o) => `scoreboard objectives add ${o}`),
+  every(`${NS}:asked`, TRIGGER_TICKS),
+  every(`${NS}:players`, 20),
+]);
+await fn("asked", [
+  every(`${NS}:asked`, TRIGGER_TICKS),
+  `execute as @a[scores={${MENU}=1..}] at @s run ${call("trigger")}`,
+]);
+await fn("trigger", [
+  call("menu"),
+  `scoreboard players set @s ${MENU} 0`,
+  `scoreboard players enable @s ${MENU}`,
+]);
+await fn("players", [
+  every(`${NS}:players`, 20),
+  `scoreboard players enable @a ${MENU}`,
+  `execute as @a unless score @s quests.migrated matches 1 run ${call("migrate")}`,
+  ...checks.map(({ q, done }) => {
+    const open = `advancements={${adv(q)}=false}`;
+    const grant = `run advancement grant @s only ${adv(q)}`;
+    return "objective" in done
+      ? `execute as @a[${open},scores={${done.objective}=1..}] ${grant}`
+      : `execute as @a[${open},gamemode=!spectator] at @s if entity @e[type=minecraft:marker,tag=vl.village,scores={vl.level=${done.villageLevel}..},distance=..${VILLAGE_REACH}] ${grant}`;
+  }),
+]);
+await fn("migrate", [
+  "# Finished without a score: the old pack paid it when it was finished.",
+  ...QUESTS.map((q) =>
+    `execute if entity @s[advancements={${adv(q)}=true}] unless score @s ${state(q)} matches 1.. run scoreboard players set @s ${state(q)} ${STATE.claimed}`),
+  "scoreboard players set @s quests.migrated 1",
+  call("count/all"),
+  `execute if score #done ${CALC} matches 1.. run tellraw @s ${JSON.stringify([
+    T("The Quest Book is new. ", "gold"),
+    T("Quests you finished before are marked as claimed: you already got their rewards. ", "gray"), OPEN_LINK,
+  ])}`,
+]);
+
+// ----------------------------------------------------------------- claims --
+
+await fn("menu", [
+  `execute if score @s ${MENU} matches ${ASK.main} run return run ${call("view/main")}`,
+  ...CHAPTERS.map((c, i) => `execute if score @s ${MENU} matches ${ASK.chapterBase + i} run return run ${call(`view/chapter/${c.id}`)}`),
+  `execute if entity @s[gamemode=spectator] run return run title @s actionbar ${JSON.stringify(T("Leave Spectator mode to claim rewards.", "red"))}`,
+  `execute if score @s ${MENU} matches ${ASK.claimAll} run return run ${call("claim_all")}`,
+  ...QUESTS.map((q, i) => `execute if score @s ${MENU} matches ${ASK.claimBase + i} run return run ${call(`claim_one/${q.id}`)}`),
+]);
+await fn("claim_all", [...QUESTS.map((q) => call(`claim/${q.id}`)), call("view/main")]);
+for (const c of CHAPTERS) for (const q of c.quests) {
+  await fn(`claim_one/${q.id}`, [call(`claim/${q.id}`), call(`view/chapter/${c.id}`)]);
+  await fn(`claim/${q.id}`, [
+    `execute unless score @s ${state(q)} matches ${STATE.ready} run return 0`,
+    `scoreboard players set @s ${state(q)} ${STATE.claimed}`,
+    `experience add @s ${q.reward.xp} points`,
+    ...(q.reward.items ?? []).map(([item, n]) => `give @s minecraft:${item} ${n}`),
+    `tellraw @s ${JSON.stringify([T("Reward claimed: ", "gold"), T(q.title, "yellow"), T(` (${rewardText(q)})`, "gray")])}`,
+    "playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.6 1.2",
+  ]);
+}
+
+// --------------------------------------------------------------- the book --
+//
+// Built in storage and shown through a macro: Horizon refuses a dialog id in a function and
+// resolves no scores in a dialog (datapacks/README.md, Horizon differences).
+
+const snbt = JSON.stringify;
+const begin = (title: unknown) =>
+  `data modify storage ${VIEW} d set value ${snbt({
+    type: "minecraft:multi_action", title, columns: 1, pause: false, can_close_with_escape: true, body: [], actions: [],
+  })}`;
+const add = (list: "body" | "actions", part: unknown) => `data modify storage ${VIEW} d.${list} append value ${snbt(part)}`;
+const msg = (contents: unknown) => ({ type: "minecraft:plain_message", contents, width: WIDTH });
+const button = (label: unknown, value: number, tooltip?: string) => ({
+  label, width: WIDTH, action: { type: "minecraft:run_command", command: ask(value) },
+  ...(tooltip ? { tooltip: T(tooltip, "gray") } : {}),
+});
+const toArg = (key: string, holder: string) => `execute store result storage ${ARG} ${key} int 1 run scoreboard players get ${holder} ${CALC}`;
+const setArg = (key: string, value: string) => `data modify storage ${ARG} ${key} set value ${snbt(value)}`;
+/** A part with $(arg) placeholders: emits part/<name> and returns the line that calls it. */
+async function addMacro(name: string, list: "body" | "actions", part: unknown) {
+  await fn(`part/${name}`, [`$${add(list, part)}`]);
+  return `${call(`part/${name}`)} with storage ${ARG}`;
+}
+await fn("view/show", ["$dialog show @s $(d)"]);
+const SHOW = `${call("view/show")} with storage ${VIEW}`;
+
+// #cdone and #cready: the player's finished quests of a chapter, and those with a waiting reward.
+for (const c of CHAPTERS) {
+  await fn(`count/${c.id}`, [
+    `scoreboard players set #cdone ${CALC} 0`,
+    `scoreboard players set #cready ${CALC} 0`,
+    ...c.quests.flatMap((q) => [
+      `execute if score @s ${state(q)} matches 1.. run scoreboard players add #cdone ${CALC} 1`,
+      `execute if score @s ${state(q)} matches ${STATE.ready} run scoreboard players add #cready ${CALC} 1`,
+    ]),
+    `scoreboard players operation #done ${CALC} += #cdone ${CALC}`,
+    `scoreboard players operation #ready ${CALC} += #cready ${CALC}`,
+  ]);
+}
+await fn("count/all", [
+  `scoreboard players set #done ${CALC} 0`,
+  `scoreboard players set #ready ${CALC} 0`,
+  ...CHAPTERS.map((c) => call(`count/${c.id}`)),
+]);
+
+const openRow = (q: Quest, lead: unknown[] = []) => msg([
+  "", ...lead, icon(q.icon), T(` ${q.title}\n`, "yellow"), T(`${q.how}\n`, "gray"), T("Reward: ", "gold"), T(rewardText(q)),
+]);
+
+await fn("view/next", [
+  ...QUESTS.map((q) => `execute unless score @s ${state(q)} matches 1.. run return run ${add("body", openRow(q, [T("Next: ", "aqua")]))}`),
+  add("body", msg(T("You finished every quest. Well done!", "green"))),
+]);
+
+const chapterButtons: string[] = [];
+for (const [i, c] of CHAPTERS.entries()) {
+  chapterButtons.push(
+    call(`count/${c.id}`),
+    toArg("n", "#cdone"),
+    setArg("mark", " "),
+    `execute if score #cready ${CALC} matches 1.. run ${setArg("mark", "  Reward waiting!")}`,
+    `execute if score #cready ${CALC} matches 0 if score #cdone ${CALC} matches ${c.quests.length} run ${setArg("mark", "  ✔")}`,
+    await addMacro(`chapter/${c.id}`, "actions", button(
+      ["", icon(c.icon), T(` ${c.title}  `), T(`$(n)/${c.quests.length}`, "yellow"), T("$(mark)", "green")],
+      ASK.chapterBase + i, c.quests.map((q) => q.title).join(", "),
+    )),
+  );
+}
+await fn("view/main", [
+  begin(["", icon("written_book"), T(" Quest Book", "gold")]),
+  call("count/all"),
+  toArg("done", "#done"),
+  toArg("ready", "#ready"),
+  await addMacro("progress", "body", msg(["", T("$(done)", "yellow"), T(` of ${QUESTS.length} quests done`, "gray")])),
+  call("view/next"),
+  `execute if score #ready ${CALC} matches 1.. run ${await addMacro("claim_all", "actions",
+    button(T("Claim all rewards ($(ready))", "green"), ASK.claimAll, "Puts every waiting reward into your inventory."))}`,
+  ...chapterButtons,
+  SHOW,
+]);
+
+for (const c of CHAPTERS) {
+  await fn(`view/chapter/${c.id}`, [
+    begin(["", icon(c.icon), T(` ${c.title}`, "gold")]),
+    ...c.quests.flatMap((q) => {
+      const mine = `score @s ${state(q)} matches`;
+      return [
+        `execute unless ${mine} 1.. run ${add("body", openRow(q))}`,
+        `execute if ${mine} ${STATE.ready} run ${add("body", msg([
+          "", icon(q.icon), T(` ${q.title}  done\n`, "green"), T("Reward: ", "gold"), T(rewardText(q)),
+        ]))}`,
+        `execute if ${mine} ${STATE.claimed} run ${add("body", msg(["", icon(q.icon), T(` ${q.title}`, "gray"), T("  ✔ reward claimed", "dark_green")]))}`,
+        `execute if ${mine} ${STATE.ready} run ${add("actions", button(
+          T(`Claim: ${q.title}`, "green"), ASK.claimBase + QUESTS.indexOf(q), rewardText(q)))}`,
+      ];
+    }),
+    add("actions", button(T("‹ All chapters", "aqua"), ASK.main)),
+    SHOW,
+  ]);
+}
+
+console.log(`Generated the Quest Book: ${QUESTS.length} quests in ${CHAPTERS.length} chapters.`);

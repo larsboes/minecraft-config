@@ -1,0 +1,2 @@
+function forever_guide:claim/farm_free_greens
+function forever_guide:view/chapter/village

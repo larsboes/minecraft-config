@@ -1,16 +1,12 @@
 //! Forever UI: smaller items in both hands, and two buttons in the survival inventory that open
-//! the sack and the quest book. Client only: the sack opens through the sacks datapack's own
-//! trigger, the quest book is the vanilla advancements screen.
+//! the sack and the quest book. Client only: each button sends a trigger, and the datapack that
+//! owns it answers with its screen. This works in every game mode, also in Spectator.
 use mod_api::{
     ClientHost, ClientTickPreEvent, DrawContext, Flow, Hand, Hooks, Identifier, ItemKey, Registrar,
-    RegistrationContext, RenderHandEvent, ScreenMouseButtonPressedPreEvent, ScreenOpening, ScreenOpeningEvent,
-    ScreenRenderForegroundEvent, ScreenRenderPostEvent, ScreenTarget, ScreenView, SettingSpec,
+    RegistrationContext, RenderHandEvent, ScreenMouseButtonPressedPreEvent, ScreenRenderForegroundEvent,
+    ScreenRenderPostEvent, ScreenView, SettingSpec,
 };
 use std::sync::Mutex;
-
-/// The trigger the sack item's own text names. The datapack answers with Sack UI's screen, or
-/// with its dialog menu for a player without that mod.
-const OPEN_SACK: &str = "/trigger sack.menu set 1";
 
 const ITEM_SIZE: f64 = 60.0;
 const ARM_SIZE: f64 = 75.0;
@@ -22,24 +18,26 @@ const ARM_ANCHOR: [f32; 3] = [1.0, -1.0, -0.72];
 
 /// The buttons, sized as the recipe book's (20 x 18 at 104, 61 of the inventory panel).
 const SIZE: [f32; 2] = [20.0, 18.0];
-const BUTTONS: [(Button, &str, &str); 2] =
-    [(Button::Sack, "bundle", "Sack"), (Button::Quests, "written_book", "Quest Book")];
+const BUTTONS: [Button; 2] = [
+    // The sacks pack answers with Sack UI's screen, or with its dialog menu without that mod.
+    Button { item: "bundle", name: "Sack", command: "/trigger sack.menu set 1" },
+    Button { item: "written_book", name: "Quest Book", command: "/trigger quests set 1" },
+];
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Button {
-    Sack,
-    Quests,
+struct Button {
+    item: &'static str,
+    name: &'static str,
+    command: &'static str,
 }
 
-/// What a click still has to do. A screen opens only once the inventory is closed.
+/// What a click still has to do, with the command to send. The inventory closes a tick earlier,
+/// so that it cannot close the screen that answers.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Step {
     #[default]
     Idle,
-    Close(Button),
-    Open(Button),
-    /// The next screen to open is the quest book's stand-in.
-    Redirect,
+    Close(&'static str),
+    Send(&'static str),
 }
 
 #[derive(Default)]
@@ -132,15 +130,15 @@ impl Hooks for Mod {
     fn screen_render_foreground(&self, host: &dyn ClientHost, event: &mut ScreenRenderForegroundEvent<'_>) {
         let Some(boxes) = shown(host, &event.screen) else { return };
         let over = hovered(&boxes, event.screen.mouse);
-        for (i, (_, item, _)) in BUTTONS.iter().enumerate() {
-            button(&mut *event.draw, host, boxes[i], item, over == Some(i));
+        for (i, b) in BUTTONS.iter().enumerate() {
+            button(&mut *event.draw, host, boxes[i], b.item, over == Some(i));
         }
     }
 
     fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
         let Some(boxes) = shown(host, &event.screen) else { return };
         let Some(over) = hovered(&boxes, event.screen.mouse) else { return };
-        let name = BUTTONS[over].2;
+        let name = BUTTONS[over].name;
         let [x, y] = event.screen.mouse;
         let w = event.draw.text_width(name) + 8.0;
         event.draw.fill([x + 8.0, y - 14.0, w, 14.0], 0xF0100010);
@@ -154,41 +152,24 @@ impl Hooks for Mod {
     ) -> Flow {
         let hit = shown(host, &event.screen).and_then(|boxes| hovered(&boxes, event.screen.mouse));
         let (0, Some(hit)) = (event.button, hit) else { return Flow::Continue };
-        *self.step.lock().unwrap() = Step::Close(BUTTONS[hit].0);
+        *self.step.lock().unwrap() = Step::Close(BUTTONS[hit].command);
         Flow::Cancel
     }
 
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
-        // The lock is never held over a host call: opening a screen calls `screen_opening`.
+        // The lock is never held over a host call, which can call the mod again.
         let step = std::mem::take(&mut *self.step.lock().unwrap());
         match step {
-            Step::Idle | Step::Redirect => {}
-            Step::Close(button) => {
+            Step::Idle => {}
+            Step::Close(command) => {
                 if host.close_screen() {
-                    *self.step.lock().unwrap() = Step::Open(button);
+                    *self.step.lock().unwrap() = Step::Send(command);
                 }
             }
-            Step::Open(Button::Sack) => {
-                let _ = host.send_chat(OPEN_SACK);
-            }
-            Step::Open(Button::Quests) => {
-                *self.step.lock().unwrap() = Step::Redirect;
-                host.open_inventory();
-                *self.step.lock().unwrap() = Step::Idle;
+            Step::Send(command) => {
+                let _ = host.send_chat(command);
             }
         }
-    }
-
-    /// The API opens the inventory but not the advancements: the one stands in for the other.
-    fn screen_opening(&self, _: &dyn ClientHost, event: &mut ScreenOpeningEvent<'_>) -> Option<ScreenOpening> {
-        if event.new.id == "playing" {
-            return None;
-        }
-        let mut step = self.step.lock().unwrap();
-        (*step == Step::Redirect).then(|| {
-            *step = Step::Idle;
-            ScreenOpening::Vanilla(ScreenTarget::Advancements)
-        })
     }
 }
 

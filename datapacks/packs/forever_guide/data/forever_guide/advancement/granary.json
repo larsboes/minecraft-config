@@ -5,10 +5,10 @@
       "id": "minecraft:barrel"
     },
     "title": {
-      "text": "Granary Storage"
+      "text": "Granary"
     },
     "description": {
-      "text": "Place up to 6 barrels or chests near the bell (162 slots), or keep Direct-to-Sack on in G -> Settings."
+      "text": "Ring the bell, open Buildings and place a Granary or another building. Stay near until it is finished.\nReward: 40 XP, 2 × Chest, 16 × Oak Log"
     },
     "frame": "task",
     "show_toast": true,
@@ -16,18 +16,10 @@
   },
   "criteria": {
     "completed": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:barrel"
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     }
   },
   "rewards": {
-    "experience": 40,
-    "function": "forever_guide:reward/granary"
+    "function": "forever_guide:done/granary"
   }
 }

@@ -4,6 +4,7 @@ scoreboard objectives add vl.act trigger
 scoreboard objectives add vl.pid dummy
 scoreboard objectives add vl.market dummy
 scoreboard objectives add vl.uiopen dummy
+scoreboard objectives add vl.built dummy
 scoreboard objectives add vl.day dummy
 scoreboard objectives add vl.level dummy
 scoreboard objectives add vl.done dummy

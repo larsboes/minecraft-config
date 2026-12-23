@@ -34,6 +34,8 @@ await emit(
   `${NS}/function/load.mcfunction`,
   [
     ...CROPS.map((c) => `scoreboard objectives add ${mined(c.id)} minecraft.mined:${c.block.replace(":", ".")}`),
+    // 1 once a player broke a crop. The Quest Book reads it.
+    `scoreboard objectives add ${NS}.crops dummy`,
     every(`${NS}:scan`, SCAN_TICKS),
   ].join("\n"),
 );
@@ -46,6 +48,7 @@ await emit(`${NS}/function/scan.mcfunction`, [
 
 // As the player, once per scan: the resets stop the scan's later lines from matching again.
 await emit(`${NS}/function/hit.mcfunction`, [
+  `scoreboard players set @s ${NS}.crops 1`,
   ...CROPS.map(
     (c) =>
       `execute if score @s ${mined(c.id)} matches 1.. as @e[type=minecraft:item,distance=..8,tag=!${NS}.seen] ` +

@@ -5,10 +5,10 @@
       "id": "minecraft:lodestone"
     },
     "title": {
-      "text": "Lodestone Waystones"
+      "text": "Lodestone Travel"
     },
     "description": {
-      "text": "Stand on a lodestone holding a compass tuned to another lodestone to travel there."
+      "text": "Place two lodestones. Use a compass on one, then hold it and stand on the other to travel.\nReward: 60 XP, 1 × Compass, 4 × Emerald"
     },
     "frame": "task",
     "show_toast": true,
@@ -16,18 +16,10 @@
   },
   "criteria": {
     "completed": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:lodestone"
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     }
   },
   "rewards": {
-    "experience": 60,
-    "function": "forever_guide:reward/waystones"
+    "function": "forever_guide:done/waystones"
   }
 }

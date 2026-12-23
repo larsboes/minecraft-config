@@ -5,10 +5,10 @@
       "id": "minecraft:moss_block"
     },
     "title": {
-      "text": "No Duping Needed"
+      "text": "Goods Without Farms"
     },
     "description": {
-      "text": "Level up Farmers, Masons and Shepherds to produce cactus, bamboo, moss, sand, gravel, clay and wool passively."
+      "text": "Grow a village to level 2. Farmers bring cactus, bamboo and moss, so you need no farms for them.\nReward: 60 XP, 8 × Emerald, 16 × Bone Meal"
     },
     "frame": "task",
     "show_toast": true,
@@ -16,18 +16,10 @@
   },
   "criteria": {
     "completed": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "items": "minecraft:moss_block"
-          }
-        ]
-      }
+      "trigger": "minecraft:impossible"
     }
   },
   "rewards": {
-    "experience": 60,
-    "function": "forever_guide:reward/farm_free_greens"
+    "function": "forever_guide:done/farm_free_greens"
   }
 }
