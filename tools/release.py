@@ -11,6 +11,7 @@ import fcntl
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -36,6 +37,9 @@ sys.path.insert(0, str(ROOT / "client-packs"))
 import forever_nature
 
 THIRD_PARTY = "THIRD_PARTY_LICENSES.txt"
+# {SHA-256 of a .hmod: linked_crates() of its build}. It lets a release reuse a finished build.
+MOD_LICENCES = "mod-licences.json"
+REPO = "larsboes/minecraft-config"
 # Stable manifest order, independent of the order in which the assets were built.
 ASSETS = (
     "forever-datapacks-{v}.zip",
@@ -46,6 +50,7 @@ ASSETS = (
     "Forever-guest-{v}.zip",
     "LICENSE",
     THIRD_PARTY,
+    MOD_LICENCES,
 )
 # What the mods link statically besides the crates in their Cargo.lock.
 RUNTIME = """Rust standard library, https://github.com/rust-lang/rust
@@ -320,11 +325,16 @@ def linked_crates(stage):
     return crates
 
 
-def third_party(cfg):
-    """The licence texts for everything the staged builds link. Fail on a crate without one."""
-    crates = {}
+def mod_licences(folder):
+    path = folder / MOD_LICENCES
+    return json.loads(path.read_text()) if path.is_file() else {}
+
+
+def third_party(cfg, folder):
+    """The licence texts for everything the builds in folder link. Fail on a crate without one."""
+    crates, known = {}, mod_licences(folder)
     for mod in cfg["guest"]["mods"]:
-        crates |= linked_crates(STAGE / mod["id"])
+        crates |= known[sha256(folder / f"{mod['id']}.hmod")]
     commit = cfg["horizon"]["commit"]
     rule = "=" * 78 + "\n"
     intro = f"""Licences of the code inside Forever's .hmod files
@@ -350,15 +360,73 @@ https://github.com/larsboes/minecraft-config/blob/main/docs/releases.md#rebuild-
     return rule.join(parts)
 
 
-def build_mods(twice=False, out=None):
-    """Build missing CI packages, or build all from clean for local and repeat runs."""
+def fetch_builds(folder):
+    """Yield folders with finished builds: the latest release, then recent runs of mods.yml."""
+    release = folder / "release"
+    command = ["gh", "release", "download", "--repo", REPO, "--dir", str(release)]
+    for pattern in ("Forever-guest-*.zip", MOD_LICENCES):
+        command += ["--pattern", pattern]
+    if subprocess.run(command, check=False).returncode == 0:
+        for path in release.glob("Forever-guest-*.zip"):
+            with zipfile.ZipFile(path) as archive:
+                for name in archive.namelist():
+                    if re.fullmatch(r"horizon-mods/[a-z_]+\.hmod", name):
+                        (release / Path(name).name).write_bytes(archive.read(name))
+        yield release
+    listing = subprocess.run(
+        [
+            *("gh", "api", f"repos/{REPO}/actions/artifacts?name=mods&per_page=5"),
+            *("--jq", ".artifacts[] | select(.expired | not) | .workflow_run.id"),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    for run in listing.stdout.split():
+        found = folder / run
+        command = ["gh", "run", "download", run, "--repo", REPO, "--name", "mods"]
+        command += ["--dir", str(found)]
+        if subprocess.run(command, check=False).returncode == 0:
+            yield found
+
+
+def reuse(out, sources):
+    """Copy each finished build that equals its pin and HEAD's source. Return the missing mods."""
     cfg = config()
-    check_tool(cfg)
+    missing = {mod["id"]: mod for mod in guest_mods(cfg)}
+    out.mkdir(parents=True, exist_ok=True)
+    licences = {}
+    for folder in sources:
+        known = mod_licences(folder)
+        for name, mod in list(missing.items()):
+            path = folder / f"{name}.hmod"
+            if not path.is_file() or mod["sha256"] not in known:
+                continue
+            package = path.read_bytes()
+            try:
+                check_mod(package, mod, "HEAD", cfg)
+            except (ValueError, KeyError, zipfile.BadZipFile) as error:
+                print(f"Not reused: {error}")
+                continue
+            (out / f"{name}.hmod").write_bytes(package)
+            licences[mod["sha256"]] = known[mod["sha256"]]
+            del missing[name]
+            print(f"Reuse {name}.hmod from {folder.name}")
+        if not missing:
+            break
+    (out / MOD_LICENCES).write_text(json.dumps(licences, sort_keys=True) + "\n")
+    return sorted(missing)
+
+
+def build_mods(twice=False, out=None):
+    """Build the packages that out does not hold yet, or all without out."""
+    cfg = config()
     packages = {}
+    licences = mod_licences(out) if out else {}
     for mod in guest_mods(cfg):
-        if out and not twice:
+        if out:
             path = out / f"{mod['id']}.hmod"
-            if path.is_file():
+            if path.is_file() and sha256(path) in licences:
                 cached = path.read_bytes()
                 try:
                     check_mod(cached, mod, "HEAD", cfg)
@@ -369,13 +437,20 @@ def build_mods(twice=False, out=None):
                     print(f"Reused {path.name}")
                     packages[mod["id"]] = cached
                     continue
+        check_tool(cfg)
         package = build_mod(mod, clean=True)
-        if twice and build_mod(mod, clean=True, test=False) != package:
+        # A build that equals its pin repeats the build that set the pin.
+        new = hashlib.sha256(package).hexdigest() != mod["sha256"]
+        if twice and new and build_mod(mod, clean=True, test=False) != package:
             raise ValueError(f"Two clean builds of {mod['id']} differ")
         packages[mod["id"]] = package
         if out:
             out.mkdir(parents=True, exist_ok=True)
             (out / f"{mod['id']}.hmod").write_bytes(package)
+            licences[hashlib.sha256(package).hexdigest()] = linked_crates(
+                STAGE / mod["id"]
+            )
+            (out / MOD_LICENCES).write_text(json.dumps(licences, sort_keys=True) + "\n")
     return packages
 
 
@@ -397,7 +472,8 @@ def mods(out, version, mods_dir, commit):
         write(archive, "horizon-mods.txt", "".join(f"mod.{n}:true\n" for n in names))
         write(archive, "NOTICES.txt", (ROOT / cfg["guest"]["notices"]).read_bytes())
         write(archive, THIRD_PARTY, (mods_dir / THIRD_PARTY).read_bytes())
-    shutil.copyfile(mods_dir / THIRD_PARTY, out / THIRD_PARTY)
+    for name in (THIRD_PARTY, MOD_LICENCES):
+        shutil.copyfile(mods_dir / name, out / name)
 
 
 def sha256(path):
@@ -527,6 +603,10 @@ def main():
     ci = sub.add_parser("ci-mods", help="build CI candidates before checking pins")
     ci.add_argument("out", type=Path)
     ci.add_argument("--twice", action="store_true")
+    again = sub.add_parser(
+        "reuse", help="before ci-mods: fetch finished builds that match the pins"
+    )
+    again.add_argument("folder", type=Path)
     third = sub.add_parser(
         "licences", help="after ci-mods: write the texts for all linked code"
     )
@@ -547,13 +627,21 @@ def main():
     elif args.command in ("mods", "ci-mods"):
         packages = build_mods(args.twice, getattr(args, "out", None))
         if args.twice:
-            print("Two clean builds of each mod are identical.")
+            print("Two clean builds of each built mod are identical.")
         if args.command == "mods":
             report_mods(packages)
     elif args.command == "verify-mods":
         verified_mods(args.folder, "HEAD")
+    elif args.command == "reuse":
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = reuse(args.folder, fetch_builds(Path(tmp)))
+        print(f"To build: {', '.join(missing) or 'nothing'}")
+        if output := os.environ.get("GITHUB_OUTPUT"):
+            with open(output, "a") as file:
+                file.write(f"build={' '.join(missing)}\n")
+                file.write(f"tool={config()['horizon']['tool']}\n")
     elif args.command == "licences":
-        (args.folder / THIRD_PARTY).write_text(third_party(config()))
+        (args.folder / THIRD_PARTY).write_text(third_party(config(), args.folder))
     else:
         check()
 

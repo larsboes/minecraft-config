@@ -20,15 +20,25 @@ export const MIN_VILLAGERS = 3;
  */
 export const GUARD_TAGS = ["guard_villagers:guard"];
 
+/**
+ * A villager more than `depth` blocks below the surface here and `around` blocks to each side is
+ * underground, such as in an iron farm, and belongs to no village. The four sides keep a tall house in.
+ */
+export const BURIED = { depth: 10, around: 16 } as const;
+
 /** The village reaches this far past its outermost home. The radius scales with the houses. */
 export const MARGIN = 16;
 export const MIN_RADIUS = 24;
-export const MAX_RADIUS = 96;
+export const MAX_RADIUS = 128;
 /** The radius is rounded up to a multiple of this. */
 export const RADIUS_STEP = 4;
 
 /** No new village is offered within this many blocks of an existing village's edge. */
 export const KEEP_APART = 32;
+
+/** "Show border": how long the ring stays, and its pillars. 72 are 11 blocks apart at MAX_RADIUS. */
+export const BORDER_SECONDS = 30;
+export const BORDER_PILLARS = 72;
 
 /** Ticks between two detection passes. */
 export const DETECT_EVERY = 40;

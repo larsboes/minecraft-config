@@ -43,6 +43,40 @@ await fn("pass", [
   "execute as @a at @s run function stations:rider"
 ]);
 
+// ---- A name tag renames a hopper, as it does a mob ----
+await emit("stations/advancement/tagged.json", {
+  criteria: {
+    tagged: {
+      trigger: "minecraft:default_block_use",
+      conditions: {
+        // The trigger carries no tool, so the function looks for the name tag.
+        location: { type: "minecraft:location_check", predicate: { block: { blocks: "minecraft:hopper" } } }
+      }
+    }
+  },
+  rewards: { function: "stations:tagged" }
+});
+await fn("tagged", [
+  "advancement revoke @s only stations:tagged",
+  "execute unless items entity @s weapon.mainhand minecraft:name_tag[minecraft:custom_name] run return 0",
+  "scoreboard players set #steps stations.time 0",
+  "execute at @s anchored eyes positioned ^ ^ ^ run function stations:tag_ray"
+]);
+await fn("tag_ray", [
+  "execute if block ~ ~ ~ minecraft:hopper align xyz positioned ~0.5 ~0.5 ~0.5 run return run function stations:rename",
+  "scoreboard players add #steps stations.time 1",
+  `execute if score #steps stations.time matches ..${REACH} positioned ^ ^ ^0.1 run function stations:tag_ray`
+]);
+// The marker holds a copy of the name, so it is made anew.
+await fn("rename", [
+  "# A ticket in the hopper belongs to a rider: wait until it is back.",
+  `execute if entity ${STATION},scores={stations.time=1..},distance=..0.4] run return 0`,
+  'data modify block ~ ~ ~ CustomName set from entity @s SelectedItem.components."minecraft:custom_name"',
+  "execute if entity @s[gamemode=!creative] run item modify entity @s weapon.mainhand stations:minus_one",
+  `kill ${STATION},distance=..0.4]`,
+  "function stations:found"
+]);
+
 // ---- A station is a marker inside a named hopper ----
 await fn("placed", [
   "scoreboard players reset @s stations.placed",

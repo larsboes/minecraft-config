@@ -1,4 +1,5 @@
-tag @e[type=minecraft:villager,nbt=!{Tags:["guard_villagers:guard"]},distance=..48,nbt={Brain:{memories:{"minecraft:home":{}}}}] add vl.homed
+execute as @e[type=minecraft:villager,distance=..48] at @s run function village_life:buried
+tag @e[type=minecraft:villager,tag=!vl.buried,nbt=!{Tags:["guard_villagers:guard"]},distance=..48,nbt={Brain:{memories:{"minecraft:home":{}}}}] add vl.homed
 execute as @e[tag=vl.homed] store result score @s vl.hx run data get entity @s Brain.memories."minecraft:home".value.pos[0]
 execute as @e[tag=vl.homed] store result score @s vl.hy run data get entity @s Brain.memories."minecraft:home".value.pos[1]
 execute as @e[tag=vl.homed] store result score @s vl.hz run data get entity @s Brain.memories."minecraft:home".value.pos[2]

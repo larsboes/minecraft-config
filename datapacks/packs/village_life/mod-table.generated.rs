@@ -72,6 +72,7 @@ pub const ACT_TRADES: i32 = 11;
 pub const ACT_BLD_CONFIRM: i32 = 12;
 pub const ACT_BLD_CANCEL: i32 = 13;
 pub const ACT_BLD_SUPPLY: i32 = 14;
+pub const ACT_BORDER: i32 = 15;
 /// vl.uiopen codes: a view, an action that shows nothing, or a note (code, text).
 pub const UI_PANEL: i32 = 1;
 pub const UI_PROPOSAL: i32 = 2;
