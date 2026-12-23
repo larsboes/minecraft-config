@@ -55,6 +55,24 @@
     later:   { label: 'Later',           confirm: true,  needsBuilding: false, enabled: (v) => Boolean(v.proposal), desc: 'Dismiss the active village proposal for now.' },
   };
 
+  const JOB_OPS = {
+    auto:    { label: 'Auto',    confirm: true,  desc: 'Let Horizon assign workers to this job automatically.' },
+    disable: { label: 'Disable', confirm: true,  desc: 'Disable this job in the local live village.' },
+    less:    { label: 'Less −',  confirm: true,  desc: 'Lower the worker limit for this job by one.' },
+    more:    { label: 'More +',  confirm: true,  desc: 'Raise the worker limit for this job by one.' },
+    locate:  { label: 'Locate',  confirm: false, desc: 'Highlight claimed workstations for this job in game.' },
+    focus:   { label: 'Focus',   confirm: true,  desc: 'Cycle the focus resource for this job in the live village.' },
+    route:   { label: 'Route',   confirm: true,  desc: 'Send this job’s output to the container you are standing on instead of your sack.' },
+    unroute: { label: 'Unroute', confirm: true,  desc: 'Clear container routing so output returns to your sack.' },
+  };
+
+  const BLOCK_ACTIONS = {
+    decor:   { label: 'Decorative',    confirm: true, desc: 'Mark the workstation you are standing on as decorative.' },
+    unmark:  { label: 'Reset mark',    confirm: true, desc: 'Reset the decorative or storage mark on the block you are standing on.' },
+    storage: { label: 'Shared store',  confirm: true, desc: 'Mark the container you are standing on as a shared village store.' },
+    exclude: { label: 'Exclude store', confirm: true, desc: 'Exclude the container you are standing on from village storage.' },
+  };
+
   const BIOME_RULES = [
     ['deep_ocean', [40, 58, 78]],
     ['frozen_ocean', [62, 82, 98]],
@@ -116,6 +134,12 @@
     placeFilterText: '',
     placeFilterKind: '',
     activeTab: 'inspect',
+    villageSubtab: 'build',
+    overviewSort: 'name',
+    selectedSavedVillageKey: '',
+    selectedJobId: '',
+    selectedTradeId: '',
+    tradeQty: 1,
     stateTimer: 0,
     villageTimer: 0,
     toastTimer: 0,
@@ -186,18 +210,79 @@
     placesEmpty: $('places-empty'),
     villagePollBadge: $('village-poll-badge'),
     villageError: $('village-error'),
+    overviewSort: $('overview-sort'),
+    ovCount: $('ov-count'),
+    ovPop: $('ov-pop'),
+    ovProd: $('ov-prod'),
+    ovShort: $('ov-short'),
+    overviewScroll: document.querySelector('.overview-scroll'),
+    overviewTbody: $('overview-tbody'),
+    overviewEmpty: $('overview-empty'),
+    savedVillageDetail: $('saved-village-detail'),
+    svName: $('sv-name'),
+    svMeta: $('sv-meta'),
+    svStaleNote: $('sv-stale-note'),
+    svLevel: $('sv-level'),
+    svPop: $('sv-pop'),
+    svDays: $('sv-days'),
+    svSpecialty: $('sv-specialty'),
+    svProd: $('sv-prod'),
+    svBuild: $('sv-build'),
+    svRequest: $('sv-request'),
+    svShortagesWrap: $('sv-shortages-wrap'),
+    svShortages: $('sv-shortages'),
+    svJobsWrap: $('sv-jobs-wrap'),
+    svJobs: $('sv-jobs'),
     vName: $('v-name'),
     vLevel: $('v-level'),
+    vRefreshBadge: $('v-refresh-badge'),
+    vPop: $('v-pop'),
+    vProd: $('v-prod'),
+    vDays: $('v-days'),
     vRadius: $('v-radius'),
+    vShortagesWrap: $('v-shortages-wrap'),
+    vShortages: $('v-shortages'),
+    vSpecialty: $('v-specialty'),
+    vSpecialtyControls: $('v-specialty-controls'),
+    specialtySelect: $('specialty-select'),
+    btnSetSpecialty: $('btn-set-specialty'),
+    vSpecialtyEffect: $('v-specialty-effect'),
+    vtabJobsCount: $('vtab-jobs-count'),
+    vtabTradesCount: $('vtab-trades-count'),
     vRequest: $('v-request'),
     vActive: $('v-active'),
     vStage: $('v-stage'),
     vProposal: $('v-proposal'),
     vPlot: $('v-plot'),
+    vBonusesWrap: $('v-bonuses-wrap'),
+    vBonuses: $('v-bonuses'),
     buildingSelect: $('building-select'),
     bMinLevel: $('b-min-level'),
     bSupply: $('b-supply'),
     bEffect: $('b-effect'),
+    jobsScroll: document.querySelector('.jobs-scroll'),
+    jobsTbody: $('jobs-tbody'),
+    jobsEmpty: $('jobs-empty'),
+    jobDetail: $('job-detail'),
+    jdLabel: $('jd-label'),
+    jdWorkers: $('jd-workers'),
+    jdDaily: $('jd-daily'),
+    jdNext: $('jd-next'),
+    jdFocus: $('jd-focus'),
+    jdRoute: $('jd-route'),
+    jdGoodsWrap: $('jd-goods-wrap'),
+    jdGoods: $('jd-goods'),
+    tradesScroll: document.querySelector('.trades-scroll'),
+    tradesTbody: $('trades-tbody'),
+    tradesEmpty: $('trades-empty'),
+    tradeDetail: $('trade-detail'),
+    tdTitle: $('td-title'),
+    tdType: $('td-type'),
+    tdAvailable: $('td-available'),
+    tdCostTotal: $('td-cost-total'),
+    tdGetTotal: $('td-get-total'),
+    tdShortage: $('td-shortage'),
+    btnExecuteTrade: $('btn-execute-trade'),
     actionReply: $('action-reply'),
     plotMode: $('plot-mode'),
     plotHint: $('plot-hint'),
@@ -212,6 +297,7 @@
     actionDialog: $('action-dialog'),
     actionDialogTitle: $('action-dialog-title'),
     actionDialogDesc: $('action-dialog-desc'),
+    actionDialogRace: $('action-dialog-race'),
     toast: $('toast'),
   };
 
@@ -239,6 +325,53 @@
 
   function formatInt(n) {
     return Math.round(n).toLocaleString();
+  }
+
+  function isFiniteNum(v) {
+    return typeof v === 'number' && Number.isFinite(v);
+  }
+
+  function fmtOptNum(v, decimals = 0) {
+    if (!isFiniteNum(v)) return '—';
+    return decimals > 0 ? v.toFixed(decimals).replace(/\.0$/, '') : formatInt(v);
+  }
+
+  function fmtLimit(limit) {
+    if (!isFiniteNum(limit)) return '—';
+    if (limit === -1) return '∞';
+    return String(limit);
+  }
+
+  function fmtWorkers(count, limit) {
+    if (!isFiniteNum(count)) return '—';
+    return `${count}/${fmtLimit(limit)}`;
+  }
+
+  function fmtProgress(active, stage) {
+    if (!active) return 'Idle';
+    if (stage === -1) return `${active} (Prev)`;
+    if (isFiniteNum(stage) && stage >= 0) return `${active} ${stage}/4`;
+    return String(active);
+  }
+
+  function villagePlaceKey(p) {
+    return `${p.name || 'village'}@${Math.round(p.x)},${Math.round(p.z)}`;
+  }
+
+  function hasExtendedVillageStats(p) {
+    return isFiniteNum(p.level) || isFiniteNum(p.villagers) || isFiniteNum(p.workers)
+      || isFiniteNum(p.production) || Array.isArray(p.shortages) || Array.isArray(p.jobs)
+      || (typeof p.specialty === 'string' && p.specialty.length > 0);
+  }
+
+  function renderChipList(container, items, chipClass) {
+    container.replaceChildren();
+    if (!Array.isArray(items) || items.length === 0) return false;
+    for (const item of items) {
+      if (item === null || item === undefined || item === '') continue;
+      container.appendChild(makeElem('li', `chip-badge ${chipClass}`, String(item)));
+    }
+    return container.childElementCount > 0;
   }
 
   function formatTicks(ticks) {
@@ -1533,6 +1666,17 @@
       const missingSite = btn.dataset.action === 'preview' && choosingPlot() && (wrongDimension || !app.site);
       btn.disabled = !meta || !v || !v.revision || missingSite || locked || !meta.enabled(v, b);
     }
+    const canAct = Boolean(v && v.revision && v.name);
+    for (const btn of document.querySelectorAll('[data-block-action]')) {
+      btn.disabled = !canAct;
+    }
+    if (el.btnSetSpecialty) {
+      const specs = Array.isArray(v?.specialties) ? v.specialties : [];
+      el.btnSetSpecialty.disabled = !canAct || specs.length === 0;
+      el.specialtySelect.disabled = !canAct || specs.length === 0;
+    }
+    updateJobDetailControls();
+    updateTradeDetailControls();
   }
 
   let loadingMap = false;
@@ -1569,6 +1713,7 @@
 
       rebuildPlacesKindFilters();
       renderPlacesList();
+      renderOverview();
       updateSelectionStats();
       updateInspector();
 
@@ -1651,6 +1796,10 @@
       el.villageError.hidden = true;
       el.villagePollBadge.textContent = 'Live';
       el.villagePollBadge.className = 'pill pill-ok';
+      if (el.actionDialog.open && pendingAction && v.revision && v.revision !== pendingAction.payload.revision) {
+        el.actionDialogRace.textContent = 'Live village changed while this dialog was open. Cancel to review or send to let the server check the revision.';
+        el.actionDialogRace.hidden = false;
+      }
       renderVillage(v);
     } catch (err) {
       app.village = null;
@@ -1666,6 +1815,142 @@
     }
   }
 
+  // Saved cross-village overview (inspection only)
+  function getSavedVillages() {
+    if (!app.map) return [];
+    const list = app.map.places.filter((p) => p.kind === 'village');
+    const sortKey = app.overviewSort;
+    return list.slice().sort((a, b) => {
+      if (sortKey === 'level') return (b.level ?? -1) - (a.level ?? -1) || String(a.name || '').localeCompare(String(b.name || ''));
+      if (sortKey === 'villagers') return (b.villagers ?? -1) - (a.villagers ?? -1) || String(a.name || '').localeCompare(String(b.name || ''));
+      if (sortKey === 'production') return (b.production ?? -1) - (a.production ?? -1) || String(a.name || '').localeCompare(String(b.name || ''));
+      if (sortKey === 'shortages') {
+        const sa = Array.isArray(a.shortages) ? a.shortages.length : -1;
+        const sb = Array.isArray(b.shortages) ? b.shortages.length : -1;
+        return sb - sa || String(a.name || '').localeCompare(String(b.name || ''));
+      }
+      if (sortKey === 'progress') {
+        const pa = a.active ? (isFiniteNum(a.stage) ? a.stage + 1 : 0.5) : -1;
+        const pb = b.active ? (isFiniteNum(b.stage) ? b.stage + 1 : 0.5) : -1;
+        return pb - pa || String(a.name || '').localeCompare(String(b.name || ''));
+      }
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    });
+  }
+
+  function renderOverview() {
+    const villages = getSavedVillages();
+    const prevScroll = el.overviewScroll.scrollTop;
+    el.ovCount.textContent = formatInt(villages.length);
+
+    let hasPop = false, popSum = 0;
+    let hasProd = false, prodSum = 0;
+    let hasShort = false, shortVillages = 0;
+    for (const v of villages) {
+      if (isFiniteNum(v.villagers)) { hasPop = true; popSum += v.villagers; }
+      if (isFiniteNum(v.production)) { hasProd = true; prodSum += v.production; }
+      if (Array.isArray(v.shortages)) {
+        hasShort = true;
+        if (v.shortages.length > 0) shortVillages++;
+      }
+    }
+    el.ovPop.textContent = hasPop ? formatInt(popSum) : '—';
+    el.ovProd.textContent = hasProd ? fmtOptNum(prodSum, 1) : '—';
+    el.ovShort.textContent = hasShort ? formatInt(shortVillages) : '—';
+
+    el.overviewTbody.replaceChildren();
+    el.overviewEmpty.hidden = villages.length > 0;
+
+    let selected = null;
+    for (const v of villages) {
+      const key = villagePlaceKey(v);
+      const isSelected = key === app.selectedSavedVillageKey;
+      if (isSelected) selected = v;
+
+      const tr = document.createElement('tr');
+      if (isSelected) tr.className = 'is-selected';
+
+      const th = document.createElement('th');
+      th.scope = 'row';
+      const btn = makeElem('button', 'row-select-btn');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.appendChild(makeElem('span', '', v.name || 'Unnamed village'));
+      const subParts = [];
+      if (v.specialty) subParts.push(v.specialty);
+      else subParts.push(`${Math.round(v.x)}, ${Math.round(v.z)}`);
+      btn.appendChild(makeElem('span', 'row-sub', subParts.join(' · ')));
+      btn.addEventListener('click', () => {
+        app.selectedSavedVillageKey = key;
+        jumpToBlock(v.x, v.z, 32);
+        const idx = app.map?.keyToIndex.get(chunkKey(Math.floor(v.x / CHUNK_BLOCKS), Math.floor(v.z / CHUNK_BLOCKS)));
+        if (idx !== undefined) {
+          app.activeIdx = idx;
+          updateInspector();
+        }
+        renderOverview();
+      });
+      th.appendChild(btn);
+
+      const tdLv = makeElem('td', 'num mono', isFiniteNum(v.level) && v.level > 0 ? String(v.level) : '—');
+      const tdPop = makeElem('td', 'num mono', isFiniteNum(v.villagers) ? (isFiniteNum(v.workers) ? `${v.villagers}/${v.workers}` : String(v.villagers)) : '—');
+      const tdProd = makeElem('td', 'num mono', fmtOptNum(v.production, 1));
+
+      const tdShort = makeElem('td', 'num');
+      if (Array.isArray(v.shortages)) {
+        if (v.shortages.length > 0) {
+          tdShort.appendChild(makeElem('span', 'short-pill', `! ${v.shortages.length}`));
+        } else {
+          tdShort.appendChild(makeElem('span', 'ok-muted', '0'));
+        }
+      } else {
+        tdShort.textContent = '—';
+      }
+
+      const tdBuild = makeElem('td', '', v.active ? fmtProgress(v.active, v.stage) : (hasExtendedVillageStats(v) ? 'Idle' : '—'));
+
+      tr.append(th, tdLv, tdPop, tdProd, tdShort, tdBuild);
+      el.overviewTbody.appendChild(tr);
+    }
+
+    el.overviewScroll.scrollTop = prevScroll;
+    renderSavedVillageDetail(selected);
+  }
+
+  function renderSavedVillageDetail(v) {
+    if (!v) {
+      el.savedVillageDetail.hidden = true;
+      return;
+    }
+    el.savedVillageDetail.hidden = false;
+    el.svName.textContent = v.name || 'Unnamed village';
+    el.svMeta.textContent = `${Math.round(v.x)}, ${Math.round(v.y ?? 0)}, ${Math.round(v.z)}${v.radius > 0 ? ` · r ${v.radius}m` : ''}`;
+    el.svStaleNote.hidden = hasExtendedVillageStats(v);
+    el.svLevel.textContent = isFiniteNum(v.level) && v.level > 0 ? String(v.level) : '—';
+    el.svPop.textContent = isFiniteNum(v.villagers)
+      ? (isFiniteNum(v.workers) ? `${v.villagers} / ${v.workers}` : String(v.villagers))
+      : '—';
+    el.svDays.textContent = fmtOptNum(v.days);
+    el.svSpecialty.textContent = v.specialty || '—';
+    el.svProd.textContent = isFiniteNum(v.production) ? `${fmtOptNum(v.production, 1)} / day` : '—';
+    el.svBuild.textContent = v.active ? fmtProgress(v.active, v.stage) : (hasExtendedVillageStats(v) ? 'Idle' : '—');
+    el.svRequest.textContent = v.request || 'None';
+
+    el.svShortagesWrap.hidden = !renderChipList(el.svShortages, v.shortages, 'chip-short');
+
+    el.svJobs.replaceChildren();
+    const jobs = Array.isArray(v.jobs) ? v.jobs : [];
+    for (const j of jobs) {
+      const li = document.createElement('li');
+      const left = makeElem('span', '', `${j.label || 'Job'}${j.focus ? ` (${j.focus})` : ''}`);
+      const right = makeElem('span', 'mono', `${fmtWorkers(j.count, j.limit)} · ${fmtOptNum(j.daily, 1)}/d`);
+      li.append(left, right);
+      el.svJobs.appendChild(li);
+    }
+    el.svJobsWrap.hidden = jobs.length === 0;
+  }
+
+  // Live village rendering (preserves selection & scroll during polling)
   function renderVillage(v) {
     const prev = app.village?.plot;
     if (v.plot && v.stage === -1 && (!prev || prev.x !== v.plot.x || prev.z !== v.plot.z) && app.state?.live?.dimension === app.dimension) {
@@ -1673,9 +1958,48 @@
     }
     if (v.plot || v.x !== app.village?.x || v.z !== app.village?.z) app.site = null;
     app.village = v;
+
     el.vName.textContent = v.name || '—';
     el.vLevel.textContent = v.level > 0 ? String(v.level) : '—';
+    if (isFiniteNum(v.refresh)) {
+      el.vRefreshBadge.textContent = `Refresh ${v.refresh}d`;
+      el.vRefreshBadge.hidden = false;
+    } else {
+      el.vRefreshBadge.hidden = true;
+    }
+    el.vPop.textContent = isFiniteNum(v.villagers)
+      ? (isFiniteNum(v.workers) ? `${v.villagers}/${v.workers}` : String(v.villagers))
+      : '—';
+    el.vProd.textContent = isFiniteNum(v.production) ? fmtOptNum(v.production, 1) : '—';
+    el.vDays.textContent = fmtOptNum(v.days);
     el.vRadius.textContent = v.radius > 0 ? `${v.radius} blocks` : '—';
+
+    el.vShortagesWrap.hidden = !renderChipList(el.vShortages, v.shortages, 'chip-short');
+    el.vBonusesWrap.hidden = !renderChipList(el.vBonuses, v.bonuses, 'chip-bonus');
+
+    el.vSpecialty.textContent = v.specialty || '—';
+    const specs = Array.isArray(v.specialties) ? v.specialties : [];
+    const specSig = specs.map((s) => `${s.label}|${s.effect}`).join('||');
+    if (el.specialtySelect.dataset.sig !== specSig) {
+      const prevIdx = el.specialtySelect.value;
+      el.specialtySelect.replaceChildren();
+      specs.forEach((s, i) => {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = s.label || `Specialty ${i + 1}`;
+        el.specialtySelect.appendChild(opt);
+      });
+      if (prevIdx !== '' && Number(prevIdx) >= 0 && Number(prevIdx) < specs.length) {
+        el.specialtySelect.value = prevIdx;
+      } else {
+        const matchIdx = specs.findIndex((s) => s.label === v.specialty);
+        if (matchIdx >= 0) el.specialtySelect.value = String(matchIdx);
+      }
+      el.specialtySelect.dataset.sig = specSig;
+    }
+    el.vSpecialtyControls.hidden = specs.length === 0;
+    updateSpecialtyEffect();
+
     el.vRequest.textContent = v.request || 'None';
     el.vActive.textContent = v.active || 'None';
     if (!v.active && !v.plot) el.vStage.textContent = '—';
@@ -1683,12 +2007,231 @@
     else el.vStage.textContent = `${v.stage} of 4 stages complete`;
     el.vProposal.textContent = v.proposal || 'None';
     el.vPlot.textContent = v.plot ? `${v.plot.x}, ${v.plot.y}, ${v.plot.z}` : 'None';
+
+    renderJobs(Array.isArray(v.jobs) ? v.jobs : []);
+    renderTrades(Array.isArray(v.trades) ? v.trades : []);
     updateActionButtons();
     scheduleRender();
   }
 
+  function updateSpecialtyEffect() {
+    const specs = Array.isArray(app.village?.specialties) ? app.village.specialties : [];
+    const idx = Number(el.specialtySelect.value);
+    const chosen = specs[idx];
+    if (chosen && chosen.effect) {
+      el.vSpecialtyEffect.textContent = chosen.effect;
+      el.vSpecialtyEffect.hidden = false;
+    } else {
+      el.vSpecialtyEffect.hidden = true;
+    }
+  }
+
+  function renderJobs(jobs) {
+    el.vtabJobsCount.textContent = jobs.length > 0 ? String(jobs.length) : '';
+    const prevScroll = el.jobsScroll.scrollTop;
+    const focusedJob = document.activeElement?.dataset?.jobRow || '';
+
+    if (jobs.length === 0) {
+      app.selectedJobId = '';
+    } else if (!jobs.some((j) => j.id === app.selectedJobId)) {
+      app.selectedJobId = jobs[0].id;
+    }
+
+    el.jobsTbody.replaceChildren();
+    el.jobsEmpty.hidden = jobs.length > 0;
+
+    for (const j of jobs) {
+      const selected = j.id === app.selectedJobId;
+      const tr = document.createElement('tr');
+      if (selected) tr.className = 'is-selected';
+
+      const th = document.createElement('th');
+      th.scope = 'row';
+      const btn = makeElem('button', 'row-select-btn');
+      btn.type = 'button';
+      btn.dataset.jobRow = j.id;
+      btn.setAttribute('aria-pressed', String(selected));
+      btn.appendChild(makeElem('span', '', j.label || j.id));
+      if (j.focus) btn.appendChild(makeElem('span', 'row-sub', `Focus: ${j.focus}`));
+      btn.addEventListener('click', () => {
+        app.selectedJobId = j.id;
+        renderJobs(Array.isArray(app.village?.jobs) ? app.village.jobs : []);
+      });
+      th.appendChild(btn);
+
+      const tdW = makeElem('td', 'num mono', fmtWorkers(j.count, j.limit));
+      const tdProd = makeElem('td', 'num mono');
+      tdProd.appendChild(document.createTextNode(fmtOptNum(j.daily, 1)));
+      if (isFiniteNum(j.nextDaily) && j.nextDaily !== j.daily) {
+        tdProd.appendChild(makeElem('span', 'row-sub', ` → ${fmtOptNum(j.nextDaily, 1)}`));
+      }
+
+      const tdState = makeElem('td', '');
+      if (j.route) {
+        tdState.appendChild(makeElem('span', 'chip-badge chip-route', 'Routed'));
+      } else {
+        tdState.appendChild(makeElem('span', 'ok-muted', 'Sack'));
+      }
+
+      tr.append(th, tdW, tdProd, tdState);
+      el.jobsTbody.appendChild(tr);
+    }
+
+    el.jobsScroll.scrollTop = prevScroll;
+    if (focusedJob) {
+      const match = el.jobsTbody.querySelector(`[data-job-row="${CSS.escape(focusedJob)}"]`);
+      if (match) match.focus({ preventScroll: true });
+    }
+    updateJobDetailControls();
+  }
+
+  function updateJobDetailControls() {
+    const v = app.village;
+    const jobs = Array.isArray(v?.jobs) ? v.jobs : [];
+    const job = jobs.find((j) => j.id === app.selectedJobId);
+    if (!job) {
+      el.jobDetail.hidden = true;
+      return;
+    }
+    el.jobDetail.hidden = false;
+    el.jdLabel.textContent = job.label || job.id;
+    el.jdWorkers.textContent = `${fmtWorkers(job.count, job.limit)} workers`;
+    el.jdDaily.textContent = isFiniteNum(job.daily) ? `${fmtOptNum(job.daily, 1)} / day` : '—';
+    el.jdNext.textContent = isFiniteNum(job.nextDaily) ? `${fmtOptNum(job.nextDaily, 1)} / day` : '—';
+    el.jdFocus.textContent = job.focus || 'Default';
+    el.jdRoute.textContent = job.route ? 'Container' : 'Sack';
+
+    const goods = Array.isArray(job.goods) ? job.goods : [];
+    el.jdGoods.replaceChildren();
+    for (const g of goods) {
+      const parts = [g.label || 'Item'];
+      if (isFiniteNum(g.chance)) parts.push(`${fmtOptNum(g.chance, 1)}%`);
+      if (isFiniteNum(g.min) || isFiniteNum(g.max)) {
+        parts.push(g.min === g.max ? `×${fmtOptNum(g.min)}` : `${fmtOptNum(g.min)}–${fmtOptNum(g.max)}`);
+      }
+      el.jdGoods.appendChild(makeElem('li', 'chip-badge chip-good', parts.join(' · ')));
+    }
+    el.jdGoodsWrap.hidden = goods.length === 0;
+
+    const canAct = Boolean(v && v.revision && v.name);
+    for (const btn of document.querySelectorAll('[data-job-op]')) {
+      const op = btn.dataset.jobOp;
+      const disabledByState = op === 'unroute' && !job.route;
+      btn.disabled = !canAct || disabledByState;
+    }
+  }
+
+  function tradeMaxQty(trade) {
+    if (!trade || !isFiniteNum(trade.cost) || trade.cost <= 0 || !isFiniteNum(trade.available) || trade.available <= 0) return 0;
+    return Math.min(64, Math.floor(trade.available / trade.cost));
+  }
+
+  function renderTrades(trades) {
+    el.vtabTradesCount.textContent = trades.length > 0 ? String(trades.length) : '';
+    const prevScroll = el.tradesScroll.scrollTop;
+    const focusedTrade = document.activeElement?.dataset?.tradeRow || '';
+
+    if (trades.length === 0) {
+      app.selectedTradeId = '';
+    } else if (!trades.some((t) => t.id === app.selectedTradeId)) {
+      app.selectedTradeId = trades[0].id;
+    }
+
+    el.tradesTbody.replaceChildren();
+    el.tradesEmpty.hidden = trades.length > 0;
+
+    for (const t of trades) {
+      const selected = t.id === app.selectedTradeId;
+      const tr = document.createElement('tr');
+      if (selected) tr.className = 'is-selected';
+
+      const th = document.createElement('th');
+      th.scope = 'row';
+      const btn = makeElem('button', 'row-select-btn');
+      btn.type = 'button';
+      btn.dataset.tradeRow = t.id;
+      btn.setAttribute('aria-pressed', String(selected));
+      btn.appendChild(makeElem('span', '', `${fmtOptNum(t.cost)} ${t.give} → ${fmtOptNum(t.amount)} ${t.get}`));
+      btn.addEventListener('click', () => {
+        app.selectedTradeId = t.id;
+        renderTrades(Array.isArray(app.village?.trades) ? app.village.trades : []);
+      });
+      th.appendChild(btn);
+
+      const tdStock = makeElem('td', 'num mono', fmtOptNum(t.available));
+      const tdType = makeElem('td', '');
+      tdType.appendChild(makeElem('span', `badge ${t.permanent ? 'badge-perm' : 'badge-rot'}`, t.permanent ? 'Perm' : 'Active'));
+
+      tr.append(th, tdStock, tdType);
+      el.tradesTbody.appendChild(tr);
+    }
+
+    el.tradesScroll.scrollTop = prevScroll;
+    if (focusedTrade) {
+      const match = el.tradesTbody.querySelector(`[data-trade-row="${CSS.escape(focusedTrade)}"]`);
+      if (match) match.focus({ preventScroll: true });
+    }
+    updateTradeDetailControls();
+  }
+
+  function updateTradeDetailControls() {
+    const v = app.village;
+    const trades = Array.isArray(v?.trades) ? v.trades : [];
+    const trade = trades.find((t) => t.id === app.selectedTradeId);
+    if (!trade) {
+      el.tradeDetail.hidden = true;
+      return;
+    }
+    el.tradeDetail.hidden = false;
+    el.tdTitle.textContent = `${fmtOptNum(trade.cost)} ${trade.give} → ${fmtOptNum(trade.amount)} ${trade.get}`;
+    el.tdType.textContent = trade.permanent ? 'Permanent' : 'Active offer';
+    el.tdType.className = `badge ${trade.permanent ? 'badge-perm' : 'badge-rot'}`;
+
+    for (const btn of document.querySelectorAll('[data-trade-qty]')) {
+      const q = btn.dataset.tradeQty === 'max' ? 'max' : Number(btn.dataset.tradeQty);
+      btn.setAttribute('aria-pressed', String(q === app.tradeQty));
+    }
+
+    const maxQty = tradeMaxQty(trade);
+    const effQty = app.tradeQty === 'max' ? maxQty : app.tradeQty;
+    const totalCost = effQty * (Number(trade.cost) || 0);
+    const totalGet = effQty * (Number(trade.amount) || 0);
+    const avail = isFiniteNum(trade.available) ? trade.available : 0;
+
+    el.tdAvailable.textContent = `${formatInt(avail)} ${trade.give}`;
+    el.tdCostTotal.textContent = `${formatInt(totalCost)} ${trade.give}`;
+    el.tdGetTotal.textContent = `${formatInt(totalGet)} ${trade.get}`;
+
+    const shortage = effQty === 0 || totalCost > avail;
+    if (maxQty === 0) {
+      el.tdShortage.textContent = `Need at least ${fmtOptNum(trade.cost)} ${trade.give} (have ${formatInt(avail)}).`;
+      el.tdShortage.hidden = false;
+    } else if (totalCost > avail) {
+      el.tdShortage.textContent = `Short ${formatInt(totalCost - avail)} ${trade.give} for ×${effQty}.`;
+      el.tdShortage.hidden = false;
+    } else {
+      el.tdShortage.hidden = true;
+    }
+
+    const canAct = Boolean(v && v.revision && v.name);
+    el.btnExecuteTrade.textContent = app.tradeQty === 'max'
+      ? (maxQty > 0 ? `Trade max (×${maxQty})` : 'Trade max')
+      : `Trade ×${effQty}`;
+    el.btnExecuteTrade.disabled = !canAct || shortage;
+  }
+
   // Named village actions
   let pendingAction = null;
+  function openActionConfirm(payload, meta, subject) {
+    pendingAction = { payload, meta };
+    el.actionDialogTitle.textContent = `Confirm: ${meta.label}`;
+    el.actionDialogDesc.textContent = (subject ? `${subject} — ` : '') + meta.desc;
+    el.actionDialogRace.hidden = true;
+    el.actionDialogRace.textContent = '';
+    el.actionDialog.returnValue = '';
+    el.actionDialog.showModal();
+  }
+
   function requestAction(action) {
     const meta = ACTION_META[action];
     if (!meta || !app.village || !app.village.revision) return;
@@ -1703,17 +2246,61 @@
       if (choosingPlot()) payload.site = app.site;
     }
     if (meta.confirm) {
-      pendingAction = { payload, meta };
-      el.actionDialogTitle.textContent = `Confirm: ${meta.label}`;
       const v = app.village;
       const subject = ['found', 'adopt', 'later'].includes(action) ? v.proposal :
         [v.name, v.active, v.plot && [v.plot.x, v.plot.y, v.plot.z].join(', ')].filter(Boolean).join(' · ');
-      el.actionDialogDesc.textContent = subject + ' — ' + meta.desc;
-      el.actionDialog.returnValue = '';
-      el.actionDialog.showModal();
+      openActionConfirm(payload, meta, subject);
     } else {
       sendAction(payload, meta);
     }
+  }
+
+  function requestJobOp(operation) {
+    const meta = JOB_OPS[operation];
+    const v = app.village;
+    const job = Array.isArray(v?.jobs) ? v.jobs.find((j) => j.id === app.selectedJobId) : null;
+    if (!meta || !v?.revision || !job) return;
+    const payload = { action: 'job', job: job.id, operation, revision: v.revision };
+    if (meta.confirm) {
+      openActionConfirm(payload, meta, `${v.name} · ${job.label || job.id}`);
+    } else {
+      sendAction(payload, meta);
+    }
+  }
+
+  function requestBlockAction(action) {
+    const meta = BLOCK_ACTIONS[action];
+    const v = app.village;
+    if (!meta || !v?.revision || !v.name) return;
+    const payload = { action, revision: v.revision };
+    openActionConfirm(payload, meta, `${v.name} · block beneath player`);
+  }
+
+  function requestSpecialty() {
+    const v = app.village;
+    const specs = Array.isArray(v?.specialties) ? v.specialties : [];
+    const index = Number(el.specialtySelect.value);
+    const chosen = specs[index];
+    if (!v?.revision || !v.name || !chosen) return;
+    const payload = { action: 'specialty', index, revision: v.revision };
+    const meta = { label: `Specialty: ${chosen.label}`, confirm: true, desc: chosen.effect || 'Switch this village’s specialty.' };
+    openActionConfirm(payload, meta, v.name);
+  }
+
+  function requestTrade() {
+    const v = app.village;
+    const trade = Array.isArray(v?.trades) ? v.trades.find((t) => t.id === app.selectedTradeId) : null;
+    if (!v?.revision || !v.name || !trade) return;
+    const maxQty = tradeMaxQty(trade);
+    const effQty = app.tradeQty === 'max' ? maxQty : app.tradeQty;
+    if (effQty <= 0 || effQty * trade.cost > trade.available) return;
+    const payload = { action: 'trade', trade: trade.id, quantity: app.tradeQty, revision: v.revision };
+    const meta = {
+      label: `Trade ×${effQty}`,
+      confirm: true,
+      desc: `Pay ${formatInt(effQty * trade.cost)} ${trade.give} (sack first, then inventory) to get ${formatInt(effQty * trade.amount)} ${trade.get}.`,
+    };
+    openActionConfirm(payload, meta, v.name);
   }
 
   async function sendAction(payload, meta) {
@@ -1731,7 +2318,7 @@
   }
 
   // Tabs (accessible keyboard tablist)
-  const tabButtons = Array.from(document.querySelectorAll('[role="tab"]'));
+  const tabButtons = Array.from(document.querySelectorAll('.tabs [role="tab"]'));
   function activateTab(tabId) {
     for (const btn of tabButtons) {
       const active = btn.id === tabId;
@@ -1759,6 +2346,35 @@
         e.preventDefault();
         tabButtons[next].focus();
         activateTab(tabButtons[next].id);
+      }
+    });
+  }
+
+  // Live village subtabs (Build / Jobs / Trades)
+  const villageSubtabButtons = Array.from(document.querySelectorAll('.subtabs [role="tab"]'));
+  function activateVillageSubtab(tabId) {
+    for (const btn of villageSubtabButtons) {
+      const active = btn.id === tabId;
+      btn.setAttribute('aria-selected', String(active));
+      btn.tabIndex = active ? 0 : -1;
+      const panel = $(btn.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !active;
+    }
+    app.villageSubtab = tabId.replace('vtab-', '');
+  }
+
+  for (let i = 0; i < villageSubtabButtons.length; i++) {
+    villageSubtabButtons[i].addEventListener('click', () => activateVillageSubtab(villageSubtabButtons[i].id));
+    villageSubtabButtons[i].addEventListener('keydown', (e) => {
+      let next = -1;
+      if (e.key === 'ArrowRight') next = (i + 1) % villageSubtabButtons.length;
+      else if (e.key === 'ArrowLeft') next = (i - 1 + villageSubtabButtons.length) % villageSubtabButtons.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = villageSubtabButtons.length - 1;
+      if (next >= 0) {
+        e.preventDefault();
+        villageSubtabButtons[next].focus();
+        activateVillageSubtab(villageSubtabButtons[next].id);
       }
     });
   }
@@ -1971,12 +2587,33 @@
     scheduleRender();
   });
   el.buildingSelect.addEventListener('change', updateBuildingInfo);
+  el.overviewSort.addEventListener('change', () => {
+    app.overviewSort = el.overviewSort.value;
+    renderOverview();
+  });
+  el.specialtySelect.addEventListener('change', updateSpecialtyEffect);
+  el.btnSetSpecialty.addEventListener('click', requestSpecialty);
   for (const btn of document.querySelectorAll('[data-action]')) {
     btn.addEventListener('click', () => requestAction(btn.dataset.action));
   }
+  for (const btn of document.querySelectorAll('[data-job-op]')) {
+    btn.addEventListener('click', () => requestJobOp(btn.dataset.jobOp));
+  }
+  for (const btn of document.querySelectorAll('[data-block-action]')) {
+    btn.addEventListener('click', () => requestBlockAction(btn.dataset.blockAction));
+  }
+  for (const btn of document.querySelectorAll('[data-trade-qty]')) {
+    btn.addEventListener('click', () => {
+      app.tradeQty = btn.dataset.tradeQty === 'max' ? 'max' : Number(btn.dataset.tradeQty);
+      updateTradeDetailControls();
+    });
+  }
+  el.btnExecuteTrade.addEventListener('click', requestTrade);
   el.actionDialog.addEventListener('close', () => {
     const item = pendingAction;
     pendingAction = null;
+    el.actionDialogRace.hidden = true;
+    el.actionDialogRace.textContent = '';
     if (el.actionDialog.returnValue === 'confirm' && item) {
       sendAction(item.payload, item.meta);
     }

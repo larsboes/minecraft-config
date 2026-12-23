@@ -219,75 +219,284 @@
         </section>
 
         <section id="panel-village" class="tab-panel" role="tabpanel" aria-labelledby="tab-village" hidden>
-          <div class="callout callout-warn">
-            <strong>Last-save map · local village only.</strong>
-            Map data comes from the last save. Actions apply only to the village the local player is inside or their active proposal — never a remote village.
+          <div class="callout callout-warn callout-compact">
+            <strong>Saved overview · live local village.</strong>
+            Saved rows inspect the last save only. Actions apply only to the live village you stand in or your active proposal.
           </div>
 
-          <div class="panel-block">
+          <div class="panel-block" id="overview-block">
+            <div class="row-between">
+              <h2>Saved villages</h2>
+              <div class="field-inline">
+                <label for="overview-sort" class="visually-hidden">Sort saved villages</label>
+                <select id="overview-sort" class="select-compact" aria-label="Sort saved villages">
+                  <option value="name">Sort: Name</option>
+                  <option value="level">Sort: Level</option>
+                  <option value="villagers">Sort: Pop</option>
+                  <option value="production">Sort: Prod/d</option>
+                  <option value="shortages">Sort: Shortages</option>
+                  <option value="progress">Sort: Build</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="overview-kpis" class="kpi-strip" aria-label="Saved villages summary">
+              <span class="kpi-chip"><span class="kpi-label">Sites</span> <strong id="ov-count" class="mono">0</strong></span>
+              <span class="kpi-chip"><span class="kpi-label">Pop</span> <strong id="ov-pop" class="mono">—</strong></span>
+              <span class="kpi-chip"><span class="kpi-label">Prod/d</span> <strong id="ov-prod" class="mono">—</strong></span>
+              <span class="kpi-chip"><span class="kpi-label">Short</span> <strong id="ov-short" class="mono">—</strong></span>
+            </div>
+
+            <div class="table-scroll overview-scroll" role="region" aria-label="Saved villages table" tabindex="0">
+              <table class="data-table overview-table">
+                <caption class="visually-hidden">Saved villages comparison by level, population, production, shortages, and construction progress. Select a row to centre the map and inspect it.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Village</th>
+                    <th scope="col" class="num">Lv</th>
+                    <th scope="col" class="num">Pop</th>
+                    <th scope="col" class="num">Prod</th>
+                    <th scope="col" class="num">Short</th>
+                    <th scope="col">Build</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-tbody"></tbody>
+              </table>
+            </div>
+            <p id="overview-empty" class="empty-state" hidden>No saved villages in this dimension.</p>
+
+            <div id="saved-village-detail" class="subcard" hidden>
+              <div class="row-between">
+                <h3 id="sv-name" class="subcard-title">—</h3>
+                <span class="badge badge-saved">Saved · inspect only</span>
+              </div>
+              <p id="sv-meta" class="note note-tight mono">—</p>
+              <p id="sv-stale-note" class="note note-tight note-warn" hidden>Extended stats missing or from an older scan.</p>
+              <dl class="kv-grid kv-compact kv-dense">
+                <dt>Level</dt><dd id="sv-level" class="mono">—</dd>
+                <dt>Pop / Work</dt><dd id="sv-pop" class="mono">—</dd>
+                <dt>Days</dt><dd id="sv-days" class="mono">—</dd>
+                <dt>Specialty</dt><dd id="sv-specialty">—</dd>
+                <dt>Prod / day</dt><dd id="sv-prod" class="mono">—</dd>
+                <dt>Build</dt><dd id="sv-build">—</dd>
+                <dt>Request</dt><dd id="sv-request">—</dd>
+              </dl>
+              <div id="sv-shortages-wrap" hidden>
+                <span class="mini-label">Shortages</span>
+                <ul id="sv-shortages" class="chip-list"></ul>
+              </div>
+              <div id="sv-jobs-wrap" hidden>
+                <span class="mini-label">Jobs (saved snapshot)</span>
+                <ul id="sv-jobs" class="mini-job-list"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-block" id="live-village-block">
             <div class="row-between">
               <h2>Active village</h2>
               <span id="village-poll-badge" class="pill pill-muted">Idle</span>
             </div>
             <p id="village-error" class="feedback feedback-error" role="alert" hidden></p>
-            <dl class="kv-grid">
-              <dt>Name</dt><dd id="v-name">—</dd>
-              <dt>Level</dt><dd id="v-level" class="mono">—</dd>
-              <dt>Radius</dt><dd id="v-radius" class="mono">—</dd>
-              <dt>Request</dt><dd id="v-request">—</dd>
-              <dt>Active build</dt><dd id="v-active">—</dd>
-              <dt>Stage</dt><dd id="v-stage">—</dd>
-              <dt>Proposal</dt><dd id="v-proposal">—</dd>
-              <dt>Plot</dt><dd id="v-plot" class="mono">—</dd>
-            </dl>
+
+            <div class="live-head-row">
+              <strong id="v-name" class="live-name">—</strong>
+              <span class="pill pill-muted mono">Lv <span id="v-level">—</span></span>
+              <span id="v-refresh-badge" class="pill pill-muted mono" hidden></span>
+            </div>
+
+            <div class="kpi-strip" aria-label="Live village metrics">
+              <span class="kpi-chip"><span class="kpi-label">Pop/Work</span> <strong id="v-pop" class="mono">—</strong></span>
+              <span class="kpi-chip"><span class="kpi-label">Prod/d</span> <strong id="v-prod" class="mono">—</strong></span>
+              <span class="kpi-chip"><span class="kpi-label">Days</span> <strong id="v-days" class="mono">—</strong></span>
+              <span class="kpi-chip"><span class="kpi-label">Radius</span> <strong id="v-radius" class="mono">—</strong></span>
+            </div>
+
+            <div id="v-shortages-wrap" class="exception-box" hidden>
+              <span class="mini-label">Shortages</span>
+              <ul id="v-shortages" class="chip-list"></ul>
+            </div>
+
+            <div id="v-specialty-block" class="inline-control-group">
+              <div class="row-between">
+                <label for="specialty-select" class="field-label field-label-inline">Specialty</label>
+                <span id="v-specialty" class="mono specialty-current">—</span>
+              </div>
+              <div id="v-specialty-controls" class="inline-row" hidden>
+                <select id="specialty-select" class="select-compact"></select>
+                <button id="btn-set-specialty" type="button" class="btn btn-subtle btn-compact">Apply</button>
+              </div>
+              <p id="v-specialty-effect" class="note note-tight" hidden></p>
+            </div>
           </div>
 
-          <div class="panel-block">
-            <h2>Buildings</h2>
-            <label for="building-select" class="field-label">Choose a building</label>
-            <select id="building-select"></select>
-            <dl id="building-info" class="kv-grid kv-compact">
-              <dt>Min level</dt><dd id="b-min-level" class="mono">—</dd>
-              <dt>Supply</dt><dd id="b-supply">—</dd>
-              <dt>Effect</dt><dd id="b-effect">—</dd>
-            </dl>
-            <label for="plot-mode" class="field-label">Plot location</label>
-            <select id="plot-mode">
-              <option value="auto">Find a site near the bell</option>
-              <option value="map">Choose on the map</option>
-            </select>
-            <p class="note" id="plot-hint" role="status" hidden></p>
-            <div class="btn-grid">
-              <button type="button" class="btn btn-primary" data-action="preview">Preview plot</button>
-              <button type="button" class="btn btn-subtle" data-action="another">Another plot</button>
-              <button type="button" class="btn btn-subtle" data-action="confirm">Confirm plot</button>
-              <button type="button" class="btn btn-subtle" data-action="cancel">Cancel</button>
+          <div class="subtabs" role="tablist" aria-label="Live village sections">
+            <button id="vtab-build" type="button" role="tab" aria-selected="true" aria-controls="vpanel-build">Build</button>
+            <button id="vtab-jobs" type="button" role="tab" aria-selected="false" aria-controls="vpanel-jobs" tabindex="-1">Jobs <span id="vtab-jobs-count" class="tab-count mono"></span></button>
+            <button id="vtab-trades" type="button" role="tab" aria-selected="false" aria-controls="vpanel-trades" tabindex="-1">Trades <span id="vtab-trades-count" class="tab-count mono"></span></button>
+          </div>
+
+          <div id="vpanel-build" class="subtab-panel" role="tabpanel" aria-labelledby="vtab-build">
+            <div class="panel-block">
+              <dl class="kv-grid kv-compact kv-dense">
+                <dt>Request</dt><dd id="v-request">—</dd>
+                <dt>Active build</dt><dd id="v-active">—</dd>
+                <dt>Stage</dt><dd id="v-stage">—</dd>
+                <dt>Proposal</dt><dd id="v-proposal">—</dd>
+                <dt>Plot</dt><dd id="v-plot" class="mono">—</dd>
+              </dl>
+              <div id="v-bonuses-wrap" hidden>
+                <span class="mini-label">Earned bonuses</span>
+                <ul id="v-bonuses" class="chip-list"></ul>
+              </div>
+            </div>
+
+            <div class="panel-block">
+              <h3>Buildings</h3>
+              <label for="building-select" class="field-label">Choose a building</label>
+              <select id="building-select"></select>
+              <dl id="building-info" class="kv-grid kv-compact kv-dense">
+                <dt>Min level</dt><dd id="b-min-level" class="mono">—</dd>
+                <dt>Supply</dt><dd id="b-supply">—</dd>
+                <dt>Effect</dt><dd id="b-effect">—</dd>
+              </dl>
+              <label for="plot-mode" class="field-label">Plot location</label>
+              <select id="plot-mode">
+                <option value="auto">Find a site near the bell</option>
+                <option value="map">Choose on the map</option>
+              </select>
+              <p class="note" id="plot-hint" role="status" hidden></p>
+              <div class="btn-grid">
+                <button type="button" class="btn btn-primary btn-compact" data-action="preview">Preview plot</button>
+                <button type="button" class="btn btn-subtle btn-compact" data-action="another">Another plot</button>
+                <button type="button" class="btn btn-subtle btn-compact" data-action="confirm">Confirm plot</button>
+                <button type="button" class="btn btn-subtle btn-compact" data-action="cancel">Cancel</button>
+              </div>
+            </div>
+
+            <div class="panel-block">
+              <h3>Village actions</h3>
+              <div class="btn-grid">
+                <button type="button" class="btn btn-subtle btn-compact" data-action="supply">Supply stage</button>
+                <button type="button" class="btn btn-subtle btn-compact" data-action="deliver">Deliver request</button>
+                <button type="button" class="btn btn-subtle btn-compact" data-action="collect">Collect</button>
+                <button type="button" class="btn btn-subtle btn-compact" data-action="border">Show border</button>
+              </div>
+            </div>
+
+            <div class="panel-block">
+              <h3>Proposals &amp; founding</h3>
+              <div class="btn-grid">
+                <button type="button" class="btn btn-subtle btn-compact" data-action="found">Found post</button>
+                <button type="button" class="btn btn-subtle btn-compact" data-action="adopt">Adopt bell</button>
+                <button type="button" class="btn btn-subtle btn-compact" data-action="next">Next proposal</button>
+                <button type="button" class="btn btn-subtle btn-compact" data-action="later">Later</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="vpanel-jobs" class="subtab-panel" role="tabpanel" aria-labelledby="vtab-jobs" hidden>
+            <div class="panel-block">
+              <div class="table-scroll jobs-scroll" role="region" aria-label="Village jobs" tabindex="0">
+                <table class="data-table jobs-table">
+                  <caption class="visually-hidden">Live village jobs with worker counts, limits, daily production, and next-level estimate.</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Job</th>
+                      <th scope="col" class="num">W/Lim</th>
+                      <th scope="col" class="num">Prod/d</th>
+                      <th scope="col">State</th>
+                    </tr>
+                  </thead>
+                  <tbody id="jobs-tbody"></tbody>
+                </table>
+              </div>
+              <p id="jobs-empty" class="empty-state" hidden>No job data for this live village.</p>
+
+              <div id="job-detail" class="subcard" hidden>
+                <div class="row-between">
+                  <h3 id="jd-label" class="subcard-title">—</h3>
+                  <span id="jd-workers" class="pill pill-muted mono">—</span>
+                </div>
+                <dl class="kv-grid kv-compact kv-dense">
+                  <dt>Est. output</dt><dd id="jd-daily" class="mono">—</dd>
+                  <dt>Next level</dt><dd id="jd-next" class="mono">—</dd>
+                  <dt>Focus</dt><dd id="jd-focus">—</dd>
+                  <dt>Output route</dt><dd id="jd-route">—</dd>
+                </dl>
+                <div id="jd-goods-wrap" hidden>
+                  <span class="mini-label">Goods &amp; drop odds</span>
+                  <ul id="jd-goods" class="chip-list"></ul>
+                </div>
+                <p class="note note-tight">Route sends this job's output to the container you are standing on instead of your sack.</p>
+                <div class="btn-grid-4">
+                  <button type="button" class="btn btn-subtle btn-compact" data-job-op="auto">Auto</button>
+                  <button type="button" class="btn btn-subtle btn-compact" data-job-op="disable">Disable</button>
+                  <button type="button" class="btn btn-subtle btn-compact" data-job-op="less">Less −</button>
+                  <button type="button" class="btn btn-subtle btn-compact" data-job-op="more">More +</button>
+                  <button type="button" class="btn btn-subtle btn-compact" data-job-op="locate">Locate</button>
+                  <button type="button" class="btn btn-subtle btn-compact" data-job-op="focus">Focus</button>
+                  <button type="button" class="btn btn-subtle btn-compact" data-job-op="route">Route</button>
+                  <button type="button" class="btn btn-subtle btn-compact" data-job-op="unroute">Unroute</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-block">
+              <h3>Standing-on block</h3>
+              <p class="note note-tight">Marks the workstation or container directly beneath the local player.</p>
+              <div class="btn-grid">
+                <button type="button" class="btn btn-subtle btn-compact" data-block-action="decor">Decorative</button>
+                <button type="button" class="btn btn-subtle btn-compact" data-block-action="unmark">Reset mark</button>
+                <button type="button" class="btn btn-subtle btn-compact" data-block-action="storage">Shared store</button>
+                <button type="button" class="btn btn-subtle btn-compact" data-block-action="exclude">Exclude store</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="vpanel-trades" class="subtab-panel" role="tabpanel" aria-labelledby="vtab-trades" hidden>
+            <div class="panel-block">
+              <div class="table-scroll trades-scroll" role="region" aria-label="Active village trades" tabindex="0">
+                <table class="data-table trades-table">
+                  <caption class="visually-hidden">Currently unlocked trade offers. Select a row to preview payment totals and trade.</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Offer</th>
+                      <th scope="col" class="num">Stock</th>
+                      <th scope="col">Type</th>
+                    </tr>
+                  </thead>
+                  <tbody id="trades-tbody"></tbody>
+                </table>
+              </div>
+              <p id="trades-empty" class="empty-state" hidden>No unlocked trade offers right now.</p>
+
+              <div id="trade-detail" class="subcard" hidden>
+                <div class="row-between">
+                  <h3 id="td-title" class="subcard-title">—</h3>
+                  <span id="td-type" class="badge badge-muted">—</span>
+                </div>
+                <div class="qty-row" role="group" aria-label="Trade quantity">
+                  <span class="mini-label">Qty</span>
+                  <button type="button" class="btn btn-tool qty-btn" data-trade-qty="1" aria-pressed="true">1</button>
+                  <button type="button" class="btn btn-tool qty-btn" data-trade-qty="5" aria-pressed="false">5</button>
+                  <button type="button" class="btn btn-tool qty-btn" data-trade-qty="max" aria-pressed="false">Max (≤64)</button>
+                </div>
+                <dl class="kv-grid kv-compact kv-dense">
+                  <dt>Available</dt><dd id="td-available" class="mono">—</dd>
+                  <dt>Pay total</dt><dd id="td-cost-total" class="mono">—</dd>
+                  <dt>Get total</dt><dd id="td-get-total" class="mono">—</dd>
+                  <dt>Payment</dt><dd>Sack first, then inventory</dd>
+                </dl>
+                <p id="td-shortage" class="feedback feedback-error note-tight" hidden></p>
+                <button id="btn-execute-trade" type="button" class="btn btn-primary btn-compact btn-full">Trade</button>
+              </div>
             </div>
           </div>
 
           <div class="panel-block">
-            <h2>Village actions</h2>
-            <div class="btn-grid">
-              <button type="button" class="btn btn-subtle" data-action="supply">Supply stage</button>
-              <button type="button" class="btn btn-subtle" data-action="deliver">Deliver request</button>
-              <button type="button" class="btn btn-subtle" data-action="collect">Collect</button>
-              <button type="button" class="btn btn-subtle" data-action="border">Show border</button>
-            </div>
-          </div>
-
-          <div class="panel-block">
-            <h2>Proposals &amp; founding</h2>
-            <div class="btn-grid">
-              <button type="button" class="btn btn-subtle" data-action="found">Found post</button>
-              <button type="button" class="btn btn-subtle" data-action="adopt">Adopt bell</button>
-              <button type="button" class="btn btn-subtle" data-action="next">Next proposal</button>
-              <button type="button" class="btn btn-subtle" data-action="later">Later</button>
-            </div>
-          </div>
-
-          <div class="panel-block">
-            <h2>Server reply</h2>
-            <p class="note">Sending a command does not guarantee success. Check the reply below and verify in game.</p>
+            <h3>Server reply</h3>
+            <p class="note note-tight">Sending a command does not guarantee success. Check the reply and verify in game.</p>
             <div id="action-reply" class="status-box" role="status" aria-live="polite">No actions sent in this session.</div>
           </div>
         </section>
@@ -333,6 +542,7 @@
       </div>
       <div class="modal-body">
         <p id="action-dialog-desc">Send this action to the live game?</p>
+        <p id="action-dialog-race" class="feedback feedback-warn" role="alert" hidden></p>
         <p class="note">Applies only to the village the local player is in or their active proposal.</p>
       </div>
       <div class="modal-actions">
