@@ -23,13 +23,13 @@ notices = "release/guest-notices.txt"
 # copies in.
 [[guest.mods]]
 id = "sack_ui"
-sha256 = "07c1be6f62c39b998b8fe5364f17ecf7d8999363b7d14f60f8720df95ca5f007"
+sha256 = "94dbba8bb03f61cf2ae09d698098762ea9677b5af9d68136ae2473a3b8bfd746"
 source = "mods/sack_ui"
 copied = { "src/table.generated.rs" = "datapacks/packs/sacks/mod-table.generated.rs" }
 
 [[guest.mods]]
 id = "village_ui"
-sha256 = "06d3523db270fc0b912f529543ca98872e7b4d3a78f8aa14bc909e0c5fdba211"
+sha256 = "61c75d105927a1a4183845a0a4cd2d7fde86c64862d1971f34bc7e0baa88bbed"
 source = "mods/village_ui"
 copied = { "src/table.generated.rs" = "datapacks/packs/village_life/mod-table.generated.rs" }
 
@@ -37,10 +37,10 @@ copied = { "src/table.generated.rs" = "datapacks/packs/village_life/mod-table.ge
 # `lock` fixes the crates that this SDK needs.
 [[guest.mods]]
 id = "guard_villagers"
-sha256 = "a30df9db2cdb882dab750de3ca605d1897535a63ff8d2446cf8672d7d4f88ce5"
+sha256 = "4a6e0cbc1515b7ff94177d550093a6af2afffe3ce097c89dd69575c27ecfea9b"
 upstream = { repo = "CGRLabs/guard-villagers", commit = "cd571cd13eb1f60a865a93de407b14c122af2f0d", path = "hmod", lock = "release/upstream/guard_villagers/Cargo.lock" }
 
 [[guest.mods]]
 id = "jade_horizon"
-sha256 = "e72e5cf652f981142db35fe3a2e2da7cc94f7c25a3be094f908d517b8838537b"
+sha256 = "c448c38acc2c89d56793bc2f5c06f788f7e7bde8ef06b9389608d7f116919223"
 upstream = { repo = "Pierddev/jade-horizon", commit = "4200a7f8f6146dcf6e49e58c11572b259f747964", lock = "release/upstream/jade_horizon/Cargo.lock" }
