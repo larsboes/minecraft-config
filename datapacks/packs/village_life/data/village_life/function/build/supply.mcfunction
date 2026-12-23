@@ -2,6 +2,8 @@ function village_life:village/refresh
 execute unless score #bld_active vl matches 1.. run return run function village_life:buildings/open
 scoreboard players operation #bld_stage vl = @e[type=minecraft:marker,tag=vl.here,limit=1] vl.bld_stage
 execute unless score #bld_stage vl matches 0..3 run return run tellraw @s {"text":"Confirm the building preview first.","color":"gold"}
+execute as @e[type=minecraft:marker,tag=vl.here,limit=1] at @s run function village_life:build/validate
+execute unless score #ok vl matches 1 run return run tellraw @s {"text":"The plot is blocked. Clear the site or cancel construction.","color":"gold"}
 execute if score #bld_active vl matches 1 store result score #have vl run clear @s minecraft:oak_log 0
 execute if score #bld_active vl matches 2 store result score #have vl run clear @s minecraft:cobblestone 0
 execute if score #bld_active vl matches 3 store result score #have vl run clear @s minecraft:glass 0

@@ -1,0 +1,127 @@
+{
+  "names": [
+    "Ashford",
+    "Brambleby",
+    "Cinderwick",
+    "Dunmere",
+    "Elderbrook",
+    "Fernhollow",
+    "Glimmerdale",
+    "Hazelmoor",
+    "Ivywell",
+    "Juniper Hill",
+    "Kettleby",
+    "Larkspur",
+    "Millbrook",
+    "Nettlecombe",
+    "Oakhaven",
+    "Pebblestead",
+    "Quillmere",
+    "Rosewater",
+    "Stonebridge",
+    "Thistledown",
+    "Umberfield",
+    "Willowmere",
+    "Yarrowby",
+    "Zephyr Cove"
+  ],
+  "actions": {
+    "another": 16,
+    "confirm": 12,
+    "cancel": 13,
+    "supply": 14,
+    "deliver": 2,
+    "collect": 1,
+    "border": 15,
+    "found": 3,
+    "adopt": 7,
+    "next": 4,
+    "later": 6
+  },
+  "requests": [
+    "16 Bread",
+    "32 Torches",
+    "2 Beds",
+    "8 Iron Ingots",
+    "32 Logs",
+    "8 Cooked Cod",
+    "8 Flowers",
+    "4 Lanterns",
+    "6 Hay Bales",
+    "16 Glass Panes",
+    "3 Books",
+    "A Cake",
+    "16 Copper Ingots",
+    "32 Sand",
+    "16 Moss Blocks",
+    "24 Clay Balls",
+    "32 Bamboo",
+    "16 Cactus"
+  ],
+  "buildings": [
+    {
+      "id": "granary",
+      "label": "Granary",
+      "minLevel": 1,
+      "supply": "16 Oak Logs",
+      "effect": "Adds 4 barrels and a hay loft for extra storage.",
+      "code": 20
+    },
+    {
+      "id": "sawmill",
+      "label": "Sawmill",
+      "minLevel": 2,
+      "supply": "24 Cobblestone",
+      "effect": "Workyard with stonecutter, log stacks and barrel.",
+      "code": 21
+    },
+    {
+      "id": "greenhouse",
+      "label": "Greenhouse",
+      "minLevel": 2,
+      "supply": "16 Glass",
+      "effect": "Glass house with composter, moss, cactus and bamboo.",
+      "code": 22
+    },
+    {
+      "id": "foundry",
+      "label": "Foundry",
+      "minLevel": 3,
+      "supply": "12 Iron Ingots",
+      "effect": "Smithy with blast furnace, smithing table and anvil.",
+      "code": 23
+    },
+    {
+      "id": "quarry",
+      "label": "Quarry Yard",
+      "minLevel": 3,
+      "supply": "24 Stone Bricks",
+      "effect": "Mason yard with grindstone, sand, gravel and clay.",
+      "code": 24
+    },
+    {
+      "id": "barracks",
+      "label": "Barracks",
+      "minLevel": 4,
+      "supply": "16 Iron Ingots",
+      "effect": "Watch house with 2 beds, fletching table and barrel.",
+      "code": 25
+    },
+    {
+      "id": "alchemist",
+      "label": "Alchemist Tower",
+      "minLevel": 5,
+      "supply": "16 Quartz",
+      "effect": "Brewing room with stand, lectern, bookshelf and glowstone.",
+      "code": 26
+    },
+    {
+      "id": "harbor",
+      "label": "Harbor Shed",
+      "minLevel": 5,
+      "supply": "12 Prismarine Shards",
+      "effect": "Fisherman shed with barrel, lanterns and prismarine.",
+      "code": 27
+    }
+  ]
+}

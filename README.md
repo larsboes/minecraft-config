@@ -34,6 +34,8 @@ The generated packs work without the UI mods. They are tested only on Horizon.
 
 ## Optional extras
 
+[Forever Atlas](docs/Minecraft.md#forever-atlas) maps a local save, manages the nearby village and resets selected chunks in a new copy.
+
 - [Sack UI](mods/sack_ui/README.md) and [Village UI](mods/village_ui/README.md) replace dialogs with Horizon screens.
 - [Forever Woods and Forever Nature](docs/setup.md#forever-woods-and-forever-nature) add seasonal lighting and plant variants.
 - [Registry mods](docs/setup.md#mods) and [multiplayer setup](docs/setup.md#play-together) are separate from the datapacks.

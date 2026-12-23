@@ -353,9 +353,13 @@ Villagers work for you, and villages grow through what you do there. No bell is 
   A level-up sets off fireworks above the post and names the new perks.
 - **Buildings** ([`buildings.manifest.ts`](packs/village_life/buildings.manifest.ts)): 8 style-aware
   structures (`granary`, `sawmill`, `greenhouse`, `foundry`, `quarry`, `barracks`, `alchemist`, `harbor`).
-  Stand where you want one placed, pick it in the panel's **Buildings** menu to see a glowing preview,
-  and confirm. Each builds in 4 stages passively over in-game days (`pass.mcfunction`, zero tick cost),
-  or immediately with **Supply materials**.
+  Choose **Buildings** inside the village. The search samples loaded sites in widening rings around the bell.
+  It favours paths at the north entrance among the first clear sites. It never falls back to your position.
+  Check the glowing footprint before confirming. Choose **Another plot** to exclude the current preview.
+  If nothing fits, clear flat ground or [choose a site on the map](../docs/Minecraft.md#forever-atlas).
+  Confirmation places the foundation. The remaining stages advance over in-game days or with **Supply materials**.
+  An occupied or blocked site pauses construction before the next stage takes materials.
+  Cancelling stops future work. It does not remove finished blocks or refund supplies.
 - **Trade Board:** extra rotating barter contracts (`TRADES` in `village_life.manifest.ts`, extending
   normal villager trades without touching existing villagers), opened from **Trade Board** in the panel.
 - **The Village UI mod** ([`mods/village_ui`](../mods/village_ui/README.md)) shows the panel and

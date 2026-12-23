@@ -1,3 +1,4 @@
+execute if score #atlas vl matches 1 run return 0
 tag @e[type=minecraft:marker,tag=vl.mine] remove vl.mine
 scoreboard players operation #pid vl = @s vl.pid
 execute as @e[type=minecraft:marker,tag=vl.proposal] if score @s vl.pid = #pid vl run tag @s add vl.mine

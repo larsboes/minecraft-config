@@ -1,4 +1,3 @@
-kill @e[type=minecraft:block_display,tag=vl.bld_ghost]
 scoreboard players set @s vl.bld_active 0
 scoreboard players set @s vl.bld_stage 0
 scoreboard players add @a[distance=..48] vl.built 1

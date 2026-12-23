@@ -1,5 +1,12 @@
 execute as @e[type=minecraft:marker,tag=vl.here,limit=1] at @s unless score @s vl.style matches 0.. run function village_life:style/detect
 execute as @e[type=minecraft:marker,tag=vl.here,limit=1] unless score @s vl.golem matches 0.. run scoreboard players set @s vl.golem 0
+scoreboard players add @e[type=minecraft:marker,tag=vl.here,limit=1] vl.bld_active 0
+scoreboard players add @e[type=minecraft:marker,tag=vl.here,limit=1] vl.bld_stage 0
+scoreboard players add @e[type=minecraft:marker,tag=vl.here,limit=1] vl.bld_day 0
+scoreboard players add @e[type=minecraft:marker,tag=vl.here,limit=1] vl.bld_x 0
+scoreboard players add @e[type=minecraft:marker,tag=vl.here,limit=1] vl.bld_y 0
+scoreboard players add @e[type=minecraft:marker,tag=vl.here,limit=1] vl.bld_z 0
+scoreboard players add @e[type=minecraft:marker,tag=vl.here,limit=1] vl.bld_mask 0
 function village_life:load_state
 execute at @e[type=minecraft:marker,tag=vl.here,limit=1] as @e[type=minecraft:villager,distance=..128] at @s run function village_life:buried
 scoreboard players operation #before vl = #radius vl

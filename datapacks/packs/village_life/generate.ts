@@ -64,6 +64,7 @@ const ACT = {
   buildings: 10, trades: 11, bld_confirm: 12, bld_cancel: 13, bld_supply: 14, border: 15,
 } as const;
 const BLD_PICK_BASE = 20;
+const another = 16;
 const TRADE_BASE = 40;
 
 /**
@@ -578,12 +579,14 @@ async function addMacro(name: string, list: "body" | "actions", part: unknown) {
   await fn(`ui/part/${name}`, [`$data modify storage ${VIEW} d.${list} append value ${snbt(part)}`]);
   return `function ${NS}:ui/part/${name} with storage ${ARG}`;
 }
-await fn("ui/show", [`$dialog show @s $(d)`]);
+const browser = `execute if score #atlas ${T} matches 1 run return 0`;
+await fn("ui/show", [browser, `$dialog show @s $(d)`]);
 const SHOW = `function ${NS}:ui/show with storage ${VIEW}`;
 
 const BELL_TITLE = (t: unknown) => ["", icon("bell"), " ", t];
 
 await fn("proposal/dialog", [
+  browser,
   `tag @e[type=minecraft:marker,tag=vl.mine] remove vl.mine`,
   `scoreboard players operation #pid ${T} = @s vl.pid`,
   `execute as @e[type=minecraft:marker,tag=vl.proposal] if score @s vl.pid = #pid ${T} run tag @s add vl.mine`,
@@ -624,7 +627,7 @@ await fn("act", [
   `scoreboard players set #stored ${T} 0`,
   `scoreboard players set #dropped ${T} 0`,
   `scoreboard players set @s vl.act 0`,
-  `scoreboard players set @s[tag=vl.modui] vl.uiopen ${UI.done}`,
+  `execute unless score #atlas ${T} matches 1 run scoreboard players set @s[tag=vl.modui] vl.uiopen ${UI.done}`,
   call("time"),
   `tag @e[type=minecraft:marker,tag=vl.mine] remove vl.mine`,
   `scoreboard players operation #pid ${T} = @s vl.pid`,
@@ -644,6 +647,7 @@ await fn("act", [
   `execute if score #act ${T} matches ${ACT.buildings} run return run ${call("buildings/open")}`,
   `execute if score #act ${T} matches ${ACT.border} run return run ${call("border/show")}`,
   `execute if score #act ${T} matches ${ACT.trades} run return run ${call("trades/open")}`,
+  `execute if score #act ${T} matches ${another} run return run ${call("build/another")}`,
   `execute if score #act ${T} matches ${ACT.bld_confirm} run return run ${call("build/confirm")}`,
   `execute if score #act ${T} matches ${ACT.bld_cancel} run return run ${call("build/cancel")}`,
   `execute if score #act ${T} matches ${ACT.bld_supply} run return run ${call("build/supply")}`,
@@ -803,6 +807,7 @@ await fn("village/refresh", [
   // Villages founded before styles and the golem perk have neither score yet.
   `execute as ${HERE} at @s unless score @s vl.style matches 0.. run ${call("style/detect")}`,
   `execute as ${HERE} unless score @s vl.golem matches 0.. run scoreboard players set @s vl.golem 0`,
+  ...STATE.filter(k => k.startsWith("bld_")).map(k => `scoreboard players add ${HERE} vl.${k} 0`),
   call("load_state"),
   `execute at ${HERE} as @e[${VILLAGER},distance=..${MAX_RADIUS}] at @s run ${call("buried")}`,
   `scoreboard players operation #before ${T} = #radius ${T}`,
@@ -1145,6 +1150,7 @@ await barFunction("v");
 await barFunction("q");
 
 await fn("panel/open", [
+  browser,
   call("village/refresh"),
   call("request/have"),
   `execute if entity @s[tag=vl.modui] run return run ${call("panel/mod")}`,
@@ -1290,6 +1296,60 @@ for (const n of NOTES) {
   ]);
 }
 
+// Atlas uses the same actions as the game. horizon-ctl returns chat, not scores.
+// Emit one status line only when something changes, or when the companion reconnects.
+const atlas = "village_life:atlas";
+const atlasActions = {
+  another, confirm: ACT.bld_confirm, cancel: ACT.bld_cancel, supply: ACT.bld_supply,
+  deliver: ACT.deliver, collect: ACT.collect, border: ACT.border, found: ACT.build,
+  adopt: ACT.adopt, next: ACT.another, later: ACT.later,
+};
+await writeFile(join(ROOT, "atlas.generated.json"), JSON.stringify({
+  names: NAMES, actions: atlasActions, requests: REQUESTS.map(r => r.label),
+  buildings: BUILDINGS.map(({id, label, minLevel, supply, effect}, i) =>
+    ({id, label, minLevel, supply:supply.label, effect, code:BLD_PICK_BASE+i})),
+}, null, 2) + "\n");
+
+const summary = ["name", "level", "radius", "req", "bld_active", "bld_stage", "bld_x", "bld_y", "bld_z"];
+const readNumber = (key: string, cmd: string) =>
+  `execute store result storage ${atlas} now.${key} int 1 run ${cmd}`;
+await fn("atlas/read", [
+  `data remove storage ${atlas} last`,
+  call("atlas/status"),
+]);
+await fn("atlas/status", [
+  call("find"),
+  `tag @e[type=minecraft:marker,tag=vl.mine] remove vl.mine`,
+  `scoreboard players operation #pid ${T} = @s vl.pid`,
+  `execute as @e[type=minecraft:marker,tag=vl.proposal] if score @s vl.pid = #pid ${T} run tag @s add vl.mine`,
+  `data modify storage ${atlas} now set value {}`,
+  ...summary.map(k => readNumber(k, `scoreboard players get ${HERE} vl.${k}`)),
+  readNumber("offer", `scoreboard players get ${MINE} vl.kind`),
+  ...["x","y","z"].flatMap((a,i) => [
+    readNumber(a, `data get entity ${HERE} Pos[${i}]`),
+    readNumber("p"+a, `data get entity ${MINE} Pos[${i}]`),
+  ]),
+  `execute store success score #changed ${T} run data modify storage ${atlas} last set from storage ${atlas} now`,
+  `execute if score #changed ${T} matches 1 run function ${NS}:atlas/report with storage ${atlas} now`,
+]);
+await fn("atlas/report", [
+  `$tellraw @s ${snbt(text("Atlas | Village $(name) at $(x) $(y) $(z) | Level $(level) | Radius $(radius) | Request $(req) | Project $(bld_active) stage $(bld_stage) at $(bld_x) $(bld_y) $(bld_z) | Offer $(offer) at $(px) $(py) $(pz)", "gray"))}`,
+]);
+await fn("atlas/run", [
+  `execute if score @s vl.act matches 1.. run return 0`,
+  call("atlas/status"),
+  `$execute unless data storage ${atlas} {now:$(expected)} run return run tellraw @s ${snbt(text("Atlas: Village changed. Action not run.", "gold"))}`,
+  `data remove storage ${atlas} target`,
+  `$data modify storage ${atlas} choice set value {manual:$(manual),x:$(x),z:$(z)}`,
+  `execute if data storage ${atlas} {choice:{manual:1}} run data modify storage ${atlas} target set from storage ${atlas} choice`,
+  `scoreboard players set #atlas ${T} 1`,
+  `$scoreboard players set @s vl.act $(code)`,
+  call("act_trigger"),
+  `scoreboard players set #atlas ${T} 0`,
+  `data remove storage ${atlas} target`,
+  call("atlas/read"),
+]);
+
 // ----------------------------------------------------------------- buildings --
 
 const resolveBlock = (b: BuildBlock, styleIdx: number): string => {
@@ -1301,7 +1361,137 @@ const resolveBlock = (b: BuildBlock, styleIdx: number): string => {
   return `minecraft:${id}${props}`;
 };
 
+// All current blueprints share a foundation and clearance envelope. Validate the
+// template instead of silently checking too small a plot for a new building.
+const [width, depth] = BUILDINGS[0].footprint;
+const halfX = Math.floor(width / 2), halfZ = Math.floor(depth / 2);
+const height = 1 + Math.max(...BUILDINGS.flatMap(b => b.stages.flat().map(p => p.at[1])));
+const plot = Array.from({length: width * depth}, (_, i) => [i % width - halfX, Math.floor(i / width) - halfZ]);
+for (const b of BUILDINGS) {
+  const blocks = b.stages.flat();
+  if (b.footprint[0] !== width || b.footprint[1] !== depth ||
+      blocks.some(({at: [x,y,z]}) => Math.abs(x) > halfX || Math.abs(z) > halfZ || y < -1) ||
+      new Set(blocks.map(p => p.at.join())).size !== blocks.length ||
+      b.stages[0].length !== plot.length || b.stages[0].some(p => p.at[1] !== -1)) {
+    throw new Error(`Invalid building envelope: ${b.id}`);
+  }
+}
+
+const ghost = "@e[type=minecraft:block_display,tag=vl.bld_ghost,distance=..4]";
+const best = "@e[type=minecraft:marker,tag=vl.plot,limit=1]";
+const blocked = `execute unless score #ok ${T} matches 1 run return run tellraw @s ${snbt(text("The plot is blocked. Clear the site or cancel construction.", "gold"))}`;
+const occupied = [
+  ...[-halfX, halfX].flatMap(x => [-halfZ, halfZ].map(z =>
+    `execute unless loaded ~${x} ~ ~${z} run return 0`)),
+  `execute unless loaded ~ ~ ~-${halfZ + 1} run return 0`,
+  `execute if entity @a[distance=..5] run return 0`,
+  `execute if entity @e[type=minecraft:villager,distance=..4] run return 0`,
+  `execute if entity @e[type=minecraft:armor_stand,distance=..4] run return 0`,
+];
+await fn("build/fits", [
+  `scoreboard players set #ok ${T} 0`,
+  ...occupied,
+  // Foundations may replace natural ground, never paths, roofs over air or water.
+  ...plot.flatMap(([x,z]) => [
+    `execute unless block ~${x} ~-1 ~${z} #${NS}:ground run return 0`,
+    `execute if block ~${x} ~-1 ~${z} #${NS}:path run return 0`,
+    `execute unless block ~${x} ~-2 ~${z} #${NS}:ground run return 0`,
+  ]),
+  ...Array.from({ length: height }, (_, y) => plot.map(([x,z]) =>
+    `execute unless block ~${x} ~${y} ~${z} #${NS}:clear run return 0`)).flat(),
+  // An unobstructed entrance on the north side.
+  `execute unless block ~ ~-1 ~-${halfZ + 1} #${NS}:ground unless block ~ ~-1 ~-${halfZ + 1} #${NS}:path run return 0`,
+  `execute unless block ~ ~ ~-${halfZ + 1} #${NS}:clear run return 0`,
+  `execute unless block ~ ~1 ~-${halfZ + 1} #${NS}:clear run return 0`,
+  `scoreboard players set #ok ${T} 1`,
+]);
+
+// Sample rings around the bell. Stop after four viable plots to bound the number
+// of full checks. "Another plot" excludes the current preview until a new one fits.
+const rings = Array.from({length: Math.floor((MAX_RADIUS - 4) / 8)}, (_, i) => (i + 1) * 8);
+const lots = rings.flatMap(r =>
+  Array.from({length: r < 24 ? 16 : 32}, (_, k) => {
+    const angle = Math.PI * k / (r < 24 ? 8 : 16);
+    const x = Math.round(r * Math.cos(angle)), z = Math.round(r * Math.sin(angle));
+    return { x, z, radius: Math.ceil(Math.hypot(x, z) + Math.hypot(halfX + 1, halfZ + 1)) };
+  }));
+await fn("build/search", [
+  `scoreboard players set #hits ${T} 0`,
+  `scoreboard players set #best ${T} -1`,
+  'summon minecraft:marker ~ ~ ~ {Tags:["vl.plot"]}',
+  `execute if score #atlas ${T} matches 1 if data storage ${atlas} target run return run function ${NS}:build/manual with storage ${atlas} target`,
+  ...lots.map(({x,z,radius}) =>
+    `execute if score #hits ${T} matches ..3 if score #radius ${T} matches ${radius}.. positioned ~${x} ~ ~${z} if loaded ~ ~ ~ positioned over motion_blocking_no_leaves align xyz positioned ~0.5 ~ ~0.5 run ${call("build/eval")}`),
+  `execute if score #hits ${T} matches 1.. at ${best} run ${call("build/reserve")}`,
+  `kill ${best}`,
+]);
+await fn("build/manual", [
+  `$execute positioned $(x) ~ $(z) if loaded ~ ~ ~ positioned over motion_blocking_no_leaves align xyz positioned ~0.5 ~ ~0.5 run ${call("build/eval")}`,
+  `execute if score #hits ${T} matches 1.. at ${best} run ${call("build/reserve")}`,
+  `kill ${best}`,
+]);
+// The site may be above or below the bell. Check the same 3D territory as find.
+const insidePlot = BUCKETS.map(r =>
+  `execute if score #radius ${T} matches ${r} unless entity @e[type=minecraft:marker,tag=vl.here,distance=6..${r - 5}] run return 0`);
+await fn("build/eval", [
+  `execute if entity @e[tag=vl.bld_ghost,distance=..6] run return 0`,
+  call("build/fits"),
+  `execute if score #ok ${T} matches 0 run return 0`,
+  ...insidePlot,
+  `scoreboard players add #hits ${T} 1`,
+  `scoreboard players set #s ${T} 0`,
+  ...[-1,0,1].map(x => `execute if block ~${x} ~-1 ~-${halfZ + 1} #${NS}:path run scoreboard players add #s ${T} ${PATH_BONUS}`),
+  `execute if score #s ${T} > #best ${T} run tp ${best} ~ ~ ~`,
+  `scoreboard players operation #best ${T} > #s ${T}`,
+]);
+const coordinates = ["x","y","z"].map(axis =>
+  `execute store result storage ${ARG} b${axis} int 1 run scoreboard players get @s vl.bld_${axis}`);
+await fn("build/unmark", [
+  `$execute positioned $(bx) $(by) $(bz) run kill ${ghost}`,
+]);
+const unmark = [...coordinates, `function ${NS}:build/unmark with storage ${ARG}`];
+await fn("build/clear_preview", unmark);
+await fn("build/reserve", [
+  `execute if score ${HERE} vl.bld_stage matches -1 as ${HERE} run ${call("build/clear_preview")}`,
+  ...["x","y","z"].map((axis,i) => `execute store result score ${HERE} vl.bld_${axis} run data get entity ${best} Pos[${i}]`),
+  `scoreboard players operation ${HERE} vl.bld_active = #bld_pick ${T}`,
+  `scoreboard players set ${HERE} vl.bld_stage -1`,
+  `summon minecraft:block_display ~ ~ ~ {Tags:["vl.bld_ghost"],Glowing:1b,block_state:{id:"minecraft:light_blue_stained_glass"},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[-${halfX + 0.5}f,0f,-${halfZ + 0.5}f],scale:[${width}f,${height}f,${depth}f]}}`,
+  `tellraw @s ${snbt([text("Proposed plot: ", "aqua"), ...["x","y","z"].flatMap(a => [{score:{name:HERE,objective:"vl.bld_"+a}}, " "])])}`,
+]);
+await fn("build/another", [
+  call("load_state"),
+  `execute unless score #bld_stage ${T} matches -1 run return 0`,
+  `scoreboard players operation #bld_pick ${T} = #bld_active ${T}`,
+  `execute at ${HERE} run ${call("build/search")}`,
+  `execute if score #hits ${T} matches 0 run tellraw @s ${snbt(text("No other clear plot found. Kept the previous preview.", "gold"))}`,
+  call("buildings/open"),
+]);
+
+// Every route to a stage checks the saved plot before writing or charging.
+// Previously completed stages occupy their own cells, never the next stage's.
+await fn("build/validate", [
+  `scoreboard players set #ok ${T} 0`,
+  ...coordinates,
+  `function ${NS}:build/check with storage ${ARG}`,
+]);
+await fn("build/check", [
+  `$execute positioned $(bx) $(by) $(bz) if loaded ~ ~ ~ run ${call("build/check_stage")}`,
+]);
+await fn("build/check_stage", [
+  // Validate pending previews, including ones saved before automatic siting.
+  ...BUCKETS.map(r => `execute if score @s vl.bld_stage matches -1 if score @s vl.radius matches ${r} unless entity @s[distance=6..${r - 5}] run return 0`),
+  ...occupied,
+  `execute if score @s vl.bld_stage matches -1..0 run return run ${call("build/fits")}`,
+  ...BUILDINGS.map((_,i) => `execute if score @s vl.bld_active matches ${i+1} run ${call(`build/clear_${i+1}`)}`),
+]);
+
 for (const [bi, bld] of BUILDINGS.entries()) {
+  await fn(`build/clear_${bi+1}`, [
+    ...bld.stages.flatMap((stage, i) => i === 0 ? [] : stage.map(({at:[x,y,z]}) =>
+      `execute if score @s vl.bld_stage matches ..${i} unless block ~${x} ~${y} ~${z} #${NS}:clear run return 0`)),
+    `scoreboard players set #ok ${T} 1`,
+  ]);
   for (let s = 0; s < 4; s++) {
     for (let pi = 0; pi < BUILDING_PALETTES.length; pi++) {
       const cmds = bld.stages[s].map((blk) =>
@@ -1309,22 +1499,13 @@ for (const [bi, bld] of BUILDINGS.entries()) {
       await fn(`build/place_${bi + 1}_s${s + 1}_p${pi}`, cmds);
     }
   }
-  // Pick a building: preview outline at the player's current position (safe flat 5x5, one-click confirm).
   await fn(`build/pick_${bi + 1}`, [
-    call("village/refresh"),
+    call("load_state"),
     `execute if score #level ${T} matches ..${bld.minLevel - 1} run return run tellraw @s ${snbt(text(`${bld.label} unlocks at village level ${bld.minLevel}.`, "red"))}`,
     `execute if score #bld_active ${T} matches 1.. run return run tellraw @s ${snbt(text("A building is already under construction. Supply it or cancel first.", "gold"))}`,
-    `kill @e[type=minecraft:block_display,tag=vl.bld_ghost]`,
-    `execute store result score #bx ${T} run data get entity @s Pos[0]`,
-    `execute store result score #by ${T} run data get entity @s Pos[1]`,
-    `execute store result score #bz ${T} run data get entity @s Pos[2]`,
     `scoreboard players set #bld_pick ${T} ${bi + 1}`,
-    `scoreboard players operation ${HERE} vl.bld_x = #bx ${T}`,
-    `scoreboard players operation ${HERE} vl.bld_y = #by ${T}`,
-    `scoreboard players operation ${HERE} vl.bld_z = #bz ${T}`,
-    `scoreboard players set ${HERE} vl.bld_active ${bi + 1}`,
-    `scoreboard players set ${HERE} vl.bld_stage -1`,
-    `execute at @s align xyz run summon minecraft:block_display ~-2 ~ ~-2 {Tags:["vl.bld_ghost"],Glowing:1b,block_state:{id:"minecraft:light_blue_stained_glass"},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[5f,4f,5f]}}`,
+    `execute at ${HERE} run ${call("build/search")}`,
+    `execute if score #hits ${T} matches 0 run return run tellraw @s ${snbt(text("No clear plot found. Leave flat ground and an open entrance near the bell.", "gold"))}`,
     `data modify storage ${VIEW} d set value ${snbt({
       type: "minecraft:multi_action",
       title: text(`Preview: ${bld.label}`, "aqua", { bold: true }),
@@ -1337,7 +1518,8 @@ for (const [bi, bld] of BUILDINGS.entries()) {
         text(`Builds passively (1 stage every ${bld.passiveDaysPerStage} days) or supply ${bld.supply.label} per stage.`, "gray"),
       ])],
       actions: [
-        button(text("Confirm build here", "green"), ACT.bld_confirm, text("Starts stage 1 (foundation) right here.", "gray")),
+        button(text("Build on this plot", "green"), ACT.bld_confirm, text("Starts the foundation on the highlighted plot.", "gray")),
+        button(text("Another plot", "aqua"), another),
         button(text("Cancel", "red"), ACT.bld_cancel),
       ],
     })}`,
@@ -1352,9 +1534,7 @@ await fn("build/place_stage", [
   `scoreboard players operation #st ${T} = @s vl.style`,
   `execute if score #st ${T} matches ..0 run scoreboard players set #st ${T} 1`,
   `scoreboard players remove #st ${T} 1`,
-  `execute store result storage ${ARG} bx int 1 run scoreboard players get @s vl.bld_x`,
-  `execute store result storage ${ARG} by int 1 run scoreboard players get @s vl.bld_y`,
-  `execute store result storage ${ARG} bz int 1 run scoreboard players get @s vl.bld_z`,
+  ...coordinates,
   `function ${NS}:build/dispatch with storage ${ARG}`,
 ]);
 await fn("build/dispatch", [
@@ -1368,7 +1548,6 @@ await fn("build/dispatch", [
   `execute if score @s vl.bld_stage matches 4.. run ${call("build/finish")}`,
 ]);
 await fn("build/finish", [
-  `kill @e[type=minecraft:block_display,tag=vl.bld_ghost]`,
   `scoreboard players set @s vl.bld_active 0`,
   `scoreboard players set @s vl.bld_stage 0`,
   `scoreboard players add @a[distance=..48] vl.built 1`,
@@ -1379,15 +1558,18 @@ await fn("build/finish", [
 await fn("build/confirm", [
   call("village/refresh"),
   `execute unless score #bld_active ${T} matches 1.. run return run ${call("buildings/open")}`,
-  `kill @e[type=minecraft:block_display,tag=vl.bld_ghost]`,
+  `execute unless score #bld_stage ${T} matches -1 run return 0`,
+  `execute as ${HERE} at @s run ${call("build/validate")}`,
+  blocked,
+  `execute as ${HERE} run ${call("build/clear_preview")}`,
   `scoreboard players set ${HERE} vl.bld_stage 0`,
   `execute as ${HERE} at @s run ${call("build/place_stage")}`,
   `tellraw @s ${snbt(text("Construction started! Stages advance passively or via Supply materials.", "green"))}`,
   call("buildings/open"),
 ]);
 await fn("build/cancel", [
-  call("village/refresh"),
-  `kill @e[type=minecraft:block_display,tag=vl.bld_ghost]`,
+  call("load_state"),
+  `execute if score #bld_stage ${T} matches -1 as ${HERE} run ${call("build/clear_preview")}`,
   `scoreboard players set ${HERE} vl.bld_active 0`,
   `scoreboard players set ${HERE} vl.bld_stage 0`,
   `tellraw @s ${snbt(text("Construction cancelled.", "gray"))}`,
@@ -1398,6 +1580,8 @@ await fn("build/supply", [
   `execute unless score #bld_active ${T} matches 1.. run return run ${call("buildings/open")}`,
   `scoreboard players operation #bld_stage ${T} = ${HERE} vl.bld_stage`,
   `execute unless score #bld_stage ${T} matches 0..3 run return run tellraw @s ${snbt(text("Confirm the building preview first.", "gold"))}`,
+  `execute as ${HERE} at @s run ${call("build/validate")}`,
+  blocked,
   ...BUILDINGS.map((b, bi) =>
     `execute if score #bld_active ${T} matches ${bi + 1} store result score #have ${T} run clear @s minecraft:${b.supply.item} 0`),
   ...BUILDINGS.flatMap((b, bi) => [
@@ -1411,10 +1595,15 @@ await fn("build/tick", [
   `scoreboard players operation #gap ${T} = #today ${T}`,
   `scoreboard players operation #gap ${T} -= @s vl.bld_day`,
   ...BUILDINGS.map((b, bi) =>
-    `execute if score @s vl.bld_active matches ${bi + 1} if score #gap ${T} matches ${b.passiveDaysPerStage}.. run ${call("build/place_stage")}`),
+    `execute if score @s vl.bld_active matches ${bi + 1} if score #gap ${T} matches ${b.passiveDaysPerStage}.. run ${call("build/advance")}`),
+]);
+await fn("build/advance", [
+  call("build/validate"),
+  `execute if score #ok ${T} matches 1 run ${call("build/place_stage")}`,
 ]);
 
 await fn("buildings/open", [
+  browser,
   call("village/refresh"),
   `scoreboard players operation #bld_active ${T} = ${HERE} vl.bld_active`,
   `scoreboard players operation #bld_stage ${T} = ${HERE} vl.bld_stage`,
@@ -1424,13 +1613,14 @@ await fn("buildings/open", [
     columns: 2,
     can_close_with_escape: true,
     pause: false,
-    body: [msg(text("Stand where you want a building placed, pick one to preview, then confirm. Villages build passively or faster when supplied.", "gray"))],
+    body: [msg(text("Choose a building to preview an open plot around the bell. Confirm the site or try another.", "gray"))],
     actions: [],
   })}`,
   `execute if score #bld_active ${T} matches 1.. if score #bld_stage ${T} matches 0..3 run ${add("body", msg(text("Active construction: supply materials below to advance a stage immediately, or wait for villagers to build it passively.", "aqua")))}`,
   `execute if score #bld_active ${T} matches 1.. if score #bld_stage ${T} matches -1 run ${add("body", msg(text("Preview pending: confirm placement before construction starts.", "yellow")))}`,
   ...BUILDINGS.map((b, bi) =>
     `execute if score #bld_active ${T} matches ${bi + 1} if score #bld_stage ${T} matches -1 run ${add("actions", button(text(`Confirm ${b.label} preview`, "green"), ACT.bld_confirm, text("Starts stage 1 (foundation).", "gray")))}`),
+  `execute if score #bld_active ${T} matches 1.. if score #bld_stage ${T} matches -1 run ${add("actions", button(text("Another plot", "aqua"), another))}`,
   ...BUILDINGS.map((b, bi) =>
     `execute if score #bld_active ${T} matches ${bi + 1} if score #bld_stage ${T} matches 0..3 run ${add("actions", button(text(`Supply ${b.label} (${b.supply.label})`, "green"), ACT.bld_supply, text("Advances 1 construction stage immediately.", "gray")))}`),
   `execute if score #bld_active ${T} matches 1.. run ${add("actions", button(text("Cancel active build", "red"), ACT.bld_cancel))}`,

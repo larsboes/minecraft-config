@@ -17,7 +17,35 @@
 - [Village Life](../datapacks/README.md#village_life) offers an alternative to building resource farms.
   Buildings, contracts and progression work without the mod.
 
+## Forever Atlas
+
+Run `tools/atlas.sh "World folder"` from the checkout on macOS or Linux with uv.
+Open [localhost:8734](http://localhost:8734). Stop the process with Ctrl+C after any copy finishes.
+With a local world open and Horizon Agent Control enabled, you can omit the folder name.
+
+- **Inspect** shows the last saved chunks, not live terrain. Drag to pan and scroll to zoom.
+  Zoom in with **Surface** on for individual blocks. **Fit** returns to the overview.
+  **Places** lists saved villages, proposals, stations, spawn points and other landmarks.
+- **Village** controls the live village you are in or your current founding proposal.
+  Install the matching [Village Life pack](../datapacks/README.md#village_life) and keep the game unpaused.
+  Choose a building and preview an automatic plot or click a centre block with **Choose on the map**.
+  Horizon checks the ground, entrance, clearance and village boundary. **Confirm plot** starts construction immediately.
+  Actions use the pack's normal level, resource and proposal rules. They affect the running world, not a copy.
+- **Plan** shows the chunk overlay. Drag **Select box** or **Remove box** to edit the selection.
+  **Keep** excludes chunks with detected builds, persistent entities, significant activity or uncertain data.
+  Atlas also protects areas around landmarks. **Review** means brief activity. **Cold** means no recorded activity
+  and no detected build signals. Neither proves a chunk is untouched. Check the terrain and protect your own sites.
+  Export the plan before changing dimensions or leaving the page.
+- **Create edited copy** removes the selected terrain, entity and POI records in one dimension.
+  Close the world, rescan, and check the remaining selection before confirming. Atlas locks the source
+  and verifies the scan revision. It stages outside the saves list and verifies retained region records.
+  The new folder ends in `- Atlas` and a unique suffix. Check the folder name before opening it.
+  The original keeps its chunks. The copy rebuilds distant terrain caches and regenerates missing chunks on demand.
+  Regeneration uses the installed generator and packs. Terrain can change at chunk boundaries.
+
 ## Open
+
+- [ ] Verify first entry into an Atlas copy on a disposable world. Check the chunk border and distant terrain.
 
 - [x] Tested in Horizon: the sack quest granted torches, a wheat contract gave bone meal, and supplying a Granary completed it.
   The storehouse detected six containers. The Settings toggle changed both ways.

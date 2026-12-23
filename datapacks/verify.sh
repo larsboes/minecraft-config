@@ -19,6 +19,9 @@ while IFS= read -r pack_dir; do
 
   diff -ru "$pack_dir/data" "$temp_root/packs/$pack_name/data"
   cmp "$pack_dir/pack.mcmeta" "$temp_root/packs/$pack_name/pack.mcmeta"
+  if [[ -f "$pack_dir/atlas.generated.json" ]]; then
+    cmp "$pack_dir/atlas.generated.json" "$temp_root/packs/$pack_name/atlas.generated.json"
+  fi
   if [[ -f "$pack_dir/mod-table.generated.rs" ]]; then
     cmp "$pack_dir/mod-table.generated.rs" "$temp_root/packs/$pack_name/mod-table.generated.rs"
   fi

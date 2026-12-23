@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Forever Atlas — World Cartography</title>
+  <title>Forever Atlas · World manager</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
@@ -70,6 +70,7 @@
           <label class="chip chip-selected"><input id="flt-selected" type="checkbox" checked><span class="swatch swatch-selected" aria-hidden="true"></span>Selected</label>
         </div>
         <div class="filter-group" role="group" aria-label="Display layers">
+          <label class="chip" title="Zoom in to see individual blocks in the last save"><input id="opt-surface" type="checkbox" checked>Surface</label>
           <label class="chip"><input id="opt-biomes" type="checkbox" checked>Biomes</label>
           <label class="chip"><input id="opt-places" type="checkbox" checked>Places</label>
           <label class="chip"><input id="opt-labels" type="checkbox" checked>Labels</label>
@@ -162,7 +163,7 @@
           <div class="callout">
             <strong>Regenerate on next visit and prune are the same operation.</strong>
             Removing a chunk from the save causes Minecraft to generate it fresh the next time a player visits it.
-            This tool only creates an edited <strong>copy</strong> — the original world is never modified.
+            Chunk changes affect only a <strong>copy</strong>. Village actions affect your live game.
           </div>
 
           <div class="panel-block">
@@ -182,7 +183,7 @@
                 <button id="btn-clear" type="button" class="btn btn-subtle" disabled>Clear selection</button>
               </div>
             </div>
-            <p class="note">No chunks are selected automatically. Protected and manually protected chunks are always excluded.</p>
+            <p class="note">Cold means no detected activity or build signals. It does not guarantee untouched terrain. Review before copying.</p>
           </div>
 
           <div class="panel-block">
@@ -198,7 +199,7 @@
 
           <div class="panel-block">
             <h2>Create edited copy</h2>
-            <p class="note">Close the world in the game before creating a copy. The original folder stays untouched.</p>
+            <p class="note">Close the world, then rescan and review your plan. Only the copy changes.</p>
             <button id="btn-open-copy-dialog" type="button" class="btn btn-danger" disabled>Create edited copy…</button>
             <div id="copy-status-box" class="status-box" role="status" aria-live="polite" hidden></div>
           </div>
@@ -250,6 +251,12 @@
               <dt>Supply</dt><dd id="b-supply">—</dd>
               <dt>Effect</dt><dd id="b-effect">—</dd>
             </dl>
+            <label for="plot-mode" class="field-label">Plot location</label>
+            <select id="plot-mode">
+              <option value="auto">Find a site near the bell</option>
+              <option value="map">Choose on the map</option>
+            </select>
+            <p class="note" id="plot-hint" role="status" hidden></p>
             <div class="btn-grid">
               <button type="button" class="btn btn-primary" data-action="preview">Preview plot</button>
               <button type="button" class="btn btn-subtle" data-action="another">Another plot</button>
@@ -297,12 +304,13 @@
       <div class="modal-body">
         <p>
           This creates a <strong>new copy</strong> of <strong id="dlg-world">this world</strong> with the selected chunks omitted.
-          The original world is never modified. Removed chunks regenerate fresh on the next visit.
+          Removed chunks regenerate on the next visit. Any undetected builds there will be lost in the copy.
         </p>
         <dl class="kv-grid">
           <dt>Dimension</dt><dd id="dlg-dim" class="mono">—</dd>
           <dt>Revision</dt><dd id="dlg-rev" class="mono">—</dd>
           <dt>Chunks omitted</dt><dd id="dlg-count" class="mono">0</dd>
+          <dt>With brief activity</dt><dd id="dlg-review" class="mono">0</dd>
           <dt>Estimated bytes</dt><dd id="dlg-bytes" class="mono">0 B</dd>
         </dl>
         <label class="confirm-check">

@@ -6,7 +6,7 @@
   const KEY_BIAS = 2097152; // ±2^21 chunks (±33.5M blocks) fits safely in JS float53
   const KEY_STRIDE = 4194304;
   const MIN_ZOOM = 0.25;
-  const MAX_ZOOM = 48;
+  const MAX_ZOOM = 256;
 
   const STATUS_KEEP = 0;
   const STATUS_REVIEW = 1;
@@ -105,13 +105,14 @@
     mode: 'pan',        // 'pan' | 'add' | 'remove'
     filters: {
       keep: true, review: true, cold: true, manual: true, selected: true,
-      biomes: true, places: true, labels: true,
+      surface: true, biomes: true, places: true, labels: true,
     },
     hoveredIdx: -1,
     activeIdx: -1,
     undoStack: [],
     village: null,
     villageIndex: 0,
+    site: null,
     placeFilterText: '',
     placeFilterKind: '',
     activeTab: 'inspect',
@@ -198,6 +199,8 @@
     bSupply: $('b-supply'),
     bEffect: $('b-effect'),
     actionReply: $('action-reply'),
+    plotMode: $('plot-mode'),
+    plotHint: $('plot-hint'),
     copyDialog: $('copy-dialog'),
     dlgWorld: $('dlg-world'),
     dlgDim: $('dlg-dim'),
@@ -415,6 +418,7 @@
       biomes,
       biomeRgb: Uint8Array.from(biomeRgb),
       keyToIndex,
+      surfaces: new Map(),
       tiles,
       bounds: n > 0 ? { minX, maxX, minZ, maxZ } : { minX: -16, maxX: 16, minZ: -16, maxZ: 16 },
       counts,
@@ -702,7 +706,7 @@
     el.btnUndo.disabled = app.undoStack.length === 0;
     el.btnClear.disabled = s.total === 0;
     const copyBusy = app.state?.copy?.state === 'copying';
-    el.btnOpenCopyDialog.disabled = s.total === 0 || !app.map || copyBusy;
+    el.btnOpenCopyDialog.disabled = s.total === 0 || !app.map || copyBusy || Boolean(app.state?.live) || app.state?.scan?.state !== 'ready';
   }
 
   // Rendering
@@ -749,6 +753,11 @@
         ctx.drawImage(tile.canvas, Math.round(sx), Math.round(sy), Math.ceil(size), Math.ceil(size));
         visibleTiles.push(tile);
       }
+    }
+
+    const f = app.filters;
+    if (f.surface && scale >= 24 && f.keep && f.review && f.cold && f.manual && app.activeTab !== 'plan') {
+      drawSurface(map, topLeft, botRight, scale);
     }
 
     // Subtle chunk grid & accessible patterns when zoomed in
@@ -801,7 +810,31 @@
       ctx.strokeRect(x, y, w, h);
     }
 
-    el.zoomReadout.textContent = `${Math.round(scale * 25)}%`;
+    el.zoomReadout.textContent = `${Math.round(scale * 100 / 32)}%`;
+  }
+
+  // Each image holds 16 × 16 chunks. Fetch only visible, detailed tiles.
+  function drawSurface(map, start, end, scale) {
+    const cache = map.surfaces;
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    for (let z = Math.floor(start.z / 16); z <= Math.floor(end.z / 16); z++) {
+      for (let x = Math.floor(start.x / 16); x <= Math.floor(end.x / 16); x++) {
+        const key = chunkKey(x, z);
+        let image = cache.get(key);
+        if (!image) {
+          if (cache.size >= 96) cache.delete(cache.keys().next().value);
+          image = new Image();
+          cache.set(key, image);
+          image.onload = scheduleRender;
+          image.src = '/api/surface?' + new URLSearchParams({ dimension: map.dimension, x, z });
+        }
+        if (!image.naturalWidth) continue;
+        const pt = chunkToScreen(x * 16, z * 16);
+        ctx.drawImage(image, Math.round(pt.x), Math.round(pt.y), Math.ceil(scale * 16), Math.ceil(scale * 16));
+      }
+    }
+    ctx.restore();
   }
 
   function drawDetailOverlays(map, visibleTiles, topLeft, botRight, scale) {
@@ -883,10 +916,13 @@
   function getRenderPlaces(map) {
     const live = app.state?.live;
     const hasLiveHere = Boolean(live && live.dimension === app.dimension);
-    const livePlot = app.village?.plot && (!live || hasLiveHere) ? app.village.plot : null;
+    const livePlot = hasLiveHere ? app.village?.plot : null;
     const list = map.places.filter((p) => !(hasLiveHere && p.kind === 'player') && !(livePlot && p.kind === 'plot'));
     if (hasLiveHere) {
       list.push({ kind: 'player', name: live.paused ? 'Player (paused)' : 'Player', x: live.x, y: live.y, z: live.z });
+    }
+    if (choosingPlot() && app.site && !livePlot) {
+      list.push({ kind: 'plot', name: 'Selected site', ...app.site });
     }
     if (livePlot) {
       list.push({
@@ -909,8 +945,6 @@
       const p = places[i];
       const meta = PLACE_META[p.kind] || { label: p.kind, priority: 10, color: '#ccc', shape: 'ring' };
       const pt = chunkToScreen(p.x / CHUNK_BLOCKS, p.z / CHUNK_BLOCKS);
-      if (pt.x < -80 || pt.x > canvasW + 80 || pt.y < -80 || pt.y > canvasH + 80) continue;
-
       if (p.radius && p.radius > 0 && (p.kind === 'village' || p.kind === 'proposal')) {
         const radPx = (p.radius / CHUNK_BLOCKS) * scale;
         if (radPx >= 6) {
@@ -925,7 +959,17 @@
         }
       }
 
-      drawPlaceMarker(pt.x, pt.y, meta);
+      if (pt.x < -80 || pt.x > canvasW + 80 || pt.y < -80 || pt.y > canvasH + 80) continue;
+      if (p.kind === 'plot' && scale >= 24) {
+        const edge = scale / CHUNK_BLOCKS;
+        ctx.fillStyle = 'rgba(230, 163, 243, 0.32)';
+        ctx.strokeStyle = meta.color;
+        ctx.lineWidth = 2;
+        ctx.fillRect(pt.x - edge * 2, pt.y - edge * 2, edge * 5, edge * 5);
+        ctx.strokeRect(pt.x - edge * 2, pt.y - edge * 2, edge * 5, edge * 5);
+      } else {
+        drawPlaceMarker(pt.x, pt.y, meta);
+      }
 
       if (!app.filters.labels || !p.name) continue;
       // Sparse labels: show fewer low-priority labels when zoomed far out
@@ -1050,7 +1094,7 @@
       }
       return;
     }
-    jumpToBlock(live.x, live.z, 6);
+    jumpToBlock(live.x, live.z, 32);
   }
 
   function jumpToNextVillage() {
@@ -1059,7 +1103,7 @@
     if (villages.length === 0) return;
     const v = villages[app.villageIndex % villages.length];
     app.villageIndex = (app.villageIndex + 1) % villages.length;
-    jumpToBlock(v.x, v.z, 6);
+    jumpToBlock(v.x, v.z, 32);
     showToast(`Centered on ${v.name || 'village'}`);
   }
 
@@ -1089,7 +1133,7 @@
       el.sumKeep.textContent = formatInt(map.counts[STATUS_KEEP]);
       el.sumReview.textContent = formatInt(map.counts[STATUS_REVIEW]);
       el.sumCold.textContent = formatInt(map.counts[STATUS_COLD]);
-      el.sumRevision.textContent = map.revision || '—';
+      el.sumRevision.textContent = map.revision.slice(0, 12) || '—';
     }
 
     if (!map || app.activeIdx < 0 || app.activeIdx >= map.count) {
@@ -1248,13 +1292,14 @@
     if (!map || !file) return;
     try {
       const data = JSON.parse(await file.text());
-      if (!data || data.format !== 'forever-atlas-plan') {
+      if (map !== app.map || el.copyDialog.open) throw new Error('Review the active map before importing.');
+      if (!data || data.format !== 'forever-atlas-plan' || data.version !== 1) {
         throw new Error('Not a Forever Atlas plan file.');
       }
-      if (data.world && app.state?.world && data.world !== app.state.world) {
+      if (data.world !== app.state?.world) {
         throw new Error(`Plan is for world "${data.world}", not "${app.state.world}".`);
       }
-      if (data.dimension && data.dimension !== map.dimension) {
+      if (data.dimension !== map.dimension) {
         throw new Error(`Plan is for dimension "${data.dimension}", not "${map.dimension}".`);
       }
 
@@ -1308,24 +1353,31 @@
   }
 
   // Copy workflow
+  let confirmedMap = null;
   function openCopyDialog() {
     const map = app.map;
     if (!map) return;
     const s = getSelectionSummary();
     if (s.total === 0) return;
+    confirmedMap = map;
     el.dlgWorld.textContent = app.state?.world || 'this world';
     el.dlgDim.textContent = map.dimension;
-    el.dlgRev.textContent = map.revision || '—';
+    el.dlgRev.textContent = map.revision.slice(0, 12) || '—';
+    $('dlg-review').textContent = formatInt(s.review);
     el.dlgCount.textContent = formatInt(s.total);
     el.dlgBytes.textContent = formatBytes(s.bytes);
     el.dlgWorldClosed.checked = false;
     el.dlgCopyConfirm.disabled = true;
+    el.copyDialog.returnValue = '';
     el.copyDialog.showModal();
   }
 
   async function submitCopy() {
     const map = app.map;
-    if (!map) return;
+    if (!map || map !== confirmedMap || map.world !== app.state?.world || map.dimension !== app.dimension || app.state?.live) {
+      showToast('World state changed. Review the selection first.');
+      return;
+    }
     const chunks = [];
     for (let i = 0; i < map.count; i++) {
       if (map.selected[i] === 1 && !isProtected(map, i)) {
@@ -1401,7 +1453,7 @@
       el.scanStatus.className = 'pill pill-ok';
       el.btnRescan.disabled = false;
       if (app.map) el.overlay.hidden = true;
-      const sig = `${app.dimension}|${scan.done}|${scan.total}`;
+      const sig = `${app.dimension}|${st.revisions?.[app.dimension]}`;
       if (!app.map || app.map.dimension !== app.dimension || app.loadedScanSig !== sig) {
         loadMap(app.dimension, sig);
       }
@@ -1462,12 +1514,24 @@
     updateActionButtons();
   }
 
+  function choosingPlot() {
+    return app.activeTab === 'village' && el.plotMode.value === 'map' && !app.village?.active;
+  }
+
   function updateActionButtons() {
+    el.plotMode.disabled = !app.village?.name || Boolean(app.village.active);
+    el.plotHint.hidden = !choosingPlot();
+    const wrongDimension = app.dimension !== app.state?.live?.dimension;
+    el.plotHint.textContent = wrongDimension ? 'Switch to the player’s dimension first.'
+      : app.site ? `Centre: ${app.site.x}, ${app.site.z}. Click to move it. Preview checks the ground in Horizon.`
+      : 'Click the centre of a flat 5 × 5 site inside the village. Leave the north entrance clear.';
     const v = app.village;
     const b = el.buildingSelect.value;
     for (const btn of document.querySelectorAll('[data-action]')) {
       const meta = ACTION_META[btn.dataset.action];
-      btn.disabled = !meta || !v || !v.revision || !meta.enabled(v, b);
+      const locked = btn.dataset.action === 'preview' && app.state?.buildings?.find(item => item.id === b)?.minLevel > v?.level;
+      const missingSite = btn.dataset.action === 'preview' && choosingPlot() && (wrongDimension || !app.site);
+      btn.disabled = !meta || !v || !v.revision || missingSite || locked || !meta.enabled(v, b);
     }
   }
 
@@ -1477,11 +1541,12 @@
     loadingMap = true;
     try {
       const data = await apiGet(`/api/map?dimension=${encodeURIComponent(dimension)}`);
+      if (dimension !== app.dimension) return;
       const prevMap = app.map;
       const compiled = compileMap(data, dimension);
 
-      // Carry forward selections & manual protections only when same dimension & revision
-      if (prevMap && prevMap.dimension === dimension && prevMap.revision === compiled.revision) {
+      // Reconcile by coordinate after closing the world. Never carry a selection into a protected chunk.
+      if (prevMap && prevMap.dimension === dimension && prevMap.world === app.state.world) {
         for (let i = 0; i < prevMap.count; i++) {
           if (prevMap.manual[i] === 0 && prevMap.selected[i] === 0) continue;
           const idx = compiled.keyToIndex.get(chunkKey(prevMap.cx[i], prevMap.cz[i]));
@@ -1489,12 +1554,13 @@
           if (prevMap.manual[i] === 1) compiled.manual[idx] = 1;
           if (prevMap.selected[i] === 1 && !isProtected(compiled, idx)) compiled.selected[idx] = 1;
         }
-      } else if (prevMap && prevMap.dimension === dimension && prevMap.revision !== compiled.revision) {
         app.undoStack = [];
         app.activeIdx = -1;
-        showToast('Map revision changed — selection cleared');
+        app.hoveredIdx = -1;
+        if (prevMap.revision !== compiled.revision) showToast('Save changed. Review retained selections before copying.');
       }
 
+      compiled.world = app.state.world;
       app.map = compiled;
       app.loadedScanSig = sig;
       app.villageIndex = 0;
@@ -1506,8 +1572,13 @@
       updateSelectionStats();
       updateInspector();
 
-      if (!prevMap || prevMap.dimension !== dimension) fitMap();
-      else scheduleRender();
+      if (!prevMap || prevMap.dimension !== dimension) {
+        const live = app.state?.live;
+        if (live?.dimension === dimension) {
+          app.view.scale = 32;
+          jumpToBlock(live.x, live.z);
+        } else fitMap();
+      } else scheduleRender();
     } catch (err) {
       el.overlay.hidden = false;
       el.overlayTitle.textContent = 'Could not load map';
@@ -1521,12 +1592,13 @@
 
   async function changeDimension(dim) {
     app.dimension = dim;
+    app.site = null;
     app.activeIdx = -1;
     app.hoveredIdx = -1;
     app.undoStack = [];
     app.loadedScanSig = '';
     if (app.state?.scan?.state === 'ready') {
-      await loadMap(dim, `${dim}|${app.state.scan.done}|${app.state.scan.total}`);
+      await loadMap(dim, `${dim}|${app.state.revisions?.[dim]}`);
     }
   }
 
@@ -1595,6 +1667,11 @@
   }
 
   function renderVillage(v) {
+    const prev = app.village?.plot;
+    if (v.plot && v.stage === -1 && (!prev || prev.x !== v.plot.x || prev.z !== v.plot.z) && app.state?.live?.dimension === app.dimension) {
+      jumpToBlock(v.plot.x, v.plot.z, 72);
+    }
+    if (v.plot || v.x !== app.village?.x || v.z !== app.village?.z) app.site = null;
     app.village = v;
     el.vName.textContent = v.name || '—';
     el.vLevel.textContent = v.level > 0 ? String(v.level) : '—';
@@ -1603,7 +1680,7 @@
     el.vActive.textContent = v.active || 'None';
     if (!v.active && !v.plot) el.vStage.textContent = '—';
     else if (v.stage === -1) el.vStage.textContent = 'Preview';
-    else el.vStage.textContent = `Stage ${v.stage} / 3`;
+    else el.vStage.textContent = `${v.stage} of 4 stages complete`;
     el.vProposal.textContent = v.proposal || 'None';
     el.vPlot.textContent = v.plot ? `${v.plot.x}, ${v.plot.y}, ${v.plot.z}` : 'None';
     updateActionButtons();
@@ -1623,11 +1700,16 @@
         return;
       }
       payload.building = b;
+      if (choosingPlot()) payload.site = app.site;
     }
     if (meta.confirm) {
       pendingAction = { payload, meta };
       el.actionDialogTitle.textContent = `Confirm: ${meta.label}`;
-      el.actionDialogDesc.textContent = meta.desc;
+      const v = app.village;
+      const subject = ['found', 'adopt', 'later'].includes(action) ? v.proposal :
+        [v.name, v.active, v.plot && [v.plot.x, v.plot.y, v.plot.z].join(', ')].filter(Boolean).join(' · ');
+      el.actionDialogDesc.textContent = subject + ' — ' + meta.desc;
+      el.actionDialog.returnValue = '';
       el.actionDialog.showModal();
     } else {
       sendAction(payload, meta);
@@ -1639,9 +1721,11 @@
     setStatusBox(el.actionReply, `[${stamp}] Sent "${meta.label}". Waiting for server reply…`, '');
     try {
       const res = await apiPost('/api/action', payload);
-      setStatusBox(el.actionReply, `[${stamp}] Server replied (${meta.label}): ${res.message || 'no message returned'}. Verify in game.`, 'ok');
+      setStatusBox(el.actionReply, `[${stamp}] ${meta.label}: ${res.message}`, 'ok');
+      showToast(res.message);
       if (app.activeTab === 'village') pollVillageNow();
     } catch (err) {
+      showToast(err.message);
       setStatusBox(el.actionReply, `[${stamp}] ${meta.label} rejected: ${err.message}`, 'error');
     }
   }
@@ -1659,6 +1743,8 @@
     app.activeTab = tabId.replace('tab-', '');
     if (app.activeTab === 'village') pollVillageNow();
     else stopVillagePoll();
+    updateActionButtons();
+    scheduleRender();
   }
 
   for (let i = 0; i < tabButtons.length; i++) {
@@ -1780,6 +1866,11 @@
       const c2 = screenToChunk(d.curX, d.curY);
       applyBoxSelection(c1, c2, d.addMode);
       scheduleRender();
+    } else if (!d.moved && choosingPlot() && app.village?.name && app.dimension === app.state?.live?.dimension) {
+      const c = screenToChunkFloat(d.curX, d.curY);
+      app.site = { x: Math.floor(c.x * CHUNK_BLOCKS), z: Math.floor(c.z * CHUNK_BLOCKS) };
+      updateActionButtons();
+      scheduleRender();
     } else if (!d.moved && app.map) {
       const c = screenToChunk(d.curX, d.curY);
       const idx = app.map.keyToIndex.get(chunkKey(c.x, c.z));
@@ -1790,12 +1881,17 @@
   }
 
   el.canvas.addEventListener('pointerup', finishPointer);
-  el.canvas.addEventListener('pointercancel', finishPointer);
+  el.canvas.addEventListener('pointercancel', () => {
+    app.drag = null;
+    el.canvas.classList.remove('is-dragging');
+    scheduleRender();
+  });
 
   el.canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     const pt = canvasPos(e);
-    const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.ctrlKey ? 5 : 1);
+    const factor = Math.exp(Math.max(-0.45, Math.min(0.45, -delta * 0.003)));
     zoomAt(factor, pt.x, pt.y);
   }, { passive: false });
 
@@ -1820,6 +1916,7 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (el.copyDialog.open || el.actionDialog.open) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -1863,6 +1960,16 @@
     renderPlacesList();
   });
 
+  el.plotMode.addEventListener('change', () => {
+    app.site = null;
+    if (choosingPlot()) {
+      setMode('pan');
+      app.filters.places = $('opt-places').checked = true;
+      jumpToBlock(app.village.x, app.village.z, 48);
+    }
+    updateActionButtons();
+    scheduleRender();
+  });
   el.buildingSelect.addEventListener('change', updateBuildingInfo);
   for (const btn of document.querySelectorAll('[data-action]')) {
     btn.addEventListener('click', () => requestAction(btn.dataset.action));
@@ -1882,6 +1989,7 @@
     ['flt-cold', 'cold', true],
     ['flt-manual', 'manual', true],
     ['flt-selected', 'selected', true],
+    ['opt-surface', 'surface', false],
     ['opt-biomes', 'biomes', true],
     ['opt-places', 'places', false],
     ['opt-labels', 'labels', false],

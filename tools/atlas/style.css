@@ -192,7 +192,8 @@
     inline-size: 100%;
     block-size: 100%;
     cursor: grab;
-    touch-action: none;
+    touch-action: pinch-zoom;
+    overscroll-behavior: contain;
   }
 
   #atlas-canvas.is-dragging {
@@ -745,7 +746,7 @@
     margin-block: 8px 4px;
   }
 
-  #building-select {
+  #building-select, #plot-mode {
     inline-size: 100%;
   }
 

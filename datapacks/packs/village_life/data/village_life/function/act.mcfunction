@@ -2,7 +2,7 @@ scoreboard players operation #act vl = @s vl.act
 scoreboard players set #stored vl 0
 scoreboard players set #dropped vl 0
 scoreboard players set @s vl.act 0
-scoreboard players set @s[tag=vl.modui] vl.uiopen 3
+execute unless score #atlas vl matches 1 run scoreboard players set @s[tag=vl.modui] vl.uiopen 3
 function village_life:time
 tag @e[type=minecraft:marker,tag=vl.mine] remove vl.mine
 scoreboard players operation #pid vl = @s vl.pid
@@ -21,6 +21,7 @@ execute if score #act vl matches 2 run return run function village_life:village/
 execute if score #act vl matches 10 run return run function village_life:buildings/open
 execute if score #act vl matches 15 run return run function village_life:border/show
 execute if score #act vl matches 11 run return run function village_life:trades/open
+execute if score #act vl matches 16 run return run function village_life:build/another
 execute if score #act vl matches 12 run return run function village_life:build/confirm
 execute if score #act vl matches 13 run return run function village_life:build/cancel
 execute if score #act vl matches 14 run return run function village_life:build/supply

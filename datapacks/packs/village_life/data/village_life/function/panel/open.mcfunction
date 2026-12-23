@@ -1,3 +1,4 @@
+execute if score #atlas vl matches 1 run return 0
 function village_life:village/refresh
 function village_life:request/have
 execute if entity @s[tag=vl.modui] run return run function village_life:panel/mod

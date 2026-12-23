@@ -1,0 +1,1 @@
+$tellraw @s {"text":"Atlas | Village $(name) at $(x) $(y) $(z) | Level $(level) | Radius $(radius) | Request $(req) | Project $(bld_active) stage $(bld_stage) at $(bld_x) $(bld_y) $(bld_z) | Offer $(offer) at $(px) $(py) $(pz)","color":"gray"}
