@@ -4,6 +4,7 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=tools/horizon-paths.sh
 source "$here/horizon-paths.sh"
+game_home="$(horizon_game_home)"
 ctl=$(horizon_ctl || true)
 world=${1:-${HORIZON_WORLD:-}}
 if [[ -z "$world" && -n "$ctl" ]]; then

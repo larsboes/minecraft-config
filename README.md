@@ -11,7 +11,7 @@ Not an official Minecraft product. Not approved by or associated with Mojang or 
 1. Own [Minecraft Java Edition](https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc).
    Use a separate game directory and a fresh world. Do not open a 26.3 save.
    Launch 26.4.1 once in the official launcher.
-2. Install [Horizon](https://playhorizon.dev/docs/install) and select the [tested build](release/release.toml).
+2. Install [Horizon](https://playhorizon.dev/docs/install) and pin a [separate instance](docs/setup.md#game-instances) to the [tested build](release/release.toml).
    Prepare it, create a world and close the game. Do not open an existing world in a newer version.
 3. Clone this repository or download and extract the source ZIP. In the repository root, run:
 

@@ -74,7 +74,8 @@ Survival Tickets placed a named hopper, issued a ticket while riding and returne
 A full inventory or missing material spent no stock. Sack UI showed the withdrawal result and shortcuts together.
 The Quest Book opened in Survival and Spectator. Claiming worked. Migration marked old rewards claimed without paying twice.
 
-**26.4.1 is separate.** A fresh world loaded the generated packs and all three local UI mods.
+**26.4.1 is the default for new worlds.** Use a [separate pinned instance](setup.md#game-instances).
+A fresh world loaded the generated packs and all three local UI mods.
 The installer and Atlas reject older saves. Keep existing worlds and third-party generation packs on 26.3.
 See [Horizon differences](../datapacks/README.md#horizon-differences) for the updated command checks.
 

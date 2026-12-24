@@ -12,6 +12,18 @@ has the short install path. This guide holds the settings, mods and packs in det
 The sign-in is Microsoft's device-code flow. Horizon never sees the password and asks only for
 `XboxLive.signin offline_access`. Revoke it at account.live.com/consent.
 
+## Game instances
+
+Use `horizon-launcher instance list` to see which instance Play starts and where it stores saves.
+Pin the old instance to its original build with `horizon-launcher instance version INSTANCE TAG`.
+Create a separate Horizon instance without copying worlds. Pin it to the [tested tag](../release/release.toml).
+Select it with `horizon-launcher instance select INSTANCE`. Check `horizon-launcher worlds list` before opening a world.
+
+Atlas and the pack installers use the selected Horizon instance when the launcher is available.
+Set `HORIZON_GAME_HOME` to override the folder or to use them without the launcher.
+The launcher's selected instance controls registry mod installation. The environment variable does not change it.
+Keep older saves in the original instance. Switch instances to play them without changing either version pin.
+
 ## Settings
 
 Agent Control (Horizon Settings → AI Agent) lets an agent read and change these through `horizon-ctl`.

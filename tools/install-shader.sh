@@ -7,6 +7,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=tools/horizon-paths.sh
 source "$root/tools/horizon-paths.sh"
+game_home="$(horizon_game_home)"
 out="$root/.local/nature"
 
 cd "$root"

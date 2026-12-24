@@ -16,11 +16,31 @@ case "$(uname -s)" in
 esac
 launcher="${HORIZON_LAUNCHER:-$default_launcher}"
 
+# The launcher stores custom instances outside the default saves folder.
+horizon_game_home() {
+  if [[ -n "${HORIZON_GAME_HOME:-}" || ! -x "$launcher" ]]; then
+    printf '%s\n' "$game_home"
+    return
+  fi
+  local instances home
+  if instances=$("$launcher" --json instance list) &&
+    home=$(jq -er '
+      map(select(.selected == true)) | select(length == 1) | .[0] |
+      select(.kind == "default" or .kind == "own") | .home |
+      select(type == "string" and length > 0)
+    ' <<<"$instances") && [[ -d "$home" ]]; then
+    printf '%s\n' "$home"
+    return
+  fi
+  echo "Select a Horizon instance or set HORIZON_GAME_HOME to its game folder." >&2
+  return 1
+}
+
 # horizon-ctl ships with each installed game version. Prints the newest one, or nothing.
 horizon_ctl() {
   local ctls
   shopt -s nullglob
   ctls=("$launcher_home"/versions/*/horizon-ctl)
   shopt -u nullglob
-  (( ${#ctls[@]} )) && printf '%s\n' "${ctls[${#ctls[@]}-1]}"
+  ((${#ctls[@]})) && printf '%s\n' "${ctls[${#ctls[@]} - 1]}"
 }
