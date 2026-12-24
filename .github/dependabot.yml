@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # No entry for Cargo: the crates of the mods come from a pinned game SDK that is not in this repository.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
