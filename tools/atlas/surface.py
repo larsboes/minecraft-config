@@ -38,17 +38,58 @@ def packed(data, bits, index):
     )
 
 
+AIR = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air"}
+
+
+def rebuild_heights(sections, bottom):
+    """WORLD_SURFACE is one above the highest non-air block, relative to min Y."""
+    heights = [0] * 256
+    pending = list(range(256))
+    for sy, states in sorted(sections.items(), reverse=True):
+        palette = states["palette"]
+        air = {i for i, block in enumerate(palette) if block_name(block) in AIR}
+        if len(air) == len(palette):
+            continue
+        top = (sy + 1) * 16 - bottom
+        if not air:
+            for i in pending:
+                heights[i] = top
+            break
+        bits = max(4, (len(palette) - 1).bit_length())
+        words = struct.unpack(f">{len(states['data']) // 8}Q", states["data"])
+        per_word, mask = 64 // bits, (1 << bits) - 1
+        remaining = []
+        for i in pending:
+            for y in range(15, -1, -1):
+                word, slot = divmod(y * 256 + i, per_word)
+                index = (words[word] >> (slot * bits)) & mask
+                if index not in air:
+                    heights[i] = top - 15 + y
+                    break
+            else:
+                remaining.append(i)
+        if not remaining:
+            break
+        pending = remaining
+    return heights
+
+
 def paint(buf, dx, dz, nbt):
-    heights = nbt["Heightmaps"]["WORLD_SURFACE"]
     sections = {
         s["Y"]: s["block_states"] for s in nbt["sections"] if "block_states" in s
     }
-    for i in range(256):
+    bottom = nbt["yPos"] * 16
+    saved = nbt.get("Heightmaps", {}).get("WORLD_SURFACE")
+    heights = (
+        [packed(saved, 9, i) for i in range(256)]
+        if saved
+        else rebuild_heights(sections, bottom)
+    )
+    for i, top in enumerate(heights):
         z, x = divmod(i, 16)
-        top = packed(heights, 9, i)
         if not top:
             continue
-        y = nbt["yPos"] * 16 + top - 1
+        y = bottom + top - 1
         states = sections[y // 16]
         palette = states["palette"]
         idx = (
@@ -61,7 +102,7 @@ def paint(buf, dx, dz, nbt):
             )
         )
         name = block_name(palette[idx]).removeprefix("minecraft:")
-        north = packed(heights, 9, i - 16) if z else top
+        north = heights[i - 16] if z else top
         shade = max(-32, min(32, (top - north) * 14))
         start = ((dz + z) * SIDE + dx + x) * 4
         buf[start : start + 3] = bytes(max(0, min(255, v + shade)) for v in color(name))
