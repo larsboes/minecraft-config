@@ -1,5 +1,6 @@
 kill @e[type=minecraft:marker,tag=vl.store]
 scoreboard players set #store_n vl 0
+function village_life:store/shared with storage village_life:arg
 execute at @e[type=minecraft:marker,tag=vl.here,limit=1] run function village_life:store/search
 execute store result score #store_c vl if entity @e[type=minecraft:marker,tag=vl.store]
 scoreboard players set #store vl 0

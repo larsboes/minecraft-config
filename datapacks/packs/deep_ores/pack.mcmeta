@@ -1,9 +1,9 @@
 {
   "pack": {
     "description": "Deepslate Ore Fortune Bonus — Increased raw ore yield for deep underground mining",
-    "max_format": 121,
+    "max_format": 129,
     "min_format": [
-      121,
+      129,
       0
     ]
   }

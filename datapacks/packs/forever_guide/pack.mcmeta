@@ -1,9 +1,9 @@
 {
   "pack": {
     "description": "Forever Quest Book — five chapters of quests with rewards to claim",
-    "max_format": 121,
+    "max_format": 129,
     "min_format": [
-      121,
+      129,
       0
     ]
   }

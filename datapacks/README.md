@@ -1,6 +1,6 @@
 # Datapacks
 
-33 vanilla datapacks for Minecraft 26.3, generated from TypeScript with [Bun](https://bun.sh).
+33 vanilla datapacks for Minecraft 26.4.1, generated from TypeScript with [Bun](https://bun.sh).
 They are plain JSON and functions that the game reads from the world folder, so vanilla clients
 join without installing anything, and the packs travel with the world. They are tested in
 [Horizon](https://github.com/horizon-rust/horizon), which differs from vanilla in a few places
@@ -20,7 +20,7 @@ numbers and lists), and the generated `pack.mcmeta` and `data/`. Never edit `dat
 
 From 26.x on, `pack_format` alone is invalid. Use `min_format` (`[major, minor]`) and
 `max_format` (an int), as Mojang's built-in packs do. `MC_DATA_MAJOR` and `MC_DATA_MINOR` in
-`lib/datapack.ts` hold the current pair; `../tools/upgrade-26.3/fetch-vanilla.sh 26.3` prints it
+`lib/datapack.ts` hold the current pair; `../tools/upgrade-26.3/fetch-vanilla.sh 26.4.1` prints it
 from the server jar. Directory names are singular: `recipe/`, `loot_table/`, `advancement/`.
 Dialogs do not hot-reload: a new or changed dialog needs a restart, and until then `/dialog show`
 reports `Can't find element`.
@@ -142,7 +142,7 @@ commands and by small macro functions for the parts with numbers (`ui/part/*`), 
 `ui/show` as an inline dialog. Literal numbers are needed because Horizon does not resolve score
 components in dialogs; `fmt` adds the thousands separators. Item icons are inline sprites
 (`{object:"atlas",sprite:…}`) from `lib/items.generated.ts`, which `bun tools/item-table.ts`
-writes from the 26.3 client jar and the vanilla item tags: every survival item with its name,
+writes from the 26.4.1 client jar and the vanilla item tags: every survival item with its name,
 sprite and tags. Run it after a Minecraft update.
 
 One table drives every item: `init` writes an entry per item to storage `sacks:items` (`i<index>`:
@@ -206,13 +206,18 @@ not exist.
 
 ### `stations`
 
-Turns a paper into a ticket for a minecart station.
+Open **Tickets** in the [Forever UI](../mods/forever_ui/README.md) inventory or use `/trigger tickets`, even while riding.
+Choose a destination to turn one paper from the sack into a ticket. Keep the ticket in your inventory.
+Leave a slot free. Neither tickets nor station hoppers cost XP.
 
-1. Rename a hopper in an anvil, for example to `Harbour`. Place it within 8 blocks of the track, on top of a solid block.
-   Chat confirms the station. For a hopper that already stands there, an operator looks at it and runs `/function stations:register`.
-   To rename a station, right-click its hopper with a renamed name tag. This also turns a plain hopper into a station.
-2. Put a comparator behind the hopper. Lead its signal to your junction. The signal is on while the ticket is in the hopper.
-3. Rename a paper to `Harbour` and keep it in your inventory.
+1. Select **New station**, type a name and choose **Make hopper**. If Horizon asks, verify the name and select **Run Command**.
+   This uses one hopper from the sack. The text field needs permission to run `/function`. Without it, name a hopper in an anvil.
+2. Place the hopper on a solid block within 8 blocks of the track. Chat confirms the station.
+3. Put a comparator behind the hopper. Lead its signal to your junction. The signal stays on while the hopper holds a ticket.
+
+The directory remembers stations after their chunks unload. Visit older stations once to add them.
+If a named hopper has no marker, an operator can look at it and run `/function stations:register`.
+Right-click a hopper with a renamed name tag to name or rename it. Anvil-named paper still works.
 
 Ride past with the paper: it jumps into the hopper before you reach the junction, and returns to you after 6 seconds.
 Without it, the cart stays on the line. Names must match exactly.
@@ -319,20 +324,35 @@ Villagers work for you, and villages grow through what you do there. No bell is 
   a bed counts where they stand. Guards count too. A floating sign above the bell shows the name, level and population.
 - **The panel:** ringing the bell opens it: level and progress bars to the next level, the
   population with the guards, the jobs with icons (hover for what each makes), the work waiting,
-  the storehouse and the request. *Collect* takes the work since the last visit: one loot roll
-  per working villager per in-game day, by profession, up to the level's `maxDays`. Nothing runs
-  between visits.
+  the storehouse and the request. *Collect* uses the current workers, limits and bonuses for all banked days.
+  Each profession gets its eligible workers × days × rolls per worker, up to `MAX_ROLLS_PER_PROFESSION`.
+  With no eligible workers, the days stay banked.
+- **Jobs:** [Village UI](../mods/village_ui/README.md#jobs) and [Atlas](../docs/Minecraft.md#forever-atlas)
+  can limit a profession or exclude an individual workstation. [The pack](packs/village_life/workforce.ts)
+  checks claims after Horizon assigns them. A villager can briefly take a blocked job between checks.
+  The pack releases surplus novice claims and looks for a free alternative nearby.
+  Name villagers or trade with them before changing limits to protect offers you want to keep.
+  A protected villager counts against the limit, but nobody over the limit adds production.
+- **Production:** [the economy table](packs/village_life/economy.ts) sets stack ranges, weights and unlocks by level.
+  Focus doubles one weight before the game rolls. A specialty adds a roll per matching worker per day.
+  A completed building adds its benefit once. The Granary adds shared storage. Other buildings add rolls.
+  Building benefits and specialties stack before the roll cap.
 - **The border:** *Show border* in the panel marks the radius with glowing pillars for `BORDER_SECONDS`.
-- **The storehouse:** up to 6 barrels, chests or trapped chests (`STOREHOUSE_BLOCKS`,
-  `STOREHOUSE_MAX_CONTAINERS` = 6, up to 162 slots) within `STOREHOUSE_REACH` blocks of the bell.
+- **The storehouse:** the pack checks explicitly shared containers in the village before nearby chests and barrels.
+  `STOREHOUSE_MAX_CONTAINERS` sets the base limit. A job route tries its own container before normal collection.
+  A missing, private, full or unloaded destination falls back to normal collection.
+  Storage marks apply to one block, independently of decorative workstations. Mark both halves of a double chest.
   When the player owns a Sack and keeps *Village collect to Sack* on in `G → Settings`
   (`vl.to_sack` != 1), collected work drops at the player so `sacks` banks raw materials directly.
   Otherwise *Collect* fills the storehouse containers and drops only overflow at the player's feet.
 - **Guards** from Guard Villagers (`GUARD_TAGS`) count as guards, not as villagers or workers.
 - **Requests** are optional deliveries for emeralds and XP. They count toward the next level.
+  **Deliver** uses plain stock from the sack first, then takes the difference from your inventory.
+  Beds, logs and small flowers can mix variants. Gear and construction supplies follow separate rules.
 - **Levels** (1–6: Hamlet → Village → Town → Market Town → Chartered City → Grand Haven) need
   villagers and delivered requests. They raise output (`perDay` up to 5×), waiting days (up to 14),
-  and unlock farm-replacement goods (iron/copper/gold, logs/bamboo/charcoal, cactus/sugar cane/moss/bone meal,
+  and grant perks. Profession loot tables include farm-replacement goods (iron/copper/gold,
+  logs/bamboo/charcoal, cactus/sugar cane/moss/bone meal,
   sand/gravel/clay/glass/quartz, wool/string/carpet, gunpowder/slime/ender pearl/phantom membrane,
   blaze/ghast/magma/nether wart/glowstone, ink/prismarine/nautilus shell). Each level's `perks` list adds:
   - `golem`: an iron golem comes to the bell when none is within the village, at most once in
@@ -346,11 +366,17 @@ Villagers work for you, and villages grow through what you do there. No bell is 
   A level-up sets off fireworks above the post and names the new perks.
 - **Buildings** ([`buildings.manifest.ts`](packs/village_life/buildings.manifest.ts)): 8 style-aware
   structures (`granary`, `sawmill`, `greenhouse`, `foundry`, `quarry`, `barracks`, `alchemist`, `harbor`).
-  Stand where you want one placed, pick it in the panel's **Buildings** menu to see a glowing preview,
-  and confirm. Each builds in 4 stages passively over in-game days (`pass.mcfunction`, zero tick cost),
-  or immediately with **Supply materials**.
-- **Trade Board:** extra rotating barter contracts (`TRADES` in `village_life.manifest.ts`, extending
-  normal villager trades without touching existing villagers), opened from **Trade Board** in the panel.
+  Choose **Buildings** inside the village. The search samples loaded sites in widening rings around the bell.
+  It favours paths at the north entrance among the first clear sites. It never falls back to your position.
+  Check the glowing footprint before confirming. Choose **Another plot** to exclude the current preview.
+  If nothing fits, clear flat ground or [choose a site on the map](../docs/Minecraft.md#forever-atlas).
+  Confirmation places the foundation. The remaining stages advance over in-game days or with **Supply materials**.
+  An occupied or blocked site pauses construction before the next stage takes materials.
+  Cancelling stops future work. It does not remove finished blocks or refund supplies.
+- **Trade Board:** staples stay available. Two specials rotate every `TRADE_REFRESH_DAYS` once the village unlocks them.
+  The game clock sets the rotation. Reopening the board does not change it.
+  The board takes sack stock first, then inventory. Village UI and Atlas also offer bulk trades.
+  The pack checks the offer and the full cost again before charging. A contract does not use a villager's trades.
 - **The Village UI mod** ([`mods/village_ui`](../mods/village_ui/README.md)) shows the panel and
   the offer as Horizon screens. For a player tagged `vl.modui`, `panel/mod` and `proposal/mod`
   write one view into storage `village_life:ui p<vl.pid>` and set `vl.uiopen` instead of showing
@@ -406,7 +432,7 @@ wandering trader's stock, after an idea from Matcha Flavoured ([credits](../CRED
   Dungeons and Taverns dungeons use `simple_dungeon`, and Towns and Towers outposts use `pillager_outpost`, so they inherit it.
   Structory, Towns and Towers villages and most Dungeons and Taverns chests use their own tables and stay unchanged.
 - **Why whole tables.** 26.3 cannot inject a pool, so the pack overrides each table.
-  Set `MINECRAFT_26_3_JAR` to the absolute path of your own 26.3 client jar.
+  Set `MINECRAFT_26_4_1_JAR` to the absolute path of your own 26.4.1 client jar.
   Run `datapacks/generate.sh forever_loot` before local installation.
   These generated tables stay out of Git and source archives. Without the jar, only trades change.
 - **Overlaps.** Do not add a table that `loot_tables` or a structure pack already overrides; the last pack would win.
@@ -480,16 +506,15 @@ screen, and `logs/latest.log` names it under `Errors in`.
 
 ### Horizon differences
 
-Found on Horizon nightly 2026-12-13. Each is worked around in the packs; recheck after an update.
+Checked on the [pinned 26.4.1 nightly](../release/release.toml) in a fresh single-player world.
 
-- **Predicates fail in tick and scheduled functions.** `execute if predicate`, `@s[predicate=…]`
-  and `@a[predicate=…]` match nothing there, though the same line works from chat or as a player.
-  `if items` and scores work. Tick code uses those, and statistics such as `sneak_time`.
-- **Entities tick before tick functions.** A fresh drop has Age 0 or 1 when the tick function
-  runs. `lib/logs.ts` therefore tags every item it has seen at the end of each scan, and an
+- **Selector predicates can miss players.** An always-true predicate passed with `execute if predicate`
+  from chat, a tick function and a scheduled function. The same test with `@s[predicate=…]` and
+  `@a[predicate=…]` failed in all three contexts. Keep the score and `if items` checks.
+- **Check for fresh drops by tag.** The tick function saw a new item at Age 0. `lib/logs.ts` therefore tags every item it has seen at the end of each scan, and an
   untagged item is a fresh drop.
-- **Every command line is parsed again each time it runs** (nightly 2026-12-20,
-  [`functions.rs`](https://github.com/horizon-rust/horizon/blob/c666da0ce8ba97d5542e9d321d40f9df10455e29/crates/horizon-client/src/game/administration/functions.rs)).
+- **Every command line is parsed again each time it runs** ([function loop](https://github.com/horizon-rust/horizon/blob/fe2aeab55844548807f4d4569ef6d4eae54906b1/crates/horizon-client/src/game/administration/functions.rs#L1282),
+  [command parser](https://github.com/horizon-rust/horizon/blob/fe2aeab55844548807f4d4569ef6d4eae54906b1/crates/horizon-client/src/game/administration/commands/execute.rs#L497-L500)).
   A tick-tag line costs parse time on every tick, even when its selector matches nothing.
   About 95 tick lines cost 16.4 ms per tick on the dedicated server.
   Packs therefore run periodic work in loops scheduled with `every()` from `lib/datapack.ts`.
@@ -499,10 +524,11 @@ Found on Horizon nightly 2026-12-13. Each is worked around in the packs; recheck
   data-pack dialogs register. Build the dialog inline with a macro (`sacks`), or put it in a
   dialog tag (`utility`).
 - **The `location` trigger checks about once a second**, as in vanilla: walk onto a waystone and stop.
-- **An item sub-predicate in `inventory_changed` never matches** (`repair_cost`): `anvil_repair`
-  triggers on every inventory change and filters with `if items … *[!minecraft:repair_cost=0]`.
-- **A dialog text field cannot reach a datapack** for a non-operator: it can only run
-  `/function`. The sack's Find therefore works by letter (see [`sacks`](#sacks)).
+- **A repair cost range cannot reliably filter `inventory_changed`.** A minimum of one matched both a plain sword
+  and a sword with a penalty. An exact component check distinguished them. `anvil_repair` checks each slot
+  with `if items … *[!minecraft:repair_cost=0]`.
+- **A dialog cannot send text through a numeric trigger.** [New station](#stations) uses `/function` for players with permission.
+  The sack's Find works by letter (see [`sacks`](#sacks)).
 
 Remember that a new or changed **dialog needs a full restart**, not a reload.
 

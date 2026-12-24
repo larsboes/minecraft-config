@@ -1,0 +1,1 @@
+$execute as @e[type=minecraft:villager,tag=!vl.buried,nbt=!{Tags:["guard_villagers:guard"]},distance=..$(r),nbt={VillagerData:{profession:"minecraft:toolsmith"}}] if data entity @s Brain.memories."minecraft:job_site" run function village_life:jobs/read {memory:"job_site",action:"show_5"}

@@ -1,6 +1,6 @@
 # Client setup
 
-One client: **Horizon**, the Rust rewrite of Java Edition 26.3. The [README](../README.md#install)
+One client: **Horizon**, the Rust rewrite of Java Edition 26.4.1. The [README](../README.md#install)
 has the short install path. This guide holds the settings, mods and packs in detail.
 
 | What | Where (macOS; Linux uses `~/.local/share/horizon`, Windows `%APPDATA%\horizon`) |
@@ -11,6 +11,18 @@ has the short install path. This guide holds the settings, mods and packs in det
 
 The sign-in is Microsoft's device-code flow. Horizon never sees the password and asks only for
 `XboxLive.signin offline_access`. Revoke it at account.live.com/consent.
+
+## Game instances
+
+Use `horizon-launcher instance list` to see which instance Play starts and where it stores saves.
+Pin the old instance to its original build with `horizon-launcher instance version INSTANCE TAG`.
+Create a separate Horizon instance without copying worlds. Pin it to the [tested tag](../release/release.toml).
+Select it with `horizon-launcher instance select INSTANCE`. Check `horizon-launcher worlds list` before opening a world.
+
+Atlas and the pack installers use the selected Horizon instance when the launcher is available.
+Set `HORIZON_GAME_HOME` to override the folder or to use them without the launcher.
+The launcher's selected instance controls registry mod installation. The environment variable does not change it.
+Keep older saves in the original instance. Switch instances to play them without changing either version pin.
 
 ## Settings
 
@@ -49,7 +61,7 @@ WebAssembly mod does the job.
 | --- | --- | --- |
 | World Atlas | `world_atlas` | Map and minimap |
 | Guard Villagers | `guard_villagers` | Armed guards in every village; `village_life` counts them |
-| Item Scroller | `item_scroller` | Inventory scrolling |
+| Item Scroller | `item_scroller` | Inventory transfers. In Mods → Item Scroller → Config, turn on **Enable gameplay shortcuts** where server rules permit. The mod alone leaves them off. In Survival, scroll over a slot for one item or hold Shift for a stack. Ctrl + scroll moves matching stacks. Shift + left-drag moves stacks across slots. |
 | AppleSkin + | `appleskin_plus` | Food values |
 | Jade for Horizon | `jade_horizon` | Block and entity tooltips |
 | Zoom | `zoom` | Zoom key |
@@ -65,8 +77,16 @@ horizon-launcher mods list
 
 Our own mods build with `cargo horizon-mod`: [Sack UI](../mods/sack_ui/README.md) (V) and
 [Village UI](../mods/village_ui/README.md) (J, and a ring of a village bell).
-[Forever UI](../mods/forever_ui/README.md) is client-only: smaller held items, and sack and quest book
+[Forever UI](../mods/forever_ui/README.md) is client-only: smaller held items, and Sack, Quest Book and Tickets
 buttons in the inventory. The datapacks work without them; the mods replace the datapack dialogs with Horizon screens.
+
+### A saved mod version differs
+
+A world saved with Village UI 0.1.0 can warn after installing 0.2.0.
+Check the game version and the entire mod list first. If only Village UI changed on the same game build,
+**Back Up and Open** records the current mod version on the next save.
+This worked on a disposable 26.3 copy. It does not test a Minecraft upgrade.
+If Horizon lists missing mods or a different game version, cancel and use the original profile.
 
 ### When a registry build fails
 
@@ -87,8 +107,11 @@ beside the unpacked `atlas/` folder.
 
 ## Datapacks in Horizon
 
-[`tools/install-packs.sh`](../tools/install-packs.sh) copies the generated packs into a world and,
-when the game is open, reloads them and fails if Horizon could not load a function. Horizon
+Set `HORIZON_GAME_HOME` to the separate game directory for every install. The launcher manages registry mods separately.
+Skip registry installation unless the launcher also points to the test profile.
+
+[`tools/install-packs.sh`](../tools/install-packs.sh) checks the saved data version with Python before replacing packs.
+With jq and Agent Control, it can reload a local world with the matching name. Otherwise restart the world. Horizon
 differs from vanilla in a few places; the packs work around each one
 ([Horizon differences](../datapacks/README.md#horizon-differences)).
 
@@ -103,6 +126,8 @@ Run `horizon-launcher mcp --help` to check availability. Horizon refuses this co
 Keep machine-specific paths and control permissions in your local settings.
 
 ## World-generation datapacks
+
+**26.3 only.** Keep these files out of the 26.4.1 test profile. The versions below are not approved for format 129.
 
 These come from Modrinth as release zips. They are never committed. Put them in
 `<world>/datapacks/` before the chunks you want them in generate. They change only chunks

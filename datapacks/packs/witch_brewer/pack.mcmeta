@@ -1,9 +1,9 @@
 {
   "pack": {
     "description": "Witch Brewer & Mob Drop Overhaul — Brewing ingredients & reagent mob drops",
-    "max_format": 121,
+    "max_format": 129,
     "min_format": [
-      121,
+      129,
       0
     ]
   }

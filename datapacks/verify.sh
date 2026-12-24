@@ -19,13 +19,16 @@ while IFS= read -r pack_dir; do
 
   diff -ru "$pack_dir/data" "$temp_root/packs/$pack_name/data"
   cmp "$pack_dir/pack.mcmeta" "$temp_root/packs/$pack_name/pack.mcmeta"
+  if [[ -f "$pack_dir/atlas.generated.json" ]]; then
+    cmp "$pack_dir/atlas.generated.json" "$temp_root/packs/$pack_name/atlas.generated.json"
+  fi
   if [[ -f "$pack_dir/mod-table.generated.rs" ]]; then
     cmp "$pack_dir/mod-table.generated.rs" "$temp_root/packs/$pack_name/mod-table.generated.rs"
   fi
 done < <(find "$REPO_ROOT/packs" -mindepth 1 -maxdepth 1 -type d -exec test -f '{}/generate.ts' ';' -print | sort)
 
 find "$REPO_ROOT/packs" -type f \( -name '*.json' -o -name 'pack.mcmeta' \) -print0 \
-  | xargs -0 -n 1 jq empty
+  | xargs -0 bun "$REPO_ROOT/check-json.ts"
 
 if grep -rnE --include='*.json' '"(on_click|button_width)"' "$REPO_ROOT/packs"; then
   echo "Obsolete dialog fields found." >&2
@@ -57,5 +60,8 @@ if [[ "$missing_dialog" == true ]]; then
 fi
 
 bun "$REPO_ROOT/test-quests.ts"
+bun "$REPO_ROOT/test-sack-costs.ts"
+bun "$REPO_ROOT/test-workforce.ts"
+bun "$REPO_ROOT/test-economy.ts"
 
 echo "Generated output is deterministic; JSON and dialog targets are valid."

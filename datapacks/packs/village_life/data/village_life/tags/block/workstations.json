@@ -1,0 +1,20 @@
+{
+  "values": [
+    "minecraft:composter",
+    "minecraft:barrel",
+    "minecraft:loom",
+    "minecraft:smoker",
+    "minecraft:cauldron",
+    "minecraft:water_cauldron",
+    "minecraft:lava_cauldron",
+    "minecraft:powder_snow_cauldron",
+    "minecraft:smithing_table",
+    "minecraft:blast_furnace",
+    "minecraft:grindstone",
+    "minecraft:fletching_table",
+    "minecraft:brewing_stand",
+    "minecraft:lectern",
+    "minecraft:cartography_table",
+    "minecraft:stonecutter"
+  ]
+}

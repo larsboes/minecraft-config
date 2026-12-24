@@ -21,8 +21,7 @@ await writeFile(join(ROOT, "pack.mcmeta"), JSON.stringify(meta, null, 2) + "\n")
 await clean();
 
 // Emit advancement
-// No item condition: Horizon never matches the repair_cost item sub-predicate in this trigger,
-// so the advancement fires on every inventory change and the function filters.
+// Horizon's repair_cost range also matches plain items. Filter the actual slots instead.
 const advancementObj = {
   criteria: { changed: { trigger: "minecraft:inventory_changed" } },
   rewards: { function: "anvil_repair:reset" },

@@ -2,7 +2,7 @@
 
 - Read [the owner note](docs/Minecraft.md). Keep it current with code changes.
 - This is a public repository. Keep player identities, host settings, destinations and personal paths out of every commit.
-- Target Minecraft Java 26.3 and the Horizon build in [release.toml](release/release.toml).
+- Target Minecraft Java 26.4.1 and the Horizon build in [release.toml](release/release.toml).
   Never open an existing world in a newer version.
 - Generate packs with `datapacks/generate.sh`. Never edit generated data by hand.
   Clear local input variables before staging. Check the generated diff.

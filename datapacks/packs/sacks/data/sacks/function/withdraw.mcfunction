@@ -2,7 +2,7 @@
 scoreboard players operation #gi sacks.calc = @s sack.withdraw
 scoreboard players operation #gi sacks.calc /= #10 sacks.calc
 scoreboard players remove #gi sacks.calc 1
-execute unless score #gi sacks.calc matches 0..1529 run return 0
+execute unless score #gi sacks.calc matches 0..1556 run return 0
 scoreboard players operation #off sacks.calc = @s sack.withdraw
 scoreboard players operation #off sacks.calc %= #10 sacks.calc
 execute store result storage sacks:tmp i int 1 run scoreboard players get #gi sacks.calc

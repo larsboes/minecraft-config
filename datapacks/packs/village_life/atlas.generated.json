@@ -1,0 +1,4786 @@
+{
+  "table": 622154621,
+  "names": [
+    "Ashford",
+    "Brambleby",
+    "Cinderwick",
+    "Dunmere",
+    "Elderbrook",
+    "Fernhollow",
+    "Glimmerdale",
+    "Hazelmoor",
+    "Ivywell",
+    "Juniper Hill",
+    "Kettleby",
+    "Larkspur",
+    "Millbrook",
+    "Nettlecombe",
+    "Oakhaven",
+    "Pebblestead",
+    "Quillmere",
+    "Rosewater",
+    "Stonebridge",
+    "Thistledown",
+    "Umberfield",
+    "Willowmere",
+    "Yarrowby",
+    "Zephyr Cove"
+  ],
+  "actions": {
+    "another": 16,
+    "confirm": 12,
+    "cancel": 13,
+    "supply": 14,
+    "deliver": 2,
+    "collect": 1,
+    "border": 15,
+    "found": 3,
+    "adopt": 7,
+    "next": 4,
+    "later": 6,
+    "decor": 17,
+    "unmark": 18,
+    "storage": 19,
+    "exclude": 28
+  },
+  "requests": [
+    "16 Bread",
+    "32 Torches",
+    "2 Beds",
+    "8 Iron Ingots",
+    "32 Logs",
+    "8 Cooked Cod",
+    "8 Flowers",
+    "4 Lanterns",
+    "6 Hay Bales",
+    "16 Glass Panes",
+    "3 Books",
+    "A Cake",
+    "16 Copper Ingots",
+    "32 Sand",
+    "16 Moss Blocks",
+    "24 Clay Balls",
+    "32 Bamboo",
+    "16 Cactus"
+  ],
+  "fields": [
+    "villagers",
+    "workers",
+    "days",
+    "spec",
+    "bld_mask",
+    "refresh",
+    "n0",
+    "l0",
+    "f0",
+    "r0",
+    "n1",
+    "l1",
+    "f1",
+    "r1",
+    "n2",
+    "l2",
+    "f2",
+    "r2",
+    "n3",
+    "l3",
+    "f3",
+    "r3",
+    "n4",
+    "l4",
+    "f4",
+    "r4",
+    "n5",
+    "l5",
+    "f5",
+    "r5",
+    "n6",
+    "l6",
+    "f6",
+    "r6",
+    "n7",
+    "l7",
+    "f7",
+    "r7",
+    "n8",
+    "l8",
+    "f8",
+    "r8",
+    "n9",
+    "l9",
+    "f9",
+    "r9",
+    "n10",
+    "l10",
+    "f10",
+    "r10",
+    "n11",
+    "l11",
+    "f11",
+    "r11",
+    "n12",
+    "l12",
+    "f12",
+    "r12",
+    "t0",
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7",
+    "t8",
+    "t9",
+    "t10",
+    "t11"
+  ],
+  "specs": [
+    {
+      "label": "Balanced",
+      "jobs": [],
+      "effect": "No specialisation"
+    },
+    {
+      "label": "Farming",
+      "jobs": [
+        "farmer",
+        "shepherd",
+        "butcher"
+      ],
+      "effect": "+1 roll per worker/day: Farmer, Shepherd, Butcher"
+    },
+    {
+      "label": "Mining",
+      "jobs": [
+        "toolsmith",
+        "armorer",
+        "mason"
+      ],
+      "effect": "+1 roll per worker/day: Toolsmith, Armorer, Mason"
+    },
+    {
+      "label": "Trading",
+      "jobs": [
+        "cartographer",
+        "librarian",
+        "leatherworker"
+      ],
+      "effect": "+1 roll per worker/day: Cartographer, Librarian, Leatherworker"
+    },
+    {
+      "label": "Maritime",
+      "jobs": [
+        "fisherman",
+        "fletcher",
+        "cleric"
+      ],
+      "effect": "+1 roll per worker/day: Fisherman, Fletcher, Cleric"
+    }
+  ],
+  "benefits": [
+    {
+      "jobs": [],
+      "label": "Granary: +4 shared containers"
+    },
+    {
+      "jobs": [
+        "fletcher"
+      ],
+      "label": "Sawmill: +1 roll per worker/day: Fletcher"
+    },
+    {
+      "jobs": [
+        "farmer"
+      ],
+      "label": "Greenhouse: +1 roll per worker/day: Farmer"
+    },
+    {
+      "jobs": [
+        "armorer",
+        "toolsmith"
+      ],
+      "label": "Foundry: +1 roll per worker/day: Armorer, Toolsmith"
+    },
+    {
+      "jobs": [
+        "mason"
+      ],
+      "label": "Quarry Yard: +1 roll per worker/day: Mason"
+    },
+    {
+      "jobs": [
+        "weaponsmith"
+      ],
+      "label": "Barracks: +1 roll per worker/day: Weaponsmith"
+    },
+    {
+      "jobs": [
+        "cleric"
+      ],
+      "label": "Alchemist Tower: +1 roll per worker/day: Cleric"
+    },
+    {
+      "jobs": [
+        "fisherman"
+      ],
+      "label": "Harbor Shed: +1 roll per worker/day: Fisherman"
+    }
+  ],
+  "yields": [
+    [
+      [
+        {
+          "item": "wheat",
+          "weight": 20,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "carrot",
+          "weight": 15,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "potato",
+          "weight": 15,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "beetroot",
+          "weight": 10,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "bread",
+          "weight": 10,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "pumpkin",
+          "weight": 5,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "melon_slice",
+          "weight": 5,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "egg",
+          "weight": 5,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "sugar_cane",
+          "weight": 10,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "cactus",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "bamboo",
+          "weight": 10,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "moss_block",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "bone_meal",
+          "weight": 10,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "kelp",
+          "weight": 5,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "sweet_berries",
+          "weight": 5,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "golden_carrot",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "cod",
+          "weight": 30,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "salmon",
+          "weight": 20,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "tropical_fish",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "pufferfish",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "ink_sac",
+          "weight": 10,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "glow_ink_sac",
+          "weight": 5,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "kelp",
+          "weight": 10,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "prismarine_shard",
+          "weight": 10,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "prismarine_crystals",
+          "weight": 5,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "nautilus_shell",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "heart_of_the_sea",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "white_wool",
+          "weight": 25,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "light_gray_wool",
+          "weight": 10,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "brown_wool",
+          "weight": 5,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "mutton",
+          "weight": 10,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "string",
+          "weight": 15,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "white_carpet",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "honeycomb",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "cooked_beef",
+          "weight": 15,
+          "min": 2,
+          "max": 3
+        },
+        {
+          "item": "cooked_porkchop",
+          "weight": 15,
+          "min": 2,
+          "max": 3
+        },
+        {
+          "item": "cooked_chicken",
+          "weight": 10,
+          "min": 2,
+          "max": 3
+        },
+        {
+          "item": "leather",
+          "weight": 15,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "feather",
+          "weight": 10,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "rabbit_stew",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "leather",
+          "weight": 25,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "rabbit_hide",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "green_dye",
+          "weight": 5,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "rabbit_foot",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "coal",
+          "weight": 30,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "charcoal",
+          "weight": 20,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "raw_iron",
+          "weight": 35,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "raw_copper",
+          "weight": 30,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "raw_gold",
+          "weight": 15,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "flint",
+          "weight": 15,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "redstone",
+          "weight": 20,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "lapis_lazuli",
+          "weight": 15,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "diamond",
+          "weight": 5,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "amethyst_shard",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "iron_ingot",
+          "weight": 35,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "copper_ingot",
+          "weight": 25,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "gold_ingot",
+          "weight": 20,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "iron_nugget",
+          "weight": 15,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "gold_nugget",
+          "weight": 10,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "coal",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "golden_apple",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "bone",
+          "weight": 20,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "string",
+          "weight": 20,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "gunpowder",
+          "weight": 20,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "rotten_flesh",
+          "weight": 10,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "arrow",
+          "weight": 15,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "spider_eye",
+          "weight": 5,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "slime_ball",
+          "weight": 15,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "ender_pearl",
+          "weight": 10,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "phantom_membrane",
+          "weight": 5,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "breeze_rod",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "arrow",
+          "weight": 20,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "stick",
+          "weight": 15,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "feather",
+          "weight": 10,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "flint",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "oak_log",
+          "weight": 20,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "spruce_log",
+          "weight": 15,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "birch_log",
+          "weight": 10,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "dark_oak_log",
+          "weight": 10,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "spectral_arrow",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "redstone",
+          "weight": 15,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "glowstone_dust",
+          "weight": 15,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "quartz",
+          "weight": 15,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "nether_wart",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "magma_cream",
+          "weight": 10,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "blaze_rod",
+          "weight": 5,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "ghast_tear",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "glass_bottle",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "experience_bottle",
+          "weight": 20,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "lapis_lazuli",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "ender_eye",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "paper",
+          "weight": 25,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "book",
+          "weight": 15,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "experience_bottle",
+          "weight": 10,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "book",
+          "weight": 5,
+          "min": 1,
+          "max": 1,
+          "modifier": {
+            "type": "minecraft:enchant_randomly"
+          }
+        },
+        {
+          "item": "name_tag",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "paper",
+          "weight": 20,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "glass_pane",
+          "weight": 10,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "map",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "compass",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "echo_shard",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "stone_bricks",
+          "weight": 20,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "cobblestone",
+          "weight": 20,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "sand",
+          "weight": 25,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "red_sand",
+          "weight": 10,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "gravel",
+          "weight": 20,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "clay_ball",
+          "weight": 20,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "glass",
+          "weight": 15,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "brick",
+          "weight": 15,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "terracotta",
+          "weight": 10,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "tuff",
+          "weight": 10,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "calcite",
+          "weight": 10,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "sea_lantern",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "item": "wheat",
+          "weight": 20,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "carrot",
+          "weight": 15,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "potato",
+          "weight": 15,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "beetroot",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "bread",
+          "weight": 10,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "pumpkin",
+          "weight": 5,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "melon_slice",
+          "weight": 5,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "egg",
+          "weight": 5,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "sugar_cane",
+          "weight": 10,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "cactus",
+          "weight": 10,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "bamboo",
+          "weight": 10,
+          "min": 4,
+          "max": 14
+        },
+        {
+          "item": "moss_block",
+          "weight": 10,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "bone_meal",
+          "weight": 10,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "kelp",
+          "weight": 5,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "sweet_berries",
+          "weight": 5,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "golden_carrot",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "cod",
+          "weight": 30,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "salmon",
+          "weight": 20,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "tropical_fish",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "pufferfish",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "ink_sac",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "glow_ink_sac",
+          "weight": 5,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "kelp",
+          "weight": 10,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "prismarine_shard",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "prismarine_crystals",
+          "weight": 5,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "nautilus_shell",
+          "weight": 6,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "heart_of_the_sea",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "white_wool",
+          "weight": 25,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "light_gray_wool",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "brown_wool",
+          "weight": 5,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "mutton",
+          "weight": 10,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "string",
+          "weight": 15,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "white_carpet",
+          "weight": 10,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "honeycomb",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "cooked_beef",
+          "weight": 15,
+          "min": 2,
+          "max": 3
+        },
+        {
+          "item": "cooked_porkchop",
+          "weight": 15,
+          "min": 2,
+          "max": 3
+        },
+        {
+          "item": "cooked_chicken",
+          "weight": 10,
+          "min": 2,
+          "max": 3
+        },
+        {
+          "item": "leather",
+          "weight": 15,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "feather",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "rabbit_stew",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "leather",
+          "weight": 25,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "rabbit_hide",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "green_dye",
+          "weight": 5,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "rabbit_foot",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "coal",
+          "weight": 30,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "charcoal",
+          "weight": 20,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "raw_iron",
+          "weight": 35,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "raw_copper",
+          "weight": 30,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "raw_gold",
+          "weight": 15,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "flint",
+          "weight": 15,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "redstone",
+          "weight": 20,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "lapis_lazuli",
+          "weight": 15,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "diamond",
+          "weight": 6,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "amethyst_shard",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "iron_ingot",
+          "weight": 35,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "copper_ingot",
+          "weight": 25,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "gold_ingot",
+          "weight": 20,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "iron_nugget",
+          "weight": 15,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "gold_nugget",
+          "weight": 10,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "coal",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "golden_apple",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "bone",
+          "weight": 20,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "string",
+          "weight": 20,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "gunpowder",
+          "weight": 20,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "rotten_flesh",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "arrow",
+          "weight": 15,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "spider_eye",
+          "weight": 5,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "slime_ball",
+          "weight": 15,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "ender_pearl",
+          "weight": 12,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "phantom_membrane",
+          "weight": 6,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "breeze_rod",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "arrow",
+          "weight": 20,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "stick",
+          "weight": 15,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "feather",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "flint",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "oak_log",
+          "weight": 20,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "spruce_log",
+          "weight": 15,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "birch_log",
+          "weight": 10,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "dark_oak_log",
+          "weight": 10,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "spectral_arrow",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "redstone",
+          "weight": 15,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "glowstone_dust",
+          "weight": 15,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "quartz",
+          "weight": 15,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "nether_wart",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "magma_cream",
+          "weight": 10,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "blaze_rod",
+          "weight": 6,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "ghast_tear",
+          "weight": 6,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "glass_bottle",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "experience_bottle",
+          "weight": 20,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "lapis_lazuli",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "ender_eye",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "paper",
+          "weight": 25,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "book",
+          "weight": 15,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "experience_bottle",
+          "weight": 10,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "book",
+          "weight": 6,
+          "min": 1,
+          "max": 1,
+          "modifier": {
+            "type": "minecraft:enchant_randomly"
+          }
+        },
+        {
+          "item": "name_tag",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "paper",
+          "weight": 20,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "glass_pane",
+          "weight": 10,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "map",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "compass",
+          "weight": 6,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "echo_shard",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "stone_bricks",
+          "weight": 20,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "cobblestone",
+          "weight": 20,
+          "min": 9,
+          "max": 16
+        },
+        {
+          "item": "sand",
+          "weight": 25,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "red_sand",
+          "weight": 10,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "gravel",
+          "weight": 20,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "clay_ball",
+          "weight": 20,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "glass",
+          "weight": 15,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "brick",
+          "weight": 15,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "terracotta",
+          "weight": 10,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "tuff",
+          "weight": 10,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "calcite",
+          "weight": 10,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "sea_lantern",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "item": "wheat",
+          "weight": 20,
+          "min": 5,
+          "max": 11
+        },
+        {
+          "item": "carrot",
+          "weight": 15,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "potato",
+          "weight": 15,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "beetroot",
+          "weight": 10,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "bread",
+          "weight": 10,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "pumpkin",
+          "weight": 5,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "melon_slice",
+          "weight": 5,
+          "min": 5,
+          "max": 11
+        },
+        {
+          "item": "egg",
+          "weight": 5,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "sugar_cane",
+          "weight": 10,
+          "min": 4,
+          "max": 11
+        },
+        {
+          "item": "cactus",
+          "weight": 10,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "item": "bamboo",
+          "weight": 10,
+          "min": 5,
+          "max": 16
+        },
+        {
+          "item": "moss_block",
+          "weight": 10,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "item": "bone_meal",
+          "weight": 10,
+          "min": 4,
+          "max": 11
+        },
+        {
+          "item": "kelp",
+          "weight": 5,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "item": "sweet_berries",
+          "weight": 5,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "golden_carrot",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "item": "cod",
+          "weight": 30,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "salmon",
+          "weight": 20,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "tropical_fish",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "pufferfish",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "ink_sac",
+          "weight": 10,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "glow_ink_sac",
+          "weight": 5,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "kelp",
+          "weight": 10,
+          "min": 4,
+          "max": 11
+        },
+        {
+          "item": "prismarine_shard",
+          "weight": 10,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "prismarine_crystals",
+          "weight": 5,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "item": "nautilus_shell",
+          "weight": 7,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "heart_of_the_sea",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "white_wool",
+          "weight": 25,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "item": "light_gray_wool",
+          "weight": 10,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "brown_wool",
+          "weight": 5,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "mutton",
+          "weight": 10,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "string",
+          "weight": 15,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "item": "white_carpet",
+          "weight": 10,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "item": "honeycomb",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "item": "cooked_beef",
+          "weight": 15,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "cooked_porkchop",
+          "weight": 15,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "cooked_chicken",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "leather",
+          "weight": 15,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "feather",
+          "weight": 10,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "rabbit_stew",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "item": "leather",
+          "weight": 25,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "rabbit_hide",
+          "weight": 10,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "green_dye",
+          "weight": 5,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "rabbit_foot",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "coal",
+          "weight": 30,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "charcoal",
+          "weight": 20,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "raw_iron",
+          "weight": 35,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "raw_copper",
+          "weight": 30,
+          "min": 5,
+          "max": 11
+        },
+        {
+          "item": "raw_gold",
+          "weight": 15,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "flint",
+          "weight": 15,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "redstone",
+          "weight": 20,
+          "min": 4,
+          "max": 11
+        },
+        {
+          "item": "lapis_lazuli",
+          "weight": 15,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "diamond",
+          "weight": 7,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "amethyst_shard",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "item": "iron_ingot",
+          "weight": 35,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "copper_ingot",
+          "weight": 25,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "gold_ingot",
+          "weight": 20,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "iron_nugget",
+          "weight": 15,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "gold_nugget",
+          "weight": 10,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "item": "coal",
+          "weight": 10,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "golden_apple",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "bone",
+          "weight": 20,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "item": "string",
+          "weight": 20,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "item": "gunpowder",
+          "weight": 20,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "rotten_flesh",
+          "weight": 10,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "arrow",
+          "weight": 15,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "spider_eye",
+          "weight": 5,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "slime_ball",
+          "weight": 15,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "ender_pearl",
+          "weight": 14,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "phantom_membrane",
+          "weight": 7,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "breeze_rod",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "arrow",
+          "weight": 20,
+          "min": 4,
+          "max": 11
+        },
+        {
+          "item": "stick",
+          "weight": 15,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "item": "feather",
+          "weight": 10,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "flint",
+          "weight": 10,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "oak_log",
+          "weight": 20,
+          "min": 5,
+          "max": 11
+        },
+        {
+          "item": "spruce_log",
+          "weight": 15,
+          "min": 5,
+          "max": 11
+        },
+        {
+          "item": "birch_log",
+          "weight": 10,
+          "min": 5,
+          "max": 11
+        },
+        {
+          "item": "dark_oak_log",
+          "weight": 10,
+          "min": 5,
+          "max": 11
+        },
+        {
+          "item": "spectral_arrow",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "item": "redstone",
+          "weight": 15,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "glowstone_dust",
+          "weight": 15,
+          "min": 2,
+          "max": 7
+        },
+        {
+          "item": "quartz",
+          "weight": 15,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "item": "nether_wart",
+          "weight": 10,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "magma_cream",
+          "weight": 10,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "blaze_rod",
+          "weight": 7,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "ghast_tear",
+          "weight": 7,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "glass_bottle",
+          "weight": 10,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "experience_bottle",
+          "weight": 20,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "lapis_lazuli",
+          "weight": 10,
+          "min": 2,
+          "max": 5
+        },
+        {
+          "item": "ender_eye",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "paper",
+          "weight": 25,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "item": "book",
+          "weight": 15,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "item": "experience_bottle",
+          "weight": 10,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "book",
+          "weight": 7,
+          "min": 1,
+          "max": 1,
+          "modifier": {
+            "type": "minecraft:enchant_randomly"
+          }
+        },
+        {
+          "item": "name_tag",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "paper",
+          "weight": 20,
+          "min": 5,
+          "max": 11
+        },
+        {
+          "item": "glass_pane",
+          "weight": 10,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "map",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "compass",
+          "weight": 7,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "echo_shard",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "stone_bricks",
+          "weight": 20,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "cobblestone",
+          "weight": 20,
+          "min": 11,
+          "max": 16
+        },
+        {
+          "item": "sand",
+          "weight": 25,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "red_sand",
+          "weight": 10,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "item": "gravel",
+          "weight": 20,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "clay_ball",
+          "weight": 20,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "item": "glass",
+          "weight": 15,
+          "min": 5,
+          "max": 11
+        },
+        {
+          "item": "brick",
+          "weight": 15,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "terracotta",
+          "weight": 10,
+          "min": 5,
+          "max": 11
+        },
+        {
+          "item": "tuff",
+          "weight": 10,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "item": "calcite",
+          "weight": 10,
+          "min": 5,
+          "max": 11
+        },
+        {
+          "item": "sea_lantern",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "item": "wheat",
+          "weight": 20,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "carrot",
+          "weight": 15,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "potato",
+          "weight": 15,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "beetroot",
+          "weight": 10,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "bread",
+          "weight": 10,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "pumpkin",
+          "weight": 5,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "melon_slice",
+          "weight": 5,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "egg",
+          "weight": 5,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "sugar_cane",
+          "weight": 10,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "cactus",
+          "weight": 10,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "bamboo",
+          "weight": 10,
+          "min": 6,
+          "max": 16
+        },
+        {
+          "item": "moss_block",
+          "weight": 10,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "bone_meal",
+          "weight": 10,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "kelp",
+          "weight": 5,
+          "min": 6,
+          "max": 16
+        },
+        {
+          "item": "sweet_berries",
+          "weight": 5,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "golden_carrot",
+          "min": 1,
+          "max": 1,
+          "weight": 2
+        }
+      ],
+      [
+        {
+          "item": "cod",
+          "weight": 30,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "salmon",
+          "weight": 20,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "tropical_fish",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "pufferfish",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "ink_sac",
+          "weight": 10,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "glow_ink_sac",
+          "weight": 5,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "kelp",
+          "weight": 10,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "prismarine_shard",
+          "weight": 10,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "prismarine_crystals",
+          "weight": 5,
+          "min": 1,
+          "max": 6
+        },
+        {
+          "item": "nautilus_shell",
+          "weight": 8,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "heart_of_the_sea",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "white_wool",
+          "weight": 25,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "light_gray_wool",
+          "weight": 10,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "brown_wool",
+          "weight": 5,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "mutton",
+          "weight": 10,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "string",
+          "weight": 15,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "white_carpet",
+          "weight": 10,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "honeycomb",
+          "min": 1,
+          "max": 1,
+          "weight": 2
+        }
+      ],
+      [
+        {
+          "item": "cooked_beef",
+          "weight": 15,
+          "min": 3,
+          "max": 4
+        },
+        {
+          "item": "cooked_porkchop",
+          "weight": 15,
+          "min": 3,
+          "max": 4
+        },
+        {
+          "item": "cooked_chicken",
+          "weight": 10,
+          "min": 3,
+          "max": 4
+        },
+        {
+          "item": "leather",
+          "weight": 15,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "feather",
+          "weight": 10,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "rabbit_stew",
+          "min": 1,
+          "max": 1,
+          "weight": 2
+        }
+      ],
+      [
+        {
+          "item": "leather",
+          "weight": 25,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "rabbit_hide",
+          "weight": 10,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "green_dye",
+          "weight": 5,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "rabbit_foot",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "item": "coal",
+          "weight": 30,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "charcoal",
+          "weight": 20,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "raw_iron",
+          "weight": 35,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "raw_copper",
+          "weight": 30,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "raw_gold",
+          "weight": 15,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "flint",
+          "weight": 15,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "redstone",
+          "weight": 20,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "lapis_lazuli",
+          "weight": 15,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "diamond",
+          "weight": 8,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "amethyst_shard",
+          "min": 1,
+          "max": 1,
+          "weight": 2
+        }
+      ],
+      [
+        {
+          "item": "iron_ingot",
+          "weight": 35,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "copper_ingot",
+          "weight": 25,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "gold_ingot",
+          "weight": 20,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "iron_nugget",
+          "weight": 15,
+          "min": 9,
+          "max": 16
+        },
+        {
+          "item": "gold_nugget",
+          "weight": 10,
+          "min": 6,
+          "max": 16
+        },
+        {
+          "item": "coal",
+          "weight": 10,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "golden_apple",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "bone",
+          "weight": 20,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "string",
+          "weight": 20,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "gunpowder",
+          "weight": 20,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "rotten_flesh",
+          "weight": 10,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "arrow",
+          "weight": 15,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "spider_eye",
+          "weight": 5,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "slime_ball",
+          "weight": 15,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "ender_pearl",
+          "weight": 16,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "phantom_membrane",
+          "weight": 8,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "breeze_rod",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "arrow",
+          "weight": 20,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "stick",
+          "weight": 15,
+          "min": 6,
+          "max": 16
+        },
+        {
+          "item": "feather",
+          "weight": 10,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "flint",
+          "weight": 10,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "oak_log",
+          "weight": 20,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "spruce_log",
+          "weight": 15,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "birch_log",
+          "weight": 10,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "dark_oak_log",
+          "weight": 10,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "spectral_arrow",
+          "min": 1,
+          "max": 1,
+          "weight": 2
+        }
+      ],
+      [
+        {
+          "item": "redstone",
+          "weight": 15,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "glowstone_dust",
+          "weight": 15,
+          "min": 3,
+          "max": 8
+        },
+        {
+          "item": "quartz",
+          "weight": 15,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "nether_wart",
+          "weight": 10,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "magma_cream",
+          "weight": 10,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "blaze_rod",
+          "weight": 8,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "ghast_tear",
+          "weight": 8,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "glass_bottle",
+          "weight": 10,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "experience_bottle",
+          "weight": 20,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "lapis_lazuli",
+          "weight": 10,
+          "min": 3,
+          "max": 6
+        },
+        {
+          "item": "ender_eye",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "paper",
+          "weight": 25,
+          "min": 6,
+          "max": 16
+        },
+        {
+          "item": "book",
+          "weight": 15,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "experience_bottle",
+          "weight": 10,
+          "min": 1,
+          "max": 4
+        },
+        {
+          "item": "book",
+          "weight": 8,
+          "min": 1,
+          "max": 1,
+          "modifier": {
+            "type": "minecraft:enchant_randomly"
+          }
+        },
+        {
+          "item": "name_tag",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "item": "paper",
+          "weight": 20,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "glass_pane",
+          "weight": 10,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "map",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "compass",
+          "weight": 8,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "echo_shard",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "stone_bricks",
+          "weight": 20,
+          "min": 9,
+          "max": 16
+        },
+        {
+          "item": "cobblestone",
+          "weight": 20,
+          "min": 12,
+          "max": 16
+        },
+        {
+          "item": "sand",
+          "weight": 25,
+          "min": 9,
+          "max": 16
+        },
+        {
+          "item": "red_sand",
+          "weight": 10,
+          "min": 6,
+          "max": 16
+        },
+        {
+          "item": "gravel",
+          "weight": 20,
+          "min": 9,
+          "max": 16
+        },
+        {
+          "item": "clay_ball",
+          "weight": 20,
+          "min": 6,
+          "max": 16
+        },
+        {
+          "item": "glass",
+          "weight": 15,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "brick",
+          "weight": 15,
+          "min": 4,
+          "max": 9
+        },
+        {
+          "item": "terracotta",
+          "weight": 10,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "tuff",
+          "weight": 10,
+          "min": 6,
+          "max": 16
+        },
+        {
+          "item": "calcite",
+          "weight": 10,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "sea_lantern",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "item": "wheat",
+          "weight": 20,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "carrot",
+          "weight": 15,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "item": "potato",
+          "weight": 15,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "item": "beetroot",
+          "weight": 10,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "bread",
+          "weight": 10,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "item": "pumpkin",
+          "weight": 5,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "melon_slice",
+          "weight": 5,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "egg",
+          "weight": 5,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "sugar_cane",
+          "weight": 10,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "item": "cactus",
+          "weight": 10,
+          "min": 3,
+          "max": 10
+        },
+        {
+          "item": "bamboo",
+          "weight": 10,
+          "min": 7,
+          "max": 16
+        },
+        {
+          "item": "moss_block",
+          "weight": 10,
+          "min": 3,
+          "max": 10
+        },
+        {
+          "item": "bone_meal",
+          "weight": 10,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "item": "kelp",
+          "weight": 5,
+          "min": 7,
+          "max": 16
+        },
+        {
+          "item": "sweet_berries",
+          "weight": 5,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "item": "golden_carrot",
+          "min": 1,
+          "max": 1,
+          "weight": 3
+        }
+      ],
+      [
+        {
+          "item": "cod",
+          "weight": 30,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "salmon",
+          "weight": 20,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "item": "tropical_fish",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "pufferfish",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "ink_sac",
+          "weight": 10,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "glow_ink_sac",
+          "weight": 5,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "item": "kelp",
+          "weight": 10,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "item": "prismarine_shard",
+          "weight": 10,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "prismarine_crystals",
+          "weight": 5,
+          "min": 1,
+          "max": 7
+        },
+        {
+          "item": "nautilus_shell",
+          "weight": 9,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "heart_of_the_sea",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "white_wool",
+          "weight": 25,
+          "min": 3,
+          "max": 10
+        },
+        {
+          "item": "light_gray_wool",
+          "weight": 10,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "brown_wool",
+          "weight": 5,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "mutton",
+          "weight": 10,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "item": "string",
+          "weight": 15,
+          "min": 3,
+          "max": 10
+        },
+        {
+          "item": "white_carpet",
+          "weight": 10,
+          "min": 3,
+          "max": 10
+        },
+        {
+          "item": "honeycomb",
+          "min": 1,
+          "max": 1,
+          "weight": 3
+        }
+      ],
+      [
+        {
+          "item": "cooked_beef",
+          "weight": 15,
+          "min": 3,
+          "max": 5
+        },
+        {
+          "item": "cooked_porkchop",
+          "weight": 15,
+          "min": 3,
+          "max": 5
+        },
+        {
+          "item": "cooked_chicken",
+          "weight": 10,
+          "min": 3,
+          "max": 5
+        },
+        {
+          "item": "leather",
+          "weight": 15,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "feather",
+          "weight": 10,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "rabbit_stew",
+          "min": 1,
+          "max": 1,
+          "weight": 3
+        }
+      ],
+      [
+        {
+          "item": "leather",
+          "weight": 25,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "rabbit_hide",
+          "weight": 10,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "green_dye",
+          "weight": 5,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "rabbit_foot",
+          "min": 1,
+          "max": 1,
+          "weight": 2
+        }
+      ],
+      [
+        {
+          "item": "coal",
+          "weight": 30,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "item": "charcoal",
+          "weight": 20,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "item": "raw_iron",
+          "weight": 35,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "item": "raw_copper",
+          "weight": 30,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "raw_gold",
+          "weight": 15,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "flint",
+          "weight": 15,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "redstone",
+          "weight": 20,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "item": "lapis_lazuli",
+          "weight": 15,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "item": "diamond",
+          "weight": 9,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "amethyst_shard",
+          "min": 1,
+          "max": 1,
+          "weight": 3
+        }
+      ],
+      [
+        {
+          "item": "iron_ingot",
+          "weight": 35,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "copper_ingot",
+          "weight": 25,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "item": "gold_ingot",
+          "weight": 20,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "item": "iron_nugget",
+          "weight": 15,
+          "min": 10,
+          "max": 16
+        },
+        {
+          "item": "gold_nugget",
+          "weight": 10,
+          "min": 7,
+          "max": 16
+        },
+        {
+          "item": "coal",
+          "weight": 10,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "golden_apple",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "item": "bone",
+          "weight": 20,
+          "min": 3,
+          "max": 10
+        },
+        {
+          "item": "string",
+          "weight": 20,
+          "min": 3,
+          "max": 10
+        },
+        {
+          "item": "gunpowder",
+          "weight": 20,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "rotten_flesh",
+          "weight": 10,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "arrow",
+          "weight": 15,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "item": "spider_eye",
+          "weight": 5,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "slime_ball",
+          "weight": 15,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "ender_pearl",
+          "weight": 18,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "phantom_membrane",
+          "weight": 9,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "breeze_rod",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "item": "arrow",
+          "weight": 20,
+          "min": 5,
+          "max": 14
+        },
+        {
+          "item": "stick",
+          "weight": 15,
+          "min": 7,
+          "max": 16
+        },
+        {
+          "item": "feather",
+          "weight": 10,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "flint",
+          "weight": 10,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "oak_log",
+          "weight": 20,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "spruce_log",
+          "weight": 15,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "birch_log",
+          "weight": 10,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "dark_oak_log",
+          "weight": 10,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "spectral_arrow",
+          "min": 1,
+          "max": 1,
+          "weight": 3
+        }
+      ],
+      [
+        {
+          "item": "redstone",
+          "weight": 15,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "glowstone_dust",
+          "weight": 15,
+          "min": 3,
+          "max": 9
+        },
+        {
+          "item": "quartz",
+          "weight": 15,
+          "min": 3,
+          "max": 10
+        },
+        {
+          "item": "nether_wart",
+          "weight": 10,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "magma_cream",
+          "weight": 10,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "item": "blaze_rod",
+          "weight": 9,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "ghast_tear",
+          "weight": 9,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "glass_bottle",
+          "weight": 10,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "experience_bottle",
+          "weight": 20,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "lapis_lazuli",
+          "weight": 10,
+          "min": 3,
+          "max": 7
+        },
+        {
+          "item": "ender_eye",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "item": "paper",
+          "weight": 25,
+          "min": 7,
+          "max": 16
+        },
+        {
+          "item": "book",
+          "weight": 15,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "item": "experience_bottle",
+          "weight": 10,
+          "min": 1,
+          "max": 5
+        },
+        {
+          "item": "book",
+          "weight": 9,
+          "min": 1,
+          "max": 1,
+          "modifier": {
+            "type": "minecraft:enchant_randomly"
+          }
+        },
+        {
+          "item": "name_tag",
+          "min": 1,
+          "max": 1,
+          "weight": 2
+        }
+      ],
+      [
+        {
+          "item": "paper",
+          "weight": 20,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "glass_pane",
+          "weight": 10,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "item": "map",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "compass",
+          "weight": 9,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "echo_shard",
+          "min": 1,
+          "max": 1,
+          "weight": 0
+        }
+      ],
+      [
+        {
+          "item": "stone_bricks",
+          "weight": 20,
+          "min": 10,
+          "max": 16
+        },
+        {
+          "item": "cobblestone",
+          "weight": 20,
+          "min": 14,
+          "max": 16
+        },
+        {
+          "item": "sand",
+          "weight": 25,
+          "min": 10,
+          "max": 16
+        },
+        {
+          "item": "red_sand",
+          "weight": 10,
+          "min": 7,
+          "max": 16
+        },
+        {
+          "item": "gravel",
+          "weight": 20,
+          "min": 10,
+          "max": 16
+        },
+        {
+          "item": "clay_ball",
+          "weight": 20,
+          "min": 7,
+          "max": 16
+        },
+        {
+          "item": "glass",
+          "weight": 15,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "brick",
+          "weight": 15,
+          "min": 5,
+          "max": 10
+        },
+        {
+          "item": "terracotta",
+          "weight": 10,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "tuff",
+          "weight": 10,
+          "min": 7,
+          "max": 16
+        },
+        {
+          "item": "calcite",
+          "weight": 10,
+          "min": 7,
+          "max": 14
+        },
+        {
+          "item": "sea_lantern",
+          "min": 1,
+          "max": 1,
+          "weight": 2
+        }
+      ]
+    ],
+    [
+      [
+        {
+          "item": "wheat",
+          "weight": 20,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "carrot",
+          "weight": 15,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "potato",
+          "weight": 15,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "beetroot",
+          "weight": 10,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "bread",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "pumpkin",
+          "weight": 5,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "melon_slice",
+          "weight": 5,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "egg",
+          "weight": 5,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "sugar_cane",
+          "weight": 10,
+          "min": 6,
+          "max": 16
+        },
+        {
+          "item": "cactus",
+          "weight": 10,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "bamboo",
+          "weight": 10,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "moss_block",
+          "weight": 10,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "bone_meal",
+          "weight": 10,
+          "min": 6,
+          "max": 16
+        },
+        {
+          "item": "kelp",
+          "weight": 5,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "sweet_berries",
+          "weight": 5,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "golden_carrot",
+          "min": 1,
+          "max": 1,
+          "weight": 4
+        }
+      ],
+      [
+        {
+          "item": "cod",
+          "weight": 30,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "salmon",
+          "weight": 20,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "tropical_fish",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "pufferfish",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "ink_sac",
+          "weight": 10,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "glow_ink_sac",
+          "weight": 5,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "kelp",
+          "weight": 10,
+          "min": 6,
+          "max": 16
+        },
+        {
+          "item": "prismarine_shard",
+          "weight": 10,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "prismarine_crystals",
+          "weight": 5,
+          "min": 2,
+          "max": 8
+        },
+        {
+          "item": "nautilus_shell",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "heart_of_the_sea",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "item": "white_wool",
+          "weight": 25,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "light_gray_wool",
+          "weight": 10,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "brown_wool",
+          "weight": 5,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "mutton",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "string",
+          "weight": 15,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "white_carpet",
+          "weight": 10,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "honeycomb",
+          "min": 1,
+          "max": 1,
+          "weight": 4
+        }
+      ],
+      [
+        {
+          "item": "cooked_beef",
+          "weight": 15,
+          "min": 4,
+          "max": 6
+        },
+        {
+          "item": "cooked_porkchop",
+          "weight": 15,
+          "min": 4,
+          "max": 6
+        },
+        {
+          "item": "cooked_chicken",
+          "weight": 10,
+          "min": 4,
+          "max": 6
+        },
+        {
+          "item": "leather",
+          "weight": 15,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "feather",
+          "weight": 10,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "rabbit_stew",
+          "min": 1,
+          "max": 1,
+          "weight": 4
+        }
+      ],
+      [
+        {
+          "item": "leather",
+          "weight": 25,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "rabbit_hide",
+          "weight": 10,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "green_dye",
+          "weight": 5,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "rabbit_foot",
+          "min": 1,
+          "max": 1,
+          "weight": 3
+        }
+      ],
+      [
+        {
+          "item": "coal",
+          "weight": 30,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "charcoal",
+          "weight": 20,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "raw_iron",
+          "weight": 35,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "raw_copper",
+          "weight": 30,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "raw_gold",
+          "weight": 15,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "flint",
+          "weight": 15,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "redstone",
+          "weight": 20,
+          "min": 6,
+          "max": 16
+        },
+        {
+          "item": "lapis_lazuli",
+          "weight": 15,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "diamond",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "amethyst_shard",
+          "min": 1,
+          "max": 1,
+          "weight": 4
+        }
+      ],
+      [
+        {
+          "item": "iron_ingot",
+          "weight": 35,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "copper_ingot",
+          "weight": 25,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "gold_ingot",
+          "weight": 20,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "iron_nugget",
+          "weight": 15,
+          "min": 12,
+          "max": 16
+        },
+        {
+          "item": "gold_nugget",
+          "weight": 10,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "coal",
+          "weight": 10,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "golden_apple",
+          "min": 1,
+          "max": 1,
+          "weight": 2
+        }
+      ],
+      [
+        {
+          "item": "bone",
+          "weight": 20,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "string",
+          "weight": 20,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "gunpowder",
+          "weight": 20,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "rotten_flesh",
+          "weight": 10,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "arrow",
+          "weight": 15,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "spider_eye",
+          "weight": 5,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "slime_ball",
+          "weight": 15,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "ender_pearl",
+          "weight": 20,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "phantom_membrane",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "breeze_rod",
+          "min": 1,
+          "max": 1,
+          "weight": 2
+        }
+      ],
+      [
+        {
+          "item": "arrow",
+          "weight": 20,
+          "min": 6,
+          "max": 16
+        },
+        {
+          "item": "stick",
+          "weight": 15,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "feather",
+          "weight": 10,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "flint",
+          "weight": 10,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "oak_log",
+          "weight": 20,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "spruce_log",
+          "weight": 15,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "birch_log",
+          "weight": 10,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "dark_oak_log",
+          "weight": 10,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "spectral_arrow",
+          "min": 1,
+          "max": 1,
+          "weight": 4
+        }
+      ],
+      [
+        {
+          "item": "redstone",
+          "weight": 15,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "glowstone_dust",
+          "weight": 15,
+          "min": 4,
+          "max": 10
+        },
+        {
+          "item": "quartz",
+          "weight": 15,
+          "min": 4,
+          "max": 12
+        },
+        {
+          "item": "nether_wart",
+          "weight": 10,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "magma_cream",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "blaze_rod",
+          "weight": 10,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "ghast_tear",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "glass_bottle",
+          "weight": 10,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "experience_bottle",
+          "weight": 20,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "lapis_lazuli",
+          "weight": 10,
+          "min": 4,
+          "max": 8
+        },
+        {
+          "item": "ender_eye",
+          "min": 1,
+          "max": 1,
+          "weight": 2
+        }
+      ],
+      [
+        {
+          "item": "paper",
+          "weight": 25,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "book",
+          "weight": 15,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item": "experience_bottle",
+          "weight": 10,
+          "min": 2,
+          "max": 6
+        },
+        {
+          "item": "book",
+          "weight": 10,
+          "min": 1,
+          "max": 1,
+          "modifier": {
+            "type": "minecraft:enchant_randomly"
+          }
+        },
+        {
+          "item": "name_tag",
+          "min": 1,
+          "max": 1,
+          "weight": 3
+        }
+      ],
+      [
+        {
+          "item": "paper",
+          "weight": 20,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "glass_pane",
+          "weight": 10,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "map",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "compass",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item": "echo_shard",
+          "min": 1,
+          "max": 1,
+          "weight": 1
+        }
+      ],
+      [
+        {
+          "item": "stone_bricks",
+          "weight": 20,
+          "min": 12,
+          "max": 16
+        },
+        {
+          "item": "cobblestone",
+          "weight": 20,
+          "min": 16,
+          "max": 16
+        },
+        {
+          "item": "sand",
+          "weight": 25,
+          "min": 12,
+          "max": 16
+        },
+        {
+          "item": "red_sand",
+          "weight": 10,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "gravel",
+          "weight": 20,
+          "min": 12,
+          "max": 16
+        },
+        {
+          "item": "clay_ball",
+          "weight": 20,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "glass",
+          "weight": 15,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "brick",
+          "weight": 15,
+          "min": 6,
+          "max": 12
+        },
+        {
+          "item": "terracotta",
+          "weight": 10,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "tuff",
+          "weight": 10,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "calcite",
+          "weight": 10,
+          "min": 8,
+          "max": 16
+        },
+        {
+          "item": "sea_lantern",
+          "min": 1,
+          "max": 1,
+          "weight": 3
+        }
+      ]
+    ]
+  ],
+  "trades": [
+    {
+      "id": "wheat_bone",
+      "minLevel": 1,
+      "giveItem": "wheat",
+      "giveCount": 16,
+      "giveLabel": "16 Wheat",
+      "getItem": "bone_meal",
+      "getCount": 8,
+      "getLabel": "8 Bone Meal",
+      "permanent": true
+    },
+    {
+      "id": "cobble_sand",
+      "minLevel": 1,
+      "giveItem": "cobblestone",
+      "giveCount": 24,
+      "giveLabel": "24 Cobblestone",
+      "getItem": "sand",
+      "getCount": 12,
+      "getLabel": "12 Sand",
+      "permanent": true
+    },
+    {
+      "id": "log_charcoal",
+      "minLevel": 1,
+      "giveItem": "oak_log",
+      "giveCount": 16,
+      "giveLabel": "16 Oak Logs",
+      "getItem": "charcoal",
+      "getCount": 16,
+      "getLabel": "16 Charcoal",
+      "permanent": true
+    },
+    {
+      "id": "iron_em",
+      "minLevel": 2,
+      "giveItem": "iron_ingot",
+      "giveCount": 8,
+      "giveLabel": "8 Iron Ingots",
+      "getItem": "emerald",
+      "getCount": 4,
+      "getLabel": "4 Emeralds",
+      "permanent": false
+    },
+    {
+      "id": "copper_redstone",
+      "minLevel": 2,
+      "giveItem": "copper_ingot",
+      "giveCount": 12,
+      "giveLabel": "12 Copper Ingots",
+      "getItem": "redstone",
+      "getCount": 16,
+      "getLabel": "16 Redstone",
+      "permanent": false
+    },
+    {
+      "id": "em_cactus",
+      "minLevel": 2,
+      "giveItem": "emerald",
+      "giveCount": 4,
+      "giveLabel": "4 Emeralds",
+      "getItem": "cactus",
+      "getCount": 16,
+      "getLabel": "16 Cactus",
+      "permanent": false
+    },
+    {
+      "id": "em_moss",
+      "minLevel": 2,
+      "giveItem": "emerald",
+      "giveCount": 6,
+      "giveLabel": "6 Emeralds",
+      "getItem": "moss_block",
+      "getCount": 16,
+      "getLabel": "16 Moss Blocks",
+      "permanent": false
+    },
+    {
+      "id": "em_bamboo",
+      "minLevel": 3,
+      "giveItem": "emerald",
+      "giveCount": 4,
+      "giveLabel": "4 Emeralds",
+      "getItem": "bamboo",
+      "getCount": 32,
+      "getLabel": "32 Bamboo",
+      "permanent": false
+    },
+    {
+      "id": "em_slime",
+      "minLevel": 3,
+      "giveItem": "emerald",
+      "giveCount": 8,
+      "giveLabel": "8 Emeralds",
+      "getItem": "slime_ball",
+      "getCount": 8,
+      "getLabel": "8 Slime Balls",
+      "permanent": false
+    },
+    {
+      "id": "em_pearl",
+      "minLevel": 4,
+      "giveItem": "emerald",
+      "giveCount": 8,
+      "giveLabel": "8 Emeralds",
+      "getItem": "ender_pearl",
+      "getCount": 4,
+      "getLabel": "4 Ender Pearls",
+      "permanent": false
+    },
+    {
+      "id": "em_blaze",
+      "minLevel": 5,
+      "giveItem": "emerald",
+      "giveCount": 12,
+      "giveLabel": "12 Emeralds",
+      "getItem": "blaze_rod",
+      "getCount": 2,
+      "getLabel": "2 Blaze Rods",
+      "permanent": false
+    },
+    {
+      "id": "em_shulker",
+      "minLevel": 6,
+      "giveItem": "emerald",
+      "giveCount": 24,
+      "giveLabel": "24 Emeralds",
+      "getItem": "shulker_shell",
+      "getCount": 1,
+      "getLabel": "1 Shulker Shell",
+      "permanent": false
+    }
+  ],
+  "maxBatch": 64,
+  "maxRolls": 96,
+  "codes": {
+    "job": 100,
+    "specialty": 250,
+    "trade": 40,
+    "bulk": 300
+  },
+  "jobs": [
+    {
+      "id": "farmer",
+      "label": "Farmer"
+    },
+    {
+      "id": "fisherman",
+      "label": "Fisherman"
+    },
+    {
+      "id": "shepherd",
+      "label": "Shepherd"
+    },
+    {
+      "id": "butcher",
+      "label": "Butcher"
+    },
+    {
+      "id": "leatherworker",
+      "label": "Leatherworker"
+    },
+    {
+      "id": "toolsmith",
+      "label": "Toolsmith"
+    },
+    {
+      "id": "armorer",
+      "label": "Armorer"
+    },
+    {
+      "id": "weaponsmith",
+      "label": "Weaponsmith"
+    },
+    {
+      "id": "fletcher",
+      "label": "Fletcher"
+    },
+    {
+      "id": "cleric",
+      "label": "Cleric"
+    },
+    {
+      "id": "librarian",
+      "label": "Librarian"
+    },
+    {
+      "id": "cartographer",
+      "label": "Cartographer"
+    },
+    {
+      "id": "mason",
+      "label": "Mason"
+    }
+  ],
+  "levels": [
+    {
+      "perDay": 1,
+      "maxDays": 2,
+      "villagers": 3,
+      "requests": 0
+    },
+    {
+      "perDay": 1,
+      "maxDays": 4,
+      "villagers": 6,
+      "requests": 1
+    },
+    {
+      "perDay": 2,
+      "maxDays": 5,
+      "villagers": 10,
+      "requests": 3
+    },
+    {
+      "perDay": 3,
+      "maxDays": 7,
+      "villagers": 16,
+      "requests": 6
+    },
+    {
+      "perDay": 4,
+      "maxDays": 10,
+      "villagers": 22,
+      "requests": 10
+    },
+    {
+      "perDay": 5,
+      "maxDays": 14,
+      "villagers": 28,
+      "requests": 15
+    }
+  ],
+  "buildings": [
+    {
+      "id": "granary",
+      "label": "Granary",
+      "minLevel": 1,
+      "supply": "16 Oak Logs",
+      "effect": "Adds 4 barrels and a hay loft for extra storage. Granary: +4 shared containers",
+      "code": 20
+    },
+    {
+      "id": "sawmill",
+      "label": "Sawmill",
+      "minLevel": 2,
+      "supply": "24 Cobblestone",
+      "effect": "Workyard with stonecutter, log stacks and barrel. Sawmill: +1 roll per worker/day: Fletcher",
+      "code": 21
+    },
+    {
+      "id": "greenhouse",
+      "label": "Greenhouse",
+      "minLevel": 2,
+      "supply": "16 Glass",
+      "effect": "Glass house with composter, moss, cactus and bamboo. Greenhouse: +1 roll per worker/day: Farmer",
+      "code": 22
+    },
+    {
+      "id": "foundry",
+      "label": "Foundry",
+      "minLevel": 3,
+      "supply": "12 Iron Ingots",
+      "effect": "Smithy with blast furnace, smithing table and anvil. Foundry: +1 roll per worker/day: Armorer, Toolsmith",
+      "code": 23
+    },
+    {
+      "id": "quarry",
+      "label": "Quarry Yard",
+      "minLevel": 3,
+      "supply": "24 Stone Bricks",
+      "effect": "Mason yard with grindstone, sand, gravel and clay. Quarry Yard: +1 roll per worker/day: Mason",
+      "code": 24
+    },
+    {
+      "id": "barracks",
+      "label": "Barracks",
+      "minLevel": 4,
+      "supply": "16 Iron Ingots",
+      "effect": "Watch house with 2 beds, fletching table and barrel. Barracks: +1 roll per worker/day: Weaponsmith",
+      "code": 25
+    },
+    {
+      "id": "alchemist",
+      "label": "Alchemist Tower",
+      "minLevel": 5,
+      "supply": "16 Quartz",
+      "effect": "Brewing room with stand, lectern, bookshelf and glowstone. Alchemist Tower: +1 roll per worker/day: Cleric",
+      "code": 26
+    },
+    {
+      "id": "harbor",
+      "label": "Harbor Shed",
+      "minLevel": 5,
+      "supply": "12 Prismarine Shards",
+      "effect": "Fisherman shed with barrel, lanterns and prismarine. Harbor Shed: +1 roll per worker/day: Fisherman",
+      "code": 27
+    }
+  ]
+}

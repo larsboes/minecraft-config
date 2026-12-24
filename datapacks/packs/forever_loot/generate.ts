@@ -1,15 +1,15 @@
 #!/usr/bin/env bun
 // Mob drops in structure chests and a wider wandering-trader stock, after Matcha Flavoured.
 //
-// Chest overrides need the player's own 26.3 tables. Trades work without a jar.
-// Set MINECRAFT_26_3_JAR to an absolute path for local chest generation.
+// Chest overrides need the player's own 26.4.1 tables. Trades work without a jar.
+// Set MINECRAFT_26_4_1_JAR to an absolute path for local chest generation.
 import { $ } from "bun";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createEmitter, createPackMeta } from "../../lib/datapack.ts";
 
 const root = new URL(".", import.meta.url).pathname;
-const JAR = process.env.MINECRAFT_26_3_JAR;
+const JAR = process.env.MINECRAFT_26_4_1_JAR;
 
 type Drop = [item: string, min: number, max: number, weight: number];
 type Theme = { rolls: [number, number]; empty: number; drops: Drop[] };
@@ -56,7 +56,7 @@ const TABLES: Record<string, keyof typeof THEMES> = {
 const vanilla: Record<string, { pools: object[] }> = {};
 if (JAR) {
   const version = JSON.parse(await $`unzip -p ${JAR} version.json`.text());
-  if (version.id !== "26.3") throw new Error("MINECRAFT_26_3_JAR must point to the 26.3 game jar.");
+  if (version.id !== "26.4.1") throw new Error("MINECRAFT_26_4_1_JAR must point to the 26.4.1 game jar.");
   for (const table of Object.keys(TABLES)) {
     vanilla[table] = JSON.parse(await $`unzip -p ${JAR} data/minecraft/loot_table/chests/${table}.json`.text());
   }

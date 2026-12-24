@@ -1,11 +1,17 @@
+function village_life:store/reset_route
+execute if score #r9 vl matches 1 store result storage village_life:arg route.x int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r9x
+execute if score #r9 vl matches 1 store result storage village_life:arg route.y int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r9y
+execute if score #r9 vl matches 1 store result storage village_life:arg route.z int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r9z
+execute if score #r9 vl matches 1 run function village_life:store/route with storage village_life:arg route
 scoreboard players set #tosack vl 0
 execute if score @s sack.cap matches 1.. unless score @s vl.to_sack matches 1 run scoreboard players set #tosack vl 1
-execute if score #tosack vl matches 1 run loot spawn ~ ~ ~ loot village_life:work/cleric
-execute if score #tosack vl matches 1 run scoreboard players add #dropped vl 1
-execute if score #tosack vl matches 0 run function village_life:store/room
-execute if score #tosack vl matches 0 if score #room vl matches 1 at @e[type=minecraft:marker,tag=vl.store_open,limit=1] run loot insert ~ ~ ~ loot village_life:work/cleric
-execute if score #tosack vl matches 0 if score #room vl matches 1 run scoreboard players add #stored vl 1
-execute if score #tosack vl matches 0 if score #room vl matches 0 run loot spawn ~ ~ ~ loot village_life:work/cleric
-execute if score #tosack vl matches 0 if score #room vl matches 0 run scoreboard players add #dropped vl 1
-scoreboard players remove #n vl 1
-execute if score #n vl matches 1.. run function village_life:work/cleric
+execute if score #level vl matches 1 if score #f9 vl matches 11.. run scoreboard players set #f9 vl 0
+execute if score #level vl matches 2 if score #f9 vl matches 11.. run scoreboard players set #f9 vl 0
+execute if score #level vl matches 3 if score #f9 vl matches 11.. run scoreboard players set #f9 vl 0
+execute if score #level vl matches 4 if score #f9 vl matches 11.. run scoreboard players set #f9 vl 0
+execute if score #level vl matches 5 if score #f9 vl matches 12.. run scoreboard players set #f9 vl 0
+execute if score #level vl matches 6 if score #f9 vl matches 12.. run scoreboard players set #f9 vl 0
+execute store result storage village_life:arg tier int 1 run scoreboard players get #level vl
+execute store result storage village_life:arg focus int 1 run scoreboard players get #f9 vl
+data modify storage village_life:arg job set value "cleric"
+function village_life:work/roll with storage village_life:arg

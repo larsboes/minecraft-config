@@ -1,7 +1,7 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-export const MC_DATA_MAJOR = 121;
+export const MC_DATA_MAJOR = 129;
 export const MC_DATA_MINOR = 0;
 
 export interface PackMCMeta {
@@ -13,7 +13,7 @@ export interface PackMCMeta {
 }
 
 /**
- * Creates standard 26.3 pack.mcmeta JSON structure.
+ * Creates standard 26.4.1 pack.mcmeta JSON structure.
  */
 export function createPackMeta(description: string): PackMCMeta {
   return {

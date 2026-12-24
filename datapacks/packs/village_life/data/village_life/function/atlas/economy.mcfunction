@@ -1,0 +1,77 @@
+function village_life:time
+scoreboard players operation #level vl = @e[type=minecraft:marker,tag=vl.here,limit=1] vl.level
+execute store result storage village_life:arg r int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.radius
+execute at @e[type=minecraft:marker,tag=vl.here,limit=1] run function village_life:village/count with storage village_life:arg
+scoreboard players operation #days vl = #today vl
+scoreboard players operation #days vl -= @e[type=minecraft:marker,tag=vl.here,limit=1] vl.day
+function village_life:trades/stock
+execute store result storage village_life:atlas now.villagers int 1 run scoreboard players get #villagers vl
+execute store result storage village_life:atlas now.workers int 1 run scoreboard players get #workers vl
+execute store result storage village_life:atlas now.days int 1 run scoreboard players get #days vl
+execute store result storage village_life:atlas now.refresh int 1 run scoreboard players get #refresh vl
+execute store result storage village_life:atlas now.spec int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.spec
+execute store result storage village_life:atlas now.bld_mask int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.bld_mask
+execute store result storage village_life:atlas now.n0 int 1 run scoreboard players get #c_farmer vl
+execute store result storage village_life:atlas now.l0 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.l0
+execute store result storage village_life:atlas now.f0 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.f0
+execute store result storage village_life:atlas now.r0 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r0
+execute store result storage village_life:atlas now.n1 int 1 run scoreboard players get #c_fisherman vl
+execute store result storage village_life:atlas now.l1 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.l1
+execute store result storage village_life:atlas now.f1 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.f1
+execute store result storage village_life:atlas now.r1 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r1
+execute store result storage village_life:atlas now.n2 int 1 run scoreboard players get #c_shepherd vl
+execute store result storage village_life:atlas now.l2 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.l2
+execute store result storage village_life:atlas now.f2 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.f2
+execute store result storage village_life:atlas now.r2 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r2
+execute store result storage village_life:atlas now.n3 int 1 run scoreboard players get #c_butcher vl
+execute store result storage village_life:atlas now.l3 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.l3
+execute store result storage village_life:atlas now.f3 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.f3
+execute store result storage village_life:atlas now.r3 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r3
+execute store result storage village_life:atlas now.n4 int 1 run scoreboard players get #c_leatherworker vl
+execute store result storage village_life:atlas now.l4 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.l4
+execute store result storage village_life:atlas now.f4 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.f4
+execute store result storage village_life:atlas now.r4 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r4
+execute store result storage village_life:atlas now.n5 int 1 run scoreboard players get #c_toolsmith vl
+execute store result storage village_life:atlas now.l5 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.l5
+execute store result storage village_life:atlas now.f5 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.f5
+execute store result storage village_life:atlas now.r5 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r5
+execute store result storage village_life:atlas now.n6 int 1 run scoreboard players get #c_armorer vl
+execute store result storage village_life:atlas now.l6 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.l6
+execute store result storage village_life:atlas now.f6 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.f6
+execute store result storage village_life:atlas now.r6 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r6
+execute store result storage village_life:atlas now.n7 int 1 run scoreboard players get #c_weaponsmith vl
+execute store result storage village_life:atlas now.l7 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.l7
+execute store result storage village_life:atlas now.f7 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.f7
+execute store result storage village_life:atlas now.r7 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r7
+execute store result storage village_life:atlas now.n8 int 1 run scoreboard players get #c_fletcher vl
+execute store result storage village_life:atlas now.l8 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.l8
+execute store result storage village_life:atlas now.f8 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.f8
+execute store result storage village_life:atlas now.r8 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r8
+execute store result storage village_life:atlas now.n9 int 1 run scoreboard players get #c_cleric vl
+execute store result storage village_life:atlas now.l9 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.l9
+execute store result storage village_life:atlas now.f9 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.f9
+execute store result storage village_life:atlas now.r9 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r9
+execute store result storage village_life:atlas now.n10 int 1 run scoreboard players get #c_librarian vl
+execute store result storage village_life:atlas now.l10 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.l10
+execute store result storage village_life:atlas now.f10 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.f10
+execute store result storage village_life:atlas now.r10 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r10
+execute store result storage village_life:atlas now.n11 int 1 run scoreboard players get #c_cartographer vl
+execute store result storage village_life:atlas now.l11 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.l11
+execute store result storage village_life:atlas now.f11 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.f11
+execute store result storage village_life:atlas now.r11 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r11
+execute store result storage village_life:atlas now.n12 int 1 run scoreboard players get #c_mason vl
+execute store result storage village_life:atlas now.l12 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.l12
+execute store result storage village_life:atlas now.f12 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.f12
+execute store result storage village_life:atlas now.r12 int 1 run scoreboard players get @e[type=minecraft:marker,tag=vl.here,limit=1] vl.r12
+execute store result storage village_life:atlas now.t0 int 1 run scoreboard players get #t0 vl
+execute store result storage village_life:atlas now.t1 int 1 run scoreboard players get #t1 vl
+execute store result storage village_life:atlas now.t2 int 1 run scoreboard players get #t2 vl
+execute store result storage village_life:atlas now.t3 int 1 run scoreboard players get #t3 vl
+execute store result storage village_life:atlas now.t4 int 1 run scoreboard players get #t4 vl
+execute store result storage village_life:atlas now.t5 int 1 run scoreboard players get #t5 vl
+execute store result storage village_life:atlas now.t6 int 1 run scoreboard players get #t6 vl
+execute store result storage village_life:atlas now.t7 int 1 run scoreboard players get #t7 vl
+execute store result storage village_life:atlas now.t8 int 1 run scoreboard players get #t8 vl
+execute store result storage village_life:atlas now.t9 int 1 run scoreboard players get #t9 vl
+execute store result storage village_life:atlas now.t10 int 1 run scoreboard players get #t10 vl
+execute store result storage village_life:atlas now.t11 int 1 run scoreboard players get #t11 vl

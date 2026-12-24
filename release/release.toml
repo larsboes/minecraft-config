@@ -3,12 +3,18 @@
 # The game build every asset targets. Each mod's Cargo.toml must pin this commit as
 # [package.metadata.horizon] sdk. Never open the world in a newer build.
 [horizon]
-minecraft = "26.3"
-tag = "nightly-2026-12-20-c666da0"
-commit = "c666da0ce8ba97d5542e9d321d40f9df10455e29"
+minecraft = "26.4.1"
+tag = "nightly-2026-12-23-fe2aeab"
+commit = "fe2aeab55844548807f4d4569ef6d4eae54906b1"
 # The cargo-horizon-mod commit that builds our mods. It sets the compiler flags, so a change
 # gives new builds. tools/release.py refuses another installed commit.
-tool = "2497ecf6bd85987158f9f8ad5b50031e638e04ed"
+tool = "fe2aeab55844548807f4d4569ef6d4eae54906b1"
+
+# Local development only. These mods never enter the guest archive.
+[[client.mods]]
+id = "forever_ui"
+source = "mods/forever_ui"
+packs = ["stations", "forever_guide", "sacks"]
 
 # The guest ZIP: the both-side mods a player needs to join the server, and their notices.
 # Horizon's join check compares versions, not binaries, so ship the exact files the server runs.
@@ -23,13 +29,13 @@ notices = "release/guest-notices.txt"
 # copies in.
 [[guest.mods]]
 id = "sack_ui"
-sha256 = "94dbba8bb03f61cf2ae09d698098762ea9677b5af9d68136ae2473a3b8bfd746"
+sha256 = "1238bc39b594dcfd2e51691ec4a485efbdf2ccf44469cfc69918c93555b13c27"
 source = "mods/sack_ui"
 copied = { "src/table.generated.rs" = "datapacks/packs/sacks/mod-table.generated.rs" }
 
 [[guest.mods]]
 id = "village_ui"
-sha256 = "28c741fff981878e137d7009c4b00f2be4eac4cebe492b9178dc516d7f5b4831"
+sha256 = "7d377a86b0e87381ba2817ae7497afacb5171ff3dbfb56aec1a71e8c28f7b508"
 source = "mods/village_ui"
 copied = { "src/table.generated.rs" = "datapacks/packs/village_life/mod-table.generated.rs" }
 
@@ -37,10 +43,10 @@ copied = { "src/table.generated.rs" = "datapacks/packs/village_life/mod-table.ge
 # `lock` fixes the crates that this SDK needs.
 [[guest.mods]]
 id = "guard_villagers"
-sha256 = "4a6e0cbc1515b7ff94177d550093a6af2afffe3ce097c89dd69575c27ecfea9b"
+sha256 = "8f783c67ba327b4982f43df95fadd199108ac2830b6ff7bd1aafea1b6e15fd90"
 upstream = { repo = "CGRLabs/guard-villagers", commit = "cd571cd13eb1f60a865a93de407b14c122af2f0d", path = "hmod", lock = "release/upstream/guard_villagers/Cargo.lock" }
 
 [[guest.mods]]
 id = "jade_horizon"
-sha256 = "c448c38acc2c89d56793bc2f5c06f788f7e7bde8ef06b9389608d7f116919223"
+sha256 = "ab759019507f8fe932412bc6fa31e73867419f3886ab8fff55e8aa6a8ccd4868"
 upstream = { repo = "Pierddev/jade-horizon", commit = "4200a7f8f6146dcf6e49e58c11572b259f747964", lock = "release/upstream/jade_horizon/Cargo.lock" }

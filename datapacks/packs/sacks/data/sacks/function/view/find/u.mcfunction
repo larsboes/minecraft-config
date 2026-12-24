@@ -7,7 +7,7 @@ scoreboard players operation #q sacks.calc *= #3 sacks.calc
 scoreboard players set #n sacks.calc 0
 execute if score @s sack.arms_up_pottery_sherd matches 1.. run function sacks:ui/row {i:123}
 execute if score @s sack.arms_up_pottery_sherd matches 1.. run scoreboard players add #n sacks.calc 1
-execute if score @s sack.totem_of_undying matches 1.. run function sacks:ui/row {i:1326}
+execute if score @s sack.totem_of_undying matches 1.. run function sacks:ui/row {i:1353}
 execute if score @s sack.totem_of_undying matches 1.. run scoreboard players add #n sacks.calc 1
 execute if score #n sacks.calc matches 0 run data modify storage sacks:view d.body append value {"type":"minecraft:plain_message","contents":{"text":"Nothing stored with a word that starts with U.","color":"gray"},"width":300}
 data modify storage sacks:view d.actions append value {"label":{"text":"‹ Letters","color":"aqua"},"width":200,"action":{"type":"minecraft:run_command","command":"/trigger sack.menu set 8"}}

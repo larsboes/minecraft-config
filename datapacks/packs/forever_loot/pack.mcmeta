@@ -1,9 +1,9 @@
 {
   "pack": {
     "description": "Forever Loot — mob drops in chests, a wider trader stock",
-    "max_format": 121,
+    "max_format": 129,
     "min_format": [
-      121,
+      129,
       0
     ]
   }

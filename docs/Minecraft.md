@@ -4,30 +4,97 @@
 
 ## Decisions
 
-- Target Minecraft Java 26.3 on the [pinned Horizon build](../release/release.toml). Do not upgrade existing worlds for a test.
-- Run [Linux mod verification](releases.md#reproducible-mod-builds) manually. The job tests each mod with its pinned SDK, compares two clean builds and keeps no packages.
+- Target Minecraft Java 26.4.1 on the [pinned Horizon build](../release/release.toml). Do not upgrade existing worlds for a test.
+- Run [Linux mod verification](releases.md#reproducible-mod-builds) manually. Only missing packages need a worker.
+  A new package must match a second clean build. Keep the candidate artifact for the pin check.
   The [Linux package pins](../release/release.toml) cover the embedded README as well as code and generated tables.
 - Publish source, generated datapacks and [releases built by GitHub](releases.md#publish-a-release). A release holds nothing about one world.
   Keep destinations, chest tables and operational records outside this repository. A [private world pack](releases.md#private-world-pack) adds them.
-- Keep the gameplay in datapacks. The two optional Horizon screens set trigger scores instead of running pack functions.
+- Keep gameplay in datapacks. The optional Horizon screens use triggers.
+  [Tickets](../datapacks/README.md#stations) remembers registered stations across chunk unloads.
+  Only the typed hopper name needs function permission. Village requests use the sack before inventory.
 - [Travel](../datapacks/README.md#utility) has no default destinations. Configure it for each world.
 - Run periodic work in scheduled loops. Horizon parses each function line on each run ([measurements](benchmarks.md#server-tick-cost)).
 - [Village Life](../datapacks/README.md#village_life) offers an alternative to building resource farms.
   Buildings, contracts and progression work without the mod.
 
+## Forever Atlas
+
+Run `tools/atlas.sh "World folder"` from the checkout on macOS or Linux with uv.
+Open [localhost:8734](http://localhost:8734). Stop the process with Ctrl+C after any copy finishes.
+With a local world open and Horizon Agent Control enabled, you can omit the folder name.
+
+- **Inspect** shows the last saved chunks, not live terrain. Drag to pan and scroll to zoom.
+  Zoom in with **Surface** on for individual blocks. **Fit** returns to the overview.
+  **Places** lists saved villages, proposals, stations, spawn points and other landmarks.
+- **Village** compares saved villages by population, estimated daily output, work waiting and shortages.
+  Older villages need a panel refresh and save before their worker counts appear.
+  Selecting a saved village only inspects it. **Jobs** and **Trades** control the village you stand in.
+  Stand still when confirming a change. Moving or spending stock can invalidate the preview.
+  Install the matching [Village Life pack](../datapacks/README.md#village_life) and keep the game unpaused.
+  Choose a building and preview an automatic plot or click a centre block with **Choose on the map**.
+  Horizon checks the ground, entrance, clearance and village boundary. **Confirm plot** starts construction immediately.
+  Actions use the pack's normal level, resource and proposal rules. They affect the running world, not a copy.
+- **Plan** shows the chunk overlay. Drag **Select box** or **Remove box** to edit the selection.
+  **Keep** excludes chunks with detected builds, persistent entities, significant activity or uncertain data.
+  Atlas also protects areas around landmarks. **Review** means brief activity. **Cold** means no recorded activity
+  and no detected build signals. Neither proves a chunk is untouched. Check the terrain and protect your own sites.
+  Export the plan before changing dimensions or leaving the page.
+- **Create edited copy** removes the selected terrain, entity and POI records in one dimension.
+  Close the world, rescan, and check the remaining selection before confirming. Atlas locks the source
+  and verifies the scan revision. It stages outside the saves list and verifies retained region records.
+  The new folder ends in `- Atlas` and a unique suffix. The in-game name can match the original.
+  Check the folder before opening it. Pass that folder to the launcher to manage the copy.
+  The original keeps its chunks. The copy rebuilds distant terrain caches and regenerates missing chunks on demand.
+  Regeneration uses the installed generator and packs. Terrain can change at chunk boundaries.
+
+## Development checks
+
+[`./forever dev`](../README.md#develop) generates the selected packs and runs their contract checks.
+The [release configuration](../release/release.toml) links each mod to the packs that supply its tables or controls.
+The local cache verifies source, generated inputs, tool pins and package bytes. Linux verification never uses this cache.
+
+A disposable single-player game loads the complete pack set and the selected screens.
+It checks station stock, quest claims, village founding, mixed payments and a live Atlas trade after a stock change.
+The runner closes its own client even on failure. It cannot take a player save as input.
+Set `HORIZON_LAUNCHER_HOME` if the prepared client is outside the default launcher directory.
+
+[`./forever upgrade`](../README.md#try-a-reviewed-upgrade) creates a separate Survival profile under `.local/previews/` by Horizon tag.
+Keep the existing game directory and its saves on their original version.
+To repeat an upgrade, close the preview and move its entire folder out of the checkout first.
+
+## Local checks
+
+**Verified in a disposable 26.3 world.** A reassigned fisherman restocked at the working barrel next to a decorative barrel.
+The claim and offer survived a reload. Overflow reached an owned sack when the storehouse was full.
+Village UI founded a post with **Build here**, adopted an existing bell and paid a request from both stores.
+Narrow Atlas layouts allow scrolling through Jobs and Trades to the confirmation controls.
+
+Survival Tickets placed a named hopper, issued a ticket while riding and returned it after arrival.
+A full inventory or missing material spent no stock. Sack UI showed the withdrawal result and shortcuts together.
+The Quest Book opened in Survival and Spectator. Claiming worked. Migration marked old rewards claimed without paying twice.
+
+**26.4.1 is the default for new worlds.** Use a [separate pinned instance](setup.md#game-instances).
+A fresh world loaded the generated packs and all three local UI mods.
+The installer and Atlas reject older saves. Keep existing worlds and third-party generation packs on 26.3.
+See [Horizon differences](../datapacks/README.md#horizon-differences) for the updated command checks.
+
+[Shader checks](benchmarks.md#hand-pass-and-water-comparison-2026-12-23) did not establish a frame-time gain from hiding the hand.
+
 ## Open
 
-- [x] Tested in Horizon: the sack quest granted torches, a wheat contract gave bone meal, and supplying a Granary completed it.
-  The storehouse detected six containers. The Settings toggle changed both ways.
-- [ ] Verify actual Collect routing with a full storehouse and an owned sack. Test passive construction separately.
-- [ ] Check **Build here**, adopting an existing bell and delivering a request in Village UI.
-- [ ] The hand pass took 1.3 ms at 2560 × 1440. Find out whether the shader or the game causes it. The other parts of the shader
-  [are measured](benchmarks.md#where-the-frame-goes) and have no cheap gain left.
 - [ ] Release the sack changes to the server: auto-store switch, survival pick, menu trigger. The Sack UI build must match on both ends.
 - [ ] Check [Forever UI](../mods/forever_ui/README.md) on the live server after the sack release. All of it works on a local dedicated server.
-- [ ] Withdraw from Sack UI with the pointer over the row. Check the result header and shortcut strip together.
-- [ ] Compare [Shallows and Forever Woods](benchmarks.md#shallows-against-forever-woods-2026-12-21) at a lake and river.
-  Check distant foliage shimmer, seasonal ambience and the daytime market in motion.
-- [ ] Test the [Quest Book](../datapacks/README.md#forever_guide) in the game: the inventory button in Survival and Spectator,
-  a claim, and a player with quests from before the claims. Put the new pack on the server before the new Forever UI on a client.
-- [ ] After a Horizon update, recheck the [known differences](../datapacks/README.md#horizon-differences).
+
+## Village management
+
+[Village UI](../mods/village_ui/README.md#controls) and Atlas use the same [Village Life rules](../datapacks/README.md#village_life).
+Install the pack and matching mod together. The game checks the offer, stock and village before spending.
+The generated catalogue identifies the actions, prices and yields. A mismatch disables management rather than guessing indices.
+
+**Protect offers before changing jobs.** Name or trade with any novice whose offers you want to keep.
+Horizon can generate offers before a first trade. A job change can reset those unused offers.
+Limits correct claims after assignment. A blocked job can appear briefly. Storage marks never change claims.
+
+Village UI asks before marking a workstation decorative or lowering a limit below the current worker count.
+The count includes protected workers. It cannot predict how many novices will lose offers.

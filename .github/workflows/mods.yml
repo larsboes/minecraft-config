@@ -1,15 +1,24 @@
 name: Verify mods
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        type: boolean
+        description: Rebuild all packages against their pins instead of reusing them
+        default: false
 
 permissions:
   actions: read
   contents: read
 
 jobs:
-  verify:
+  plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 30
+    outputs:
+      matrix: ${{ steps.mods.outputs.matrix }}
+      tool: ${{ steps.mods.outputs.tool }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -18,23 +27,89 @@ jobs:
         id: mods
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 tools/release.py reuse "$RUNNER_TEMP/mods"
-      # The pins check every result, so a cached tool cannot change a release.
-      - if: steps.mods.outputs.build != ''
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          REBUILD: ${{ inputs.rebuild }}
+        run: |
+          args=()
+          if [[ "$REBUILD" == true ]]; then args+=(--rebuild); fi
+          python3 tools/release.py reuse "$RUNNER_TEMP/mods" "${args[@]}"
+      - name: Restore pinned build tool
+        if: steps.mods.outputs.build != ''
+        id: tool
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
+          path: &tool-paths |
             ~/.cargo/bin/cargo-horizon-mod
             ~/.cargo/.crates.toml
             ~/.cargo/.crates2.json
           key: cargo-horizon-mod-${{ runner.os }}-${{ steps.mods.outputs.tool }}
-      - if: steps.mods.outputs.build != ''
+      - name: Install pinned build tool
+        if: steps.mods.outputs.build != ''
         run: tools/mod-toolchain.sh
-      - name: Compare two clean builds of each changed mod
-        run: python3 tools/release.py ci-mods "$RUNNER_TEMP/mods" --twice
-      - name: Collect the licences of all linked code
-        run: python3 tools/release.py licences "$RUNNER_TEMP/mods"
-      # Before the pin check: a new build has no pin yet, and the release reuses this file.
+      # Don't lose a successful tool build when new packages still need pins.
+      - name: Save pinned build tool
+        if: steps.mods.outputs.build != '' && steps.tool.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: *tool-paths
+          key: ${{ steps.tool.outputs.cache-primary-key }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: part-reused
+          path: ${{ runner.temp }}/mods
+          retention-days: 1
+          if-no-files-found: error
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    name: Compare clean builds · ${{ matrix.mod }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: *tool-paths
+          key: cargo-horizon-mod-${{ runner.os }}-${{ needs.plan.outputs.tool }}
+      - name: Check tool or install on a cache miss
+        run: tools/mod-toolchain.sh
+      - name: Test and compare in the same fixed directory
+        env:
+          MOD: ${{ matrix.mod }}
+        run: python3 tools/release.py ci-mods "$RUNNER_TEMP/mods" --only "$MOD" --twice
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: part-${{ matrix.mod }}
+          path: ${{ runner.temp }}/mods
+          retention-days: 1
+          if-no-files-found: error
+
+  verify:
+    needs: [plan, build]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' &&
+      (needs.build.result == 'success' || needs.plan.outputs.matrix == '[]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: part-*
+          path: ${{ runner.temp }}/parts
+      - name: Assemble packages and collect linked licences
+        run: |
+          python3 tools/release.py assemble "$RUNNER_TEMP/parts" "$RUNNER_TEMP/mods"
+          python3 tools/release.py licences "$RUNNER_TEMP/mods"
+      # A reviewed candidate can be reused after its pin is updated.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mods

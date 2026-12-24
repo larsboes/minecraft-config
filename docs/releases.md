@@ -25,7 +25,7 @@ Never upload a local build.
 Destinations and [chest loot](../datapacks/README.md#forever_loot) belong to one world. Build them as one extra pack:
 
 ```sh
-HORIZON_TRAVEL_FILE=/path/travel.json MINECRAFT_26_3_JAR=/path/26.3.jar tools/world-pack.py /path/forever_world.zip
+HORIZON_TRAVEL_FILE=/path/travel.json MINECRAFT_26_4_1_JAR=/path/26.4.1.jar tools/world-pack.py /path/forever_world.zip
 ```
 
 Use the checkout of the release that the world runs. The pack `forever_world` holds only the changed files.
@@ -58,9 +58,15 @@ working tree's files, or from the pinned commit of another author's mod. `mods/<
 the compiler flags. [`tools/mod-toolchain.sh`](../tools/mod-toolchain.sh) installs it.
 
 Use **Actions → Verify mods → Run workflow** on the branch you want to check.
-The [manual job](../.github/workflows/mods.yml) builds each changed mod twice on Linux and compares the results.
-It runs the Rust tests once per mod in the build folder, where Cargo can find the pinned SDK.
-It checks both package hashes, SDK, WASM, embedded source and README.
+The [manual workflow](../.github/workflows/mods.yml) reuses verified packages and builds missing mods in parallel.
+The plan job saves the pinned build tool before package verification. Each worker uses the same fixed directory for both builds.
+The worker tests local mods once. It compares two clean builds even when the first matches its pin.
+Select **Rebuild all packages** to test a cold package build without discarding the compiler cache.
+When every package matches, no workers start. The final job checks the single reused artifact directly.
+Otherwise it combines the workers’ packages and linked licences with any reused packages.
+Both paths reject missing or duplicate packages before checking hashes, SDK and source.
+Use `./forever ci status` for the latest run on the current branch. It reports the active step of each worker.
+A finished failure returns a nonzero exit code. Check the reported commit before using any candidate hashes.
 Its artifact `mods` holds the builds for the next release. A new build stops at the pin check: take its hash from the log.
 Ordinary pushes and pull requests run the fast gate only.
 

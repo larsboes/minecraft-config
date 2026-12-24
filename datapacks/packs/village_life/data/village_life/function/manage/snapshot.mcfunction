@@ -1,0 +1,15 @@
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.villagers = #villagers vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.workers = #workers vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.n0 = #c_farmer vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.n1 = #c_fisherman vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.n2 = #c_shepherd vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.n3 = #c_butcher vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.n4 = #c_leatherworker vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.n5 = #c_toolsmith vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.n6 = #c_armorer vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.n7 = #c_weaponsmith vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.n8 = #c_fletcher vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.n9 = #c_cleric vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.n10 = #c_librarian vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.n11 = #c_cartographer vl
+scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.n12 = #c_mason vl

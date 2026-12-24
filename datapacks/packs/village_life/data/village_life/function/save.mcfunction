@@ -15,5 +15,3 @@ scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.bl
 scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.bld_y = #bld_y vl
 scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.bld_z = #bld_z vl
 scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.bld_mask = #bld_mask vl
-scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.trade_day = #trade_day vl
-scoreboard players operation @e[type=minecraft:marker,tag=vl.here,limit=1] vl.trade_offset = #trade_offset vl
