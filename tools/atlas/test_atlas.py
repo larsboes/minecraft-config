@@ -11,13 +11,16 @@ from pathlib import Path
 
 from anvil import SECTOR, checked_level, chunk, records
 from game import CATALOG, Game, action_code, target, village
-from surface import packed
+from surface import SIDE, color, packed, paint, rebuild_heights
 from world import (
     CACHES,
     FOLDERS,
+    IMPORT_FILE,
     dimension,
     fingerprint,
+    imported,
     make_copy,
+    protect_import,
     scan,
     selection,
     terrain,
@@ -50,10 +53,10 @@ def synthetic_world(world, version=5141):
         (base / cache / "tile").touch()
 
 
-def fixture(file):
+def fixture(file, indices=(31, 1023, 0)):
     file.parent.mkdir(parents=True, exist_ok=True)
-    raw = bytearray(SECTOR * 5)
-    for i, sector in [(0, 4), (31, 2), (1023, 3)]:
+    raw = bytearray(SECTOR * (2 + len(indices)))
+    for sector, i in enumerate(indices, start=2):
         blocks = tag(9, "palette", struct.pack(">BIH", 8, 1, 15) + b"minecraft:stone")
         section = number("Y", 4) + tag(10, "block_states", blocks + b"\0") + b"\0"
         nbt = tag(
@@ -61,9 +64,9 @@ def fixture(file):
             "",
             number("xPos", i % 32 - 32)
             + number("zPos", i // 32 - 32)
-            + number("InhabitedTime", 0 if i == 31 else 6000)
+            + number("InhabitedTime", 0 if i in (30, 31) else 6000)
             + number("DataVersion", 5141)
-            + tag(8, "Status", b"\0\x0eminecraft:full")
+            + tag(8, "status", b"\0\x0eminecraft:full")
             + tag(9, "sections", struct.pack(">BI", 10, 1) + section)
             + b"\0",
         )
@@ -130,6 +133,66 @@ class CopyTests(unittest.TestCase):
         for cache in CACHES:
             self.assertTrue((dimension(world, "overworld") / cache / "tile").exists())
             self.assertFalse((dimension(out, "overworld") / cache).exists())
+
+    def test_import_survives_reload_growth_and_edited_copy(self):
+        world = self.world.with_name("import")
+        synthetic_world(world)
+        (world / "session.lock").unlink()
+        base = dimension(world, "overworld")
+        file = base / self.rel
+        original = file.read_bytes()
+        fixture(dimension(world, "the_nether") / self.rel, (0,))
+        cache = {}
+        with concurrent.futures.ThreadPoolExecutor(1) as pool:
+
+            def rescan():
+                return scan(world, "overworld", {}, pool, lambda: None, cache)
+
+            initial = rescan()
+            counts = protect_import(world)
+            self.assertEqual(counts, {"overworld": 3, "the_nether": 1, "the_end": 0})
+            self.assertEqual(file.read_bytes(), original)
+            view = rescan()
+            self.assertNotEqual(view["revision"], initial["revision"])
+            self.assertTrue(all(row[2] == "keep" for row in view["chunks"]))
+            self.assertIn("Imported terrain", view["chunks"][1][6])
+            with self.assertRaisesRegex(ValueError, "protected"):
+                selection(view, view["revision"], [[-1, -32]])
+            fixture(file, (0, 30, 31, 1023))
+            with self.assertRaisesRegex(ValueError, "already exists"):
+                protect_import(world)
+            view = rescan()
+        with self.assertRaisesRegex(ValueError, "protected imported"):
+            make_copy(world, "overworld", view["revision"], {(-1, -32)})
+        chosen = selection(view, view["revision"], [[-2, -32]])
+        out = world.parent / make_copy(world, "overworld", view["revision"], chosen)
+        self.assertEqual(imported(out, "the_nether"), {(-32, -32)})
+        self.assertEqual(
+            set(records(dimension(out, "overworld") / self.rel)),
+            imported(world, "overworld"),
+        )
+        self.assertEqual(
+            (out / IMPORT_FILE).read_bytes(), (world / IMPORT_FILE).read_bytes()
+        )
+
+    def test_locked_or_damaged_import_fails_closed(self):
+        world = self.world.with_name("closed")
+        synthetic_world(world)
+        with (world / "session.lock").open("rb") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            with self.assertRaisesRegex(ValueError, "Close"):
+                protect_import(world)
+        protect_import(world)
+        revision = fingerprint(world, "overworld")
+        file = world / IMPORT_FILE
+        file.write_bytes(file.read_bytes()[:-3])
+        with self.assertRaisesRegex(ValueError, "changed"):
+            make_copy(world, "overworld", revision, {(-1, -32)})
+        with self.assertRaises(EOFError):
+            imported(world, "overworld")
+        file.unlink()
+        with self.assertRaises(FileNotFoundError):
+            imported(world, "overworld")
 
     def test_edited_copy_has_same_display_name_but_a_different_session(self):
         source = self.world.with_name("Test")
@@ -199,6 +262,56 @@ class CopyTests(unittest.TestCase):
             flags,
         )
         self.assertEqual(flags, {"Construction or transport blocks"})
+
+    def test_chunk_status_and_pending_biomes(self):
+        data = chunk(records(self.base / self.rel)[-1, -32][1])
+        section = data["sections"][0]
+        section["noise_biomes"] = {"palette": ["minecraft:forest"]}
+        reasons = set()
+        self.assertEqual(terrain(data, (-1, -32), reasons), (0, "forest"))
+        self.assertFalse(reasons)
+        data["status"] = "minecraft:noise_biomes"
+        data["retrogen"] = {"target_status": "minecraft:full"}
+        terrain(data, (-1, -32), reasons)
+        self.assertEqual(reasons, {"Pending terrain update"})
+        del data["retrogen"]
+        data["Status"] = "minecraft:full"
+        reasons.clear()
+        terrain(data, (-1, -32), reasons)
+        self.assertEqual(reasons, {"Incomplete chunk metadata"})
+
+    def test_rebuild_heightmap_from_padded_palette_at_negative_y(self):
+        # Five bits fit twelve entries in a word. Leave the last four bits unused.
+        words = [0] * 342
+        for column, y in [(11, 15), (12, 0), (255, 7)]:
+            word, slot = divmod(y * 256 + column, 12)
+            words[word] |= 16 << (5 * slot)
+        sections = {
+            0: {"palette": ["minecraft:void_air"]},
+            -1: {
+                "palette": ["minecraft:cave_air"]
+                + ["minecraft:stone"] * 15
+                + [{"id": "minecraft:water"}],
+                "data": struct.pack(">342Q", *words),
+            },
+            -2: {"palette": [{"": "minecraft:grass_block"}]},
+        }
+        self.assertEqual(rebuild_heights({0: sections[0]}, -64), [0] * 256)
+        heights = rebuild_heights(sections, -64)
+        self.assertEqual([heights[i] for i in (0, 11, 12, 255)], [48, 64, 49, 56])
+        data = {
+            "yPos": -4,
+            "sections": [{"Y": y, "block_states": b} for y, b in sections.items()],
+            "Heightmaps": {},
+        }
+        buf = bytearray(SIDE * SIDE * 4)
+        paint(buf, 0, 0, data)
+        self.assertEqual(tuple(buf[:4]), (*color("grass_block"), 255))
+        self.assertEqual(tuple(buf[44:48]), (*color("water"), 255))
+        word = sum(48 << (9 * j) for j in range(7))
+        data["Heightmaps"]["WORLD_SURFACE"] = struct.pack(">37Q", *([word] * 37))
+        paint(buf, 0, 0, data)
+        self.assertEqual(tuple(buf[44:48]), (*color("grass_block"), 255))
 
     def test_heightmap_padding(self):
         data = struct.pack(">QQ", 180 << 54, 241)
