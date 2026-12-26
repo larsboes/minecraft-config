@@ -65,3 +65,17 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
 - [ ] Find a way to the End. A void world has no stronghold.
+
+## Proposed next steps
+
+Not decided yet. Port status is from the registry pages on 2026-12-26. None of these mods has been audited or tested here.
+
+1. **Hand tools, own work.** A crook gives more saplings and drops from leaves. A hammer crushes cobblestone to gravel, sand and dust.
+2. **Early storage, existing ports.** [Sophisticated Backpacks and Storage](https://playhorizon.dev/mods/sophisticatedcore) 0.5.2 for backpacks, tiered chests and barrels.
+   [Tom's Storage](https://playhorizon.dev/mods/toms_storage) 0.4.1 for one searchable terminal before AE2. Both are native mods for 26.4.1.
+3. **Tree pot, own work.** A pot grows one of our saplings in a single block and gives its drops to a hopper. It must grow on random ticks.
+4. **Sieve, own work.** Gravel, sand and dust give small amounts of metals and gems, as a second route beside the trees.
+5. **Mob and End route.** A way to get mob drops on purpose, and a route to the End.
+
+Left out for now: Storage Drawers is listed for 26.3. Functional Storage has only 1x1 drawers without a count on the front.
+Botany Pots has one pot, without hopper output. Modular Routers and Iron Furnaces are listed for 26.3.
