@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:iron",
+  "display": {
+    "icon": {
+      "id": "constructionstick:iron_stick"
+    },
+    "title": {
+      "text": "Build it wide"
+    },
+    "description": {
+      "text": "It places a whole row of blocks at once.\nReward: 40 XP, 64 × Oak Planks"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "constructionstick:iron_stick"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/stick"
+  }
+}

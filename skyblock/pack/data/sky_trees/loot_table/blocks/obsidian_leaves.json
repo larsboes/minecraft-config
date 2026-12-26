@@ -54,10 +54,10 @@
           "condition": {
             "type": "minecraft:table_bonus",
             "chances": [
-              0.1,
-              0.125,
-              0.15,
-              0.2
+              0.117,
+              0.1463,
+              0.1755,
+              0.234
             ],
             "enchantment": "minecraft:fortune"
           },
@@ -190,7 +190,7 @@
           "type": "minecraft:item",
           "condition": {
             "type": "minecraft:random_chance",
-            "chance": 0.1
+            "chance": 0.117
           },
           "name": "minecraft:obsidian"
         }

@@ -4,7 +4,7 @@
  */
 import { CORES, HEART, ISLANDS, MACHINES, SOILS } from "./extras.ts";
 import { CRUSH, POT_MAX, SIEVE, TOOLS } from "./gear.ts";
-import { TREES } from "./trees.ts";
+import { TIERS, TREES } from "./trees.ts";
 
 /** JEI has its own page for these. Two mods must not set the same text. */
 const TAKEN = ["cobblestone", "obsidian", "slime_ball", "ender_pearl", "blaze_rod"].map((id) => `minecraft:${id}`);
@@ -28,7 +28,7 @@ export function sources(ns: string): Map<string, string[]> {
 
   for (const tree of TREES) {
     const drop = named(tree.drop);
-    say(tree.drop, `${tree.name} Tree: ${odds(tree.chance)} leaves. Also from its pot.`);
+    say(tree.drop, `${tree.name} Tree (${TIERS[tree.tier].name.toLowerCase()}): ${odds(tree.chance)} leaves. Also from its pot.`);
     say(own(`${tree.id}_sapling`), `Grows a tree whose leaves drop ${drop}. Use a crook to get more. Crouch again and again beside it to make it grow.`);
     say(own(`${tree.id}_leaves`), `Drop ${drop}, ${odds(tree.chance)}. A crook rolls twice and gives more saplings.`);
     say(own(`${tree.id}_pot`), `Grows ${drop} and holds up to ${POT_MAX}. Put a hopper below, or take them with an empty hand. Soil and crouching beside it make it faster.`);
@@ -55,6 +55,7 @@ export function sources(ns: string): Map<string, string[]> {
   for (const i of ISLANDS) {
     say(own(`${i.id}_island`), "Place it away from home and right-click it with an empty hand. It becomes a 9x9 island with its own biome, plants and animals. It fills only air.");
   }
+  say(own("mega_torch"), "No monsters appear within 64 blocks. Spawners still work.");
   say(own("quest_book"), "Opens the Quest Map with all steps, recipes and rewards. H and /quests open it too.");
   for (const core of CORES) say(own(core.id), `One of the three cores of the ${HEART.name}.`);
   say(own(HEART.id), "The goal of the pack.");

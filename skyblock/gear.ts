@@ -46,6 +46,12 @@ export const SIEVE: Record<string, [item: string, chance: number][]> = {
     ["minecraft:birch_sapling", 0.03],
     ["minecraft:spruce_sapling", 0.03],
     ["minecraft:red_mushroom", 0.02],
+    ["minecraft:beetroot_seeds", 0.04],
+    ["minecraft:sweet_berries", 0.03],
+    ["farmersdelight:cabbage_seeds", 0.04],
+    ["farmersdelight:tomato_seeds", 0.04],
+    ["farmersdelight:onion", 0.04],
+    ["farmersdelight:rice", 0.04],
   ],
   "minecraft:gravel": [
     ["minecraft:flint", 0.2],

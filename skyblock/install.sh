@@ -8,7 +8,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 # No default: the selected instance can be one with normal worlds.
 home="${HORIZON_GAME_HOME:?Set HORIZON_GAME_HOME to the folder of the skyblock instance (horizon-launcher instance list).}"
 [[ -f "$home/horizon-mods.txt" ]] || { echo "No Horizon instance with mods at $home" >&2; exit 1; }
-for mod in mekanism_horizon ae2_horizon sophisticatedcore toms_storage; do
+for mod in mekanism_horizon ae2_horizon sophisticatedcore toms_storage farmersdelight powah_horizon constructionstick elevatorid carryon; do
   grep -qx "mod.$mod:true" "$home/horizon-mods.txt" || { echo "Install $mod first (docs/skyblock.md)." >&2; exit 1; }
 done
 # Packs of this repository that also fit an island.

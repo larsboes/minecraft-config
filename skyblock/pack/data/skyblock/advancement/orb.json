@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:powah_cell",
+  "display": {
+    "icon": {
+      "id": "powah:steel_energized"
+    },
+    "title": {
+      "text": "Lightning in a ball"
+    },
+    "description": {
+      "text": "The orb turns simple things into better ones.\nReward: 90 XP, 16 × Gold Ingot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "powah:steel_energized"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/orb"
+  }
+}

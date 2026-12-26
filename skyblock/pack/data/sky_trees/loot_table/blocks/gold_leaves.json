@@ -54,10 +54,10 @@
           "condition": {
             "type": "minecraft:table_bonus",
             "chances": [
-              0.1,
-              0.125,
-              0.15,
-              0.2
+              0.09,
+              0.1125,
+              0.135,
+              0.18
             ],
             "enchantment": "minecraft:fortune"
           },
@@ -190,7 +190,7 @@
           "type": "minecraft:item",
           "condition": {
             "type": "minecraft:random_chance",
-            "chance": 0.1
+            "chance": 0.09
           },
           "name": "minecraft:raw_gold"
         }

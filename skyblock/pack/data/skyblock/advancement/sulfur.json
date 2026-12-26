@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:glow",
+  "display": {
+    "icon": {
+      "id": "mekanism:dust_sulfur"
+    },
+    "title": {
+      "text": "A strange smell"
+    },
+    "description": {
+      "text": "Mekanism makes acid from it, for the best ore processing.\nReward: 100 XP, 16 × Gunpowder"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:dust_sulfur"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/sulfur"
+  }
+}

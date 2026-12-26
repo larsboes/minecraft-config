@@ -54,10 +54,10 @@
           "condition": {
             "type": "minecraft:table_bonus",
             "chances": [
-              0.05,
-              0.0625,
-              0.075,
-              0.1
+              0.054,
+              0.0675,
+              0.081,
+              0.108
             ],
             "enchantment": "minecraft:fortune"
           },
@@ -190,7 +190,7 @@
           "type": "minecraft:item",
           "condition": {
             "type": "minecraft:random_chance",
-            "chance": 0.05
+            "chance": 0.054
           },
           "name": "minecraft:experience_bottle"
         }

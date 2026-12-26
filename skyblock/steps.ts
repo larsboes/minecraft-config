@@ -2,12 +2,14 @@
  * The steps of each quest, in the order to do them. Steps from the tables of trees.ts, gear.ts and extras.ts
  * write themselves. A step is done once its item was in the inventory. The last step finishes the quest.
  */
-import { CORES, HEART, MACHINES, SOILS } from "./extras.ts";
+import { CORES, HEART, ISLANDS, MACHINES, MEGA_TORCH, SOILS } from "./extras.ts";
 import { named } from "./guide.ts";
 import { PATTERNS, STORAGE_RECIPES, TOOLS } from "./gear.ts";
-import { TREES } from "./trees.ts";
+import { TIERS, TREES } from "./trees.ts";
 
 export interface Step {
+  /** Something to do instead of an item to get: the name of the game's achievement trigger. `items` is then only the picture. */
+  when?: string;
   /** Any one of these counts. */
   items: string[];
   /** Short: it is also the goal at the top of the screen. */
@@ -18,7 +20,11 @@ export interface Step {
 }
 
 const M = "minecraft:";
+const F = "farmersdelight:";
+const P = "powah:";
 const step = (item: string, does: string, tip?: string): Step => ({ items: [item], does, tip });
+/** A deed, not an item. Only triggers without conditions, so nothing can be written wrong. */
+const deed = (when: string, picture: string, does: string, tip?: string): Step => ({ when: `minecraft:${when}`, items: [picture], does, tip });
 const label = (id: string) => (id.startsWith("#") ? named(id.slice(1)) : named(id));
 const parts = (pattern: string[], key: Record<string, string>) =>
   Object.entries(Object.groupBy(pattern.join("").replaceAll(" ", ""), (letter) => label(key[letter])))
@@ -29,7 +35,7 @@ function grow(id: string): Step[] {
   const tree = TREES.find((t) => t.id === id)!;
   return [
     { ...step(`sky_trees:${id}_sapling`, `Craft ${tree.name} Sapling`, `${named(tree.from)} in the middle, 8 ${named(tree.ring)} around it`), tree: id },
-    step(tree.drop, `Grow the ${tree.name} Tree for ${named(tree.drop)}`, `1 in ${Math.round(1 / tree.chance)} leaves. Crouch beside it to grow it`),
+    step(tree.drop, `Grow the ${tree.name} Tree for ${named(tree.drop)}`, `${TIERS[tree.tier].name} tree: 1 in ${Math.round(1 / tree.chance)} leaves. Crouch beside it to grow it`),
   ];
 }
 function tool(id: string): Step {
@@ -169,6 +175,192 @@ export const STEPS: Record<string, Step[]> = {
     step("ae2:pattern_encoding_terminal", "Craft Pattern Encoding Terminal", "ME Terminal, Crafting Table and Calculation Processor make a Crafting Terminal. Add an Engineering Processor"),
     step("ae2:blank_pattern", "Craft Blank Pattern", "2 Quartz Glass, 3 Glowstone Dust, 1 Certus Quartz Crystal, 2 Iron Ingot, 1 Copper Ingot. Write a recipe on it, then put it into the provider"),
   ],
+
+  sleep: [
+    step(M + "white_wool", "Craft 3 White Wool", "4 String each"),
+    step(M + "white_bed", "Craft White Bed", "3 White Wool, 3 Planks"),
+    deed("slept_in_bed", M + "white_bed", "Sleep in it", "Only at night"),
+  ],
+  wool: grow("wool"),
+  breed: [deed("bred_animals", M + "wheat", "Feed two animals of one kind", "Wheat for cows and sheep")],
+  stack_upgrade: [
+    step(M + "copper_block", "Craft 8 Copper Block", "9 Copper Ingot each"),
+    step("sophisticatedbackpacks:upgrade_base", "Craft Upgrade Base", "4 String, 4 Iron Ingot, 1 Leather"),
+    step("sophisticatedbackpacks:stack_upgrade_starter_tier", "Craft Stack Upgrade Starter Tier", "8 Copper Block, 1 Upgrade Base"),
+  ],
+  iron_backpack: [step("sophisticatedbackpacks:iron_backpack", "Craft Iron Backpack", "8 Iron Ingot around the backpack")],
+
+  knife: [step(M + "flint", "Get 1 Flint", "Sieve Gravel"), step(`${F}flint_knife`, "Craft Flint Knife", "1 Flint, 1 Stick")],
+  straw: [step(`${F}straw`, "Cut 4 Straw", "Break ripe Wheat with the knife"), step(`${F}canvas`, "Craft Canvas", "4 Straw")],
+  crops: [
+    step(`${F}cabbage_seeds`, "Find Cabbage Seeds", "Sieve Dirt"),
+    step(`${F}tomato_seeds`, "Find Tomato Seeds", "Sieve Dirt"),
+    step(`${F}rice`, "Find Rice", "Sieve Dirt"),
+    step(`${F}onion`, "Find an Onion", "Sieve Dirt"),
+  ],
+  board: [step(`${F}cutting_board`, "Craft Cutting Board", "4 Planks, 2 Stick")],
+  stove: [
+    step(M + "campfire", "Craft Campfire", "3 Logs, 3 Stick, 1 Coal"),
+    step(M + "bricks", "Craft 4 Bricks", "4 Brick each"),
+    step(`${F}stove`, "Craft Stove", "3 Iron Ingot, 4 Bricks, 1 Campfire"),
+  ],
+  cooking_pot: [step(M + "wooden_shovel", "Craft Wooden Shovel"), step(`${F}cooking_pot`, "Craft Cooking Pot", "5 Iron Ingot, 2 Brick, 1 Wooden Shovel, 1 Water Bucket")],
+  rice: [step(`${F}rice`, "Harvest Rice"), step(M + "bowl", "Craft a Bowl", "3 Planks make 4"), step(`${F}cooked_rice`, "Cook Rice", "1 Rice in the pot, and a Bowl")],
+  soup: [
+    step(M + "beetroot", "Harvest 1 Beetroot", "Sieve Dirt for the seeds"),
+    step(M + "carrot", "Harvest 1 Carrot"),
+    step(M + "potato", "Harvest 1 Potato"),
+    step(`${F}cabbage`, "Harvest 1 Cabbage"),
+    step(`${F}vegetable_soup`, "Cook Vegetable Soup", "Beetroot, Carrot, Potato and Cabbage in the pot, and a Bowl"),
+  ],
+  burger: [
+    step(`${F}tomato`, "Harvest 1 Tomato"),
+    step(`${F}minced_beef`, "Cut Minced Beef", "Raw Beef on the Cutting Board"),
+    step(`${F}beef_patty`, "Fry a Beef Patty", "Minced Beef on the stove or in a furnace"),
+    step(`${F}hamburger`, "Craft Hamburger", "1 Bread, 1 Beef Patty, 1 Cabbage, 1 Tomato, 1 Onion"),
+  ],
+  feast: [
+    step(M + "baked_potato", "Bake 2 Potatoes"),
+    step(M + "cooked_mutton", "Cook 3 Mutton", "Sheep live on the Meadow Island"),
+    step(M + "milk_bucket", "Milk a Cow"),
+    step(`${F}shepherds_pie_block`, "Craft Shepherd's Pie", "2 Baked Potato, 3 Cooked Mutton, 2 Onion, 1 Milk, 1 Bowl"),
+  ],
+
+  stick: [step("constructionstick:iron_stick", "Craft Iron Stick", "1 Iron Ingot, 2 Stick")],
+  carry: [step(M + "barrel", "Craft Barrel", "6 Planks, 2 Wooden Slab")],
+  mega_torch: [step(M + "glowstone", "Craft Glowstone", "4 Glowstone Dust. Sieve Dust for it"), recipe(`sky_trees:${MEGA_TORCH.id}`, MEGA_TORCH.pattern, MEGA_TORCH.key)],
+  islands: ISLANDS.map((i) => step(`sky_trees:${i.id}_island`, `Craft ${i.name} Island`, `4 Dirt, 4 Bone Block, 1 ${named(i.center)}`)),
+  diamond_stick: [step("constructionstick:diamond_stick", "Craft Diamond Stick", "1 Diamond, 2 Stick")],
+  elevator: [
+    step(M + "ender_pearl", "Get 1 Ender Pearl", "From the Ender Tree, or from an Enderman"),
+    step("elevatorid:elevator_white", "Craft White Elevator", "8 White Wool, 1 Ender Pearl. Make two"),
+  ],
+
+  smelter: [step("mekanism:energized_smelter", "Craft Energized Smelter", "4 Infused Alloy, 2 Basic Control Circuit, 2 Glass, 1 Steel Casing")],
+  factory: [step("mekanism:basic_smelting_factory", "Craft Basic Smelting Factory", "4 Infused Alloy, 2 Basic Control Circuit, 2 Iron Ingot, 1 Energized Smelter")],
+  bio: [
+    step(M + "hay_block", "Craft 8 Hay Block", "9 Wheat each"),
+    ...grow("bio_fuel"),
+    step("mekanismgenerators:bio_generator", "Craft Bio Generator", "2 Infused Alloy, 2 Redstone, 2 Bio Fuel, 2 Iron Ingot, 1 Basic Control Circuit"),
+  ],
+  jetpack: [
+    ...grow("tin"),
+    step("mekanism:basic_chemical_tank", "Craft Basic Chemical Tank", "4 Osmium Ingot, 4 Redstone or Infused Alloy"),
+    step("mekanism:electrolytic_core", "Craft Electrolytic Core", "5 Infused Alloy, 2 Osmium Dust, 1 Iron Dust, 1 Gold Dust"),
+    step("mekanism:electrolytic_separator", "Craft Electrolytic Separator", "4 Iron Ingot, 2 Redstone, 2 Infused Alloy, 1 Electrolytic Core"),
+    step("mekanism:jetpack", "Craft Jetpack", "2 Steel Ingot, 3 Tin Ingot, 1 Basic Control Circuit, 1 Basic Chemical Tank"),
+  ],
+  atomic: [
+    step("mekanism:enriched_diamond", "Make Enriched Diamond", "Diamond in the Enrichment Chamber"),
+    step("mekanism:alloy_reinforced", "Make Reinforced Alloy", "In the infuser: Infused Alloy and Enriched Diamond"),
+    step("mekanism:dust_obsidian", "Crush Obsidian", "In the crusher"),
+    step("mekanism:dust_refined_obsidian", "Make Refined Obsidian Dust", "In the infuser: Obsidian Dust and Enriched Diamond"),
+    step("mekanism:alloy_atomic", "Make Atomic Alloy", "In the infuser: Reinforced Alloy and Refined Obsidian Dust"),
+  ],
+  disassembler: [
+    step("mekanism:osmium_compressor", "Craft Osmium Compressor", "4 Infused Alloy, 2 Advanced Control Circuit, 2 Bucket, 1 Steel Casing"),
+    step("mekanism:ingot_refined_obsidian", "Make Refined Obsidian Ingot", "Its dust in the compressor, with Osmium"),
+    step("mekanism:energy_tablet", "Craft Energy Tablet", "4 Redstone, 3 Gold Ingot, 2 Infused Alloy"),
+    step("mekanism:atomic_disassembler", "Craft Atomic Disassembler", "4 Infused Alloy, 1 Energy Tablet, 1 Atomic Alloy, 1 Refined Obsidian Ingot"),
+  ],
+
+  channels: [
+    step("ae2:fluix_covered_cable", "Craft ME Covered Cable", "1 ME Glass Cable, 1 Wool"),
+    step("ae2:fluix_covered_dense_cable", "Craft ME Dense Covered Cable", "4 ME Covered Cable"),
+    step("ae2:fluix_smart_dense_cable", "Craft ME Dense Smart Cable", "1 ME Dense Covered Cable, 1 Redstone, 1 Glowstone Dust"),
+  ],
+  buses: [
+    step("ae2:import_bus", "Craft ME Import Bus", "2 Iron Ingot, 1 Piston, 1 Annihilation Core"),
+    step("ae2:export_bus", "Craft ME Export Bus", "2 Iron Ingot, 1 Piston, 1 Formation Core"),
+    step("ae2:interface", "Craft ME Interface", "4 Iron Ingot, 2 Glass and both cores"),
+    step("ae2:storage_bus", "Craft ME Storage Bus", "2 Piston, 1 ME Interface"),
+  ],
+  fluix: grow("fluix"),
+  silicon: grow("silicon"),
+  cell_16k: [
+    step("ae2:cell_component_16k", "Craft 16k Storage Component", "3 4k Storage Component, 4 Glowstone Dust, 1 Calculation Processor, 1 Quartz Glass"),
+    step("ae2:item_storage_cell_16k", "Craft 16k Storage Cell", "2 Quartz Glass, 3 Redstone, 1 Storage Component, 2 Iron Ingot, 1 Copper Ingot"),
+  ],
+  me_wireless: [
+    step("ae2:fluix_pearl", "Craft Fluix Pearl", "1 Ender Pearl with Fluix around it. JEI shows the recipe"),
+    step("ae2:wireless_receiver", "Craft Wireless Receiver", "1 Fluix Pearl, 3 Iron Ingot, 1 Quartz Fiber"),
+    step("ae2:wireless_access_point", "Craft Wireless Access Point", "1 Wireless Receiver, 1 Calculation Processor, 1 ME Glass Cable"),
+    step("ae2:dense_energy_cell", "Craft Dense Energy Cell", "8 Energy Cell, 1 Calculation Processor"),
+    step("ae2:wireless_terminal", "Craft Wireless Terminal", "1 Wireless Receiver, 1 ME Terminal, 1 Dense Energy Cell"),
+  ],
+
+  dielectric: [
+    step(`${P}dielectric_paste`, "Craft Dielectric Paste", "3 Coal, 2 Clay Ball, 1 Lava Bucket make 24"),
+    step(M + "iron_bars", "Craft Iron Bars", "6 Iron Ingot make 16"),
+    step(`${P}dielectric_rod`, "Craft Dielectric Rod", "6 Dielectric Paste, 3 Iron Bars standing in the middle"),
+    step(`${P}dielectric_rod_horizontal`, "Craft Dielectric Rod (Horizontal)", "The same with the Iron Bars lying"),
+    step(`${P}dielectric_casing`, "Craft Dielectric Casing", "4 Iron Ingot, 2 of each rod"),
+  ],
+  furnator: [
+    step(`${P}capacitor_basic`, "Craft Basic Capacitor", "4 Iron Ingot, 2 Dielectric Paste, 1 Redstone Block make 4"),
+    step(`${P}capacitor_basic_tiny`, "Craft Basic Capacitor (Tiny)", "1 Basic Capacitor makes 2"),
+    step(`${P}furnator_starter`, "Craft Furnator (Starter)", "5 Dielectric Paste, 2 tiny Capacitor, 1 Dielectric Casing, 1 Furnace"),
+  ],
+  powah_cell: [
+    step(`${P}energy_cable_starter`, "Craft Energy Cable (Starter)", "6 horizontal Rod, 2 Iron Nugget, 1 tiny Capacitor make 12"),
+    step(`${P}energy_cell_starter`, "Craft Energy Cell (Starter)", "4 Iron Ingot, 4 tiny Capacitor, 1 Dielectric Casing"),
+  ],
+  orb: [
+    step(`${P}energizing_orb`, "Craft Energizing Orb", "5 Glass, 3 horizontal Rod, 1 Dielectric Casing"),
+    step(`${P}energizing_rod_starter`, "Craft Energizing Rod (Starter)", "1 Quartz, 2 tiny Capacitor, 1 Dielectric Casing, 1 Rod"),
+    step(`${P}steel_energized`, "Make Energized Steel", "1 Iron Ingot and 1 Gold Ingot in the orb"),
+  ],
+  solar: [
+    step(`${P}photoelectric_pane`, "Craft 3 Photoelectric Pane", "4 Dielectric Paste, 4 Lapis Lazuli, 1 Glass Pane each"),
+    step(`${P}solar_panel_starter`, "Craft Solar Panel (Starter)", "3 Photoelectric Pane, 2 tiny Capacitor, 1 Dielectric Casing, 3 Dielectric Paste"),
+  ],
+  hardened: [
+    step(`${P}capacitor_basic_large`, "Craft Basic Capacitor (Large)", "2 Basic Capacitor"),
+    step(`${P}capacitor_hardened`, "Craft Hardened Capacitor", "4 Dielectric Paste, 4 Energized Steel, 1 large Capacitor"),
+  ],
+  niotic: [step(`${P}crystal_niotic`, "Make a Niotic Crystal", "1 Diamond in the orb")],
+  uraninite: [...grow("lead"), ...grow("uraninite"), step(`${P}uraninite`, "Smelt Uraninite", "Or put it into the orb for twice as much")],
+  reactor: [step(`${P}reactor_starter`, "Craft 36 Reactor (Starter)", "4 Uraninite, 4 tiny Capacitor, 1 Dielectric Casing make 4")],
+
+  ink: grow("ink"),
+  ice: [step(M + "glass", "Smelt 8 Glass"), ...grow("ice"), step(M + "packed_ice", "Craft Packed Ice", "9 Ice")],
+  honey: [step(M + "sugar", "Craft 8 Sugar", "1 Sugar Cane each"), ...grow("honey")],
+  sulfur: grow("sulfur"),
+  phantom: grow("phantom"),
+  sponge: [step(M + "honeycomb", "Get 8 Honeycomb", "From the Honey Tree"), ...grow("sponge")],
+  echo: [step(M + "amethyst_block", "Craft 8 Amethyst Block", "4 Amethyst Shard each"), ...grow("echo")],
+
+  soul: grow("soul"),
+  magma: grow("magma"),
+  ghast: grow("ghast"),
+  breeze: [step(M + "packed_ice", "Craft 8 Packed Ice", "9 Ice each"), ...grow("breeze")],
+  skull: [step(M + "coal_block", "Craft 8 Coal Block", "9 Coal each"), ...grow("skull")],
+  end_stone: [...grow("end_stone"), step(M + "end_stone_bricks", "Craft End Stone Bricks", "4 End Stone")],
+  chorus: [...grow("chorus"), step(M + "popped_chorus_fruit", "Smelt Popped Chorus Fruit")],
+  shulker: [...grow("shulker"), step(M + "shulker_box", "Craft Shulker Box", "2 Shulker Shell, 1 Chest")],
+
+  metals: [M + "iron_block", M + "copper_block", M + "gold_block", "mekanism:block_osmium", "mekanism:block_tin", "mekanism:block_lead", "mekanism:block_uranium", "mekanism:block_steel", M + "netherite_block"]
+    .map((block) => step(block, `Craft ${named(block)}`)),
+  gems: [M + "diamond_block", M + "emerald_block", M + "lapis_block", M + "quartz_block", M + "amethyst_block", "mekanism:block_fluorite", "ae2:quartz_block", "ae2:fluix_block"]
+    .map((block) => step(block, `Craft ${named(block)}`)),
+  enchant: [
+    step(M + "enchanting_table", "Craft Enchanting Table", "4 Obsidian, 2 Diamond, 1 Book"),
+    step(M + "bookshelf", "Craft 15 Bookshelf", "6 Planks, 3 Book each"),
+    deed("enchanted_item", M + "enchanted_book", "Enchant an item", "It needs levels and Lapis Lazuli"),
+  ],
+  brew: [
+    step(M + "brewing_stand", "Craft Brewing Stand", "1 Blaze Rod, 3 Cobblestone"),
+    step(M + "nether_wart", "Get Nether Wart", "It grows on Soul Sand"),
+    deed("brewed_potion", M + "potion", "Brew a potion", "Water Bottles below, Nether Wart on top, Blaze Powder on the left"),
+  ],
+  beacon: [
+    step(M + "nether_star", "Beat the Wither for a Nether Star"),
+    step(M + "beacon", "Craft Beacon", "5 Glass, 3 Obsidian, 1 Nether Star"),
+    deed("construct_beacon", M + "beacon", "Light the beacon", "On 9 metal blocks, under the open sky"),
+  ],
+  netherite_set: ["helmet", "chestplate", "leggings", "boots"].map((part) => step(`${M}netherite_${part}`, `Forge ${named(`x:netherite_${part}`)}`, "At a Smithing Table")),
+  star: [step(M + "netherite_ingot", "Get 8 Netherite Ingot"), ...grow("star")],
+  forest: TREES.map((t) => step(`sky_trees:${t.id}_sapling`, `Hold ${t.name} Sapling`)),
 
   glow: grow("glowstone"),
   amethyst: grow("amethyst"),

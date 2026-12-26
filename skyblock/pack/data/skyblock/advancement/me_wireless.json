@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:autocraft",
+  "display": {
+    "icon": {
+      "id": "ae2:wireless_terminal"
+    },
+    "title": {
+      "text": "The network in your pocket"
+    },
+    "description": {
+      "text": "Your whole storage, wherever you stand.\nReward: 120 XP, 8 × Ender Pearl"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ae2:wireless_terminal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/me_wireless"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:wool",
+  "display": {
+    "icon": {
+      "id": "elevatorid:elevator_white"
+    },
+    "title": {
+      "text": "Going up"
+    },
+    "description": {
+      "text": "Floors without stairs.\nReward: 90 XP, 2 × Elevator White"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "elevatorid:elevator_white"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/elevator"
+  }
+}

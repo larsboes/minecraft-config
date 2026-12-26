@@ -15,6 +15,11 @@ pub struct Step {
 }
 pub struct Quest {
     id: &'static str,
+    parent: &'static str,
+    /// Not on the way to the last block.
+    side: bool,
+    /// Every step counts, not only the last one.
+    all: bool,
     chapter: usize,
     item: &'static str,
     title: &'static str,
@@ -38,6 +43,8 @@ struct Ask {
 #[derive(PayloadCodec)]
 struct State {
     open: bool,
+    /// Whether the goal is shown at the top of the screen.
+    bar: bool,
     goal: i32,
     quests: Vec<u8>,
     steps: Vec<u8>,
@@ -61,10 +68,11 @@ pub fn register(registrar: &mut dyn Registrar) {
             ui.wanted = OPEN_TRIES;
         }
         ui.goal = usize::try_from(state.goal - 1).ok();
+        ui.bar = state.bar;
         ui.quests = state.quests;
         ui.steps = state.steps;
-        if ui.quest.is_none() {
-            ui.quest = ui.goal;
+        if std::mem::take(&mut ui.stale) || ui.quest.is_none() {
+            ui.restart();
         }
         Ok(())
     });
@@ -103,6 +111,7 @@ pub fn send(host: &mut dyn ServerHost, player: PlayerRef, open: bool) {
         return;
     };
     let goal = host.scoreboard_score("#goal", "sq.calc").unwrap_or(0);
+    let bar = host.scoreboard_score(&name, "sq.bar") != Some(1);
     let quests = QUESTS
         .iter()
         .map(|q| host.scoreboard_score(&name, &format!("sq.{}", q.id)).unwrap_or(0) as u8)
@@ -116,7 +125,7 @@ pub fn send(host: &mut dyn ServerHost, player: PlayerRef, open: bool) {
         steps.push(u8::from(had));
     }
     if let Some(wire) = STATE.get() {
-        let _ = wire.send(host, player, &State { open, goal, quests, steps });
+        let _ = wire.send(host, player, &State { open, bar, goal, quests, steps });
     }
 }
 
@@ -137,6 +146,7 @@ const AQUA: u32 = 0xff6f_e0ff;
 #[derive(Clone, PartialEq)]
 enum Click {
     Quest(usize),
+    Chapter(usize),
     Item(String),
     Back,
     Ask(String),
@@ -150,7 +160,12 @@ struct Shown {
 }
 struct Ui {
     wanted: u32,
+    /// Just opened: what is shown is older than the next answer.
+    stale: bool,
     close: bool,
+    bar: bool,
+    /// The chapters whose quests are hidden.
+    folded: [bool; CHAPTERS.len()],
     goal: Option<usize>,
     quests: Vec<u8>,
     steps: Vec<u8>,
@@ -166,8 +181,14 @@ struct Ui {
     hits: Vec<([f32; 4], Click)>,
 }
 impl Ui {
-    /// Shows the goal, from the top.
+    /// Shows the goal, from the top. A chapter is folded when it is finished, or when nothing of it can be started yet.
     fn restart(&mut self) {
+        for (c, folded) in self.folded.iter_mut().enumerate() {
+            let quests = || (0..QUESTS.len()).filter(|q| QUESTS[*q].chapter == c);
+            let state = |q: usize| self.quests.get(q).copied().unwrap_or(0);
+            let open = |q: usize| state(q) == READY || state(q) == 0 && parent(q).is_none_or(|p| state(p) > 0);
+            *folded = !quests().any(open);
+        }
         self.quest = self.goal;
         self.items.clear();
         self.recipes = None;
@@ -176,10 +197,30 @@ impl Ui {
     fn state(&self, quest: usize) -> u8 {
         self.quests.get(quest).copied().unwrap_or(0)
     }
+    /// The quest before this one is not done yet. Its steps count all the same.
+    fn early(&self, quest: usize) -> bool {
+        self.state(quest) == 0 && parent(quest).is_some_and(|p| self.state(p) == 0)
+    }
+    /// The first step that is still open.
+    fn next_step(&self, quest: usize) -> Option<&'static Step> {
+        let first = first_step(quest);
+        let open = |(n, _): &(usize, &Step)| self.steps.get(first + n) != Some(&1);
+        QUESTS[quest].steps.iter().enumerate().find(open).map(|(_, step)| step)
+    }
+}
+fn parent(quest: usize) -> Option<usize> {
+    QUESTS.iter().position(|q| q.id == QUESTS[quest].parent)
+}
+/// Where the quest's steps begin in [`State::steps`].
+fn first_step(quest: usize) -> usize {
+    QUESTS[..quest].iter().map(|q| q.steps.len()).sum()
 }
 static UI: Mutex<Ui> = Mutex::new(Ui {
     wanted: 0,
+    stale: false,
     close: false,
+    bar: true,
+    folded: [false; CHAPTERS.len()],
     goal: None,
     quests: Vec::new(),
     steps: Vec::new(),
@@ -200,7 +241,7 @@ pub fn is_open(host: &dyn ClientHost) -> bool {
 /// The map opens in place of another screen: ask for the state.
 pub fn opening() {
     let mut ui = UI.lock().unwrap();
-    ui.restart();
+    ui.stale = true;
     ui.asks.push(String::new());
 }
 
@@ -252,6 +293,10 @@ pub fn click(host: &dyn ClientHost, mouse: [f32; 2]) {
             ui.quest = Some(q);
             ui.items.clear();
         }
+        Click::Chapter(c) => {
+            ui.folded[c] = !ui.folded[c];
+            return;
+        }
         Click::Item(id) => {
             if ui.items.last() == Some(&id) {
                 return;
@@ -280,6 +325,23 @@ fn name(host: &dyn ClientHost, item: ItemKey) -> String {
     ItemStack::new(item, 1).map(|s| host.hover_name(&s)).unwrap_or_default()
 }
 
+impl Pen<'_> {
+    /// A row that opens another quest.
+    fn link(&mut self, host: &dyn ClientHost, quest: usize, before: &str) {
+        let r = [self.x, self.y, self.w, 18.0];
+        if self.visible(r) {
+            let color = if self.hover(r) { AQUA } else { WHITE };
+            if let Some(item) = key(host, QUESTS[quest].item) {
+                self.draw.item(item, [r[0], r[1]], 16.0);
+            }
+            let extra = if QUESTS[quest].side { "  (optional)" } else { "" };
+            self.draw.text(&format!("{before}{}{extra}", QUESTS[quest].title), [r[0] + 21.0, r[1] + 4.0], color, true);
+            self.hit(r, Click::Quest(quest));
+        }
+        self.y += 19.0;
+    }
+}
+
 /// Draws one side of the screen from the top down and collects what can be clicked.
 struct Pen<'a> {
     draw: &'a mut dyn DrawContext,
@@ -289,7 +351,7 @@ struct Pen<'a> {
     view: [f32; 4],
     mouse: [f32; 2],
     hits: Vec<([f32; 4], Click)>,
-    tooltip: Option<String>,
+    tooltip: Vec<String>,
 }
 impl Pen<'_> {
     fn visible(&self, [_, y, _, h]: [f32; 4]) -> bool {
@@ -341,9 +403,38 @@ impl Pen<'_> {
             self.draw.text(&n, [x, at[1] + 10.0], WHITE, true);
         }
         if over {
-            self.tooltip = Some(name(host, item));
+            self.tooltip = vec![name(host, item)];
         }
         self.hit(r, Click::Item(item.id(host).to_string()));
+    }
+    /// The text, cut to the width.
+    fn fit(&self, text: &str, width: f32) -> String {
+        if self.draw.text_width(text) <= width {
+            return text.into();
+        }
+        let mut short = String::new();
+        for c in text.chars() {
+            if self.draw.text_width(&format!("{short}{c}...")) > width {
+                break;
+            }
+            short.push(c);
+        }
+        short + "..."
+    }
+    /// A box to tick, so its state can be seen.
+    fn tick(&mut self, label: &str, on: bool, click: Click) {
+        let r = [self.x, self.y, self.w - GAP, 11.0];
+        if self.visible(r) {
+            let color = if self.hover(r) { AQUA } else { WHITE };
+            self.draw.fill([r[0], r[1], 9.0, 9.0], color);
+            self.draw.fill([r[0] + 1.0, r[1] + 1.0, 7.0, 7.0], 0xff1b_2633);
+            if on {
+                self.draw.fill([r[0] + 2.0, r[1] + 2.0, 5.0, 5.0], GREEN);
+            }
+            self.draw.text(&format!("{label}: {}", if on { "on" } else { "off" }), [r[0] + 14.0, r[1]], color, true);
+            self.hit(r, click);
+        }
+        self.y += 16.0;
     }
     fn button(&mut self, label: &str, click: Click) {
         let r = [self.x, self.y, self.w.min(200.0), 18.0];
@@ -365,7 +456,7 @@ pub fn render(host: &dyn ClientHost, draw: &mut dyn DrawContext, mouse: [f32; 2]
     ui.split = GAP + columns * PITCH + GAP;
     draw.fill([ui.split, 0.0, 1.0, h], 0xff3a_4250);
     ui.hits.clear();
-    let mut tooltip = None;
+    let mut tooltip = Vec::new();
     for side in 0..2 {
         let x = if side == 0 { GAP } else { ui.split + GAP };
         let wide = if side == 0 { ui.split - GAP } else { w - x - GAP };
@@ -374,7 +465,7 @@ pub fn render(host: &dyn ClientHost, draw: &mut dyn DrawContext, mouse: [f32; 2]
             continue;
         }
         let top = GAP - ui.scroll[side];
-        let mut pen = Pen { draw: &mut *draw, x, y: top, w: wide, view, mouse, hits: Vec::new(), tooltip: None };
+        let mut pen = Pen { draw: &mut *draw, x, y: top, w: wide, view, mouse, hits: Vec::new(), tooltip: Vec::new() };
         if side == 0 {
             chapters(host, ui, &mut pen, columns as usize);
         } else if let Some(id) = ui.items.last().cloned() {
@@ -386,12 +477,13 @@ pub fn render(host: &dyn ClientHost, draw: &mut dyn DrawContext, mouse: [f32; 2]
         }
         ui.reach[side] = (pen.y - top + 2.0 * GAP - h).max(0.0);
         ui.hits.append(&mut pen.hits);
-        tooltip = tooltip.or(pen.tooltip.take());
+        tooltip.append(&mut pen.tooltip);
         let _ = draw.pop_clip();
         ui.scroll[side] = ui.scroll[side].min(ui.reach[side]);
     }
-    if let Some(tip) = tooltip {
-        let _ = draw.gui_tooltip(&[Text::literal(&tip)], mouse);
+    if !tooltip.is_empty() {
+        let lines: Vec<Text> = tooltip.iter().map(|line| Text::literal(line)).collect();
+        let _ = draw.gui_tooltip(&lines, mouse);
     }
 }
 
@@ -399,15 +491,35 @@ pub fn render(host: &dyn ClientHost, draw: &mut dyn DrawContext, mouse: [f32; 2]
 fn chapters(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, columns: usize) {
     let done = ui.quests.iter().filter(|s| **s > 0).count();
     pen.line(&format!("Quest Map   {done} of {} done", QUESTS.len()), 0.0, YELLOW);
-    pen.y += 4.0;
+    pen.draw.fill([pen.x, pen.y, pen.w - GAP, 3.0], 0xff2a_303c);
+    pen.draw.fill([pen.x, pen.y, (pen.w - GAP) * done as f32 / QUESTS.len() as f32, 3.0], GREEN);
+    pen.y += 8.0;
+    if let Some(goal) = ui.goal {
+        goal_card(host, ui, pen, goal);
+    }
+    pen.tick("Show the goal while playing", ui.bar, Click::Ask("-".into()));
     if ui.quests.contains(&READY) {
         pen.button("Claim all rewards", Click::Ask("*".into()));
     }
-    for (c, title) in CHAPTERS.iter().enumerate() {
+    for (c, (title, side)) in CHAPTERS.iter().enumerate() {
         let quests: Vec<usize> = (0..QUESTS.len()).filter(|q| QUESTS[*q].chapter == c).collect();
         let done = quests.iter().filter(|q| ui.state(**q) > 0).count();
-        pen.line(&format!("{title}  {done}/{}", quests.len()), 0.0, if done == quests.len() { GREEN } else { WHITE });
+        let row = [pen.x, pen.y - 2.0, pen.w - GAP, LINE + 2.0];
+        let color = if pen.hover(row) {
+            AQUA
+        } else if done == quests.len() {
+            GREEN
+        } else {
+            WHITE
+        };
+        let (sign, extra) = (if ui.folded[c] { "+" } else { "-" }, if *side { "  (optional)" } else { "" });
+        pen.hit(row, Click::Chapter(c));
+        pen.line(&format!("{sign} {title}  {done}/{}{extra}", quests.len()), 0.0, color);
         pen.y += 1.0;
+        if ui.folded[c] {
+            pen.y += 3.0;
+            continue;
+        }
         let top = pen.y;
         for (n, &q) in quests.iter().enumerate() {
             let at = [pen.x + (n % columns) as f32 * PITCH, top + (n / columns) as f32 * PITCH];
@@ -432,14 +544,45 @@ fn chapters(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, columns: usize) {
             if let Some(item) = key(host, QUESTS[q].item) {
                 pen.draw.item(item, [r[0] + 3.0, r[1] + 3.0], 16.0);
             }
+            if ui.early(q) {
+                pen.draw.fill([r[0] + 1.0, r[1] + 1.0, NODE - 2.0, NODE - 2.0], 0x9010_141c);
+            }
             if pen.hover(r) {
-                pen.tooltip = Some(QUESTS[q].title.into());
+                pen.tooltip = vec![QUESTS[q].title.into(), about(ui, q)];
             }
             pen.hit(r, Click::Quest(q));
         }
         pen.y = top + quests.len().div_ceil(columns) as f32 * PITCH + 3.0;
     }
-    pen.button("Goal on screen: on or off", Click::Ask("-".into()));
+}
+
+/// One line on where the player stands with a quest.
+fn about(ui: &Ui, quest: usize) -> String {
+    match ui.state(quest) {
+        CLAIMED => "Done".into(),
+        READY => "Done. Click to get the reward".into(),
+        _ if ui.early(quest) => format!("After: {}", parent(quest).map_or("", |p| QUESTS[p].title)),
+        _ => ui.next_step(quest).map_or(String::new(), |step| format!("Next: {}", step.does)),
+    }
+}
+
+/// What to do now, always at the top. A click opens it.
+fn goal_card(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, goal: usize) {
+    let r = [pen.x, pen.y, pen.w - GAP, 30.0];
+    let over = pen.hover(r);
+    pen.draw.fill(r, if over { AQUA } else { 0xff3f_7f92 });
+    pen.draw.fill([r[0] + 1.0, r[1] + 1.0, r[2] - 2.0, r[3] - 2.0], 0xff1b_2633);
+    if let Some(item) = key(host, QUESTS[goal].item) {
+        pen.draw.item(item, [r[0] + 6.0, r[1] + 7.0], 16.0);
+    }
+    let step = ui.next_step(goal).map_or("", |s| s.does);
+    pen.draw.text(&format!("Now: {}", QUESTS[goal].title), [r[0] + 28.0, r[1] + 5.0], YELLOW, true);
+    pen.draw.text(&pen.fit(step, r[2] - 32.0), [r[0] + 28.0, r[1] + 16.0], WHITE, true);
+    if over {
+        pen.tooltip = vec![step.into()];
+    }
+    pen.hit(r, Click::Quest(goal));
+    pen.y += 35.0;
 }
 
 fn heading(host: &dyn ClientHost, pen: &mut Pen<'_>, item: &str, title: &str) {
@@ -463,14 +606,23 @@ fn quest_page(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, index: usize) {
         _ if ui.goal == Some(index) => pen.line("This is your goal", 0.0, AQUA),
         _ => pen.button("Make this my goal", Click::Ask(format!("@{}", quest.id))),
     }
+    if let Some(before) = parent(index).filter(|_| ui.early(index)) {
+        pen.link(host, before, "First: ");
+    }
     pen.y += 4.0;
-    pen.line("Click a step for its recipe:", 0.0, GRAY);
+    let first = first_step(index);
+    let next = if ui.state(index) == 0 { ui.next_step(index) } else { None };
+    let had = (0..quest.steps.len()).filter(|n| ui.steps.get(first + n) == Some(&1)).count();
+    let which = if quest.all { "Do all of them, in any order" } else { "Click a step for its recipe" };
+    pen.line(&format!("Steps {had}/{}   {which}", quest.steps.len()), 0.0, GRAY);
     pen.y += 3.0;
-    let first: usize = QUESTS[..index].iter().map(|q| q.steps.len()).sum();
     for (n, step) in quest.steps.iter().enumerate() {
         let top = pen.y;
         let had = ui.steps.get(first + n) == Some(&1);
         let row = [pen.x, top, pen.w, 20.0];
+        if next.is_some_and(|s| std::ptr::eq(s, step)) {
+            pen.draw.fill([pen.x - 2.0, top - 1.0, pen.w, 21.0], 0xff24_3a46);
+        }
         pen.hit(row, Click::Item(step.item.into()));
         if let Some(item) = key(host, step.item) {
             pen.slot(host, item, [pen.x, top], 1);
@@ -499,6 +651,15 @@ fn quest_page(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, index: usize) {
         pen.y = top;
         pen.text(fact, 8.0, WHITE);
         pen.y += 3.0;
+    }
+    let after: Vec<usize> = (0..QUESTS.len()).filter(|q| QUESTS[*q].parent == quest.id).collect();
+    if !after.is_empty() {
+        pen.y += 4.0;
+        pen.line("Goes on with", 0.0, YELLOW);
+        pen.y += 2.0;
+    }
+    for q in after {
+        pen.link(host, q, "");
     }
 }
 

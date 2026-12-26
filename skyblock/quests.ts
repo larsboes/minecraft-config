@@ -11,6 +11,10 @@ import { named, sources } from "./guide.ts";
 import { STEPS, type Step } from "./steps.ts";
 import { CHAPTERS, QUESTS, TREES, type Quest } from "./trees.ts";
 
+/** Optional quests wait until the way to the last block is done. */
+export const isSide = (q: Quest) => q.side ?? CHAPTERS.find((c) => c.id === q.chapter)!.side ?? false;
+const GOALS = [...QUESTS.filter((q) => !isSide(q)), ...QUESTS.filter(isSide)];
+
 const READY = 1;
 const CLAIMED = 2;
 const CALC = "sq.calc";
@@ -25,16 +29,22 @@ const link = (words: string, color: string, command: string) => T(words, color, 
 /** What the advancement runs when the quest is done. */
 export const questDone = (sky: string, q: Quest) => `${sky}:quests/done/${q.id}`;
 
-const had = (s: Step) => s.items[0].replace(":", "/");
+const had = (s: Step) => (s.when ?? s.items[0]).replace(":", "/");
+/** What finishes a step. */
+const criterion = (s: Step) =>
+  s.when ? { trigger: s.when } : { trigger: "minecraft:inventory_changed", conditions: { items: [{ items: s.items }] } };
+/** What finishes a quest: its last step, or every one. */
+export const criteria = (q: Quest) =>
+  q.all ? Object.fromEntries(STEPS[q.id].map((s) => [had(s).replace("/", "_"), criterion(s)])) : { has: criterion(STEPS[q.id].at(-1)!) };
 /** The player's own choice of goal, by its place in QUESTS. */
 const PICKED = "sq.goal";
 const HIDDEN = "sq.bar";
 
 /** A guide must not ask for a tree before the ones it is made of. */
-function checkOrder() {
+function checkOrder(quests: Quest[]) {
   const grown = new Set<string>(["oak"]);
   const got = new Set<string>();
-  for (const q of QUESTS) {
+  for (const q of quests) {
     if (!STEPS[q.id]) throw new Error(`steps.ts has no steps for ${q.id}`);
     for (const { tree, items } of STEPS[q.id]) {
       items.forEach((item) => got.add(item));
@@ -51,7 +61,7 @@ function checkOrder() {
     }
   }
   const lost = TREES.filter((t) => !grown.has(t.id) && t.id !== "dirt");
-  if (lost.length) throw new Error(`No quest leads to these trees: ${lost.map((t) => t.id).join(", ")}`);
+  if (quests === QUESTS && lost.length) throw new Error(`No quest leads to these trees: ${lost.map((t) => t.id).join(", ")}`);
 }
 
 /** The Rust tables of the Quest Map. */
@@ -60,9 +70,9 @@ export function mapTable(ns: string): string {
   const list = (name: string, type: string, rows: string[]) => `pub const ${name}: [${type}; ${rows.length}] = [\n${rows.map((r) => `    ${r},\n`).join("")}];\n`;
   return [
     "// Written by skyblock/generate.ts from trees.ts, steps.ts and guide.ts.\n",
-    list("CHAPTERS", "&str", CHAPTERS.map((c) => s(c.title))),
+    list("CHAPTERS", "(&str, bool)", CHAPTERS.map((c) => `(${s(c.title)}, ${c.side ?? false})`)),
     list("QUESTS", "Quest", QUESTS.map((q) =>
-      `Quest { id: ${s(q.id)}, chapter: ${CHAPTERS.findIndex((c) => c.id === q.chapter)}, item: ${s(q.item)}, title: ${s(q.title)}, how: ${s(q.how)}, reward: ${s(rewardText(q))}, learn: &[${(q.learn ?? []).map((l) => s(l)).join(", ")}], steps: &[${
+      `Quest { id: ${s(q.id)}, parent: ${s(q.parent)}, side: ${isSide(q)}, all: ${q.all ?? false}, chapter: ${CHAPTERS.findIndex((c) => c.id === q.chapter)}, item: ${s(q.item)}, title: ${s(q.title)}, how: ${s(q.how)}, reward: ${s(rewardText(q))}, learn: &[${(q.learn ?? []).map((l) => s(l)).join(", ")}], steps: &[${
         STEPS[q.id].map((x) => `Step { item: ${s(x.items[0])}, had: ${s(had(x))}, does: ${s(x.does)}, tip: ${s(x.tip ?? "")} }`).join(", ")}] }`)),
     "/// Where an item comes from and what it is for.\n",
     list("SOURCES", "(&str, &str)", [...sources(ns)].map(([id, lines]) => `(${s(id)}, ${s(lines.join("\n"))})`)),
@@ -72,7 +82,9 @@ export function mapTable(ns: string): string {
 type Emit = (path: string, content: string | object) => Promise<unknown>;
 
 export async function questBook(sky: string, emit: Emit) {
-  checkOrder();
+  checkOrder(QUESTS);
+  // Someone who ignores every optional quest must get there too.
+  checkOrder(QUESTS.filter((q) => !isSide(q)));
   const fn = (path: string, lines: string[]) => emit(`${sky}/function/quests/${path}.mcfunction`, lines.join("\n"));
   const call = (path: string) => `function ${sky}:quests/${path}`;
   const has = (s: Step) => `@s[advancements={${sky}:had/${had(s)}=true}]`;
@@ -123,7 +135,7 @@ export async function questBook(sky: string, emit: Emit) {
   await fn("find", [
     `scoreboard players set #goal ${CALC} 0`,
     ...QUESTS.map((q) => `execute if score @s ${PICKED} matches ${number(q)} unless score ${score(q)} matches 1.. run return run scoreboard players set #goal ${CALC} ${number(q)}`),
-    ...QUESTS.map((q) => `execute unless score ${score(q)} matches 1.. run return run scoreboard players set #goal ${CALC} ${number(q)}`),
+    ...GOALS.map((q) => `execute unless score ${score(q)} matches 1.. run return run scoreboard players set #goal ${CALC} ${number(q)}`),
   ]);
   await fn("goal", [
     `bossbar set ${sky}:goal players`,
@@ -143,7 +155,7 @@ export async function questBook(sky: string, emit: Emit) {
   const items = new Map(QUESTS.flatMap((q) => STEPS[q.id]).map((s) => [had(s), s]));
   for (const [name, s] of items) {
     await emit(`${sky}/advancement/had/${name}.json`, {
-      criteria: { has: { trigger: "minecraft:inventory_changed", conditions: { items: [{ items: s.items }] } } },
+      criteria: { has: criterion(s) },
       rewards: { function: `${sky}:quests/goal` },
     });
   }
@@ -152,7 +164,9 @@ export async function questBook(sky: string, emit: Emit) {
   await fn("hello", [
     call("sync"),
     ...QUESTS.map((q) => `execute if score ${score(q)} matches 1.. run ${call(`had/${q.id}`)}`),
-    ...[...items].flatMap(([name, s]) => s.items.map((item) => `execute if items entity @s container.* ${item} run advancement grant @s only ${sky}:had/${name}`)),
+    // The picked goal is a place in the list, and the list has changed.
+    `scoreboard players reset @s ${PICKED}`,
+    ...[...items].filter(([, s]) => !s.when).flatMap(([name, s]) => s.items.map((item) => `execute if items entity @s container.* ${item} run advancement grant @s only ${sky}:had/${name}`)),
     call("goal"),
   ]);
 
@@ -166,6 +180,7 @@ export async function questBook(sky: string, emit: Emit) {
       ["H", "Quest Map with all steps, recipes and rewards"],
       ["Hold C", "mine all connected blocks, with a crook all leaves"], ["Hold Z", "zoom"], ["Crouch again and again", "grow plants nearby"],
       ["Right-click a ripe crop or tall cane", "harvest it, also with bone meal"],
+      ["Middle-click in a chest or your inventory", "sort it"], ["Sneak + right-click with empty hands", "carry a chest or an animal"],
       ["R and U over an item", "recipes and uses"], ["Option + click in a chest", "move all stacks of an item"],
     ].flatMap(([key, does]) => [T(key, "yellow"), T(`: ${does}\n`, "gray")])] }],
     actions: [{ label: T("Quest Map", "green"), width: 300, action: { type: "minecraft:run_command", command: "/quests" } }],

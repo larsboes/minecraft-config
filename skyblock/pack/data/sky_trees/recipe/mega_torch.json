@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TTT",
+    "GSG",
+    "LLL"
+  ],
+  "key": {
+    "T": "minecraft:torch",
+    "G": "minecraft:gold_ingot",
+    "S": "minecraft:glowstone",
+    "L": "#minecraft:logs"
+  },
+  "result": {
+    "id": "sky_trees:mega_torch"
+  },
+  "show_notification": false
+}

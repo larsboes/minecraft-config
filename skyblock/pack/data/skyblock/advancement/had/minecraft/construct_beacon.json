@@ -1,0 +1,10 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:construct_beacon"
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/goal"
+  }
+}

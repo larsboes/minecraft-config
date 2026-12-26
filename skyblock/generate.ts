@@ -11,12 +11,11 @@ import { dirname, join } from "node:path";
 import { createEmitter, createPackMeta } from "../datapacks/lib/datapack.ts";
 import { CROOK_SAPLING, CROOK_STRING, CRUSH, PATTERNS, POT_LUCK, POT_MAX, SIEVE, STORAGE_RECIPES, TOOLS, UNLOCKS } from "./gear.ts";
 import { modExtras, packExtras } from "./emit-extras.ts";
-import { HEART, ISLANDS, MACHINES, SOILS } from "./extras.ts";
+import { HEART, ISLANDS, MACHINES, MEGA_TORCH, SOILS } from "./extras.ts";
 import { guide } from "./guide.ts";
-import { mapTable, questBook, questDone, rewardText } from "./quests.ts";
-import { STEPS } from "./steps.ts";
+import { criteria, mapTable, questBook, questDone, rewardText } from "./quests.ts";
 import { dustTexture, leavesTexture, meshTexture, saplingTexture, toolTexture } from "./textures.ts";
-import { QUESTS, TREES } from "./trees.ts";
+import { QUESTS, TIERS, TREES } from "./trees.ts";
 
 const ROOT = new URL(".", import.meta.url).pathname;
 const PACK = join(ROOT, "pack");
@@ -226,7 +225,7 @@ await put("data/minecraft/tags/item/hoes.json", { values: toolIds("crook") });
 await put("data/minecraft/tags/item/pickaxes.json", { values: toolIds("hammer") });
 await put("data/minecraft/tags/block/mineable/shovel.json", { values: [`${NS}:dust`, ...ISLANDS.map((i) => `${NS}:${i.id}_island`)] });
 await put("data/minecraft/tags/block/mineable/pickaxe.json", { values: [`${NS}:end_gate`, `${NS}:${HEART.id}`, ...MACHINES.map((m) => `${NS}:${m.id}`), ...TREES.map((t) => `${NS}:${t.id}_pot`)] });
-await put("data/minecraft/tags/block/mineable/axe.json", { values: [`${NS}:sieve`] });
+await put("data/minecraft/tags/block/mineable/axe.json", { values: [`${NS}:sieve`, `${NS}:${MEGA_TORCH.id}`] });
 await put("data/minecraft/tags/block/mineable/hoe.json", { values: TREES.map((t) => `${NS}:${t.id}_leaves`) });
 await modExtras(NS, lang, put);
 Object.assign(lang, guide(NS));
@@ -240,9 +239,9 @@ await put(
   "src/trees.generated.rs",
   [
     "// Written by skyblock/generate.ts from trees.ts.",
-    "/// Each tree's sapling block and the feature it grows into.",
-    `const TREES: [(&str, &str); ${TREES.length}] = [`,
-    ...TREES.map((t) => `    ("${NS}:${t.id}_sapling", "${NS}:${t.id}"),`),
+    "/// Each tree's sapling block, the feature it grows into, and how many crouches it takes on average to act on it.",
+    `const TREES: [(&str, &str, i32); ${TREES.length}] = [`,
+    ...TREES.map((t) => `    ("${NS}:${t.id}_sapling", "${NS}:${t.id}", ${TIERS[t.tier].patience}),`),
     "];",
     "/// Each pot, what it grows, and the chance out of 10000 that a random tick adds one.",
     `const POTS: [(&str, &str, i32); ${TREES.length}] = [`,
@@ -367,6 +366,14 @@ for (const tree of TREES) {
   });
 }
 // The oak on the island, so the crook helps from the first minute.
+// Farmer's Delight points the hoglin at a table of an add-on that is not installed, so a hoglin would drop nothing.
+await emit("nethersdelight/loot_table/replace/entities/hoglin.json", {
+  type: "minecraft:entity",
+  pools: [["porkchop", 2, 4], ["leather", 0, 1]].map(([item, min, max]) => ({
+    rolls: 1,
+    entries: [{ type: "minecraft:item", name: `minecraft:${item}`, functions: [{ function: "minecraft:set_count", count: { type: "minecraft:uniform", min, max } }] }],
+  })),
+});
 await emit("minecraft/loot_table/blocks/oak_leaves.json", {
   type: "minecraft:block",
   pools: [
@@ -414,7 +421,7 @@ for (const [item, results] of Object.entries(SIEVE)) {
     pools: results.map(([name, p]) => ({ rolls: 1, entries: [{ type: "minecraft:item", condition: chance(p), name }] })),
   });
 }
-for (const id of ["dust", "sieve", "end_gate", HEART.id, ...MACHINES.map((m) => m.id), ...ISLANDS.map((i) => `${i.id}_island`)]) await emit(`${NS}/loot_table/blocks/${id}.json`, selfDrop(`${NS}:${id}`));
+for (const id of ["dust", "sieve", "end_gate", MEGA_TORCH.id, HEART.id, ...MACHINES.map((m) => m.id), ...ISLANDS.map((i) => `${i.id}_island`)]) await emit(`${NS}/loot_table/blocks/${id}.json`, selfDrop(`${NS}:${id}`));
 for (const tool of TOOLS) {
   await emit(`${NS}/recipe/${tool.id}.json`, {
     type: "minecraft:crafting_shaped",
@@ -459,6 +466,15 @@ await emit(`${SKY}/recipe/mysterious_cube.json`, {
   result: { id: "ae2:mysterious_cube" },
 });
 
+// Bastions are far away, and a void world has none near the island.
+await emit(`${SKY}/recipe/netherite_upgrade.json`, {
+  type: "minecraft:crafting_shaped",
+  category: "misc",
+  pattern: ["DOD", "DND", "DDD"],
+  key: { D: "minecraft:diamond", O: "minecraft:obsidian", N: "minecraft:netherrack" },
+  result: { id: "minecraft:netherite_upgrade_smithing_template" },
+});
+
 // -------------------------------------------------------------- island --
 
 /** The grass layer. The player spawns in one corner and faces the tree in the other. */
@@ -479,7 +495,9 @@ const fn = (name: string, lines: string[]) => emit(`${SKY}/function/${name}.mcfu
 const UNLESS_BUILT = `execute unless score #island ${SKY} matches 1 run`;
 
 await emit("minecraft/tags/function/load.json", { values: [`${SKY}:load`] });
-await fn("load", [`scoreboard objectives add ${SKY} dummy`, `function ${SKY}:quests/load`, `${UNLESS_BUILT} function ${SKY}:wait`]);
+await fn("load", [`scoreboard objectives add ${SKY} dummy`, `function ${SKY}:quests/load`, `execute unless score #keep ${SKY} matches 1 run function ${SKY}:keep_items`, `${UNLESS_BUILT} function ${SKY}:wait`]);
+// Falling into the void would lose everything. Once per world, so a player can turn it off.
+await fn("keep_items", ["gamerule minecraft:keep_inventory true", `scoreboard players set #keep ${SKY} 1`]);
 await fn("wait", [
   "execute in minecraft:overworld run forceload add 0 0",
   `execute in minecraft:overworld if loaded 0 ${Y} 0 run function ${SKY}:island`,
@@ -524,7 +542,7 @@ for (const q of QUESTS) {
       frame: q.goal ? "goal" : "task",
       announce_to_chat: false,
     },
-    criteria: { has: { trigger: "minecraft:inventory_changed", conditions: { items: [{ items: STEPS[q.id].at(-1)!.items }] } } },
+    criteria: criteria(q),
     rewards: { function: questDone(SKY, q) },
   });
 }

@@ -1,0 +1,681 @@
+{
+  "parent": "skyblock:heart",
+  "display": {
+    "icon": {
+      "id": "sky_trees:iron_sapling"
+    },
+    "title": {
+      "text": "The whole forest"
+    },
+    "description": {
+      "text": "Hold a sapling of every tree once.\nReward: 1000 XP, 4 × Enchanted Golden Apple, 4 × Netherite Ingot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "sky_trees_dirt_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:dirt_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_stone_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:stone_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_sand_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:sand_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_clay_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:clay_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_coal_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:coal_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_iron_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:iron_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_copper_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:copper_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_redstone_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:redstone_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_osmium_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:osmium_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_tin_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:tin_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_gold_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:gold_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_lead_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:lead_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_lapis_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:lapis_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_quartz_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:quartz_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_certus_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:certus_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_sky_stone_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:sky_stone_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_diamond_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:diamond_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_fluorite_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:fluorite_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_uranium_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:uranium_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_leather_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:leather_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_bone_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:bone_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_slime_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:slime_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_gunpowder_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:gunpowder_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_obsidian_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:obsidian_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_ender_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:ender_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_blaze_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:blaze_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_string_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:string_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_feather_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:feather_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_glowstone_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:glowstone_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_amethyst_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:amethyst_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_prismarine_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:prismarine_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_emerald_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:emerald_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_netherite_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:netherite_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_experience_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:experience_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_wool_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:wool_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_ink_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:ink_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_ice_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:ice_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_honey_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:honey_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_bio_fuel_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:bio_fuel_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_sulfur_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:sulfur_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_silicon_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:silicon_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_fluix_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:fluix_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_uraninite_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:uraninite_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_phantom_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:phantom_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_echo_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:echo_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_sponge_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:sponge_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_soul_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:soul_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_magma_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:magma_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_ghast_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:ghast_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_skull_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:skull_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_breeze_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:breeze_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_end_stone_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:end_stone_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_chorus_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:chorus_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_shulker_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:shulker_sapling"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_star_sapling": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:star_sapling"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/forest"
+  }
+}

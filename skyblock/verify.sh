@@ -8,6 +8,7 @@ mkdir -p "$temp/datapacks" "$temp/skyblock/mod/src"
 cp -R ../datapacks/lib "$temp/datapacks/lib"
 cp ./*.ts "$temp/skyblock/"
 (cd "$temp/skyblock" && bun generate.ts)
+bun balance.ts --check
 for path in pack mod/assets mod/data mod/src/trees.generated.rs mod/src/quests.generated.rs; do
   diff -r "$path" "$temp/skyblock/$path"
 done

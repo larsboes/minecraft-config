@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "powah:dielectric_paste",
+    "S": "sky_trees:lead_sapling"
+  },
+  "result": {
+    "id": "sky_trees:uraninite_sapling"
+  },
+  "show_notification": false
+}

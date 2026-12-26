@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:honeycomb",
+    "S": "sky_trees:prismarine_sapling"
+  },
+  "result": {
+    "id": "sky_trees:sponge_sapling"
+  },
+  "show_notification": false
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:ice",
+  "display": {
+    "icon": {
+      "id": "minecraft:breeze_rod"
+    },
+    "title": {
+      "text": "Fresh wind"
+    },
+    "description": {
+      "text": "Each rod gives four wind charges to jump with.\nReward: 120 XP, 16 × Wind Charge"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:breeze_rod"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/breeze"
+  }
+}

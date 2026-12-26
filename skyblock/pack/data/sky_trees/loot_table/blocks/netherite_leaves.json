@@ -54,10 +54,10 @@
           "condition": {
             "type": "minecraft:table_bonus",
             "chances": [
-              0.01,
-              0.0125,
+              0.012,
               0.015,
-              0.02
+              0.018,
+              0.024
             ],
             "enchantment": "minecraft:fortune"
           },
@@ -190,7 +190,7 @@
           "type": "minecraft:item",
           "condition": {
             "type": "minecraft:random_chance",
-            "chance": 0.01
+            "chance": 0.012
           },
           "name": "minecraft:netherite_scrap"
         }

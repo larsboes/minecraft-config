@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:smelter",
+  "display": {
+    "icon": {
+      "id": "mekanism:basic_smelting_factory"
+    },
+    "title": {
+      "text": "Three at once"
+    },
+    "description": {
+      "text": "A factory works on several stacks at the same time.\nReward: 90 XP, 8 × Alloy Infused"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:basic_smelting_factory"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/factory"
+  }
+}

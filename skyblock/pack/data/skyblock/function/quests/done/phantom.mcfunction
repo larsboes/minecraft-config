@@ -1,0 +1,5 @@
+execute if score @s sq.phantom matches 1.. run return 0
+scoreboard players set @s sq.phantom 1
+function skyblock:quests/had/phantom
+function skyblock:quests/goal
+tellraw @s [{"text":"Quest done: ","color":"gold"},{"text":"Sleepless leaves","color":"yellow"},{"text":". Reward: 100 XP, 16 × Feather. ","color":"gray"},{"text":"[Claim]","color":"aqua","underlined":true,"click_event":{"action":"run_command","command":"/quests phantom"}},{"text":" ","color":"white"},{"text":"[Quest Map]","color":"green","underlined":true,"click_event":{"action":"run_command","command":"/quests"}}]

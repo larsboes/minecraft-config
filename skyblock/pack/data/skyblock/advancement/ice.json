@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:prismarine",
+  "display": {
+    "icon": {
+      "id": "minecraft:packed_ice"
+    },
+    "title": {
+      "text": "Cold feet"
+    },
+    "description": {
+      "text": "Nine make packed ice, and nine of those blue ice. Boats love it.\nReward: 100 XP, 16 × Snow Block"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:packed_ice"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/ice"
+  }
+}

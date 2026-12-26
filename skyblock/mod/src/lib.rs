@@ -2,7 +2,7 @@
 //! Nothing here runs on every tick. Saplings and pots use vanilla's random ticks, blocks act on a
 //! click, a crouch grows what is near, machines act when an item arrives, and a pot is read only when a hopper or pipe asks.
 use mod_api::{
-    ClientHost, ClientTickPostEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
+    ClientHost, ClientTickPostEvent, Host, PotentialSpawnsEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
     ScreenOpening, ScreenOpeningEvent, ScreenRenderPostEvent,
     AttachmentCodec, AttachmentError, AttachmentType, BlockEntityOnLoadEvent, BlockEntityPart,
     BlockEntityRef, BlockClick, BlockGrowFeatureEvent, BlockKey, BlockPart, BlockState, BlockUpdateFlags,
@@ -16,6 +16,7 @@ use std::sync::{Mutex, OnceLock};
 
 mod map;
 mod sort;
+mod torch;
 
 include!("trees.generated.rs");
 
@@ -43,7 +44,7 @@ fn retry(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
 
 /// How far from the player's feet a crouch reaches: to each side, and up or down.
 const REACH: [i32; 2] = [3, 1];
-/// One in this many plants in reach grows a step at a crouch.
+/// One in this many plants in reach grows a step at a crouch. A resource tree has its own number in TREES.
 const GROWS: i32 = 3;
 
 /// Bone meal for some of the saplings and crops around the player, and a random tick for some pots.
@@ -66,7 +67,12 @@ fn encourage(host: &mut dyn ServerHost, player: u128) -> Option<()> {
                     .iter()
                     .any(|tag| host.block_in_tag(block, tag) == Some(true));
                 let wild = WILD.iter().any(|id| block.id(&*host) == *id);
-                if !(pot || plant || wild) || level.random(host)?.next_int_bound(GROWS).ok()? != 0 {
+                if !(pot || plant || wild) {
+                    continue;
+                }
+                let id = block.id(&*host);
+                let patience = TREES.iter().find(|(sapling, ..)| *sapling == id).map_or(GROWS, |(.., n)| *n);
+                if level.random(host)?.next_int_bound(patience).ok()? != 0 {
                     continue;
                 }
                 if pot {
@@ -88,7 +94,7 @@ pub struct Mod {
 #[mod_api::horizon_mod]
 impl Hooks for Mod {
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
-        let keys = TREES.iter().map(|(sapling, _)| registrar.block_key(sapling));
+        let keys = TREES.iter().map(|(sapling, ..)| registrar.block_key(sapling));
         let _ = self.saplings.set(keys.collect());
         let soils = SOILS.map(|(soil, _)| registrar.item_key(soil));
         for (pot, drop, chance) in POTS {
@@ -133,6 +139,7 @@ impl Hooks for Mod {
         registrar.block_part(gate, EndGate { portal });
         let book = registrar.item_key("sky_trees:quest_book");
         registrar.item_part(book, QuestBook);
+        torch::register(registrar);
         map::register(registrar);
     }
 
@@ -221,6 +228,15 @@ impl Hooks for Mod {
     fn server_starting(&self, _: &mut dyn ServerHost, _: &mut ServerStartingEvent) {
         WAITING.lock().unwrap().clear();
         TRIED.lock().unwrap().clear();
+        torch::forget();
+    }
+
+    /// No monsters near a Mega Torch.
+    fn potential_spawns(&self, _: &dyn Host, event: &mut PotentialSpawnsEvent<'_>) -> Flow {
+        if event.category == "monster" && torch::guards(event.dimension, event.pos) {
+            event.entries.clear();
+        }
+        Flow::Continue
     }
 
     fn scheduled_task(&self, host: &mut dyn ServerHost, event: &mut ScheduledTaskEvent<'_>) {
@@ -514,13 +530,15 @@ fn tend(host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<()> {
 }
 
 /// Crops that a right-click harvests: the block, its ripe age and the seed one replant costs.
-const CROPS: [(&str, u32, &str); 6] = [
+const CROPS: [(&str, u32, &str); 8] = [
     ("minecraft:wheat", 7, "minecraft:wheat_seeds"),
     ("minecraft:carrots", 7, "minecraft:carrot"),
     ("minecraft:potatoes", 7, "minecraft:potato"),
     ("minecraft:beetroots", 3, "minecraft:beetroot_seeds"),
     ("minecraft:nether_wart", 3, "minecraft:nether_wart"),
     ("minecraft:cocoa", 2, "minecraft:cocoa_beans"),
+    ("farmersdelight:cabbages", 7, "farmersdelight:cabbage_seeds"),
+    ("farmersdelight:onions", 7, "farmersdelight:onion"),
 ];
 
 /// Drops what a ripe crop gives and sets it back to young. The rest of its state stays, such as the

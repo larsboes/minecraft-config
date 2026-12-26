@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:power",
+  "display": {
+    "icon": {
+      "id": "powah:dielectric_casing"
+    },
+    "title": {
+      "text": "Black paste"
+    },
+    "description": {
+      "text": "The base of every Powah machine.\nReward: 60 XP, 16 × Dielectric Paste"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "powah:dielectric_casing"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/dielectric"
+  }
+}

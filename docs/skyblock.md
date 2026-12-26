@@ -9,14 +9,15 @@ The full path to autocrafting has not been played through yet.
 ## Install
 
 1. Create a separate Horizon instance on the build in [Findings](#findings).
-2. Install `mekanism_horizon`, `ae2_horizon`, `jei_horizon`, `sophisticatedcore` and `toms_storage` from the Horizon registry with `horizon-launcher mods install`.
-   Mekanism and both storage mods are native mods. Horizon stores the permission for native code for the whole install, not for one instance.
-3. Run `horizon-launcher native-build --instance <name>`. It stops until you allow new native mods, so read its last line.
+2. Install `mekanism_horizon`, `ae2_horizon`, `jei_horizon`, `sophisticatedcore`, `toms_storage`, `farmersdelight`, `powah_horizon`, `constructionstick`, `elevatorid` and `carryon`
+   with `horizon-launcher mods install <id> --source horizon --instance <name>`. All but AE2 and JEI are native mods. Run `tools/mod_scan.py` before you allow them. Horizon stores the permission for native code for the whole install, not for one instance.
+3. Run `horizon-launcher native-build --instance <name>`. It stops until you allow new native mods. Check its exit code, or read its last line.
 4. Run `HORIZON_GAME_HOME=<instance folder> skyblock/install.sh`.
 5. Create a new world in that instance.
 
 Trees, quests and their rewards come from [`skyblock/trees.ts`](../skyblock/trees.ts). [`skyblock/steps.ts`](../skyblock/steps.ts) holds the steps. [`skyblock/quests.ts`](../skyblock/quests.ts) builds the functions and the tables that [the Quest Map](../skyblock/mod/src/map.rs) draws.
-The generator stops if a step asks for a tree before the trees it is made of.
+The generator stops if a step asks for a tree before the trees it is made of, also for someone who skips every optional quest.
+`bun skyblock/balance.ts` prints what each tree gives and what its sapling costs ([Balance](#balance)).
 Never rename a quest id: it names the saved progress. Tools, sieve drops, pot speed and storage recipes come from
 [`skyblock/gear.ts`](../skyblock/gear.ts). Machines, soils, islands and the final goal come from [`skyblock/extras.ts`](../skyblock/extras.ts). After a change, close the game and run the installer.
 A world that already exists keeps its old datapack. Add the world's name to the installer command to update it. Its blocks and items stay.
@@ -35,6 +36,12 @@ A world that already exists keeps its old datapack. Add the world's name to the 
 | Backpack, chests, barrels | Sophisticated Backpacks and Storage |
 | Terminal and cables | Tom's Storage. Put the terminal on an inventory connector, a cable connector or a chest, not on a plain cable |
 
+## Balance
+
+Each tree has a tier in [`trees.ts`](../skyblock/trees.ts). `TIERS` sets the chance per leaf and how slowly a crouch grows the sapling. `bulk` corrects single resources.
+[`balance.ts`](../skyblock/balance.ts) turns the tables into drops per tree, drops per pot and hour, and the trees that one sapling costs.
+The check fails when a sapling costs too much or, for the two rarest tiers, too little.
+
 ## Automation to the end
 
 | Piece | What it does |
@@ -42,7 +49,8 @@ A world that already exists keeps its old datapack. Add the world's name to the 
 | Auto hammer, auto sieve | Process what a hopper or pipe puts in and hand the result to the block below. Without room there they keep the input and try again every 2 seconds. With nothing below, the result drops. Other items pass through, so they stack: three hammers and a sieve turn cobblestone into sieved dust. No power |
 | Rich and living soil | Use on a pot: 2 and 4 times the speed. The pot's colour shows the soil. Breaking the pot returns it |
 | Islands | Six blocks. Place one, right-click it with an empty hand, and it becomes a 9x9 island with its own biome, plants and animals. It fills only air |
-| Quest Map | `H`, `/quests`, the Quest Book item or `G`. Left: all quests by chapter. Right: the steps, reward and goal button of one quest, and how the thing works (`learn` in `trees.ts`). A click on a step or an ingredient shows its recipe and where it comes from. The next step stays at the top of the screen |
+| Mega Torch | No monster appears within `TORCH_REACH` blocks ([`torch.rs`](../skyblock/mod/src/torch.rs)). The registry's Torchmaster is for 26.3 |
+| Quest Map | `H`, `/quests`, the Quest Book item or `G`. Left: all quests by chapter. Right: the steps, reward and goal button of one quest, and how the thing works (`learn` in `trees.ts`). A click on a step or an ingredient shows its recipe and where it comes from. The next step stays at the top of the screen, and a tick box on the map turns that off. Optional quests (`side`) become the goal by themselves only when nothing else is open. A step can also be a deed, such as sleeping (`when` in `steps.ts`) |
 | Achievements | Each quest is one achievement, so the two cannot disagree. The Quest Map opens in place of the achievements screen. The button in the pause menu still opens the plain one |
 | Heart of the Sky | The final block: three cores of nine different things each, a nether star and dragon's breath |
 
@@ -58,6 +66,13 @@ Reused instead of built again:
   and [`waystones`](../datapacks/README.md#waystones). Lodestones link the islands. Each pack checks for players every 4 ticks, the only polling here.
 - Left out: `timber` would replant an oak, because every tree has an oak trunk. `block_crushing` makes the hammer pointless.
   `forever_guide` and `sacks` belong to the survival world, and advancements and Tom's Storage do their jobs here.
+
+## Food, building and big power
+
+- Farmer's Delight crops do not grow wild in a void, so the sieve gives their seeds from dirt.
+- The pack has a recipe for the first netherite upgrade template, because no bastion is near.
+- Items stay with the player on death. The load function sets the game rule once per world, so it can be turned off.
+- Powah overlaps with Mekanism's generators on purpose: it adds an optional power chapter with a reactor. The uraninite tree replaces its ore.
 
 ## Mob drops, Nether and End
 
@@ -88,6 +103,11 @@ Checked in the [Horizon registry](https://github.com/horizon-rust/horizon-mods) 
 | [Sophisticated Backpacks and Storage](https://playhorizon.dev/mods/sophisticatedcore) | Backpacks, tiered chests and barrels | Built for 26.4.1. Native mod. Some upgrades do nothing yet, such as smelting and tanks |
 | [Tom's Storage](https://playhorizon.dev/mods/toms_storage) | Cables and one searchable terminal before AE2 | Built for 26.4.1. Native mod. Filters, level emitter and its hopper do nothing yet |
 | [JEI](https://playhorizon.dev/mods/jei_horizon) | Recipe lookup | Built for 26.4.1 |
+| [Farmer's Delight](https://playhorizon.dev/mods/farmersdelight) | Cooking | Built for 26.4.1. Native mod. Nearly complete |
+| [Powah! Horizon](https://playhorizon.dev/mods/powah_horizon) | Generators, solar, reactor | Built for 26.4.1. Native mod. Not the registry's `powah`, which has the same ids and only the first machines |
+| [Construction Sticks](https://playhorizon.dev/mods/constructionstick) | Places rows of blocks | Built for 26.4.1. Native mod. No upgrades yet |
+| [Elevators](https://playhorizon.dev/mods/elevatorid) | Moves the player between floors | Built for 26.4.1. Native mod |
+| [Carry On](https://playhorizon.dev/mods/carryon) | Carries full chests and animals | Built for 26.4.1. Native mod |
 | [Tinkers' Construct](https://playhorizon.dev/mods/tconstruct) | Tools and smeltery | Left out: the listed build is for 26.3, and its ore generation is inactive |
 
 Many other tech ports cover only one or a few machines. Read the "Not yet ported" part of a page before using one.
@@ -154,6 +174,7 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 - Horizon's `match_tool` loot condition never matches a list of items. One item or a tag works, so the pack uses tags.
 - A pot keeps its drops in its block state. That write does not roll back, so the mod also counts each move in chunk data that does, and returns what a cancelled move took.
 - With both storage mods, Sky Trees 0.1.0 and an empty island: 17 % of one core and about 1,700 MB once settled.
+- With the five mods for food, building and power, 55 trees and 128 quests, in a new world on 2026-12-26: 19 to 20 % of one core and 2,243 MB, 20 seconds after the start.
   100 pots on 100 hoppers added about 4 points, still at 60 fps. Two 10-second samples each.
 - The first load after installing new mods used 3,235 MB. The next start did not.
 - AE2's inscriber presses come from the mysterious cube of a meteorite. The pack adds a recipe for the cube.
@@ -163,9 +184,12 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 ## Open
 
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
+- [ ] Play the kitchen, building and power chapters. In a test world these worked: cutting, straw, harvesting cabbage and onion, the stick, elevators, carrying a chest, the Mega Torch, sleeping and lighting a beacon. Cooking, Powah's machines, enchanting and brewing were not tried.
 - [ ] Try backpack upgrades and the crafting terminal in play. Checked in a test world: terminal, connector, cables, wireless terminal, a hopper into the connector and the copper chest upgrade.
 - [ ] Play from the island to the Heart of the Sky, and tune the drop rates and costs.
 - [ ] Measure the load again with the three extra packs and a line of machines.
 
-Left out: Storage Drawers, Modular Routers and Iron Furnaces are listed for 26.3. Functional Storage has only 1x1 drawers
+Left out: [Create for Horizon](https://playhorizon.dev/mods/create_rs) asks for a throwaway world. Bridging Mod's version for this build fails the mod scan, and the sticks do its job.
+Hostile Neural Networks has no way to get a model in survival. Mystical Agriculture has one crop. Look again when they grow.
+Storage Drawers, Modular Routers and Iron Furnaces are listed for 26.3. Functional Storage has only 1x1 drawers
 without a count on the front. Botany Pots has one pot, without hopper output.

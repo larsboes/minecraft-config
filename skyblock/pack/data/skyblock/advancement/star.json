@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:heart",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "text": "Written in the stars"
+    },
+    "description": {
+      "text": "The rarest tree of all.\nReward: 500 XP, 1 × Nether Star"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:nether_star"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/star"
+  }
+}

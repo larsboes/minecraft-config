@@ -54,10 +54,10 @@
           "condition": {
             "type": "minecraft:table_bonus",
             "chances": [
-              0.03,
-              0.0375,
-              0.045,
-              0.06
+              0.0315,
+              0.0394,
+              0.0473,
+              0.063
             ],
             "enchantment": "minecraft:fortune"
           },
@@ -190,7 +190,7 @@
           "type": "minecraft:item",
           "condition": {
             "type": "minecraft:random_chance",
-            "chance": 0.03
+            "chance": 0.0315
           },
           "name": "minecraft:diamond"
         }

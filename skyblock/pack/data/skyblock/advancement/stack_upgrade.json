@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:pickup",
+  "display": {
+    "icon": {
+      "id": "sophisticatedbackpacks:stack_upgrade_starter_tier"
+    },
+    "title": {
+      "text": "Deep pockets"
+    },
+    "description": {
+      "text": "Each slot of your backpack holds more than one stack.\nReward: 60 XP, 16 × Copper Ingot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sophisticatedbackpacks:stack_upgrade_starter_tier"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/stack_upgrade"
+  }
+}

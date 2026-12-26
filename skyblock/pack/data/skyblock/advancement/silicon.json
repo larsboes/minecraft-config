@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:inscriber",
+  "display": {
+    "icon": {
+      "id": "ae2:silicon"
+    },
+    "title": {
+      "text": "Chips from a tree"
+    },
+    "description": {
+      "text": "Every processor needs silicon.\nReward: 90 XP, 16 × Silicon"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ae2:silicon"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/silicon"
+  }
+}

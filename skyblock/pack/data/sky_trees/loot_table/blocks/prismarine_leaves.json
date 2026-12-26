@@ -54,10 +54,10 @@
           "condition": {
             "type": "minecraft:table_bonus",
             "chances": [
-              0.15,
-              0.1875,
-              0.225,
-              0.3
+              0.168,
+              0.21,
+              0.252,
+              0.336
             ],
             "enchantment": "minecraft:fortune"
           },
@@ -190,7 +190,7 @@
           "type": "minecraft:item",
           "condition": {
             "type": "minecraft:random_chance",
-            "chance": 0.15
+            "chance": 0.168
           },
           "name": "minecraft:prismarine_shard"
         }

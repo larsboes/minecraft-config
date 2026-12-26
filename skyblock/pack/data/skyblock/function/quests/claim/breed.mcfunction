@@ -1,0 +1,5 @@
+execute unless score @s sq.breed matches 1 run return 0
+scoreboard players set @s sq.breed 2
+experience add @s 40 points
+give @s minecraft:egg 8
+playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.6 1.2

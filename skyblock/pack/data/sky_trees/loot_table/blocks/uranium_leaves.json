@@ -54,10 +54,10 @@
           "condition": {
             "type": "minecraft:table_bonus",
             "chances": [
-              0.06,
-              0.075,
               0.09,
-              0.12
+              0.1125,
+              0.135,
+              0.18
             ],
             "enchantment": "minecraft:fortune"
           },
@@ -190,7 +190,7 @@
           "type": "minecraft:item",
           "condition": {
             "type": "minecraft:random_chance",
-            "chance": 0.06
+            "chance": 0.09
           },
           "name": "mekanism:raw_uranium"
         }

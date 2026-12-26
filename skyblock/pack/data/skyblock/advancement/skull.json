@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:soul",
+  "display": {
+    "icon": {
+      "id": "minecraft:wither_skeleton_skull"
+    },
+    "title": {
+      "text": "Bad harvest"
+    },
+    "description": {
+      "text": "Three of these and four soul sand call the Wither.\nReward: 150 XP, 4 × Golden Apple"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:wither_skeleton_skull"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/skull"
+  }
+}

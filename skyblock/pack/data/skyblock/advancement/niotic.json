@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:hardened",
+  "display": {
+    "icon": {
+      "id": "powah:crystal_niotic"
+    },
+    "title": {
+      "text": "Charged diamonds"
+    },
+    "description": {
+      "text": "The way to the fast tiers.\nReward: 120 XP, 4 × Diamond"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "powah:crystal_niotic"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/niotic"
+  }
+}

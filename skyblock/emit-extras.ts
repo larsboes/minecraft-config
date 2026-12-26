@@ -1,5 +1,5 @@
 /** Emits what extras.ts lists: the mod's blocks and items, then the pack's recipes, loot and functions. */
-import { CORES, HEART, ISLANDS, MACHINES, SOILS } from "./extras.ts";
+import { CORES, HEART, ISLANDS, MACHINES, MEGA_TORCH, SOILS } from "./extras.ts";
 import { CRUSH } from "./gear.ts";
 import { heapTexture, orbTexture } from "./textures.ts";
 
@@ -29,6 +29,24 @@ export async function modExtras(ns: string, lang: Record<string, string>, put: P
   await put(`assets/${ns}/textures/block/${HEART.id}.png`, orbTexture("9fe8ff", true));
   for (const soil of SOILS) await flatItem(soil.id, soil.name, heapTexture(soil.color));
   for (const core of CORES) await flatItem(core.id, core.name, orbTexture(core.color));
+  // A thick post with a glowing head, from vanilla's own pictures.
+  lang[`block.${ns}.${MEGA_TORCH.id}`] = MEGA_TORCH.name;
+  await put(`data/${ns}/horizon/block/${MEGA_TORCH.id}.json`, {
+    template: "minecraft:glass",
+    item: true,
+    properties: { hardness: 1, light: 15, sounds: "minecraft:oak_planks" },
+    shapes: { default: [[0.3125, 0, 0.3125, 0.6875, 1, 0.6875]] },
+  });
+  const cuboid = (from: number[], to: number[], texture: string) => ({
+    from, to, faces: Object.fromEntries(["up", "down", "north", "south", "east", "west"].map((f) => [f, { texture }])),
+  });
+  await put(`assets/${ns}/blockstates/${MEGA_TORCH.id}.json`, { variants: { "": { model: `${ns}:block/${MEGA_TORCH.id}` } } });
+  await put(`assets/${ns}/models/block/${MEGA_TORCH.id}.json`, {
+    parent: "minecraft:block/block",
+    textures: { post: "minecraft:block/oak_log", head: "minecraft:block/glowstone", particle: "minecraft:block/oak_log" },
+    elements: [cuboid([6, 0, 6], [10, 11, 10], "#post"), cuboid([5, 11, 5], [11, 16, 11], "#head")],
+  });
+  await put(`assets/${ns}/items/${MEGA_TORCH.id}.json`, model(`block/${MEGA_TORCH.id}`));
   // Vanilla's own book picture.
   lang[`item.${ns}.quest_book`] = "Quest Book";
   await put(`data/${ns}/horizon/item/quest_book.json`, { template: "minecraft:stick" });
@@ -77,6 +95,7 @@ export async function packExtras(
     await shaped(core.id, ["ABC", "DEF", "GHI"], Object.fromEntries(core.parts.map((part, n) => ["ABCDEFGHI"[n], part])));
   }
   await shaped(HEART.id, HEART.pattern, HEART.key);
+  await shaped(MEGA_TORCH.id, MEGA_TORCH.pattern, MEGA_TORCH.key);
 
   // Run at the island block, which becomes ground. `keep` fills only air, so nothing built is lost.
   for (const i of ISLANDS) {

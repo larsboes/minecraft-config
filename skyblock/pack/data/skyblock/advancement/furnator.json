@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:dielectric",
+  "display": {
+    "icon": {
+      "id": "powah:furnator_starter"
+    },
+    "title": {
+      "text": "Burn everything"
+    },
+    "description": {
+      "text": "A generator for coal, wood and charcoal.\nReward: 60 XP, 32 × Coal"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "powah:furnator_starter"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/furnator"
+  }
+}

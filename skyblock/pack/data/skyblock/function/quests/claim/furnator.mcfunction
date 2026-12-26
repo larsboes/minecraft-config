@@ -1,0 +1,5 @@
+execute unless score @s sq.furnator matches 1 run return 0
+scoreboard players set @s sq.furnator 2
+experience add @s 60 points
+give @s minecraft:coal 32
+playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.6 1.2

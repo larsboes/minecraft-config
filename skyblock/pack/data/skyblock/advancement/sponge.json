@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:prismarine",
+  "display": {
+    "icon": {
+      "id": "minecraft:sponge"
+    },
+    "title": {
+      "text": "Soak it up"
+    },
+    "description": {
+      "text": "It dries a whole pool with one block.\nReward: 100 XP, 2 × Wet Sponge"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:sponge"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/sponge"
+  }
+}

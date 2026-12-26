@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:cooking_pot",
+  "display": {
+    "icon": {
+      "id": "farmersdelight:cooked_rice"
+    },
+    "title": {
+      "text": "Warm meals"
+    },
+    "description": {
+      "text": "Meals from the pot keep you full for a long time.\nReward: 40 XP, 4 × Tomato Sauce"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:cooked_rice"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/rice"
+  }
+}

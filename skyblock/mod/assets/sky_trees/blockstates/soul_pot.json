@@ -1,0 +1,44 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "soil": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_0"
+      }
+    },
+    {
+      "when": {
+        "soil": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_1"
+      }
+    },
+    {
+      "when": {
+        "soil": "2"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_2"
+      }
+    },
+    {
+      "when": {
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/soul_pot"
+      }
+    },
+    {
+      "when": {
+        "stored": "1|2|3|4|5|6|7"
+      },
+      "apply": {
+        "model": "sky_trees:block/soul_pot_ripe"
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+advancement grant @s only skyblock:had/minecraft/iron_block
+advancement grant @s only skyblock:had/minecraft/copper_block
+advancement grant @s only skyblock:had/minecraft/gold_block
+advancement grant @s only skyblock:had/mekanism/block_osmium
+advancement grant @s only skyblock:had/mekanism/block_tin
+advancement grant @s only skyblock:had/mekanism/block_lead
+advancement grant @s only skyblock:had/mekanism/block_uranium
+advancement grant @s only skyblock:had/mekanism/block_steel
+advancement grant @s only skyblock:had/minecraft/netherite_block

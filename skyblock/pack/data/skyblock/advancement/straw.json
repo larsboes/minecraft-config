@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:knife",
+  "display": {
+    "icon": {
+      "id": "farmersdelight:canvas"
+    },
+    "title": {
+      "text": "Last straw"
+    },
+    "description": {
+      "text": "Straw makes rope and canvas.\nReward: 30 XP, 8 × Rope"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:canvas"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/straw"
+  }
+}

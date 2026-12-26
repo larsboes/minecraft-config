@@ -54,10 +54,10 @@
           "condition": {
             "type": "minecraft:table_bonus",
             "chances": [
-              0.12,
-              0.15,
-              0.18,
-              0.24
+              0.14,
+              0.175,
+              0.21,
+              0.28
             ],
             "enchantment": "minecraft:fortune"
           },
@@ -190,7 +190,7 @@
           "type": "minecraft:item",
           "condition": {
             "type": "minecraft:random_chance",
-            "chance": 0.12
+            "chance": 0.14
           },
           "name": "minecraft:leather"
         }

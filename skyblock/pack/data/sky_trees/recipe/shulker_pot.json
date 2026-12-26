@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BSB",
+    "BDB",
+    " B "
+  ],
+  "key": {
+    "B": "minecraft:brick",
+    "S": "sky_trees:shulker_sapling",
+    "D": "minecraft:dirt"
+  },
+  "result": {
+    "id": "sky_trees:shulker_pot"
+  },
+  "group": "sky_trees:pot",
+  "show_notification": false
+}

@@ -1,0 +1,24 @@
+{
+  "parent": "skyblock:soul",
+  "display": {
+    "icon": {
+      "id": "minecraft:brewing_stand"
+    },
+    "title": {
+      "text": "Bubbling"
+    },
+    "description": {
+      "text": "Brew any potion.\nReward: 150 XP, 4 × Glistering Melon Slice"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:brewed_potion"
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/brew"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:silk",
+  "display": {
+    "icon": {
+      "id": "minecraft:white_wool"
+    },
+    "title": {
+      "text": "Sheep not needed"
+    },
+    "description": {
+      "text": "Beds, elevators and colours need a lot of wool.\nReward: 40 XP, 1 × Shears"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:white_wool"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/wool"
+  }
+}

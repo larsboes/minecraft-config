@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:stick",
+  "display": {
+    "icon": {
+      "id": "constructionstick:diamond_stick"
+    },
+    "title": {
+      "text": "Master builder"
+    },
+    "description": {
+      "text": "Up to 128 blocks with one click.\nReward: 90 XP, 32 × Quartz Block"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "constructionstick:diamond_stick"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/diamond_stick"
+  }
+}

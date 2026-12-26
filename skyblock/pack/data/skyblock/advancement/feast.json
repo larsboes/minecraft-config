@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:burger",
+  "display": {
+    "icon": {
+      "id": "farmersdelight:shepherds_pie_block"
+    },
+    "title": {
+      "text": "Dinner for four"
+    },
+    "description": {
+      "text": "A whole dish that you place on a table.\nReward: 90 XP, 2 × Golden Apple"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:shepherds_pie_block"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/feast"
+  }
+}

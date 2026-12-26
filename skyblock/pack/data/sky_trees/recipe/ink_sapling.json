@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:coal",
+    "S": "sky_trees:clay_sapling"
+  },
+  "result": {
+    "id": "sky_trees:ink_sapling"
+  },
+  "show_notification": false
+}

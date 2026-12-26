@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:uraninite",
+  "display": {
+    "icon": {
+      "id": "powah:reactor_starter"
+    },
+    "title": {
+      "text": "Your own reactor"
+    },
+    "description": {
+      "text": "The strongest power in the pack.\nReward: 200 XP, 8 × Blue Ice"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "powah:reactor_starter"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/reactor"
+  }
+}

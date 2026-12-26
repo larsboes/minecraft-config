@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:chorus",
+  "display": {
+    "icon": {
+      "id": "minecraft:shulker_box"
+    },
+    "title": {
+      "text": "The box that remembers"
+    },
+    "description": {
+      "text": "It keeps its items when you break it.\nReward: 150 XP, 2 × Shulker Shell"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:shulker_box"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/shulker"
+  }
+}

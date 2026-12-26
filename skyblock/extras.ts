@@ -25,7 +25,7 @@ export const MACHINES: ({ id: "auto_hammer" | "auto_sieve"; name: string; side: 
 export const SOILS: ({ id: string; name: string; speed: number; pot: string; color: string; count: number } & Recipe)[] = [
   {
     id: "rich_soil",
-    name: "Rich Soil",
+    name: "Rich Pot Soil",
     speed: 2,
     pot: "minecraft:block/yellow_terracotta",
     color: "6b4a24",
@@ -35,7 +35,7 @@ export const SOILS: ({ id: string; name: string; speed: number; pot: string; col
   },
   {
     id: "living_soil",
-    name: "Living Soil",
+    name: "Living Pot Soil",
     speed: 4,
     pot: "minecraft:block/purple_terracotta",
     color: "7a3fa0",
@@ -44,6 +44,14 @@ export const SOILS: ({ id: string; name: string; speed: number; pot: string; col
     key: { R: "sky_trees:rich_soil", P: "minecraft:ender_pearl", G: "minecraft:glowstone", D: "minecraft:diamond", B: "minecraft:blaze_rod" },
   },
 ];
+
+/** Keeps monsters away. Its reach is `TORCH_REACH` in mod/src/torch.rs. */
+export const MEGA_TORCH: Recipe & { id: string; name: string } = {
+  id: "mega_torch",
+  name: "Mega Torch",
+  pattern: ["TTT", "GSG", "LLL"],
+  key: { T: "minecraft:torch", G: "minecraft:gold_ingot", S: "minecraft:glowstone", L: "#minecraft:logs" },
+};
 
 export interface Island {
   id: string;

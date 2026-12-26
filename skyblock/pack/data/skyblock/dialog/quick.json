@@ -53,6 +53,22 @@
           "color": "gray"
         },
         {
+          "text": "Middle-click in a chest or your inventory",
+          "color": "yellow"
+        },
+        {
+          "text": ": sort it\n",
+          "color": "gray"
+        },
+        {
+          "text": "Sneak + right-click with empty hands",
+          "color": "yellow"
+        },
+        {
+          "text": ": carry a chest or an animal\n",
+          "color": "gray"
+        },
+        {
           "text": "R and U over an item",
           "color": "yellow"
         },

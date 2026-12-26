@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "sky_trees:block/bio_fuel_sapling"
+  }
+}

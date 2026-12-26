@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:furnator",
+  "display": {
+    "icon": {
+      "id": "powah:energy_cell_starter"
+    },
+    "title": {
+      "text": "A place for power"
+    },
+    "description": {
+      "text": "It stores a lot, and cables bring it anywhere.\nReward: 60 XP, 12 × Energy Cable Starter"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "powah:energy_cell_starter"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/powah_cell"
+  }
+}

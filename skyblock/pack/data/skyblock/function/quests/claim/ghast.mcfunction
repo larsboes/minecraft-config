@@ -1,0 +1,5 @@
+execute unless score @s sq.ghast matches 1 run return 0
+scoreboard players set @s sq.ghast 2
+experience add @s 120 points
+give @s minecraft:glass_bottle 8
+playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.6 1.2
