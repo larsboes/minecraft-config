@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:ender",
+  "display": {
+    "icon": {
+      "id": "toms_storage:ts.wireless_terminal"
+    },
+    "title": {
+      "text": "Storage from afar"
+    },
+    "description": {
+      "text": "Open your terminal without walking to it.\nReward: 120 XP, 8 × Glowstone"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "toms_storage:ts.wireless_terminal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/wireless"
+  }
+}

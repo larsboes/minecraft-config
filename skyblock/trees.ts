@@ -64,6 +64,8 @@ export interface Quest {
   title: string;
   /** What it is good for. */
   how: string;
+  /** How the thing works, for the Quest Map: one line per fact. */
+  learn?: string[];
   goal?: boolean;
   /** Claimed once in the Quest Book. */
   xp: number;
@@ -76,6 +78,7 @@ export interface Quest {
 export const CHAPTERS = [
   { id: "start", title: "First steps" },
   { id: "garden", title: "The garden" },
+  { id: "storage", title: "Storage" },
   { id: "machines", title: "Machines" },
   { id: "network", title: "The network" },
   { id: "orchard", title: "The orchard" },
@@ -98,18 +101,21 @@ export const QUESTS: Quest[] = [
   { id: "silk", chapter: "garden", parent: "leather", item: "minecraft:string", title: "Silk without spiders", how: "Enough string for backpacks, wool and bows.", xp: 40, reward: [["minecraft:white_wool", 8]] },
   { id: "feather", chapter: "garden", parent: "leather", item: "minecraft:feather", title: "Birds of a branch", how: "Feathers make arrows.", xp: 40, reward: [["minecraft:arrow", 16]] },
   { id: "iron_crook", chapter: "garden", parent: "iron", item: "sky_trees:iron_crook", title: "A better crook", how: "It cuts leaves twice as fast and lasts longer.", xp: 40, reward: [["minecraft:bone_meal", 32]] },
-  { id: "pot", chapter: "garden", parent: "hammer", item: "sky_trees:dirt_pot", title: "Trees in pots", how: "A pot grows a tree in one block and fills the hopper below it.", xp: 40, reward: [["minecraft:clay_ball", 16]] },
+  { id: "pot", chapter: "garden", parent: "hammer", item: "sky_trees:dirt_pot", title: "Trees in pots", how: "A pot grows a tree in one block and fills the hopper below it.", learn: ["The sapling in the recipe decides what the pot grows. It needs one block, not a whole tree.", "An empty hand takes the drops. A hopper below the pot takes them by itself."], xp: 40, reward: [["minecraft:clay_ball", 16]] },
   { id: "island", chapter: "garden", parent: "leather", item: "sky_trees:meadow_island", title: "New neighbours", how: "It becomes a 9x9 island with animals. There are six kinds.", xp: 40, paidBefore: true, reward: [["minecraft:lead", 2]] },
   { id: "travel", chapter: "garden", parent: "island", item: "minecraft:lodestone", title: "Fast travel", how: "Lodestones link your islands. Stand on one to travel to another.", xp: 40, reward: [["minecraft:bread", 16]] },
   { id: "soil", chapter: "garden", parent: "island", item: "sky_trees:rich_soil", title: "Good dirt", how: "Use it on a pot. The tree grows twice as fast.", xp: 40, reward: [["minecraft:bone_block", 4]] },
   { id: "paper", chapter: "garden", parent: "soil", item: "minecraft:book", title: "Paper trail", how: "Sugar cane grows when you crouch beside it or use bone meal on it.", xp: 40, reward: [["minecraft:lapis_lazuli", 8]] },
   { id: "osmium", chapter: "garden", parent: "iron", item: "mekanism:raw_osmium", title: "Osmium orchard", how: "Mekanism's metal, for every machine.", xp: 40, reward: [["minecraft:iron_ingot", 8]] },
   { id: "obsidian", chapter: "garden", parent: "iron", item: "minecraft:obsidian", title: "Black bark", how: "Three trees lead to it. Ten obsidian and a flint and steel open the Nether.", xp: 40, reward: [["minecraft:flint_and_steel", 1]] },
-  { id: "terminal", chapter: "machines", parent: "iron", item: "toms_storage:ts.storage_terminal", title: "One screen for all chests", how: "See and take everything in your chests from one screen. Cables reach further.", goal: true, xp: 60, paidBefore: true, reward: [["toms_storage:ts.inventory_cable", 16]] },
-  { id: "crafting_terminal", chapter: "machines", parent: "terminal", item: "toms_storage:ts.crafting_terminal", title: "Craft from every chest", how: "It crafts with all items in your chests.", xp: 60, reward: [["minecraft:chest", 8]] },
-  { id: "auto_hammer", chapter: "machines", parent: "sieve", item: "sky_trees:auto_hammer", title: "Hands off", how: "A hopper on top feeds it, and the result goes into the container below.", xp: 60, reward: [["minecraft:cobblestone", 64]] },
+  { id: "bigger_chest", chapter: "storage", parent: "copper", item: "sophisticatedstorage:chest", title: "Bigger chests", how: "Chests and barrels that grow with you.", learn: ["Use a tier upgrade on the placed chest to make it bigger. The items inside stay.", "The next upgrades are iron, gold and diamond.", "Middle-click in any chest, backpack or your inventory to sort it."], xp: 50, reward: [["minecraft:copper_ingot", 16]] },
+  { id: "terminal", chapter: "storage", parent: "iron", item: "toms_storage:ts.storage_terminal", title: "One screen for all chests", how: "See and take everything in your chests from one screen.", goal: true, learn: ["Place your chests side by side and put the Inventory Connector against one of them. It joins every chest that touches it or a joined chest, up to 16 blocks away.", "Put the Storage Terminal on the connector. It then shows all joined chests. On a single chest it shows only that one.", "In the terminal, type to search. Click takes a stack, right-click takes half. Click a stack in your inventory to store it.", "A hopper that points into the connector stores items for you."], xp: 60, paidBefore: true, reward: [["toms_storage:ts.inventory_cable", 16]] },
+  { id: "cables", chapter: "storage", parent: "terminal", item: "toms_storage:ts.inventory_cable", title: "Cables to every chest", how: "Reach chests that stand far away.", learn: ["Start the cable at the Inventory Connector.", "At each far chest, put a Cable Connector against the chest and lead the cable to it.", "A terminal does not work on a plain cable. Put it on a Cable Connector or on the Inventory Connector.", "A network needs one Inventory Connector."], xp: 60, reward: [["minecraft:chest", 8]] },
+  { id: "crafting_terminal", chapter: "storage", parent: "terminal", item: "toms_storage:ts.crafting_terminal", title: "Craft from every chest", how: "It crafts with all items in your chests.", learn: ["It goes on the connector like the first terminal, and has a crafting grid.", "Right-click a stored item to pick it, then click an empty grid cell to place one.", "The grid refills itself from your chests while they last."], xp: 60, reward: [["minecraft:chest", 8]] },
+  { id: "pickup", chapter: "storage", parent: "backpack", item: "sophisticatedbackpacks:pickup_upgrade", title: "Hands free", how: "Your backpack picks up what you break.", learn: ["Open the backpack and shift-click the upgrade in your inventory to put it in.", "Later, the Magnet Upgrade pulls items in from further away."], xp: 60, reward: [["minecraft:slime_ball", 8]] },
+  { id: "auto_hammer", chapter: "machines", parent: "sieve", item: "sky_trees:auto_hammer", title: "Hands off", how: "A hopper on top feeds it, and the result goes into the container below.", learn: ["A hopper or pipe feeds it from above. The result goes into the block below. It needs no power.", "Stack three: cobblestone becomes gravel, then sand, then dust."], xp: 60, reward: [["minecraft:cobblestone", 64]] },
   { id: "auto_sieve", chapter: "machines", parent: "auto_hammer", item: "sky_trees:auto_sieve", title: "Rubble in, ore out", how: "Stack auto hammers and an auto sieve above a chest, and feed cobblestone at the top.", goal: true, xp: 60, paidBefore: true, reward: [["minecraft:hopper", 4]] },
-  { id: "power", chapter: "machines", parent: "osmium", item: "mekanismgenerators:heat_generator", title: "First power", how: "Machines need power, and this makes your first.", goal: true, xp: 60, paidBefore: true, reward: [["minecraft:bone_block", 8]] },
+  { id: "power", chapter: "machines", parent: "osmium", item: "mekanismgenerators:heat_generator", title: "First power", how: "Machines need power, and this makes your first.", goal: true, learn: ["The Heat Generator burns fuel, and lava beside it heats it too.", "It gives power only through its front. Put the machine or the cable there."], xp: 60, paidBefore: true, reward: [["minecraft:bone_block", 8]] },
   { id: "infuser", chapter: "machines", parent: "power", item: "mekanism:metallurgic_infuser", title: "Infusion", how: "It makes steel, alloys and circuits.", xp: 60, reward: [["minecraft:redstone", 32]] },
   { id: "steel", chapter: "machines", parent: "infuser", item: "mekanism:ingot_steel", title: "Steel", how: "Two rounds in the infuser, then the furnace.", xp: 60, reward: [["minecraft:coal", 32]] },
   { id: "cable", chapter: "machines", parent: "steel", item: "mekanism:basic_universal_cable", title: "Longer reach", how: "Cables carry power, so machines can stand anywhere.", xp: 60, reward: [["minecraft:redstone", 16]] },
@@ -132,6 +138,8 @@ export const QUESTS: Quest[] = [
   { id: "experience", chapter: "orchard", parent: "emerald", item: "minecraft:experience_bottle", title: "Wisdom grows on trees", how: "Throw the bottles for enchanting levels.", xp: 100, reward: [["minecraft:book", 8]] },
   { id: "netherite", chapter: "orchard", parent: "diamond", item: "minecraft:netherite_ingot", title: "Ancient wood", how: "The rarest leaves of all. Let pots do it.", xp: 100, reward: [["minecraft:gold_ingot", 16]] },
   { id: "ender", chapter: "beyond", parent: "obsidian", item: "minecraft:ender_pearl", title: "Pearls on branches", how: "No Endermen needed.", xp: 120, reward: [["minecraft:arrow", 32]] },
+  { id: "magnet", chapter: "beyond", parent: "ender", item: "sophisticatedbackpacks:magnet_upgrade", title: "Magnetic", how: "It pulls items on the ground into your backpack.", learn: ["It replaces the Pickup Upgrade, which is part of its recipe."], xp: 120, reward: [["minecraft:ender_pearl", 4]] },
+  { id: "wireless", chapter: "beyond", parent: "ender", item: "toms_storage:ts.wireless_terminal", title: "Storage from afar", how: "Open your terminal without walking to it.", learn: ["Look at a terminal up to 16 blocks away and use the item."], xp: 120, reward: [["minecraft:glowstone", 8]] },
   { id: "eye", chapter: "beyond", parent: "ender", item: "minecraft:ender_eye", title: "It blinks", how: "You need five for the way to the End.", xp: 120, reward: [["minecraft:golden_apple", 2]] },
   { id: "nether", chapter: "beyond", parent: "obsidian", item: "minecraft:netherrack", title: "Into the Nether", how: "Soul sand and wither skulls for the last block are there.", xp: 120, reward: [["minecraft:golden_apple", 2]] },
   { id: "living_soil", chapter: "beyond", parent: "eye", item: "sky_trees:living_soil", title: "It moves", how: "Use it on a pot. The tree grows four times as fast.", xp: 40, reward: [["minecraft:slime_ball", 8]] },

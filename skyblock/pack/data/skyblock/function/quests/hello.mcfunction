@@ -20,8 +20,11 @@ execute if score @s sq.soil matches 1.. run function skyblock:quests/had/soil
 execute if score @s sq.paper matches 1.. run function skyblock:quests/had/paper
 execute if score @s sq.osmium matches 1.. run function skyblock:quests/had/osmium
 execute if score @s sq.obsidian matches 1.. run function skyblock:quests/had/obsidian
+execute if score @s sq.bigger_chest matches 1.. run function skyblock:quests/had/bigger_chest
 execute if score @s sq.terminal matches 1.. run function skyblock:quests/had/terminal
+execute if score @s sq.cables matches 1.. run function skyblock:quests/had/cables
 execute if score @s sq.crafting_terminal matches 1.. run function skyblock:quests/had/crafting_terminal
+execute if score @s sq.pickup matches 1.. run function skyblock:quests/had/pickup
 execute if score @s sq.auto_hammer matches 1.. run function skyblock:quests/had/auto_hammer
 execute if score @s sq.auto_sieve matches 1.. run function skyblock:quests/had/auto_sieve
 execute if score @s sq.power matches 1.. run function skyblock:quests/had/power
@@ -47,6 +50,8 @@ execute if score @s sq.emerald matches 1.. run function skyblock:quests/had/emer
 execute if score @s sq.experience matches 1.. run function skyblock:quests/had/experience
 execute if score @s sq.netherite matches 1.. run function skyblock:quests/had/netherite
 execute if score @s sq.ender matches 1.. run function skyblock:quests/had/ender
+execute if score @s sq.magnet matches 1.. run function skyblock:quests/had/magnet
+execute if score @s sq.wireless matches 1.. run function skyblock:quests/had/wireless
 execute if score @s sq.eye matches 1.. run function skyblock:quests/had/eye
 execute if score @s sq.nether matches 1.. run function skyblock:quests/had/nether
 execute if score @s sq.living_soil matches 1.. run function skyblock:quests/had/living_soil
@@ -143,10 +148,18 @@ execute if items entity @s container.* sky_trees:coal_sapling run advancement gr
 execute if items entity @s container.* minecraft:coal run advancement grant @s only skyblock:had/minecraft/coal
 execute if items entity @s container.* sky_trees:obsidian_sapling run advancement grant @s only skyblock:had/sky_trees/obsidian_sapling
 execute if items entity @s container.* minecraft:obsidian run advancement grant @s only skyblock:had/minecraft/obsidian
+execute if items entity @s container.* minecraft:redstone_torch run advancement grant @s only skyblock:had/minecraft/redstone_torch
+execute if items entity @s container.* sophisticatedstorage:chest run advancement grant @s only skyblock:had/sophisticatedstorage/chest
+execute if items entity @s container.* sophisticatedstorage:basic_to_copper_tier_upgrade run advancement grant @s only skyblock:had/sophisticatedstorage/basic_to_copper_tier_upgrade
 execute if items entity @s container.* minecraft:glass run advancement grant @s only skyblock:had/minecraft/glass
 execute if items entity @s container.* toms_storage:ts.inventory_connector run advancement grant @s only skyblock:had/toms_storage/ts.inventory_connector
 execute if items entity @s container.* toms_storage:ts.storage_terminal run advancement grant @s only skyblock:had/toms_storage/ts.storage_terminal
+execute if items entity @s container.* toms_storage:ts.inventory_cable run advancement grant @s only skyblock:had/toms_storage/ts.inventory_cable
+execute if items entity @s container.* toms_storage:ts.inventory_cable_connector run advancement grant @s only skyblock:had/toms_storage/ts.inventory_cable_connector
 execute if items entity @s container.* toms_storage:ts.crafting_terminal run advancement grant @s only skyblock:had/toms_storage/ts.crafting_terminal
+execute if items entity @s container.* minecraft:sticky_piston run advancement grant @s only skyblock:had/minecraft/sticky_piston
+execute if items entity @s container.* sophisticatedbackpacks:upgrade_base run advancement grant @s only skyblock:had/sophisticatedbackpacks/upgrade_base
+execute if items entity @s container.* sophisticatedbackpacks:pickup_upgrade run advancement grant @s only skyblock:had/sophisticatedbackpacks/pickup_upgrade
 execute if items entity @s container.* sky_trees:iron_hammer run advancement grant @s only skyblock:had/sky_trees/iron_hammer
 execute if items entity @s container.* minecraft:hopper run advancement grant @s only skyblock:had/minecraft/hopper
 execute if items entity @s container.* minecraft:piston run advancement grant @s only skyblock:had/minecraft/piston
@@ -226,6 +239,9 @@ execute if items entity @s container.* minecraft:netherite_scrap run advancement
 execute if items entity @s container.* minecraft:netherite_ingot run advancement grant @s only skyblock:had/minecraft/netherite_ingot
 execute if items entity @s container.* sky_trees:ender_sapling run advancement grant @s only skyblock:had/sky_trees/ender_sapling
 execute if items entity @s container.* minecraft:ender_pearl run advancement grant @s only skyblock:had/minecraft/ender_pearl
+execute if items entity @s container.* sophisticatedbackpacks:magnet_upgrade run advancement grant @s only skyblock:had/sophisticatedbackpacks/magnet_upgrade
+execute if items entity @s container.* minecraft:spyglass run advancement grant @s only skyblock:had/minecraft/spyglass
+execute if items entity @s container.* toms_storage:ts.wireless_terminal run advancement grant @s only skyblock:had/toms_storage/ts.wireless_terminal
 execute if items entity @s container.* minecraft:flint run advancement grant @s only skyblock:had/minecraft/flint
 execute if items entity @s container.* sky_trees:gunpowder_sapling run advancement grant @s only skyblock:had/sky_trees/gunpowder_sapling
 execute if items entity @s container.* minecraft:gunpowder run advancement grant @s only skyblock:had/minecraft/gunpowder

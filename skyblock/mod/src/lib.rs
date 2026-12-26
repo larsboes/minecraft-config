@@ -15,6 +15,7 @@ use mod_api::{
 use std::sync::{Mutex, OnceLock};
 
 mod map;
+mod sort;
 
 include!("trees.generated.rs");
 
@@ -153,7 +154,7 @@ impl Hooks for Mod {
 
     fn screen_mouse_button_pressed_pre(&self, host: &dyn ClientHost, event: &mut ScreenMouseButtonPressedPreEvent<'_>) -> Flow {
         if !map::is_open(host) {
-            return Flow::Continue;
+            return sort::click(host, event);
         }
         if event.button == 0 {
             map::click(host, event.screen.mouse);
@@ -181,6 +182,7 @@ impl Hooks for Mod {
 
     fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
         map::tick(host);
+        sort::tick(host);
     }
 
     /// Before the held item acts, so bone meal grows a crop and the next click harvests it.

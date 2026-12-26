@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:copper",
+  "display": {
+    "icon": {
+      "id": "sophisticatedstorage:chest"
+    },
+    "title": {
+      "text": "Bigger chests"
+    },
+    "description": {
+      "text": "Chests and barrels that grow with you.\nReward: 50 XP, 16 × Copper Ingot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sophisticatedstorage:basic_to_copper_tier_upgrade"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/bigger_chest"
+  }
+}

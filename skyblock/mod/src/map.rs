@@ -20,6 +20,7 @@ pub struct Quest {
     title: &'static str,
     how: &'static str,
     reward: &'static str,
+    learn: &'static [&'static str],
     steps: &'static [Step],
 }
 include!("quests.generated.rs");
@@ -486,6 +487,18 @@ fn quest_page(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, index: usize) {
             pen.text(step.tip, 23.0, GRAY);
         }
         pen.y = pen.y.max(top + 19.0) + 3.0;
+    }
+    if !quest.learn.is_empty() {
+        pen.y += 4.0;
+        pen.line("How it works", 0.0, YELLOW);
+        pen.y += 2.0;
+    }
+    for fact in quest.learn {
+        let top = pen.y;
+        pen.line("•", 0.0, GRAY);
+        pen.y = top;
+        pen.text(fact, 8.0, WHITE);
+        pen.y += 3.0;
     }
 }
 

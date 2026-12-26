@@ -42,7 +42,7 @@ A world that already exists keeps its old datapack. Add the world's name to the 
 | Auto hammer, auto sieve | Process what a hopper or pipe puts in and hand the result to the block below. Without room there they keep the input and try again every 2 seconds. With nothing below, the result drops. Other items pass through, so they stack: three hammers and a sieve turn cobblestone into sieved dust. No power |
 | Rich and living soil | Use on a pot: 2 and 4 times the speed. The pot's colour shows the soil. Breaking the pot returns it |
 | Islands | Six blocks. Place one, right-click it with an empty hand, and it becomes a 9x9 island with its own biome, plants and animals. It fills only air |
-| Quest Map | `H`, `/quests`, the Quest Book item or `G`. Left: all quests by chapter. Right: the steps, reward and goal button of one quest. A click on a step or an ingredient shows its recipe and where it comes from. The next step stays at the top of the screen |
+| Quest Map | `H`, `/quests`, the Quest Book item or `G`. Left: all quests by chapter. Right: the steps, reward and goal button of one quest, and how the thing works (`learn` in `trees.ts`). A click on a step or an ingredient shows its recipe and where it comes from. The next step stays at the top of the screen |
 | Achievements | Each quest is one achievement, so the two cannot disagree. The Quest Map opens in place of the achievements screen. The button in the pause menu still opens the plain one |
 | Heart of the Sky | The final block: three cores of nine different things each, a nether star and dragon's breath |
 
@@ -104,6 +104,9 @@ Item Scroller starts switched off: turn on **Enable gameplay shortcuts** in its 
 | Shift + Option + click | everything |
 | Shift + drag | each stack you pass |
 
+A middle click over a chest, a backpack or the inventory sorts it ([`sort.rs`](../skyblock/mod/src/sort.rs)). The hotbar stays as it is.
+Sorting a chest needs a vanilla container under the crosshair, because the screen of Tom's terminal looks the same and a click there takes items out.
+In backpacks and Sophisticated chests it presses their own sort button. Item Scroller also sorts with a key.
 Its sort key `R` is also JEI's recipe key. Set it to `G` in `horizon-mod-data/item_scroller/keybinds.txt`: `sort`, a tab, `g`, a tab, `0`.
 
 ### Mining several blocks
@@ -160,7 +163,7 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 ## Open
 
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
-- [ ] Try backpack upgrades, tiered chests and the crafting terminal in play. Only the backpack recipe and the storage terminal were tested.
+- [ ] Try backpack upgrades and the crafting terminal in play. Checked in a test world: terminal, connector, cables, wireless terminal, a hopper into the connector and the copper chest upgrade.
 - [ ] Play from the island to the Heart of the Sky, and tune the drop rates and costs.
 - [ ] Measure the load again with the three extra packs and a line of machines.
 

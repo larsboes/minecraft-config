@@ -8,7 +8,7 @@
       "text": "One screen for all chests"
     },
     "description": {
-      "text": "See and take everything in your chests from one screen. Cables reach further.\nReward: 60 XP, 16 × Inventory Cable"
+      "text": "See and take everything in your chests from one screen.\nReward: 60 XP, 16 × Inventory Cable"
     },
     "frame": "goal",
     "announce_to_chat": false

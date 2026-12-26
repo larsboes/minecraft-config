@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:terminal",
+  "display": {
+    "icon": {
+      "id": "toms_storage:ts.inventory_cable"
+    },
+    "title": {
+      "text": "Cables to every chest"
+    },
+    "description": {
+      "text": "Reach chests that stand far away.\nReward: 60 XP, 8 × Chest"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "toms_storage:ts.inventory_cable_connector"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/cables"
+  }
+}

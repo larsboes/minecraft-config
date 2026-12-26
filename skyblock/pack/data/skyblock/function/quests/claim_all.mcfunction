@@ -19,8 +19,11 @@ function skyblock:quests/claim/soil
 function skyblock:quests/claim/paper
 function skyblock:quests/claim/osmium
 function skyblock:quests/claim/obsidian
+function skyblock:quests/claim/bigger_chest
 function skyblock:quests/claim/terminal
+function skyblock:quests/claim/cables
 function skyblock:quests/claim/crafting_terminal
+function skyblock:quests/claim/pickup
 function skyblock:quests/claim/auto_hammer
 function skyblock:quests/claim/auto_sieve
 function skyblock:quests/claim/power
@@ -46,6 +49,8 @@ function skyblock:quests/claim/emerald
 function skyblock:quests/claim/experience
 function skyblock:quests/claim/netherite
 function skyblock:quests/claim/ender
+function skyblock:quests/claim/magnet
+function skyblock:quests/claim/wireless
 function skyblock:quests/claim/eye
 function skyblock:quests/claim/nether
 function skyblock:quests/claim/living_soil

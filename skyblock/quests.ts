@@ -62,7 +62,7 @@ export function mapTable(ns: string): string {
     "// Written by skyblock/generate.ts from trees.ts, steps.ts and guide.ts.\n",
     list("CHAPTERS", "&str", CHAPTERS.map((c) => s(c.title))),
     list("QUESTS", "Quest", QUESTS.map((q) =>
-      `Quest { id: ${s(q.id)}, chapter: ${CHAPTERS.findIndex((c) => c.id === q.chapter)}, item: ${s(q.item)}, title: ${s(q.title)}, how: ${s(q.how)}, reward: ${s(rewardText(q))}, steps: &[${
+      `Quest { id: ${s(q.id)}, chapter: ${CHAPTERS.findIndex((c) => c.id === q.chapter)}, item: ${s(q.item)}, title: ${s(q.title)}, how: ${s(q.how)}, reward: ${s(rewardText(q))}, learn: &[${(q.learn ?? []).map((l) => s(l)).join(", ")}], steps: &[${
         STEPS[q.id].map((x) => `Step { item: ${s(x.items[0])}, had: ${s(had(x))}, does: ${s(x.does)}, tip: ${s(x.tip ?? "")} }`).join(", ")}] }`)),
     "/// Where an item comes from and what it is for.\n",
     list("SOURCES", "(&str, &str)", [...sources(ns)].map(([id, lines]) => `(${s(id)}, ${s(lines.join("\n"))})`)),

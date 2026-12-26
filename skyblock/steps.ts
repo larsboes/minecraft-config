@@ -91,6 +91,20 @@ export const STEPS: Record<string, Step[]> = {
   ],
 
   terminal: [step(M + "glass", "Smelt 1 Glass", "From Sand"), storage("inventory_connector"), storage("storage_terminal")],
+  bigger_chest: [
+    step(M + "redstone_torch", "Craft Redstone Torch"),
+    step("sophisticatedstorage:chest", "Craft a Sophisticated Chest", "8 Planks around a Redstone Torch"),
+    step("sophisticatedstorage:basic_to_copper_tier_upgrade", "Craft Basic to Copper Tier Upgrade", "8 Copper Ingot, 1 Redstone Torch"),
+  ],
+  cables: [
+    step("toms_storage:ts.inventory_cable", "Craft Inventory Cable", "4 Stick, 2 Planks, 2 Trapdoor, 1 Chest make 6"),
+    storage("inventory_cable_connector"),
+  ],
+  pickup: [
+    step(M + "sticky_piston", "Craft Sticky Piston", "1 Piston, 1 Slimeball"),
+    step("sophisticatedbackpacks:upgrade_base", "Craft Upgrade Base", "4 String, 4 Iron Ingot, 1 Leather"),
+    step("sophisticatedbackpacks:pickup_upgrade", "Craft Pickup Upgrade", "1 Sticky Piston, 2 String, 3 Redstone, 1 Upgrade Base"),
+  ],
   crafting_terminal: [storage("crafting_terminal")],
   auto_hammer: [tool("iron_hammer"), step(M + "hopper", "Craft Hopper", "5 Iron Ingot, 1 Chest"), step(M + "piston", "Craft Piston", "3 Planks, 4 Cobblestone, 1 Iron Ingot, 1 Redstone"), ours(MACHINES, "auto_hammer")],
   auto_sieve: [ours(MACHINES, "auto_sieve")],
@@ -166,6 +180,8 @@ export const STEPS: Record<string, Step[]> = {
   netherite: [...grow("netherite"), step(M + "netherite_ingot", "Craft Netherite Ingot", "4 Netherite Scrap, 4 Gold Ingot")],
 
   ender: grow("ender"),
+  magnet: [step("sophisticatedbackpacks:magnet_upgrade", "Craft Magnet Upgrade", "2 Ender Pearl, 3 Iron Ingot, 1 Redstone, 1 Lapis Lazuli, 1 Pickup Upgrade")],
+  wireless: [step(M + "spyglass", "Craft Spyglass", "2 Copper Ingot, 1 Amethyst Shard"), step("toms_storage:ts.wireless_terminal", "Craft Wireless Terminal")],
   eye: [
     step(M + "flint", "Get 8 Flint", "Sieve Gravel"),
     ...grow("gunpowder"),

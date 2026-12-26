@@ -24,8 +24,11 @@ scoreboard objectives add sq.soil dummy
 scoreboard objectives add sq.paper dummy
 scoreboard objectives add sq.osmium dummy
 scoreboard objectives add sq.obsidian dummy
+scoreboard objectives add sq.bigger_chest dummy
 scoreboard objectives add sq.terminal dummy
+scoreboard objectives add sq.cables dummy
 scoreboard objectives add sq.crafting_terminal dummy
+scoreboard objectives add sq.pickup dummy
 scoreboard objectives add sq.auto_hammer dummy
 scoreboard objectives add sq.auto_sieve dummy
 scoreboard objectives add sq.power dummy
@@ -51,6 +54,8 @@ scoreboard objectives add sq.emerald dummy
 scoreboard objectives add sq.experience dummy
 scoreboard objectives add sq.netherite dummy
 scoreboard objectives add sq.ender dummy
+scoreboard objectives add sq.magnet dummy
+scoreboard objectives add sq.wireless dummy
 scoreboard objectives add sq.eye dummy
 scoreboard objectives add sq.nether dummy
 scoreboard objectives add sq.living_soil dummy

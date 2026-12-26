@@ -20,8 +20,11 @@ execute if entity @s[advancements={skyblock:soil=true}] unless score @s sq.soil 
 execute if entity @s[advancements={skyblock:paper=true}] unless score @s sq.paper matches 1.. run scoreboard players set @s sq.paper 1
 execute if entity @s[advancements={skyblock:osmium=true}] unless score @s sq.osmium matches 1.. run scoreboard players set @s sq.osmium 1
 execute if entity @s[advancements={skyblock:obsidian=true}] unless score @s sq.obsidian matches 1.. run scoreboard players set @s sq.obsidian 1
+execute if entity @s[advancements={skyblock:bigger_chest=true}] unless score @s sq.bigger_chest matches 1.. run scoreboard players set @s sq.bigger_chest 1
 execute if entity @s[advancements={skyblock:terminal=true}] unless score @s sq.terminal matches 1.. run scoreboard players set @s sq.terminal 2
+execute if entity @s[advancements={skyblock:cables=true}] unless score @s sq.cables matches 1.. run scoreboard players set @s sq.cables 1
 execute if entity @s[advancements={skyblock:crafting_terminal=true}] unless score @s sq.crafting_terminal matches 1.. run scoreboard players set @s sq.crafting_terminal 1
+execute if entity @s[advancements={skyblock:pickup=true}] unless score @s sq.pickup matches 1.. run scoreboard players set @s sq.pickup 1
 execute if entity @s[advancements={skyblock:auto_hammer=true}] unless score @s sq.auto_hammer matches 1.. run scoreboard players set @s sq.auto_hammer 1
 execute if entity @s[advancements={skyblock:auto_sieve=true}] unless score @s sq.auto_sieve matches 1.. run scoreboard players set @s sq.auto_sieve 2
 execute if entity @s[advancements={skyblock:power=true}] unless score @s sq.power matches 1.. run scoreboard players set @s sq.power 2
@@ -47,6 +50,8 @@ execute if entity @s[advancements={skyblock:emerald=true}] unless score @s sq.em
 execute if entity @s[advancements={skyblock:experience=true}] unless score @s sq.experience matches 1.. run scoreboard players set @s sq.experience 1
 execute if entity @s[advancements={skyblock:netherite=true}] unless score @s sq.netherite matches 1.. run scoreboard players set @s sq.netherite 1
 execute if entity @s[advancements={skyblock:ender=true}] unless score @s sq.ender matches 1.. run scoreboard players set @s sq.ender 1
+execute if entity @s[advancements={skyblock:magnet=true}] unless score @s sq.magnet matches 1.. run scoreboard players set @s sq.magnet 1
+execute if entity @s[advancements={skyblock:wireless=true}] unless score @s sq.wireless matches 1.. run scoreboard players set @s sq.wireless 1
 execute if entity @s[advancements={skyblock:eye=true}] unless score @s sq.eye matches 1.. run scoreboard players set @s sq.eye 1
 execute if entity @s[advancements={skyblock:nether=true}] unless score @s sq.nether matches 1.. run scoreboard players set @s sq.nether 1
 execute if entity @s[advancements={skyblock:living_soil=true}] unless score @s sq.living_soil matches 1.. run scoreboard players set @s sq.living_soil 1
