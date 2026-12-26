@@ -24,6 +24,7 @@ A world that already exists keeps its old datapack. Add the world's name to the 
 | Piece | What it does |
 | --- | --- |
 | Crook | Rolls a tree's drop a second time, gives more saplings, and string for a backpack |
+| Crouching | Each crouch gives bone meal to some of the saplings and crops nearby (`GROWS` and `REACH` in `skyblock/mod/src/lib.rs`), and a random tick to some pots |
 | Hammer | Crushes cobblestone to gravel, gravel to sand, and sand to dust |
 | Sieve | Right-click with dirt, gravel, sand or dust for seeds, ores and gems |
 | Tree pot | Grows one tree in one block and stores up to `POT_MAX` drops. A hopper or pipe takes them, or an empty hand |

@@ -29,8 +29,16 @@ RISKS = {
     "programs": r"std::process|process::Command",
     "files": r"std::fs|\bfs::(read|write|remove|create|copy|rename)|\bFile::(open|create)\b",
     "environment": r"std::env|\benv::var",
+    "linked code": r"#\[(link|no_mangle|unsafe\(no_mangle)|\bglobal_asm!",
+    "code from another file type": r"(\binclude!\s*\(\s*|#\[path\s*=\s*)\"(?![^\"]*\.rs\")",
+    "encoded data": r"\"[A-Za-z0-9+/=]{200,}\"",
+    "invisible characters": "[\u200b-\u200f\u202a-\u202e\u2060-\u2069]",
     "unsafe code": r"\bunsafe\s*(\{|fn|impl|extern)|extern\s+\"C\"|\b(libloading|dlopen|transmute)\b|\basm!",
 }
+
+
+# The first bytes of macOS, Linux and Windows programs, static libraries and scripts.
+PROGRAMS = (b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\x7fELF", b"MZ", b"!<arch>", b"#!")
 
 
 def leb(data, at):
@@ -82,6 +90,9 @@ def wasm_imports(data):
 def risks(package):
     found = []
     for name in package.namelist():
+        with package.open(name) as file:
+            if file.read(8).startswith(PROGRAMS) and not name.endswith(".rs"):
+                found.append(f"contains a program or script: {name}")
         if Path(name).name == "build.rs":
             found.append(f"build script {name} runs during the build")
         if not name.endswith(".rs"):
@@ -90,6 +101,8 @@ def risks(package):
         for number, line in enumerate(package.read(name).decode(errors="replace").splitlines(), 1):
             if line.lstrip().startswith("//"):
                 continue
+            if len(line) > 5000:
+                found.append(f"very long line: {name}:{number}")
             for risk, pattern in RISKS.items():
                 if re.search(pattern, line):
                     found.append(f"{risk}: {name}:{number}: {line.strip()[:100]}")
@@ -106,10 +119,11 @@ def vulnerabilities(lock):
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "Cargo.lock"
         path.write_bytes(lock)
-        run = subprocess.run(
-            ["osv-scanner", "scan", "source", "--format", "json", "--lockfile", str(path)],
-            capture_output=True, text=True, timeout=60, check=False,
-        )
+        command = ["osv-scanner", "scan", "source", "--format", "json", "--lockfile", str(path)]
+        try:
+            run = subprocess.run(command, capture_output=True, text=True, timeout=60, check=False)
+        except subprocess.TimeoutExpired:
+            return None
     if run.returncode not in (0, 1):
         return [] if "No package sources found" in run.stderr else None
     found = set()

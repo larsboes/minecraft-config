@@ -1,12 +1,12 @@
 //! Sky Trees: resource trees, pots that grow them in one block, sieving and hammering, and islands.
 //! Nothing here runs on every tick. Saplings and pots use vanilla's random ticks, blocks act on a
-//! click, machines act when an item arrives, and a pot is read only when a hopper or pipe asks.
+//! click, a crouch grows what is near, machines act when an item arrives, and a pot is read only when a hopper or pipe asks.
 use mod_api::{
     AttachmentCodec, AttachmentError, AttachmentType, BlockEntityOnLoadEvent, BlockEntityPart,
     BlockEntityRef, BlockGrowFeatureEvent, BlockKey, BlockPart, BlockState, BlockUpdateFlags,
     Compound, ContentsChangedEvent, Direction, Flow, Holder, Hooks, HostBlockStates, HostSide,
     HostTransaction, ITEMS, InteractionResult, ItemKey, ItemResource, ItemStack, LevelRandomHost,
-    LevelRef, LevelWriteHost, ModContainer, RandomSource, RandomTickEvent, Registrar,
+    LevelRef, LevelWriteHost, ModContainer, PlayerToggleSneakEvent, RandomSource, RandomTickEvent, Registrar,
     RegistrationContext, ResourceHandler, ScheduledTaskEvent, ServerHost, ServerStartingEvent,
     SoundSource, Tag, Transaction, UseItemOnEvent, UseWithoutItemEvent,
 };
@@ -34,6 +34,44 @@ fn retry(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
     if chunk.is_some_and(|chunk| host.schedule_chunk_task(chunk, RETRY, token).is_ok()) {
         waiting.push((token, level, pos));
     }
+}
+
+/// How far from the player's feet a crouch reaches: to each side, and up or down.
+const REACH: [i32; 2] = [3, 1];
+/// One in this many plants in reach grows a step at a crouch.
+const GROWS: i32 = 3;
+
+/// Bone meal for some of the saplings and crops around the player, and a random tick for some pots.
+fn encourage(host: &mut dyn ServerHost, player: u128) -> Option<()> {
+    let player = host.player(player)?;
+    if player.is_spectator(&*host)? {
+        return None;
+    }
+    let level = player.level(&*host)?;
+    let [x, y, z] = player.entity().block_position(&*host)?;
+    let [side, up] = REACH;
+    for dy in -up..=up {
+        for dx in -side..=side {
+            for dz in -side..=side {
+                let pos = [x + dx, y + dy, z + dz];
+                let Some(state) = level.block_state(&*host, pos) else { continue };
+                let block = state.block();
+                let pot = state.property(&host.block_states(), STORED).ok().flatten().is_some();
+                let plant = ["minecraft:saplings", "minecraft:crops"]
+                    .iter()
+                    .any(|tag| host.block_in_tag(block, tag) == Some(true));
+                if !(pot || plant) || level.random(host)?.next_int_bound(GROWS).ok()? != 0 {
+                    continue;
+                }
+                if pot {
+                    level.block_random_tick(host, pos);
+                } else {
+                    level.bone_meal(host, pos);
+                }
+            }
+        }
+    }
+    Some(())
 }
 
 #[derive(Default)]
@@ -102,6 +140,13 @@ impl Hooks for Mod {
         };
         if let Some((_, level, pos)) = due {
             let _ = process(host, level, pos);
+        }
+    }
+
+    /// Crouching beside plants makes them grow.
+    fn player_toggle_sneak(&self, host: &mut dyn ServerHost, event: &mut PlayerToggleSneakEvent<'_>) {
+        if event.sneaking {
+            let _ = encourage(host, event.player);
         }
     }
 

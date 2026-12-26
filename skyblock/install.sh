@@ -59,3 +59,4 @@ if [[ -n "$world" ]]; then
 else
   echo "Installed. Create a new world in this instance to play."
 fi
+python3 ../tools/mod_scan.py "$home"

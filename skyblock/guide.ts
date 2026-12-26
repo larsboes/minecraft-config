@@ -26,9 +26,9 @@ export function guide(ns: string): Record<string, string> {
   for (const tree of TREES) {
     const drop = named(tree.drop);
     say(tree.drop, `${tree.name} Tree: ${odds(tree.chance)} leaves. Also from its pot.`);
-    say(own(`${tree.id}_sapling`), `Grows a tree whose leaves drop ${drop}. Use a crook to get more.`);
+    say(own(`${tree.id}_sapling`), `Grows a tree whose leaves drop ${drop}. Use a crook to get more. Crouch again and again beside it to make it grow.`);
     say(own(`${tree.id}_leaves`), `Drop ${drop}, ${odds(tree.chance)}. A crook rolls twice and gives more saplings.`);
-    say(own(`${tree.id}_pot`), `Grows ${drop} and holds up to ${POT_MAX}. Put a hopper below, or take them with an empty hand. Soil makes it faster.`);
+    say(own(`${tree.id}_pot`), `Grows ${drop} and holds up to ${POT_MAX}. Put a hopper below, or take them with an empty hand. Soil and crouching beside it make it faster.`);
   }
   for (const [input, results] of Object.entries(SIEVE)) {
     say(input, `Sieve it for ${results.map(([item]) => named(item)).join(", ")}.`);

@@ -68,6 +68,18 @@ class ModScanTests(unittest.TestCase):
         ):
             with self.subTest(line):
                 self.assertTrue(problems(package({"src/lib.rs": line})))
+        for line in (
+            '#[link(name = "x")]',
+            'include!("data.txt");',
+            '#[path = "../assets/x.json"] mod x;',
+            f'const X: &str = "{"QUJD" * 60}";',
+            "let a\u202e = 1;",
+            "x" * 5001,
+        ):
+            with self.subTest(line[:40]):
+                self.assertTrue(problems(package({"src/lib.rs": line})))
+        self.assertEqual(problems(package({"src/lib.rs": 'include!("generated/a.rs");'})), [])
+        self.assertTrue(problems(package({"src/lib.rs": "", "assets/x.png": b"\x7fELF"})))
         self.assertTrue(problems(package({})))
         self.assertTrue(problems(package({"src/lib.rs": "", "build.rs": ""})))
         self.assertTrue(problems(package({"src/lib.rs": "", "Cargo.toml": '[dependencies]\nother = "1"\n'})))
