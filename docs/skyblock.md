@@ -96,5 +96,15 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
 - [ ] Try backpack upgrades, tiered chests and the crafting terminal in play. Only the backpack recipe and the storage terminal were tested.
 
+## Ideas
+
+Proposed, not decided. In the suggested order.
+
+1. **Auto-sieve and auto-hammer.** Blocks fed by hoppers, so cobblestone becomes ores without clicking.
+2. **Tree tiers.** Craft a better pot that grows faster, as a use for spare resources.
+3. **Quest rewards.** Finishing a chapter gives a useful item, for example an extra lava bucket.
+4. **Island upgrades.** Craftable island pieces with other biomes, for animals and a change of scenery.
+5. **A final goal.** One very expensive block that needs every resource and full autocrafting.
+
 Left out: Storage Drawers, Modular Routers and Iron Furnaces are listed for 26.3. Functional Storage has only 1x1 drawers
 without a count on the front. Botany Pots has one pot, without hopper output.
