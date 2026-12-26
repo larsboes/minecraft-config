@@ -30,7 +30,7 @@ class SelectionTests(unittest.TestCase):
         )
         self.assertEqual(self.selection("seasons"), (["seasons"], []))
         self.assertEqual(
-            set(self.selection()[1]), {"sack_ui", "village_ui", "forever_ui"}
+            set(self.selection()[1]), {"sack_ui", "village_ui", "forever_ui", "steady_scroll"}
         )
         self.assertNotIn(
             "forever_ui", [m["id"] for m in release.guest_mods(release.config())]
