@@ -71,6 +71,11 @@ Get them from their authors. The six optional chest tables stay local, because t
 | [Towns and Towers](https://modrinth.com/mod/towns-and-towers) | see page | CC-BY-NC-SA-4.0 | Modrinth | Structure datapack |
 | [Dungeons and Taverns](https://modrinth.com/mod/dungeons-and-taverns) | see page | All rights reserved | Modrinth | Structure datapack. Never commit or rehost it. |
 | [Structory](https://modrinth.com/mod/structory) | Stardust Labs | [Stardust Labs License](https://github.com/Stardust-Labs-MC/license/blob/main/license.txt) | [Stardust-Labs-MC/Structory](https://github.com/Stardust-Labs-MC/Structory) | Structure datapack |
+| [Mekanism: Horizon Edition](https://playhorizon.dev/mods/mekanism_horizon) | Aidan C. Brady, Mekanism contributors, thomasxd24 | MIT (registry) | [thomasxd24/horizon-mekanism](https://github.com/thomasxd24/horizon-mekanism) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Applied Energistics 2](https://playhorizon.dev/mods/ae2_horizon) | TeamAppliedEnergistics, AlgorithmX2 et al., Joeypc6 | LGPL-3.0-or-later AND CC-BY-NC-SA-3.0 (registry) | [gtlux34/ae2-horizon](https://github.com/gtlux34/ae2-horizon) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [JEI](https://playhorizon.dev/mods/jei_horizon) | mezz, Dinorap4009, Hark | MIT (registry) | [redere1234/jei-horizon](https://github.com/redere1234/jei-horizon) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Sophisticated Backpacks and Storage](https://playhorizon.dev/mods/sophisticatedcore) | lavoide, P3pp3rF1y, Ridanisaurus, Salandora | GPL-3.0-only (registry) | [lavoide/horizon-ports](https://github.com/lavoide/horizon-ports) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Tom's Storage](https://playhorizon.dev/mods/toms_storage) | lavoide, tom5454 | MIT (registry) | [lavoide/horizon-ports](https://github.com/lavoide/horizon-ports) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
 
 ## Ideas taken from other work
 
