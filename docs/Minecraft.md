@@ -85,6 +85,11 @@ See [Horizon differences](../datapacks/README.md#horizon-differences) for the up
 
 - [ ] Release the sack changes to the server: auto-store switch, survival pick, menu trigger. The Sack UI build must match on both ends.
 - [ ] Check [Forever UI](../mods/forever_ui/README.md) on the live server after the sack release. All of it works on a local dedicated server.
+- [ ] Decide whether to rebuild a small SkyFactory-style pack for Horizon. A direct port of SkyFactory 4 (4.2.4) is not practical.
+  Checked 2026-12-26: the pack has 202 mods for Minecraft 1.12.2 Forge, about 48,000 class files and 136 CraftTweaker scripts.
+  Horizon's [mod check](https://github.com/horizon-rust/horizon/blob/main/docs/modpacks.md) marks jars made for 1.20 or older as "Doesn't run".
+  Its importer reads their names. Machines, storage networks and progression would need new Rust mods.
+  A rebuild could start with datapacks: a void start, resource trees and staged unlocks. The effort is not estimated.
 
 ## Village management
 
