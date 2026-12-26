@@ -8,7 +8,7 @@
       "text": "Furnace without coal"
     },
     "description": {
-      "text": "It smelts with power.\nReward: 60 XP, 32 × Glass"
+      "text": "It smelts with power.\nReward: 60 XP, 3 coins, 32 × Glass"
     },
     "frame": "task",
     "announce_to_chat": false

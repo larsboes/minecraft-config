@@ -86,6 +86,11 @@ export async function packExtras(
     ingredients: ["#minecraft:planks", "#minecraft:saplings"],
     result: { id: `${ns}:quest_book` },
   });
+  // The Overworld here has no bedrock to press flux dust on, and no spawner to take home.
+  const other = (id: string, result: object, pattern: string[], key: Record<string, string>) =>
+    emit(`${sky}/recipe/${id}.json`, { type: "minecraft:crafting_shaped", category: "misc", pattern, key, result });
+  await other("flux_dust", { id: "fluxnetworks:flux_dust", count: 8 }, ["RRR", "ROR", "RRR"], { R: "minecraft:redstone", O: "minecraft:obsidian" });
+  await other("spawner", { id: "apothic_spawners:spawner" }, ["OBO", "BEB", "OBO"], { O: "minecraft:obsidian", B: "minecraft:iron_bars", E: "minecraft:ender_eye" });
   for (const m of MACHINES) await shaped(m.id, m.pattern, m.key);
   for (const soil of SOILS) await shaped(soil.id, soil.pattern, soil.key, soil.count);
   for (const i of ISLANDS) {

@@ -8,7 +8,7 @@
       "text": "Birds of a branch"
     },
     "description": {
-      "text": "Feathers make arrows.\nReward: 40 XP, 16 × Arrow"
+      "text": "Feathers make arrows.\nReward: 40 XP, 2 coins, 16 × Arrow"
     },
     "frame": "task",
     "announce_to_chat": false

@@ -8,7 +8,7 @@
       "text": "Chips from a tree"
     },
     "description": {
-      "text": "Every processor needs silicon.\nReward: 90 XP, 16 × Silicon"
+      "text": "Every processor needs silicon.\nReward: 90 XP, 5 coins, 16 × Silicon"
     },
     "frame": "task",
     "announce_to_chat": false

@@ -8,7 +8,7 @@
       "text": "It blinks"
     },
     "description": {
-      "text": "You need five for the way to the End.\nReward: 120 XP, 2 × Golden Apple"
+      "text": "You need five for the way to the End.\nReward: 120 XP, 6 coins, 2 × Golden Apple"
     },
     "frame": "task",
     "announce_to_chat": false

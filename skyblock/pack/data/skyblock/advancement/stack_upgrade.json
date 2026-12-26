@@ -8,7 +8,7 @@
       "text": "Deep pockets"
     },
     "description": {
-      "text": "Each slot of your backpack holds more than one stack.\nReward: 60 XP, 16 × Copper Ingot"
+      "text": "Each slot of your backpack holds more than one stack.\nReward: 60 XP, 3 coins, 16 × Copper Ingot"
     },
     "frame": "task",
     "announce_to_chat": false

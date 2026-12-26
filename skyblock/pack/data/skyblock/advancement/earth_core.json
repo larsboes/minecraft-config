@@ -8,7 +8,7 @@
       "text": "Core of Earth"
     },
     "description": {
-      "text": "The first of three cores: one of each block.\nReward: 300 XP, 16 × Experience Bottle"
+      "text": "The first of three cores: one of each block.\nReward: 300 XP, 15 coins, 16 × Experience Bottle"
     },
     "frame": "goal",
     "announce_to_chat": false

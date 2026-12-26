@@ -113,19 +113,19 @@ export interface Quest {
 }
 
 /** In the order of the book. The first open quest in QUESTS is the goal, unless the player picks another. */
-export const CHAPTERS: { id: string; title: string; side?: true }[] = [
-  { id: "start", title: "First steps" },
-  { id: "garden", title: "The garden" },
-  { id: "storage", title: "Storage" },
-  { id: "kitchen", title: "The kitchen", side: true },
-  { id: "building", title: "Building", side: true },
-  { id: "machines", title: "Machines" },
-  { id: "network", title: "The network" },
-  { id: "power", title: "Big power", side: true },
-  { id: "orchard", title: "The orchard", side: true },
-  { id: "beyond", title: "Beyond the void" },
-  { id: "heart", title: "Heart of the Sky" },
-  { id: "challenges", title: "Challenges", side: true },
+export const CHAPTERS: { id: string; title: string; item: string; side?: true }[] = [
+  { id: "start", title: "First steps", item: "sky_trees:crook" },
+  { id: "garden", title: "The garden", item: "minecraft:oak_sapling" },
+  { id: "storage", title: "Storage", item: "sophisticatedstorage:barrel" },
+  { id: "kitchen", title: "The kitchen", item: "farmersdelight:cooking_pot", side: true },
+  { id: "building", title: "Building", item: "constructionstick:iron_stick", side: true },
+  { id: "machines", title: "Machines", item: "mekanism:enrichment_chamber" },
+  { id: "network", title: "The network", item: "ae2:controller" },
+  { id: "power", title: "Big power", item: "powah:energizing_orb", side: true },
+  { id: "orchard", title: "The orchard", item: "minecraft:amethyst_shard", side: true },
+  { id: "beyond", title: "Beyond the void", item: "minecraft:ender_eye" },
+  { id: "heart", title: "Heart of the Sky", item: "minecraft:nether_star" },
+  { id: "challenges", title: "Challenges", item: "minecraft:beacon", side: true },
 ];
 
 export const QUESTS: Quest[] = [
@@ -211,6 +211,8 @@ export const QUESTS: Quest[] = [
   { id: "solar", chapter: "power", parent: "orb", item: "powah:solar_panel_starter", title: "Free energy", how: "Quiet power, as long as the sun shines.", learn: ["It must see the sky.", "Power leaves only at the bottom. Put a cable or a cell below it."], xp: 90, reward: [["minecraft:lapis_lazuli", 32]] },
   { id: "hardened", chapter: "power", parent: "orb", item: "powah:capacitor_hardened", title: "Second gear", how: "Energized steel opens the next tiers.", learn: ["Craft a generator with the one of the tier before in the middle to upgrade it."], xp: 90, reward: [["powah:steel_energized", 8]] },
   { id: "niotic", chapter: "power", parent: "hardened", item: "powah:crystal_niotic", title: "Charged diamonds", how: "The way to the fast tiers.", xp: 120, reward: [["minecraft:diamond", 4]] },
+  { id: "flux", chapter: "power", parent: "niotic", item: "fluxnetworks:flux_plug", title: "Power without cables", how: "A plug takes power in, a point gives it out, at any distance in the same dimension.", learn: ["Put the plug against a generator or a battery, and the point against a machine.", "Everything that you place joins the same network by itself."], xp: 150, reward: [["fluxnetworks:flux_core", 4]] },
+  { id: "flux_storage", chapter: "power", parent: "flux", item: "fluxnetworks:basic_flux_storage", title: "A lake of power", how: "It holds 2 million FE for the whole flux network.", learn: ["Plugs fill it when the machines need less than you make.", "Flux Storage can be crafted up twice. Each size holds eight times as much."], xp: 150, reward: [["fluxnetworks:flux_block", 2]] },
   { id: "uraninite", chapter: "power", parent: "dielectric", item: "powah:uraninite", title: "Glowing fruit", how: "Fuel for the reactor.", xp: 120, reward: [["powah:uraninite", 8]] },
   { id: "reactor", chapter: "power", parent: "uraninite", item: "powah:reactor_starter", title: "Your own reactor", how: "The strongest power in the pack.", learn: ["Carry 36 reactor blocks and place one. The rest builds itself, 3 wide, 3 deep and 4 high.", "Put uraninite in as fuel. Water cools it, and blue ice cools it more.", "Coal and redstone make it hotter and stronger."], xp: 200, reward: [["minecraft:blue_ice", 8]] },
   { id: "glow", chapter: "network", parent: "certus", item: "minecraft:glowstone_dust", title: "Light on a branch", how: "AE2 and living soil need a lot of it.", xp: 100, reward: [["minecraft:glowstone", 8]] },
@@ -231,6 +233,7 @@ export const QUESTS: Quest[] = [
   { id: "magnet", chapter: "beyond", parent: "ender", item: "sophisticatedbackpacks:magnet_upgrade", title: "Magnetic", how: "It pulls items on the ground into your backpack.", learn: ["It replaces the Pickup Upgrade, which is part of its recipe."], xp: 120, reward: [["minecraft:ender_pearl", 4]] },
   { id: "wireless", chapter: "beyond", parent: "ender", item: "toms_storage:ts.wireless_terminal", title: "Storage from afar", how: "Open your terminal without walking to it.", learn: ["Look at a terminal up to 16 blocks away and use the item."], xp: 120, reward: [["minecraft:glowstone", 8]] },
   { id: "eye", chapter: "beyond", parent: "ender", item: "minecraft:ender_eye", title: "It blinks", how: "You need five for the way to the End.", xp: 120, reward: [["minecraft:golden_apple", 2]] },
+  { id: "spawner", chapter: "beyond", parent: "eye", item: "apothic_spawners:spawner", title: "Monsters on order", how: "A spawner that you can move, set and tune.", side: true, all: true, learn: ["Right-click it with a spawn egg to choose the monster. The shop sells eggs, and a sword with Capturing sometimes drops one.", "Right-click it with an item to change it. Sugar and a Clock make it faster, and a Fermented Spider Eye brings more at once.", "A Comparator lets redstone switch it. A Soul Lantern lets it work in the light.", "Quartz in your other hand reverses the change. Point at an item to read what it does.", "A Mega Torch does not stop it. To move it, break it with Silk Touch."], xp: 200, reward: [["minecraft:sugar", 16]] },
   { id: "sulfur", chapter: "orchard", parent: "glow", item: "mekanism:dust_sulfur", title: "A strange smell", how: "Mekanism makes acid from it, for the best ore processing.", xp: 100, reward: [["minecraft:gunpowder", 16]] },
   { id: "nether", chapter: "beyond", parent: "obsidian", item: "minecraft:netherrack", title: "Into the Nether", how: "Soul sand and wither skulls for the last block are there.", xp: 120, reward: [["minecraft:golden_apple", 2]] },
   { id: "soul", chapter: "beyond", parent: "nether", item: "minecraft:soul_sand", title: "Lost souls", how: "Nether wart grows on it, and the Wither needs it.", side: true, xp: 120, reward: [["minecraft:nether_wart", 8]] },
@@ -257,4 +260,46 @@ export const QUESTS: Quest[] = [
   { id: "netherite_set", chapter: "challenges", parent: "netherite", item: "minecraft:netherite_chestplate", title: "Dressed for anything", how: "A full set of netherite armour.", all: true, learn: ["Each piece needs a diamond piece, an ingot and an upgrade template at a smithing table.", "This pack has a recipe for the first template."], xp: 300, reward: [["minecraft:enchanted_golden_apple", 1]] },
   { id: "star", chapter: "challenges", parent: "heart", item: "minecraft:nether_star", title: "Written in the stars", how: "The rarest tree of all.", xp: 500, reward: [["minecraft:nether_star", 1]] },
   { id: "forest", chapter: "challenges", parent: "heart", item: "sky_trees:iron_sapling", title: "The whole forest", how: "Hold a sapling of every tree once.", all: true, xp: 1000, reward: [["minecraft:enchanted_golden_apple", 4], ["minecraft:netherite_ingot", 4]] },
+];
+
+/** A finished quest pays coins by its XP. */
+export const coins = (q: Quest) => Math.max(1, Math.round(q.xp / 20));
+
+/** What the shop sells. An offer opens with the quest `after`, so nothing can be bought before its time. */
+export interface Offer {
+  id: string;
+  item: string;
+  count: number;
+  price: number;
+  after?: string;
+  /** For an item whose own name says too little. */
+  name?: string;
+  /** Item components in the form of the give command. */
+  extra?: string;
+}
+export const OFFERS: Offer[] = [
+  { id: "bone_meal", item: "minecraft:bone_meal", count: 32, price: 1 },
+  { id: "dirt", item: "minecraft:dirt", count: 32, price: 1, after: "dirt" },
+  { id: "torch", item: "minecraft:torch", count: 32, price: 1, after: "furnace" },
+  { id: "steak", item: "minecraft:cooked_beef", count: 16, price: 2, after: "bread" },
+  { id: "iron", item: "minecraft:iron_ingot", count: 16, price: 3, after: "iron" },
+  { id: "redstone", item: "minecraft:redstone", count: 32, price: 3, after: "copper" },
+  { id: "name_tag", item: "minecraft:name_tag", count: 1, price: 4, after: "leather" },
+  { id: "saddle", item: "minecraft:saddle", count: 1, price: 4, after: "leather" },
+  { id: "cow", item: "minecraft:cow_spawn_egg", count: 1, price: 5, after: "island" },
+  { id: "sheep", item: "minecraft:sheep_spawn_egg", count: 1, price: 5, after: "island" },
+  { id: "chicken", item: "minecraft:chicken_spawn_egg", count: 1, price: 5, after: "island" },
+  { id: "bee", item: "minecraft:bee_spawn_egg", count: 1, price: 6, after: "honey" },
+  { id: "villager", item: "minecraft:villager_spawn_egg", count: 1, price: 15, after: "nether" },
+  { id: "pearl", item: "minecraft:ender_pearl", count: 8, price: 6, after: "ender" },
+  { id: "zombie", item: "minecraft:zombie_spawn_egg", count: 1, price: 10, after: "eye" },
+  { id: "skeleton", item: "minecraft:skeleton_spawn_egg", count: 1, price: 10, after: "eye" },
+  { id: "creeper", item: "minecraft:creeper_spawn_egg", count: 1, price: 12, after: "eye" },
+  { id: "blaze", item: "minecraft:blaze_spawn_egg", count: 1, price: 15, after: "nether" },
+  { id: "enderman", item: "minecraft:enderman_spawn_egg", count: 1, price: 20, after: "end" },
+  { id: "golden_apple", item: "minecraft:enchanted_golden_apple", count: 1, price: 20, after: "diamond" },
+  { id: "mending", item: "minecraft:enchanted_book", count: 1, price: 15, after: "enchant", name: "Mending book", extra: '[stored_enchantments={"minecraft:mending":1}]' },
+  { id: "silk_touch", item: "minecraft:enchanted_book", count: 1, price: 10, after: "experience", name: "Silk Touch book", extra: '[stored_enchantments={"minecraft:silk_touch":1}]' },
+  { id: "sea", item: "minecraft:heart_of_the_sea", count: 1, price: 15, after: "prismarine" },
+  { id: "totem", item: "minecraft:totem_of_undying", count: 1, price: 20, after: "skull" },
 ];

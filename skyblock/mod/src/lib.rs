@@ -2,7 +2,7 @@
 //! Nothing here runs on every tick. Saplings and pots use vanilla's random ticks, blocks act on a
 //! click, a crouch grows what is near, machines act when an item arrives, and a pot is read only when a hopper or pipe asks.
 use mod_api::{
-    ClientHost, ClientTickPostEvent, Host, PotentialSpawnsEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
+    ClientHost, ClientTickPostEvent, Host, PotentialSpawnsEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenMouseDraggedPreEvent, ScreenMouseButtonReleasedPreEvent, EntityPlaceEvent,
     ScreenOpening, ScreenOpeningEvent, ScreenRenderPostEvent,
     AttachmentCodec, AttachmentError, AttachmentType, BlockEntityOnLoadEvent, BlockEntityPart,
     BlockEntityRef, BlockClick, BlockGrowFeatureEvent, BlockKey, BlockPart, BlockState, BlockUpdateFlags,
@@ -14,6 +14,7 @@ use mod_api::{
 };
 use std::sync::{Mutex, OnceLock};
 
+mod flux;
 mod map;
 mod sort;
 mod torch;
@@ -164,7 +165,25 @@ impl Hooks for Mod {
             return sort::click(host, event);
         }
         if event.button == 0 {
-            map::click(host, event.screen.mouse);
+            map::press();
+        }
+        Flow::Cancel
+    }
+
+    fn screen_mouse_dragged_pre(&self, host: &dyn ClientHost, event: &mut ScreenMouseDraggedPreEvent<'_>) -> Flow {
+        if !map::is_open(host) {
+            return Flow::Continue;
+        }
+        map::drag(event.screen.mouse, event.delta);
+        Flow::Cancel
+    }
+
+    fn screen_mouse_button_released_pre(&self, host: &dyn ClientHost, event: &mut ScreenMouseButtonReleasedPreEvent<'_>) -> Flow {
+        if !map::is_open(host) {
+            return Flow::Continue;
+        }
+        if event.button == 0 {
+            map::release(host, event.screen.mouse);
         }
         Flow::Cancel
     }
@@ -177,11 +196,14 @@ impl Hooks for Mod {
         Flow::Cancel
     }
 
-    /// H closes the map as well.
+    /// H closes the map, Escape first the window in it.
     fn screen_key_pressed_pre(&self, host: &dyn ClientHost, press: &mut ScreenKeyPressedPreEvent<'_>) -> Flow {
         let ScreenKeyPressedPreEvent { key: pressed, .. } = press;
         if map::is_open(host) && *pressed == "key.keyboard.h" {
             map::close();
+            return Flow::Cancel;
+        }
+        if map::is_open(host) && *pressed == "key.keyboard.escape" && map::back() {
             return Flow::Cancel;
         }
         Flow::Continue
@@ -202,6 +224,11 @@ impl Hooks for Mod {
         }
         *event.cancellation_result = InteractionResult::SuccessServer;
         Flow::Cancel
+    }
+
+    fn entity_place(&self, host: &mut dyn ServerHost, event: &mut EntityPlaceEvent) -> Flow {
+        flux::place(host, event);
+        Flow::Continue
     }
 
     fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
@@ -227,6 +254,7 @@ impl Hooks for Mod {
 
     fn server_starting(&self, _: &mut dyn ServerHost, _: &mut ServerStartingEvent) {
         WAITING.lock().unwrap().clear();
+        flux::forget();
         TRIED.lock().unwrap().clear();
         torch::forget();
     }
@@ -240,6 +268,9 @@ impl Hooks for Mod {
     }
 
     fn scheduled_task(&self, host: &mut dyn ServerHost, event: &mut ScheduledTaskEvent<'_>) {
+        if flux::join(host, event.token) {
+            return;
+        }
         let due = {
             let mut waiting = WAITING.lock().unwrap();
             let index = waiting.iter().position(|(token, ..)| *token == event.token);

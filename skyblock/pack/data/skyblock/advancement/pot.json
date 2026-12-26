@@ -8,7 +8,7 @@
       "text": "Trees in pots"
     },
     "description": {
-      "text": "A pot grows a tree in one block and fills the hopper below it.\nReward: 40 XP, 16 × Clay Ball"
+      "text": "A pot grows a tree in one block and fills the hopper below it.\nReward: 40 XP, 2 coins, 16 × Clay Ball"
     },
     "frame": "task",
     "announce_to_chat": false

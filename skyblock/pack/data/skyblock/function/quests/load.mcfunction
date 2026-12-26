@@ -1,6 +1,7 @@
 scoreboard objectives add sq.calc dummy
 scoreboard objectives add sq.goal dummy
 scoreboard objectives add sq.bar dummy
+scoreboard objectives add sq.coins dummy "Coins"
 bossbar add skyblock:goal ""
 bossbar set skyblock:goal color green
 scoreboard objectives add sq.crook dummy
@@ -85,6 +86,8 @@ scoreboard objectives add sq.orb dummy
 scoreboard objectives add sq.solar dummy
 scoreboard objectives add sq.hardened dummy
 scoreboard objectives add sq.niotic dummy
+scoreboard objectives add sq.flux dummy
+scoreboard objectives add sq.flux_storage dummy
 scoreboard objectives add sq.uraninite dummy
 scoreboard objectives add sq.reactor dummy
 scoreboard objectives add sq.glow dummy
@@ -105,6 +108,7 @@ scoreboard objectives add sq.ender dummy
 scoreboard objectives add sq.magnet dummy
 scoreboard objectives add sq.wireless dummy
 scoreboard objectives add sq.eye dummy
+scoreboard objectives add sq.spawner dummy
 scoreboard objectives add sq.sulfur dummy
 scoreboard objectives add sq.nether dummy
 scoreboard objectives add sq.soul dummy

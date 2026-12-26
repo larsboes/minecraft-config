@@ -81,6 +81,8 @@ execute if score @s sq.orb matches 1.. run function skyblock:quests/had/orb
 execute if score @s sq.solar matches 1.. run function skyblock:quests/had/solar
 execute if score @s sq.hardened matches 1.. run function skyblock:quests/had/hardened
 execute if score @s sq.niotic matches 1.. run function skyblock:quests/had/niotic
+execute if score @s sq.flux matches 1.. run function skyblock:quests/had/flux
+execute if score @s sq.flux_storage matches 1.. run function skyblock:quests/had/flux_storage
 execute if score @s sq.uraninite matches 1.. run function skyblock:quests/had/uraninite
 execute if score @s sq.reactor matches 1.. run function skyblock:quests/had/reactor
 execute if score @s sq.glow matches 1.. run function skyblock:quests/had/glow
@@ -101,6 +103,7 @@ execute if score @s sq.ender matches 1.. run function skyblock:quests/had/ender
 execute if score @s sq.magnet matches 1.. run function skyblock:quests/had/magnet
 execute if score @s sq.wireless matches 1.. run function skyblock:quests/had/wireless
 execute if score @s sq.eye matches 1.. run function skyblock:quests/had/eye
+execute if score @s sq.spawner matches 1.. run function skyblock:quests/had/spawner
 execute if score @s sq.sulfur matches 1.. run function skyblock:quests/had/sulfur
 execute if score @s sq.nether matches 1.. run function skyblock:quests/had/nether
 execute if score @s sq.soul matches 1.. run function skyblock:quests/had/soul
@@ -409,6 +412,12 @@ execute if items entity @s container.* powah:solar_panel_starter run advancement
 execute if items entity @s container.* powah:capacitor_basic_large run advancement grant @s only skyblock:had/powah/capacitor_basic_large
 execute if items entity @s container.* powah:capacitor_hardened run advancement grant @s only skyblock:had/powah/capacitor_hardened
 execute if items entity @s container.* powah:crystal_niotic run advancement grant @s only skyblock:had/powah/crystal_niotic
+execute if items entity @s container.* fluxnetworks:flux_dust run advancement grant @s only skyblock:had/fluxnetworks/flux_dust
+execute if items entity @s container.* fluxnetworks:flux_core run advancement grant @s only skyblock:had/fluxnetworks/flux_core
+execute if items entity @s container.* fluxnetworks:flux_block run advancement grant @s only skyblock:had/fluxnetworks/flux_block
+execute if items entity @s container.* fluxnetworks:flux_plug run advancement grant @s only skyblock:had/fluxnetworks/flux_plug
+execute if items entity @s container.* fluxnetworks:flux_point run advancement grant @s only skyblock:had/fluxnetworks/flux_point
+execute if items entity @s container.* fluxnetworks:basic_flux_storage run advancement grant @s only skyblock:had/fluxnetworks/basic_flux_storage
 execute if items entity @s container.* sky_trees:lead_sapling run advancement grant @s only skyblock:had/sky_trees/lead_sapling
 execute if items entity @s container.* mekanism:raw_lead run advancement grant @s only skyblock:had/mekanism/raw_lead
 execute if items entity @s container.* sky_trees:uraninite_sapling run advancement grant @s only skyblock:had/sky_trees/uraninite_sapling
@@ -455,6 +464,19 @@ execute if items entity @s container.* minecraft:gunpowder run advancement grant
 execute if items entity @s container.* sky_trees:blaze_sapling run advancement grant @s only skyblock:had/sky_trees/blaze_sapling
 execute if items entity @s container.* minecraft:blaze_rod run advancement grant @s only skyblock:had/minecraft/blaze_rod
 execute if items entity @s container.* minecraft:ender_eye run advancement grant @s only skyblock:had/minecraft/ender_eye
+execute if items entity @s container.* apothic_spawners:spawner run advancement grant @s only skyblock:had/apothic_spawners/spawner
+execute if items entity @s container.* minecraft:zombie_spawn_egg run advancement grant @s only skyblock:had/minecraft/zombie_spawn_egg
+execute if items entity @s container.* minecraft:skeleton_spawn_egg run advancement grant @s only skyblock:had/minecraft/zombie_spawn_egg
+execute if items entity @s container.* minecraft:creeper_spawn_egg run advancement grant @s only skyblock:had/minecraft/zombie_spawn_egg
+execute if items entity @s container.* minecraft:blaze_spawn_egg run advancement grant @s only skyblock:had/minecraft/zombie_spawn_egg
+execute if items entity @s container.* minecraft:enderman_spawn_egg run advancement grant @s only skyblock:had/minecraft/zombie_spawn_egg
+execute if items entity @s container.* minecraft:spider_spawn_egg run advancement grant @s only skyblock:had/minecraft/zombie_spawn_egg
+execute if items entity @s container.* minecraft:slime_spawn_egg run advancement grant @s only skyblock:had/minecraft/zombie_spawn_egg
+execute if items entity @s container.* minecraft:witch_spawn_egg run advancement grant @s only skyblock:had/minecraft/zombie_spawn_egg
+execute if items entity @s container.* minecraft:cow_spawn_egg run advancement grant @s only skyblock:had/minecraft/zombie_spawn_egg
+execute if items entity @s container.* minecraft:sheep_spawn_egg run advancement grant @s only skyblock:had/minecraft/zombie_spawn_egg
+execute if items entity @s container.* minecraft:chicken_spawn_egg run advancement grant @s only skyblock:had/minecraft/zombie_spawn_egg
+execute if items entity @s container.* minecraft:pig_spawn_egg run advancement grant @s only skyblock:had/minecraft/zombie_spawn_egg
 execute if items entity @s container.* sky_trees:sulfur_sapling run advancement grant @s only skyblock:had/sky_trees/sulfur_sapling
 execute if items entity @s container.* mekanism:dust_sulfur run advancement grant @s only skyblock:had/mekanism/dust_sulfur
 execute if items entity @s container.* minecraft:flint_and_steel run advancement grant @s only skyblock:had/minecraft/flint_and_steel

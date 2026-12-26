@@ -8,7 +8,7 @@
       "text": "Daily bread"
     },
     "description": {
-      "text": "Hold right-click with bone meal on a crop: it grows and gets harvested.\nReward: 20 XP, 32 × Bone Meal"
+      "text": "Hold right-click with bone meal on a crop: it grows and gets harvested.\nReward: 20 XP, 1 coin, 32 × Bone Meal"
     },
     "frame": "task",
     "announce_to_chat": false

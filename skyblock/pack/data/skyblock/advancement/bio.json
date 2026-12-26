@@ -8,7 +8,7 @@
       "text": "Green power"
     },
     "description": {
-      "text": "It burns bio fuel, and that grows on trees.\nReward: 90 XP, 32 × Bio Fuel"
+      "text": "It burns bio fuel, and that grows on trees.\nReward: 90 XP, 5 coins, 32 × Bio Fuel"
     },
     "frame": "task",
     "announce_to_chat": false

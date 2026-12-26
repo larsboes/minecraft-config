@@ -8,7 +8,7 @@
       "text": "Good dirt"
     },
     "description": {
-      "text": "Use it on a pot. The tree grows twice as fast.\nReward: 40 XP, 4 × Bone Block"
+      "text": "Use it on a pot. The tree grows twice as fast.\nReward: 40 XP, 2 coins, 4 × Bone Block"
     },
     "frame": "task",
     "announce_to_chat": false

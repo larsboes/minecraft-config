@@ -8,7 +8,7 @@
       "text": "Soak it up"
     },
     "description": {
-      "text": "It dries a whole pool with one block.\nReward: 100 XP, 2 × Wet Sponge"
+      "text": "It dries a whole pool with one block.\nReward: 100 XP, 5 coins, 2 × Wet Sponge"
     },
     "frame": "task",
     "announce_to_chat": false

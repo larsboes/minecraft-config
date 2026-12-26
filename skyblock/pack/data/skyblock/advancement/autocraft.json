@@ -8,7 +8,7 @@
       "text": "Autocrafting"
     },
     "description": {
-      "text": "The network crafts for you.\nReward: 90 XP, 8 × Glowstone"
+      "text": "The network crafts for you.\nReward: 90 XP, 5 coins, 8 × Glowstone"
     },
     "frame": "goal",
     "announce_to_chat": false

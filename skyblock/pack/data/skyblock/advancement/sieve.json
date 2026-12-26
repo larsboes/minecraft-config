@@ -8,7 +8,7 @@
       "text": "Sift the rubble"
     },
     "description": {
-      "text": "It finds seeds, ores and gems in dirt, gravel, sand and dust.\nReward: 20 XP, 32 × Gravel"
+      "text": "It finds seeds, ores and gems in dirt, gravel, sand and dust.\nReward: 20 XP, 1 coin, 32 × Gravel"
     },
     "frame": "task",
     "announce_to_chat": false

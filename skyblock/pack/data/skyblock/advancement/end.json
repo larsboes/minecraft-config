@@ -8,7 +8,7 @@
       "text": "The End"
     },
     "description": {
-      "text": "Step through the gate.\nReward: 120 XP, 8 × Diamond"
+      "text": "Step through the gate.\nReward: 120 XP, 6 coins, 8 × Diamond"
     },
     "frame": "goal",
     "announce_to_chat": false

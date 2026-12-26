@@ -8,7 +8,7 @@
       "text": "No more visitors"
     },
     "description": {
-      "text": "No monsters appear near it.\nReward: 60 XP, 64 × Torch"
+      "text": "No monsters appear near it.\nReward: 60 XP, 3 coins, 64 × Torch"
     },
     "frame": "task",
     "announce_to_chat": false

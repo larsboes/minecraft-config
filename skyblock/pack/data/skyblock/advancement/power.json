@@ -8,7 +8,7 @@
       "text": "First power"
     },
     "description": {
-      "text": "Machines need power, and this makes your first.\nReward: 60 XP, 8 × Bone Block"
+      "text": "Machines need power, and this makes your first.\nReward: 60 XP, 3 coins, 8 × Bone Block"
     },
     "frame": "goal",
     "announce_to_chat": false

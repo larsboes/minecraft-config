@@ -9,7 +9,7 @@
  */
 import { named, sources } from "./guide.ts";
 import { STEPS, type Step } from "./steps.ts";
-import { CHAPTERS, QUESTS, TREES, type Quest } from "./trees.ts";
+import { CHAPTERS, OFFERS, QUESTS, TREES, coins, type Quest } from "./trees.ts";
 
 /** Optional quests wait until the way to the last block is done. */
 export const isSide = (q: Quest) => q.side ?? CHAPTERS.find((c) => c.id === q.chapter)!.side ?? false;
@@ -23,7 +23,7 @@ const CALC = "sq.calc";
 const number = (q: Quest) => QUESTS.indexOf(q) + 1;
 const T = (text: string, color = "white", extra: object = {}) => ({ text, color, ...extra });
 const score = (q: Quest) => `@s sq.${q.id}`;
-export const rewardText = (q: Quest) => [`${q.xp} XP`, ...q.reward.map(([item, n]) => `${n} × ${named(item)}`)].join(", ");
+export const rewardText = (q: Quest) => [`${q.xp} XP`, `${coins(q)} ${coins(q) === 1 ? "coin" : "coins"}`, ...q.reward.map(([item, n]) => `${n} × ${named(item)}`)].join(", ");
 const link = (words: string, color: string, command: string) => T(words, color, { underlined: true, click_event: { action: "run_command", command } });
 
 /** What the advancement runs when the quest is done. */
@@ -39,6 +39,7 @@ export const criteria = (q: Quest) =>
 /** The player's own choice of goal, by its place in QUESTS. */
 const PICKED = "sq.goal";
 const HIDDEN = "sq.bar";
+const COINS = "sq.coins";
 
 /** A guide must not ask for a tree before the ones it is made of. */
 function checkOrder(quests: Quest[]) {
@@ -64,16 +65,43 @@ function checkOrder(quests: Quest[]) {
   if (quests === QUESTS && lost.length) throw new Error(`No quest leads to these trees: ${lost.map((t) => t.id).join(", ")}`);
 }
 
+/**
+ * The place of each quest on its chapter's page, in steps: a tree from left to right.
+ * Quests that hang on another chapter and lead nowhere fill a grid below the trees.
+ */
+function places(): Map<string, [number, number]> {
+  const at = new Map<string, [number, number]>();
+  for (const { id } of CHAPTERS) {
+    const quests = QUESTS.filter((q) => q.chapter === id);
+    const after = (q: Quest) => quests.filter((c) => c.parent === q.id);
+    let row = 0;
+    const put = (q: Quest, x: number): number => {
+      const rows = after(q).map((c) => put(c, x + 1));
+      const y = rows.length ? (rows[0] + rows.at(-1)!) / 2 : row++;
+      at.set(q.id, [x, y]);
+      return y;
+    };
+    const roots = quests.filter((q) => !quests.some((p) => p.id === q.parent));
+    roots.filter((q) => after(q).length).forEach((q) => put(q, 0));
+    const wide = Math.max(3, ...[...at].filter(([q]) => quests.some((c) => c.id === q)).map(([, [x]]) => x + 1));
+    roots.filter((q) => !after(q).length).forEach((q, n) => at.set(q.id, [n % wide, row + Math.floor(n / wide)]));
+  }
+  return at;
+}
+
 /** The Rust tables of the Quest Map. */
 export function mapTable(ns: string): string {
   const s = JSON.stringify;
+  const at = places();
+  const real = (n: number) => (Number.isInteger(n) ? `${n}.0` : `${n}`);
   const list = (name: string, type: string, rows: string[]) => `pub const ${name}: [${type}; ${rows.length}] = [\n${rows.map((r) => `    ${r},\n`).join("")}];\n`;
   return [
     "// Written by skyblock/generate.ts from trees.ts, steps.ts and guide.ts.\n",
-    list("CHAPTERS", "(&str, bool)", CHAPTERS.map((c) => `(${s(c.title)}, ${c.side ?? false})`)),
+    list("CHAPTERS", "Chapter", CHAPTERS.map((c) => `Chapter { title: ${s(c.title)}, item: ${s(c.item)}, side: ${c.side ?? false} }`)),
     list("QUESTS", "Quest", QUESTS.map((q) =>
-      `Quest { id: ${s(q.id)}, parent: ${s(q.parent)}, side: ${isSide(q)}, all: ${q.all ?? false}, chapter: ${CHAPTERS.findIndex((c) => c.id === q.chapter)}, item: ${s(q.item)}, title: ${s(q.title)}, how: ${s(q.how)}, reward: ${s(rewardText(q))}, learn: &[${(q.learn ?? []).map((l) => s(l)).join(", ")}], steps: &[${
+      `Quest { id: ${s(q.id)}, parent: ${s(q.parent)}, side: ${isSide(q)}, all: ${q.all ?? false}, chapter: ${CHAPTERS.findIndex((c) => c.id === q.chapter)}, item: ${s(q.item)}, title: ${s(q.title)}, how: ${s(q.how)}, at: [${at.get(q.id)!.map(real).join(", ")}], big: ${QUESTS.filter((c) => c.parent === q.id).length > 2 || (q.all ?? false)}, xp: ${q.xp}, coins: ${coins(q)}, reward: &[${q.reward.map(([item, n]) => `(${s(item)}, ${n})`).join(", ")}], learn: &[${(q.learn ?? []).map((l) => s(l)).join(", ")}], steps: &[${
         STEPS[q.id].map((x) => `Step { item: ${s(x.items[0])}, had: ${s(had(x))}, does: ${s(x.does)}, tip: ${s(x.tip ?? "")} }`).join(", ")}] }`)),
+    list("OFFERS", "Offer", OFFERS.map((o) => `Offer { id: ${s(o.id)}, item: ${s(o.item)}, name: ${s(o.name ?? "")}, count: ${o.count}, price: ${o.price}, after: ${s(o.after ?? "")} }`)),
     "/// Where an item comes from and what it is for.\n",
     list("SOURCES", "(&str, &str)", [...sources(ns)].map(([id, lines]) => `(${s(id)}, ${s(lines.join("\n"))})`)),
   ].join("");
@@ -93,6 +121,7 @@ export async function questBook(sky: string, emit: Emit) {
     `scoreboard objectives add ${CALC} dummy`,
     `scoreboard objectives add ${PICKED} dummy`,
     `scoreboard objectives add ${HIDDEN} dummy`,
+    `scoreboard objectives add ${COINS} dummy "Coins"`,
     `bossbar add ${sky}:goal ""`,
     `bossbar set ${sky}:goal color green`,
     ...QUESTS.map((q) => `scoreboard objectives add sq.${q.id} dummy`),
@@ -101,7 +130,23 @@ export async function questBook(sky: string, emit: Emit) {
     "# Done without a score: the quest was finished before the book existed.",
     ...QUESTS.map((q) =>
       `execute if entity @s[advancements={${sky}:${q.id}=true}] unless score ${score(q)} matches 1.. run scoreboard players set ${score(q)} ${q.paidBefore ? CLAIMED : READY}`),
+    `execute unless score @s ${COINS} matches 0.. run ${call("first_coins")}`,
   ]);
+  // Rewards that were claimed before there were coins count too.
+  await fn("first_coins", [
+    `scoreboard players set @s ${COINS} 0`,
+    ...QUESTS.map((q) => `execute if score ${score(q)} matches ${CLAIMED} run scoreboard players add @s ${COINS} ${coins(q)}`),
+  ]);
+  for (const o of OFFERS) {
+    if (o.after && !QUESTS.some((q) => q.id === o.after)) throw new Error(`The offer ${o.id} waits for an unknown quest: ${o.after}`);
+    await fn(`buy/${o.id}`, [
+      ...(o.after ? [`execute unless score @s sq.${o.after} matches 1.. run return 0`] : []),
+      `execute unless score @s ${COINS} matches ${o.price}.. run return 0`,
+      `scoreboard players remove @s ${COINS} ${o.price}`,
+      `give @s ${o.item}${o.extra ?? ""} ${o.count}`,
+      "playsound minecraft:entity.experience_orb.pickup master @s ~ ~ ~ 0.6 1.4",
+    ]);
+  }
   for (const q of QUESTS) {
     const steps = STEPS[q.id];
     await fn(`done/${q.id}`, [
@@ -116,6 +161,7 @@ export async function questBook(sky: string, emit: Emit) {
       `execute unless score ${score(q)} matches ${READY} run return 0`,
       `scoreboard players set ${score(q)} ${CLAIMED}`,
       `experience add @s ${q.xp} points`,
+      `scoreboard players add @s ${COINS} ${coins(q)}`,
       ...q.reward.map(([item, n]) => `give @s ${item} ${n}`),
       "playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.6 1.2",
     ]);
@@ -177,7 +223,7 @@ export async function questBook(sky: string, emit: Emit) {
     columns: 1,
     pause: false,
     body: [{ type: "minecraft:plain_message", width: 300, contents: ["", ...[
-      ["H", "Quest Map with all steps, recipes and rewards"],
+      ["H", "Quest Map with all steps, recipes, rewards and the shop"],
       ["Hold C", "mine all connected blocks, with a crook all leaves"], ["Hold Z", "zoom"], ["Crouch again and again", "grow plants nearby"],
       ["Right-click a ripe crop or tall cane", "harvest it, also with bone meal"],
       ["Middle-click in a chest or your inventory", "sort it"], ["Sneak + right-click with empty hands", "carry a chest or an animal"],

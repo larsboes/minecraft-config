@@ -1,4 +1,5 @@
-//! The Quest Map: one screen for the quests, their steps, recipes and rewards. It opens in place of the
+//! The Quest Map: chapters on the left, the quests of one as a tree, and a window with tasks and rewards.
+//! The arrangement follows quest books such as FTB Quests. Nothing of them is used. It opens in place of the
 //! achievements screen, because every quest is an achievement.
 //! The server sends the player's state when the map opens and after each click. Nothing runs while it is closed.
 use mod_api::{
@@ -24,9 +25,30 @@ pub struct Quest {
     item: &'static str,
     title: &'static str,
     how: &'static str,
-    reward: &'static str,
+    /// The place on the chapter's page, in steps.
+    at: [f32; 2],
+    /// Much depends on it.
+    big: bool,
+    xp: u32,
+    coins: u32,
+    reward: &'static [(&'static str, u32)],
     learn: &'static [&'static str],
     steps: &'static [Step],
+}
+pub struct Chapter {
+    title: &'static str,
+    item: &'static str,
+    side: bool,
+}
+pub struct Offer {
+    id: &'static str,
+    item: &'static str,
+    /// Empty for the item's own name.
+    name: &'static str,
+    count: u32,
+    price: i32,
+    /// The quest that opens it, or empty.
+    after: &'static str,
 }
 include!("quests.generated.rs");
 
@@ -34,7 +56,7 @@ const ID: &str = "sky_trees";
 const READY: u8 = 1;
 const CLAIMED: u8 = 2;
 
-/// What the player clicked: empty to look, a quest id to claim, `*` for all, `@id` for a goal, `-` for the bar.
+/// What the player clicked: empty to look, a quest id to claim, `*` for all, `@id` for a goal, `$id` to buy, `-` for the bar.
 #[derive(PayloadCodec)]
 struct Ask {
     what: String,
@@ -45,6 +67,7 @@ struct State {
     open: bool,
     /// Whether the goal is shown at the top of the screen.
     bar: bool,
+    coins: i32,
     goal: i32,
     quests: Vec<u8>,
     steps: Vec<u8>,
@@ -69,9 +92,10 @@ pub fn register(registrar: &mut dyn Registrar) {
         }
         ui.goal = usize::try_from(state.goal - 1).ok();
         ui.bar = state.bar;
+        ui.coins = state.coins;
         ui.quests = state.quests;
         ui.steps = state.steps;
-        if std::mem::take(&mut ui.stale) || ui.quest.is_none() {
+        if std::mem::take(&mut ui.stale) {
             ui.restart();
         }
         Ok(())
@@ -98,6 +122,8 @@ pub fn act(host: &mut dyn ServerHost, player: PlayerRef, ask: &str) {
         _ => {
             if let Some(q) = ask.strip_prefix('@').and_then(quest) {
                 run(host, player, &format!("pick/{}", q.id));
+            } else if let Some(o) = ask.strip_prefix('$').and_then(|id| OFFERS.iter().find(|o| o.id == id)) {
+                run(host, player, &format!("buy/{}", o.id));
             } else if let Some(q) = quest(ask) {
                 run(host, player, &format!("claim/{}", q.id));
             }
@@ -112,6 +138,7 @@ pub fn send(host: &mut dyn ServerHost, player: PlayerRef, open: bool) {
     };
     let goal = host.scoreboard_score("#goal", "sq.calc").unwrap_or(0);
     let bar = host.scoreboard_score(&name, "sq.bar") != Some(1);
+    let coins = host.scoreboard_score(&name, "sq.coins").unwrap_or(0);
     let quests = QUESTS
         .iter()
         .map(|q| host.scoreboard_score(&name, &format!("sq.{}", q.id)).unwrap_or(0) as u8)
@@ -125,7 +152,7 @@ pub fn send(host: &mut dyn ServerHost, player: PlayerRef, open: bool) {
         steps.push(u8::from(had));
     }
     if let Some(wire) = STATE.get() {
-        let _ = wire.send(host, player, &State { open, bar, goal, quests, steps });
+        let _ = wire.send(host, player, &State { open, bar, coins, goal, quests, steps });
     }
 }
 
@@ -134,21 +161,36 @@ pub fn send(host: &mut dyn ServerHost, player: PlayerRef, open: bool) {
 /// A dialog or the chat may still be closing when the server's answer arrives.
 const OPEN_TRIES: u32 = 40;
 const GAP: f32 = 8.0;
-const NODE: f32 = 22.0;
-const PITCH: f32 = 28.0;
 const LINE: f32 = 10.0;
+/// Between two quests on a page, at zoom 1.
+const PITCH: [f32; 2] = [46.0, 38.0];
+const ZOOM: [f32; 2] = [0.5, 2.0];
+/// A press that moves less than this is a click.
+const STEADY: f32 = 4.0;
 const WHITE: u32 = 0xffff_ffff;
 const GRAY: u32 = 0xffa8_a8a8;
 const YELLOW: u32 = 0xffff_dd55;
 const GREEN: u32 = 0xff6b_e36b;
 const AQUA: u32 = 0xff6f_e0ff;
+const GOLD: u32 = 0xffff_c040;
+const PANEL: u32 = 0xff24_2730;
+const EDGE: u32 = 0xff0f_1116;
+const COIN: &str = "minecraft:gold_nugget";
 
+#[derive(Clone, Copy, PartialEq)]
+enum Page {
+    Chapter(usize),
+    Shop,
+}
 #[derive(Clone, PartialEq)]
 enum Click {
+    Page(Page),
     Quest(usize),
-    Chapter(usize),
     Item(String),
     Back,
+    Close,
+    /// The window is in the way of what lies behind it.
+    Nothing,
     Ask(String),
 }
 /// A recipe as the page draws it. A cell holds every item that fits.
@@ -158,41 +200,55 @@ struct Shown {
     result: ItemKey,
     count: u32,
 }
+/// The parts that scroll.
+const SIDEBAR: usize = 0;
+const SHOP: usize = 1;
+const WINDOW: usize = 2;
+
 struct Ui {
     wanted: u32,
     /// Just opened: what is shown is older than the next answer.
     stale: bool,
     close: bool,
     bar: bool,
-    /// The chapters whose quests are hidden.
-    folded: [bool; CHAPTERS.len()],
+    coins: i32,
     goal: Option<usize>,
     quests: Vec<u8>,
     steps: Vec<u8>,
+    page: Page,
+    /// The quest in the window.
     quest: Option<usize>,
     /// The items opened from the quest, the last one on top.
     items: Vec<String>,
     recipes: Option<Vec<Shown>>,
     asks: Vec<String>,
-    scroll: [f32; 2],
-    /// How far each side can scroll, measured while drawing.
-    reach: [f32; 2],
+    /// The middle of the page, in pixels from the middle of its first quest.
+    pan: [f32; 2],
+    zoom: f32,
+    /// Show the whole chapter at the next frame.
+    fit: bool,
+    /// How far the mouse went since the button was pressed.
+    pressed: Option<f32>,
+    scroll: [f32; 3],
+    /// How far each part can scroll, measured while drawing.
+    reach: [f32; 3],
+    /// The height of what the window shows.
+    tall: f32,
     split: f32,
+    size: [f32; 2],
     hits: Vec<([f32; 4], Click)>,
 }
 impl Ui {
-    /// Shows the goal, from the top. A chapter is folded when it is finished, or when nothing of it can be started yet.
+    /// Shows the page of the goal.
     fn restart(&mut self) {
-        for (c, folded) in self.folded.iter_mut().enumerate() {
-            let quests = || (0..QUESTS.len()).filter(|q| QUESTS[*q].chapter == c);
-            let state = |q: usize| self.quests.get(q).copied().unwrap_or(0);
-            let open = |q: usize| state(q) == READY || state(q) == 0 && parent(q).is_none_or(|p| state(p) > 0);
-            *folded = !quests().any(open);
-        }
-        self.quest = self.goal;
+        self.page = Page::Chapter(self.goal.map_or(0, |q| QUESTS[q].chapter));
+        self.fit = true;
+        self.shut();
+    }
+    fn shut(&mut self) {
+        self.quest = None;
         self.items.clear();
         self.recipes = None;
-        self.scroll = [0.0; 2];
     }
     fn state(&self, quest: usize) -> u8 {
         self.quests.get(quest).copied().unwrap_or(0)
@@ -207,6 +263,30 @@ impl Ui {
         let open = |(n, _): &(usize, &Step)| self.steps.get(first + n) != Some(&1);
         QUESTS[quest].steps.iter().enumerate().find(open).map(|(_, step)| step)
     }
+    /// The part of the screen beside the sidebar.
+    fn canvas(&self) -> [f32; 4] {
+        [self.split, 0.0, self.size[0] - self.split, self.size[1]]
+    }
+    /// The middle of a quest on the screen.
+    fn middle(&self, quest: usize) -> [f32; 2] {
+        let [x, y, w, h] = self.canvas();
+        let [column, row] = QUESTS[quest].at;
+        [
+            x + w / 2.0 + (column * PITCH[0]) * self.zoom - self.pan[0],
+            y + h / 2.0 + (row * PITCH[1]) * self.zoom - self.pan[1],
+        ]
+    }
+    fn fit(&mut self, chapter: usize) {
+        let far = |axis: usize| in_chapter(chapter).map(|q| QUESTS[q].at[axis]).fold(0.0, f32::max);
+        let [_, _, w, h] = self.canvas();
+        let [wide, high] = [far(0) * PITCH[0], far(1) * PITCH[1]];
+        self.zoom = ((w - 50.0) / (wide + 1.0)).min((h - 100.0) / (high + 1.0)).clamp(ZOOM[0], 1.25);
+        self.pan = [wide * self.zoom / 2.0, high * self.zoom / 2.0];
+        self.fit = false;
+    }
+}
+fn in_chapter(chapter: usize) -> impl Iterator<Item = usize> {
+    (0..QUESTS.len()).filter(move |q| QUESTS[*q].chapter == chapter)
 }
 fn parent(quest: usize) -> Option<usize> {
     QUESTS.iter().position(|q| q.id == QUESTS[quest].parent)
@@ -220,17 +300,24 @@ static UI: Mutex<Ui> = Mutex::new(Ui {
     stale: false,
     close: false,
     bar: true,
-    folded: [false; CHAPTERS.len()],
+    coins: 0,
     goal: None,
     quests: Vec::new(),
     steps: Vec::new(),
+    page: Page::Chapter(0),
     quest: None,
     items: Vec::new(),
     recipes: None,
     asks: Vec::new(),
-    scroll: [0.0; 2],
-    reach: [0.0; 2],
+    pan: [0.0; 2],
+    zoom: 1.0,
+    fit: true,
+    pressed: None,
+    scroll: [0.0; 3],
+    reach: [0.0; 3],
+    tall: 0.0,
     split: 0.0,
+    size: [0.0; 2],
     hits: Vec::new(),
 });
 
@@ -275,27 +362,85 @@ pub fn close() {
     UI.lock().unwrap().close = true;
 }
 
-pub fn scroll(mouse: [f32; 2], by: f32) {
+/// Escape closes the window first. False when there is none.
+pub fn back() -> bool {
     let mut ui = UI.lock().unwrap();
-    let side = usize::from(mouse[0] > ui.split);
-    ui.scroll[side] = (ui.scroll[side] - by * 20.0).clamp(0.0, ui.reach[side]);
+    let open = ui.quest.is_some() || !ui.items.is_empty();
+    if ui.items.pop().is_none() {
+        ui.quest = None;
+    }
+    ui.recipes = None;
+    ui.scroll[WINDOW] = 0.0;
+    open
 }
 
-pub fn click(host: &dyn ClientHost, mouse: [f32; 2]) {
+/// The part below the mouse that scrolls, None for the page of a chapter.
+fn part(ui: &Ui, mouse: [f32; 2]) -> Option<usize> {
+    if mouse[0] < ui.split {
+        Some(SIDEBAR)
+    } else if ui.quest.is_some() || !ui.items.is_empty() {
+        Some(WINDOW)
+    } else if ui.page == Page::Shop {
+        Some(SHOP)
+    } else {
+        None
+    }
+}
+
+pub fn scroll(mouse: [f32; 2], by: f32) {
     let mut ui = UI.lock().unwrap();
+    if let Some(part) = part(&ui, mouse) {
+        ui.scroll[part] = (ui.scroll[part] - by * 20.0).clamp(0.0, ui.reach[part]);
+        return;
+    }
+    let zoom = (ui.zoom * 1.12_f32.powf(by.clamp(-3.0, 3.0))).clamp(ZOOM[0], ZOOM[1]);
+    let [x, y, w, h] = ui.canvas();
+    let from = [mouse[0] - x - w / 2.0, mouse[1] - y - h / 2.0];
+    // What lies below the mouse stays there.
+    for axis in 0..2 {
+        ui.pan[axis] = (ui.pan[axis] + from[axis]) * zoom / ui.zoom - from[axis];
+    }
+    ui.zoom = zoom;
+}
+
+pub fn press() {
+    UI.lock().unwrap().pressed = Some(0.0);
+}
+
+pub fn drag(mouse: [f32; 2], by: [f32; 2]) {
+    let mut ui = UI.lock().unwrap();
+    let Some(gone) = ui.pressed else { return };
+    ui.pressed = Some(gone + by[0].abs() + by[1].abs());
+    if let Some(part) = part(&ui, mouse) {
+        ui.scroll[part] = (ui.scroll[part] - by[1]).clamp(0.0, ui.reach[part]);
+    } else {
+        ui.pan = [ui.pan[0] - by[0], ui.pan[1] - by[1]];
+    }
+}
+
+pub fn release(host: &dyn ClientHost, mouse: [f32; 2]) {
+    let mut ui = UI.lock().unwrap();
+    if ui.pressed.take().is_none_or(|gone| gone >= STEADY) {
+        return;
+    }
     let hit = ui.hits.iter().rev().find(|(r, _)| inside(*r, mouse));
-    let Some(click) = hit.map(|(_, c)| c.clone()) else {
+    let Some(click) = hit.map(|(_, c)| c.clone()).filter(|c| *c != Click::Nothing) else {
         return;
     };
     let _ = host.play_local_sound(&SoundPlay::ui("minecraft:ui.button.click"), 0);
     match click {
+        Click::Page(page) => {
+            ui.page = page;
+            ui.fit = true;
+            ui.shut();
+        }
         Click::Quest(q) => {
+            if ui.page != Page::Chapter(QUESTS[q].chapter) {
+                ui.page = Page::Chapter(QUESTS[q].chapter);
+                ui.fit = true;
+            }
             ui.quest = Some(q);
             ui.items.clear();
-        }
-        Click::Chapter(c) => {
-            ui.folded[c] = !ui.folded[c];
-            return;
         }
         Click::Item(id) => {
             if ui.items.last() == Some(&id) {
@@ -306,13 +451,15 @@ pub fn click(host: &dyn ClientHost, mouse: [f32; 2]) {
         Click::Back => {
             ui.items.pop();
         }
+        Click::Close => ui.shut(),
+        Click::Nothing => {}
         Click::Ask(what) => {
             ui.asks.push(what);
             return;
         }
     }
     ui.recipes = None;
-    ui.scroll[1] = 0.0;
+    ui.scroll[WINDOW] = 0.0;
 }
 
 fn inside([x, y, w, h]: [f32; 4], [mx, my]: [f32; 2]) -> bool {
@@ -325,24 +472,7 @@ fn name(host: &dyn ClientHost, item: ItemKey) -> String {
     ItemStack::new(item, 1).map(|s| host.hover_name(&s)).unwrap_or_default()
 }
 
-impl Pen<'_> {
-    /// A row that opens another quest.
-    fn link(&mut self, host: &dyn ClientHost, quest: usize, before: &str) {
-        let r = [self.x, self.y, self.w, 18.0];
-        if self.visible(r) {
-            let color = if self.hover(r) { AQUA } else { WHITE };
-            if let Some(item) = key(host, QUESTS[quest].item) {
-                self.draw.item(item, [r[0], r[1]], 16.0);
-            }
-            let extra = if QUESTS[quest].side { "  (optional)" } else { "" };
-            self.draw.text(&format!("{before}{}{extra}", QUESTS[quest].title), [r[0] + 21.0, r[1] + 4.0], color, true);
-            self.hit(r, Click::Quest(quest));
-        }
-        self.y += 19.0;
-    }
-}
-
-/// Draws one side of the screen from the top down and collects what can be clicked.
+/// Draws one part of the screen from the top down and collects what can be clicked.
 struct Pen<'a> {
     draw: &'a mut dyn DrawContext,
     x: f32,
@@ -360,9 +490,13 @@ impl Pen<'_> {
     fn hover(&self, r: [f32; 4]) -> bool {
         inside(self.view, self.mouse) && inside(r, self.mouse)
     }
-    fn hit(&mut self, r: [f32; 4], click: Click) {
-        if self.visible(r) {
-            self.hits.push((r, click));
+    /// Only the part that can be seen takes a click.
+    fn hit(&mut self, [x, y, w, h]: [f32; 4], click: Click) {
+        let [vx, vy, vw, vh] = self.view;
+        let (left, top) = (x.max(vx), y.max(vy));
+        let (right, bottom) = ((x + w).min(vx + vw), (y + h).min(vy + vh));
+        if right > left && bottom > top {
+            self.hits.push(([left, top, right - left, bottom - top], click));
         }
     }
     fn text(&mut self, text: &str, indent: f32, color: u32) {
@@ -387,6 +521,18 @@ impl Pen<'_> {
         }
         self.y += LINE;
     }
+    fn icon(&mut self, host: &dyn ClientHost, item: &str, at: [f32; 2], size: f32) {
+        if let Some(item) = key(host, item) {
+            self.draw.item(item, at, size);
+        }
+    }
+    fn count(&mut self, count: u32, [x, y]: [f32; 2]) {
+        if count > 1 {
+            let n = count.to_string();
+            let x = x + 18.0 - self.draw.text_width(&n);
+            self.draw.text(&n, [x, y + 10.0], WHITE, true);
+        }
+    }
     /// An item on a slot. A click opens its page.
     fn slot(&mut self, host: &dyn ClientHost, item: ItemKey, at: [f32; 2], count: u32) {
         let r = [at[0], at[1], 18.0, 18.0];
@@ -397,11 +543,7 @@ impl Pen<'_> {
         self.draw.fill(r, 0xff37_3737);
         self.draw.fill([at[0] + 1.0, at[1] + 1.0, 17.0, 17.0], if over { 0xffb8_b8c8 } else { 0xff8b_8b8b });
         self.draw.item(item, [at[0] + 1.0, at[1] + 1.0], 16.0);
-        if count > 1 {
-            let n = count.to_string();
-            let x = at[0] + 18.0 - self.draw.text_width(&n);
-            self.draw.text(&n, [x, at[1] + 10.0], WHITE, true);
-        }
+        self.count(count, at);
         if over {
             self.tooltip = vec![name(host, item)];
         }
@@ -423,18 +565,18 @@ impl Pen<'_> {
     }
     /// A box to tick, so its state can be seen.
     fn tick(&mut self, label: &str, on: bool, click: Click) {
-        let r = [self.x, self.y, self.w - GAP, 11.0];
+        let r = [self.x, self.y, self.w, 11.0];
         if self.visible(r) {
             let color = if self.hover(r) { AQUA } else { WHITE };
             self.draw.fill([r[0], r[1], 9.0, 9.0], color);
-            self.draw.fill([r[0] + 1.0, r[1] + 1.0, 7.0, 7.0], 0xff1b_2633);
+            self.draw.fill([r[0] + 1.0, r[1] + 1.0, 7.0, 7.0], EDGE);
             if on {
                 self.draw.fill([r[0] + 2.0, r[1] + 2.0, 5.0, 5.0], GREEN);
             }
             self.draw.text(&format!("{label}: {}", if on { "on" } else { "off" }), [r[0] + 14.0, r[1]], color, true);
             self.hit(r, click);
         }
-        self.y += 16.0;
+        self.y += 14.0;
     }
     fn button(&mut self, label: &str, click: Click) {
         let r = [self.x, self.y, self.w.min(200.0), 18.0];
@@ -445,41 +587,100 @@ impl Pen<'_> {
         }
         self.y += 22.0;
     }
+    /// A row that opens another quest.
+    fn link(&mut self, host: &dyn ClientHost, quest: usize, before: &str) {
+        let r = [self.x, self.y, self.w, 18.0];
+        if self.visible(r) {
+            let color = if self.hover(r) { AQUA } else { WHITE };
+            self.icon(host, QUESTS[quest].item, [r[0], r[1]], 16.0);
+            let extra = if QUESTS[quest].side { "  (optional)" } else { "" };
+            self.draw.text(&format!("{before}{}{extra}", QUESTS[quest].title), [r[0] + 21.0, r[1] + 4.0], color, true);
+            self.hit(r, Click::Quest(quest));
+        }
+        self.y += 19.0;
+    }
+    /// A plate with cut corners, `big` ones pointed like a hexagon.
+    fn plate(&mut self, [x, y]: [f32; 2], half: f32, big: bool, color: u32) {
+        let cut = if big { half } else { half * 0.45 };
+        let flat = if big { half * 0.5 } else { half };
+        let (l, r, t, b) = (x - half, x + half, y - half, y + half);
+        if big {
+            self.draw.quad([[l, y - flat], [x, t - half * 0.1], [r, y - flat], [r, y]], color);
+            self.draw.quad([[l, y - flat], [r, y], [r, y + flat], [l, y + flat]], color);
+            self.draw.quad([[l, y + flat], [r, y + flat], [x, b + half * 0.1], [l, y + flat]], color);
+            self.draw.quad([[l, y - flat], [r, y - flat], [r, y + flat], [l, y + flat]], color);
+        } else {
+            self.draw.quad([[l + cut, t], [r - cut, t], [r, t + cut], [l, t + cut]], color);
+            self.draw.quad([[l, t + cut], [r, t + cut], [r, b - cut], [l, b - cut]], color);
+            self.draw.quad([[l, b - cut], [r, b - cut], [r - cut, b], [l + cut, b]], color);
+        }
+    }
+    fn road(&mut self, from: [f32; 2], to: [f32; 2], wide: f32, color: u32) {
+        let [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+        let long = dx.hypot(dy).max(1.0);
+        let [nx, ny] = [-dy / long * wide / 2.0, dx / long * wide / 2.0];
+        self.draw.quad([[from[0] - nx, from[1] - ny], [to[0] - nx, to[1] - ny], [to[0] + nx, to[1] + ny], [from[0] + nx, from[1] + ny]], color);
+    }
 }
 
 pub fn render(host: &dyn ClientHost, draw: &mut dyn DrawContext, mouse: [f32; 2]) {
     let mut ui = UI.lock().unwrap();
     let ui = &mut *ui;
     let [w, h] = draw.size();
-    draw.fill([0.0, 0.0, w, h], 0xf610_141c);
-    let columns = ((w * 0.5 - 2.0 * GAP) / PITCH).floor().clamp(4.0, 8.0);
-    ui.split = GAP + columns * PITCH + GAP;
-    draw.fill([ui.split, 0.0, 1.0, h], 0xff3a_4250);
+    if ui.size != [w, h] {
+        ui.size = [w, h];
+        ui.fit = true;
+    }
+    ui.split = (w * 0.3).clamp(120.0, 190.0);
     ui.hits.clear();
     let mut tooltip = Vec::new();
-    for side in 0..2 {
-        let x = if side == 0 { GAP } else { ui.split + GAP };
-        let wide = if side == 0 { ui.split - GAP } else { w - x - GAP };
-        let view = [x - 2.0, 0.0, wide + 4.0, h];
-        if draw.push_clip(view).is_err() {
-            continue;
+    let window = ui.quest.is_some() || !ui.items.is_empty();
+
+    // The page. While the window is open the mouse belongs to it.
+    let canvas = ui.canvas();
+    draw.fill(canvas, 0xf230_333b);
+    if draw.push_clip(canvas).is_ok() {
+        let mouse = if window { [-1.0; 2] } else { mouse };
+        let [x, _, wide, _] = canvas;
+        let mut pen = Pen { draw: &mut *draw, x: x + GAP, y: GAP, w: wide - 2.0 * GAP, view: canvas, mouse, hits: Vec::new(), tooltip: Vec::new() };
+        match ui.page {
+            Page::Chapter(c) => {
+                if ui.fit {
+                    ui.fit(c);
+                }
+                chapter(host, ui, &mut pen, c);
+            }
+            Page::Shop => {
+                pen.y -= ui.scroll[SHOP];
+                let top = pen.y;
+                shop(host, ui, &mut pen);
+                ui.reach[SHOP] = (pen.y - top + 2.0 * GAP - h).max(0.0);
+                ui.scroll[SHOP] = ui.scroll[SHOP].min(ui.reach[SHOP]);
+            }
         }
-        let top = GAP - ui.scroll[side];
-        let mut pen = Pen { draw: &mut *draw, x, y: top, w: wide, view, mouse, hits: Vec::new(), tooltip: Vec::new() };
-        if side == 0 {
-            chapters(host, ui, &mut pen, columns as usize);
-        } else if let Some(id) = ui.items.last().cloned() {
-            item_page(host, ui, &mut pen, &id);
-        } else if let Some(quest) = ui.quest {
-            quest_page(host, ui, &mut pen, quest);
-        } else {
-            pen.text("You finished every quest. Well done!", 0.0, GREEN);
-        }
-        ui.reach[side] = (pen.y - top + 2.0 * GAP - h).max(0.0);
         ui.hits.append(&mut pen.hits);
         tooltip.append(&mut pen.tooltip);
         let _ = draw.pop_clip();
-        ui.scroll[side] = ui.scroll[side].min(ui.reach[side]);
+    }
+
+    let side = [0.0, 0.0, ui.split, h];
+    draw.fill(side, PANEL);
+    draw.fill([ui.split - 1.0, 0.0, 1.0, h], EDGE);
+    if draw.push_clip(side).is_ok() {
+        let top = GAP - ui.scroll[SIDEBAR];
+        let mut pen = Pen { draw: &mut *draw, x: GAP, y: top, w: ui.split - 2.0 * GAP, view: side, mouse, hits: Vec::new(), tooltip: Vec::new() };
+        sidebar(host, ui, &mut pen);
+        ui.reach[SIDEBAR] = (pen.y - top + GAP - h).max(0.0);
+        ui.scroll[SIDEBAR] = ui.scroll[SIDEBAR].min(ui.reach[SIDEBAR]);
+        ui.hits.append(&mut pen.hits);
+        tooltip.append(&mut pen.tooltip);
+        let _ = draw.pop_clip();
+    }
+
+    if window {
+        draw.fill(canvas, 0x9010_1218);
+        ui.hits.push((canvas, Click::Close));
+        popup(host, ui, draw, mouse, &mut tooltip);
     }
     if !tooltip.is_empty() {
         let lines: Vec<Text> = tooltip.iter().map(|line| Text::literal(line)).collect();
@@ -487,72 +688,175 @@ pub fn render(host: &dyn ClientHost, draw: &mut dyn DrawContext, mouse: [f32; 2]
     }
 }
 
-/// The map: the quests of each chapter in rows.
-fn chapters(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, columns: usize) {
+/// The chapters, the goal and the coins.
+fn sidebar(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>) {
     let done = ui.quests.iter().filter(|s| **s > 0).count();
-    pen.line(&format!("Quest Map   {done} of {} done", QUESTS.len()), 0.0, YELLOW);
-    pen.draw.fill([pen.x, pen.y, pen.w - GAP, 3.0], 0xff2a_303c);
-    pen.draw.fill([pen.x, pen.y, (pen.w - GAP) * done as f32 / QUESTS.len() as f32, 3.0], GREEN);
-    pen.y += 8.0;
+    pen.line(&format!("Quests  {done}/{}", QUESTS.len()), 0.0, YELLOW);
+    pen.draw.fill([pen.x, pen.y, pen.w, 3.0], EDGE);
+    pen.draw.fill([pen.x, pen.y, pen.w * done as f32 / QUESTS.len() as f32, 3.0], GREEN);
+    pen.y += 7.0;
     if let Some(goal) = ui.goal {
         goal_card(host, ui, pen, goal);
     }
-    pen.tick("Show the goal while playing", ui.bar, Click::Ask("-".into()));
     if ui.quests.contains(&READY) {
         pen.button("Claim all rewards", Click::Ask("*".into()));
     }
-    for (c, (title, side)) in CHAPTERS.iter().enumerate() {
-        let quests: Vec<usize> = (0..QUESTS.len()).filter(|q| QUESTS[*q].chapter == c).collect();
-        let done = quests.iter().filter(|q| ui.state(**q) > 0).count();
-        let row = [pen.x, pen.y - 2.0, pen.w - GAP, LINE + 2.0];
-        let color = if pen.hover(row) {
-            AQUA
-        } else if done == quests.len() {
-            GREEN
-        } else {
-            WHITE
-        };
-        let (sign, extra) = (if ui.folded[c] { "+" } else { "-" }, if *side { "  (optional)" } else { "" });
-        pen.hit(row, Click::Chapter(c));
-        pen.line(&format!("{sign} {title}  {done}/{}{extra}", quests.len()), 0.0, color);
+    entry(host, ui, pen, Page::Shop, COIN, "Shop", &ui.coins.to_string(), GOLD);
+    for side in [false, true] {
+        pen.y += 3.0;
+        pen.line(if side { "On the side" } else { "The way up" }, 0.0, GRAY);
         pen.y += 1.0;
-        if ui.folded[c] {
-            pen.y += 3.0;
+        for (c, chapter) in CHAPTERS.iter().enumerate().filter(|(_, c)| c.side == side) {
+            let (all, done) = (in_chapter(c).count(), in_chapter(c).filter(|q| ui.state(*q) > 0).count());
+            let color = if in_chapter(c).any(|q| ui.state(q) == READY) {
+                GREEN
+            } else if done == all {
+                GOLD
+            } else {
+                GRAY
+            };
+            entry(host, ui, pen, Page::Chapter(c), chapter.item, chapter.title, &format!("{done}/{all}"), color);
+        }
+    }
+    pen.y += 5.0;
+    pen.tick("Goal in game", ui.bar, Click::Ask("-".into()));
+    if pen.hover([pen.x, pen.y - 14.0, pen.w, 11.0]) {
+        pen.tooltip = vec!["Shows the next step at the top while you play".into()];
+    }
+}
+
+fn entry(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, page: Page, item: &str, title: &str, note: &str, color: u32) {
+    let r = [pen.x - 4.0, pen.y, pen.w + 8.0, 16.0];
+    let over = pen.hover(r);
+    if ui.page == page {
+        pen.draw.fill(r, 0xff4a_5060);
+    } else if over {
+        pen.draw.fill(r, 0xff37_3c48);
+    }
+    if pen.visible(r) {
+        pen.icon(host, item, [pen.x, pen.y + 2.0], 12.0);
+        let wide = pen.draw.text_width(note);
+        pen.draw.text(&pen.fit(title, pen.w - wide - 20.0), [pen.x + 16.0, pen.y + 4.0], if over { AQUA } else { WHITE }, true);
+        pen.draw.text(note, [pen.x + pen.w - wide, pen.y + 4.0], color, true);
+    }
+    pen.hit(r, Click::Page(page));
+    pen.y += 16.0;
+}
+
+/// The quests of a chapter as a tree. Drag to move it, scroll to zoom.
+fn chapter(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, chapter: usize) {
+    for q in in_chapter(chapter) {
+        let Some(p) = parent(q).filter(|p| QUESTS[*p].chapter == chapter) else {
+            continue;
+        };
+        let (from, to) = (ui.middle(p), ui.middle(q));
+        pen.road(from, to, 5.0 * ui.zoom, EDGE);
+        let color = if ui.state(q) > 0 {
+            0xffb0_8a30
+        } else if ui.state(p) > 0 {
+            0xff5f_b86a
+        } else {
+            0xff50_5563
+        };
+        pen.road(from, to, 3.0 * ui.zoom, color);
+    }
+    for q in in_chapter(chapter) {
+        let quest = &QUESTS[q];
+        let at = ui.middle(q);
+        let half = if quest.big { 17.0 } else { 13.0 } * ui.zoom;
+        let r = [at[0] - half, at[1] - half, 2.0 * half, 2.0 * half];
+        if !pen.visible(r) || r[0] + r[2] < pen.view[0] || r[0] > pen.view[0] + pen.view[2] {
             continue;
         }
-        let top = pen.y;
-        for (n, &q) in quests.iter().enumerate() {
-            let at = [pen.x + (n % columns) as f32 * PITCH, top + (n / columns) as f32 * PITCH];
-            let r = [at[0], at[1], NODE, NODE];
-            if n % columns > 0 {
-                pen.draw.fill([at[0] - PITCH + NODE, at[1] + 10.0, PITCH - NODE, 2.0], 0xff5a_6474);
-            }
-            let color = match ui.state(q) {
-                CLAIMED => 0xff9a_7420,
-                READY => 0xff2f_a846,
-                _ => 0xff3b_4352,
-            };
-            let border = if ui.quest == Some(q) {
-                WHITE
-            } else if ui.goal == Some(q) {
-                AQUA
-            } else {
-                0xff11_141a
-            };
-            pen.draw.fill(r, border);
-            pen.draw.fill([r[0] + 1.0, r[1] + 1.0, NODE - 2.0, NODE - 2.0], color);
-            if let Some(item) = key(host, QUESTS[q].item) {
-                pen.draw.item(item, [r[0] + 3.0, r[1] + 3.0], 16.0);
-            }
-            if ui.early(q) {
-                pen.draw.fill([r[0] + 1.0, r[1] + 1.0, NODE - 2.0, NODE - 2.0], 0x9010_141c);
-            }
-            if pen.hover(r) {
-                pen.tooltip = vec![QUESTS[q].title.into(), about(ui, q)];
-            }
-            pen.hit(r, Click::Quest(q));
+        let over = pen.hover(r);
+        let border = if over {
+            WHITE
+        } else if ui.goal == Some(q) {
+            AQUA
+        } else if ui.state(q) == READY {
+            GREEN
+        } else if ui.state(q) == CLAIMED {
+            GOLD
+        } else {
+            EDGE
+        };
+        let color = match ui.state(q) {
+            CLAIMED => 0xff6b_5524,
+            READY => 0xff2b_7a3c,
+            _ => 0xff3f_4450,
+        };
+        pen.plate(at, half, quest.big, border);
+        pen.plate(at, half - 1.5 * ui.zoom, quest.big, color);
+        let size = if quest.big { 20.0 } else { 16.0 } * ui.zoom;
+        pen.icon(host, quest.item, [at[0] - size / 2.0, at[1] - size / 2.0], size);
+        if ui.early(q) {
+            pen.plate(at, half - 1.5 * ui.zoom, quest.big, 0x6824_2730);
+            lock(pen, [at[0] + half * 0.55, at[1] + half * 0.55], ui.zoom);
         }
-        pen.y = top + quests.len().div_ceil(columns) as f32 * PITCH + 3.0;
+        if over {
+            pen.tooltip = vec![quest.title.into(), about(ui, q)];
+        }
+        pen.hit(r, Click::Quest(q));
+    }
+    let title = &CHAPTERS[chapter];
+    pen.line(&format!("{}{}", title.title, if title.side { "  (optional)" } else { "" }), 0.0, YELLOW);
+    pen.y = pen.view[3] - 14.0;
+    pen.line("Drag to move, scroll to zoom", 0.0, 0xff78_7e8c);
+}
+
+fn lock(pen: &mut Pen<'_>, [x, y]: [f32; 2], zoom: f32) {
+    let mut bar = |r: [f32; 4], color| pen.draw.fill([x + r[0] * zoom, y + r[1] * zoom, r[2] * zoom, r[3] * zoom], color);
+    bar([-3.0, -4.0, 6.0, 5.0], 0xffb8_bcc8);
+    bar([-1.5, -2.5, 3.0, 3.0], PANEL);
+    bar([-4.0, 0.0, 8.0, 6.0], 0xffb8_bcc8);
+    bar([-0.75, 1.5, 1.5, 3.0], PANEL);
+}
+
+/// Everything that coins can buy.
+fn shop(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>) {
+    pen.icon(host, COIN, [pen.x, pen.y - 3.0], 14.0);
+    pen.line(&format!("Shop: you have {} coins", ui.coins), 18.0, GOLD);
+    pen.y += 2.0;
+    pen.text("Every reward you claim pays coins.", 0.0, GRAY);
+    pen.y += 5.0;
+    let columns = (pen.w / 130.0).floor().max(1.0);
+    let wide = (pen.w + 4.0) / columns;
+    let top = pen.y;
+    for (n, offer) in OFFERS.iter().enumerate() {
+        let at = [pen.x + (n as f32 % columns) * wide, top + (n as f32 / columns).floor() * 32.0];
+        let r = [at[0], at[1], wide - 4.0, 28.0];
+        pen.y = r[1] + 32.0;
+        if !pen.visible(r) {
+            continue;
+        }
+        let waits = QUESTS.iter().position(|q| q.id == offer.after).filter(|q| ui.state(*q) == 0);
+        let enough = ui.coins >= offer.price;
+        let over = pen.hover(r);
+        pen.draw.fill(r, if over && waits.is_none() && enough { AQUA } else { EDGE });
+        pen.draw.fill([r[0] + 1.0, r[1] + 1.0, r[2] - 2.0, r[3] - 2.0], 0xff3f_4450);
+        pen.icon(host, offer.item, [r[0] + 5.0, r[1] + 6.0], 16.0);
+        pen.count(offer.count, [r[0] + 4.0, r[1] + 5.0]);
+        let label = match key(host, offer.item) {
+            Some(item) if offer.name.is_empty() => name(host, item),
+            _ => offer.name.into(),
+        };
+        let shown = pen.fit(&label, r[2] - 32.0);
+        pen.draw.text(&shown, [r[0] + 28.0, r[1] + 5.0], if waits.is_some() { GRAY } else { WHITE }, true);
+        let (note, color) = match waits {
+            Some(q) => (format!("After: {}", QUESTS[q].title), GRAY),
+            None => (format!("{} {}", offer.price, if offer.price == 1 { "coin" } else { "coins" }), if enough { GOLD } else { 0xffe0_6060 }),
+        };
+        let note = pen.fit(&note, r[2] - 32.0);
+        pen.draw.text(&note, [r[0] + 28.0, r[1] + 16.0], color, true);
+        if over {
+            let does = if waits.is_some() { "Finish the quest first. Click to see it" } else if enough { "Click to buy" } else { "Not enough coins" };
+            pen.tooltip = vec![label, does.into()];
+        }
+        match waits {
+            Some(q) => pen.hit(r, Click::Quest(q)),
+            None if enough => pen.hit(r, Click::Ask(format!("${}", offer.id))),
+            None => {}
+        }
     }
 }
 
@@ -568,37 +872,113 @@ fn about(ui: &Ui, quest: usize) -> String {
 
 /// What to do now, always at the top. A click opens it.
 fn goal_card(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, goal: usize) {
-    let r = [pen.x, pen.y, pen.w - GAP, 30.0];
+    let r = [pen.x - 3.0, pen.y, pen.w + 6.0, 28.0];
     let over = pen.hover(r);
     pen.draw.fill(r, if over { AQUA } else { 0xff3f_7f92 });
     pen.draw.fill([r[0] + 1.0, r[1] + 1.0, r[2] - 2.0, r[3] - 2.0], 0xff1b_2633);
-    if let Some(item) = key(host, QUESTS[goal].item) {
-        pen.draw.item(item, [r[0] + 6.0, r[1] + 7.0], 16.0);
-    }
+    pen.icon(host, QUESTS[goal].item, [r[0] + 5.0, r[1] + 6.0], 16.0);
     let step = ui.next_step(goal).map_or("", |s| s.does);
-    pen.draw.text(&format!("Now: {}", QUESTS[goal].title), [r[0] + 28.0, r[1] + 5.0], YELLOW, true);
-    pen.draw.text(&pen.fit(step, r[2] - 32.0), [r[0] + 28.0, r[1] + 16.0], WHITE, true);
+    let wide = r[2] - 28.0;
+    pen.draw.text(&pen.fit(QUESTS[goal].title, wide), [r[0] + 25.0, r[1] + 5.0], YELLOW, true);
+    pen.draw.text(&pen.fit(step, wide), [r[0] + 25.0, r[1] + 15.0], WHITE, true);
     if over {
-        pen.tooltip = vec![step.into()];
+        pen.tooltip = vec![format!("Your goal: {}", QUESTS[goal].title), step.into()];
     }
     pen.hit(r, Click::Quest(goal));
-    pen.y += 35.0;
+    pen.y += 32.0;
 }
 
-fn heading(host: &dyn ClientHost, pen: &mut Pen<'_>, item: &str, title: &str) {
-    if let Some(item) = key(host, item) {
-        pen.draw.item(item, [pen.x, pen.y], 16.0);
+/// The window over the page: a quest, or an item opened from it.
+fn popup(host: &dyn ClientHost, ui: &mut Ui, draw: &mut dyn DrawContext, mouse: [f32; 2], tooltip: &mut Vec<String>) {
+    const HEAD: f32 = 20.0;
+    let [cx, _, cw, ch] = ui.canvas();
+    let w = (cw - 2.0 * GAP).min(330.0);
+    let h = (ui.tall + HEAD + 2.0 * GAP).clamp(90.0, ch - 2.0 * GAP);
+    let [x, y] = [(cx + (cw - w) / 2.0).floor(), ((ch - h) / 2.0).floor()];
+    ui.hits.push(([x, y, w, h], Click::Nothing));
+    draw.fill([x - 1.0, y - 1.0, w + 2.0, h + 2.0], EDGE);
+    draw.fill([x, y, w, h], 0xff33_3843);
+    draw.fill([x, y, w, HEAD], PANEL);
+    draw.fill([x, y + HEAD - 1.0, w, 1.0], EDGE);
+    let id = ui.items.last().cloned();
+    let (item, title) = match (&id, ui.quest) {
+        (Some(id), _) => (id.clone(), key(host, id).map(|i| name(host, i)).unwrap_or_default()),
+        (None, Some(q)) => (QUESTS[q].item.into(), QUESTS[q].title.into()),
+        _ => return,
+    };
+    let mut head = Pen { draw: &mut *draw, x, y, w, view: [x, y, w, HEAD], mouse, hits: Vec::new(), tooltip: Vec::new() };
+    head.icon(host, &item, [x + 5.0, y + 2.0], 16.0);
+    let title = head.fit(&title, w - 60.0);
+    let middle = x + (w - head.draw.text_width(&title)) / 2.0;
+    head.draw.text(&title, [middle, y + 6.0], YELLOW, true);
+    let r = [x + w - HEAD, y, HEAD, HEAD - 1.0];
+    let color = if head.hover(r) { WHITE } else { 0xffff_7070 };
+    head.draw.text("✕", [r[0] + 6.0, r[1] + 6.0], color, true);
+    head.hit(r, Click::Close);
+    ui.hits.append(&mut head.hits);
+
+    let view = [x, y + HEAD, w, h - HEAD - 1.0];
+    if draw.push_clip(view).is_err() {
+        return;
     }
-    pen.y += 4.0;
-    pen.line(title, 22.0, YELLOW);
-    pen.y += 6.0;
+    let top = y + HEAD + GAP - ui.scroll[WINDOW];
+    let mut pen = Pen { draw: &mut *draw, x: x + GAP, y: top, w: w - 2.0 * GAP, view, mouse, hits: Vec::new(), tooltip: Vec::new() };
+    match (id, ui.quest) {
+        (Some(id), _) => item_page(host, ui, &mut pen, &id),
+        (None, Some(q)) => quest_page(host, ui, &mut pen, q),
+        _ => {}
+    }
+    ui.tall = pen.y - top;
+    ui.reach[WINDOW] = (ui.tall + 2.0 * GAP + HEAD - h).max(0.0);
+    ui.scroll[WINDOW] = ui.scroll[WINDOW].min(ui.reach[WINDOW]);
+    ui.hits.append(&mut pen.hits);
+    tooltip.append(&mut pen.tooltip);
+    let _ = draw.pop_clip();
+    if ui.reach[WINDOW] > 0.0 {
+        let long = view[3] * view[3] / (view[3] + ui.reach[WINDOW]);
+        let at = view[1] + (view[3] - long) * ui.scroll[WINDOW] / ui.reach[WINDOW];
+        draw.fill([x + w - 3.0, at, 2.0, long], 0xff8a_90a0);
+    }
+}
+
+/// Slots side by side, as many rows as they need. Returns the height.
+fn slots(host: &dyn ClientHost, pen: &mut Pen<'_>, [x, y]: [f32; 2], wide: f32, items: &[(&str, u32, bool)]) -> f32 {
+    let columns = (wide / 20.0).floor().max(1.0) as usize;
+    for (n, (item, count, had)) in items.iter().enumerate() {
+        let at = [x + (n % columns) as f32 * 20.0, y + (n / columns) as f32 * 20.0];
+        if let Some(item) = key(host, item) {
+            pen.slot(host, item, at, *count);
+        }
+        if *had {
+            pen.draw.text("✔", [at[0] + 10.0, at[1] + 9.0], GREEN, true);
+        }
+    }
+    items.len().div_ceil(columns) as f32 * 20.0
 }
 
 fn quest_page(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, index: usize) {
     let quest = &QUESTS[index];
-    heading(host, pen, quest.item, quest.title);
-    pen.text(quest.how, 0.0, GRAY);
-    pen.text(&format!("Reward: {}", quest.reward), 0.0, 0xffff_c040);
+    let first = first_step(index);
+    let had = |n: usize| ui.steps.get(first + n) == Some(&1);
+    let count = (0..quest.steps.len()).filter(|n| had(*n)).count();
+    let half = (pen.w - GAP) / 2.0;
+    let [left, right, top] = [pen.x, pen.x + half + GAP, pen.y];
+    pen.draw.text(&format!("Tasks {count}/{}", quest.steps.len()), [left, top], 0xff8a_9cff, true);
+    pen.draw.text("Rewards", [right, top], GOLD, true);
+    let tasks: Vec<_> = quest.steps.iter().enumerate().map(|(n, s)| (s.item, 1, had(n))).collect();
+    let gifts: Vec<_> = quest.reward.iter().map(|(item, n)| (*item, *n, false)).collect();
+    let low = slots(host, pen, [left, top + 12.0], half, &tasks);
+    let gift = slots(host, pen, [right, top + 12.0], half, &gifts);
+    pen.draw.text(&format!("{} XP", quest.xp), [right, top + 14.0 + gift], GREEN, true);
+    let coins = format!("{} {}", quest.coins, if quest.coins == 1 { "coin" } else { "coins" });
+    pen.draw.text(&coins, [right + 50.0, top + 14.0 + gift], GOLD, true);
+    let bottom = top + 12.0 + low.max(gift + 12.0);
+    pen.draw.fill([right - GAP / 2.0, top, 1.0, bottom - top], EDGE);
+    pen.y = bottom + 3.0;
+    pen.draw.fill([pen.x, pen.y, pen.w, 1.0], EDGE);
+    pen.y += 6.0;
+
+    pen.text(quest.how, 0.0, WHITE);
     pen.y += 4.0;
     match ui.state(index) {
         CLAIMED => pen.line("✔ Done, reward claimed", 0.0, GREEN),
@@ -610,38 +990,33 @@ fn quest_page(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, index: usize) {
         pen.link(host, before, "First: ");
     }
     pen.y += 4.0;
-    let first = first_step(index);
     let next = if ui.state(index) == 0 { ui.next_step(index) } else { None };
-    let had = (0..quest.steps.len()).filter(|n| ui.steps.get(first + n) == Some(&1)).count();
-    let which = if quest.all { "Do all of them, in any order" } else { "Click a step for its recipe" };
-    pen.line(&format!("Steps {had}/{}   {which}", quest.steps.len()), 0.0, GRAY);
-    pen.y += 3.0;
+    pen.line(if quest.all { "What to do, in any order" } else { "What to do" }, 0.0, YELLOW);
+    pen.y += 2.0;
     for (n, step) in quest.steps.iter().enumerate() {
         let top = pen.y;
-        let had = ui.steps.get(first + n) == Some(&1);
-        let row = [pen.x, top, pen.w, 20.0];
-        if next.is_some_and(|s| std::ptr::eq(s, step)) {
-            pen.draw.fill([pen.x - 2.0, top - 1.0, pen.w, 21.0], 0xff24_3a46);
-        }
-        pen.hit(row, Click::Item(step.item.into()));
-        if let Some(item) = key(host, step.item) {
-            pen.slot(host, item, [pen.x, top], 1);
-        }
-        let color = if had {
-            GREEN
-        } else if pen.hover(row) {
+        let row = [pen.x, top, pen.w, LINE];
+        let is_next = next.is_some_and(|s| std::ptr::eq(s, step));
+        let color = if pen.hover(row) {
             AQUA
+        } else if had(n) {
+            GREEN
+        } else if is_next {
+            YELLOW
         } else {
             WHITE
         };
-        pen.text(&format!("{}{}", if had { "✔ " } else { "" }, step.does), 23.0, color);
+        pen.hit(row, Click::Item(step.item.into()));
+        pen.line(if had(n) { "✔" } else if is_next { "▶" } else { "•" }, 0.0, color);
+        pen.y = top;
+        pen.text(step.does, 11.0, color);
         if !step.tip.is_empty() {
-            pen.text(step.tip, 23.0, GRAY);
+            pen.text(step.tip, 11.0, GRAY);
         }
-        pen.y = pen.y.max(top + 19.0) + 3.0;
+        pen.y += 3.0;
     }
     if !quest.learn.is_empty() {
-        pen.y += 4.0;
+        pen.y += 3.0;
         pen.line("How it works", 0.0, YELLOW);
         pen.y += 2.0;
     }
@@ -649,12 +1024,12 @@ fn quest_page(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, index: usize) {
         let top = pen.y;
         pen.line("•", 0.0, GRAY);
         pen.y = top;
-        pen.text(fact, 8.0, WHITE);
+        pen.text(fact, 11.0, WHITE);
         pen.y += 3.0;
     }
     let after: Vec<usize> = (0..QUESTS.len()).filter(|q| QUESTS[*q].parent == quest.id).collect();
     if !after.is_empty() {
-        pen.y += 4.0;
+        pen.y += 3.0;
         pen.line("Goes on with", 0.0, YELLOW);
         pen.y += 2.0;
     }
@@ -664,11 +1039,9 @@ fn quest_page(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, index: usize) {
 }
 
 fn item_page(host: &dyn ClientHost, ui: &mut Ui, pen: &mut Pen<'_>, id: &str) {
-    pen.button("‹ Back", Click::Back);
-    let Some(item) = key(host, id) else {
-        return;
-    };
-    heading(host, pen, id, &name(host, item));
+    if ui.quest.is_some() {
+        pen.button("‹ Back", Click::Back);
+    }
     let source = SOURCES.iter().find(|(of, _)| *of == id).map(|(_, text)| *text);
     let steps = || QUESTS.iter().flat_map(|q| q.steps);
     let tip = steps().find(|s| s.item == id && !s.tip.is_empty()).map(|s| s.tip);

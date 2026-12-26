@@ -9,7 +9,7 @@ The full path to autocrafting has not been played through yet.
 ## Install
 
 1. Create a separate Horizon instance on the build in [Findings](#findings).
-2. Install `mekanism_horizon`, `ae2_horizon`, `jei_horizon`, `sophisticatedcore`, `toms_storage`, `farmersdelight`, `powah_horizon`, `constructionstick`, `elevatorid` and `carryon`
+2. Install `mekanism_horizon`, `ae2_horizon`, `jei_horizon`, `sophisticatedcore`, `toms_storage`, `farmersdelight`, `powah_horizon`, `constructionstick`, `elevatorid`, `carryon`, `fluxnetworks` and `apothic_spawners`
    with `horizon-launcher mods install <id> --source horizon --instance <name>`. All but AE2 and JEI are native mods. Run `tools/mod_scan.py` before you allow them. Horizon stores the permission for native code for the whole install, not for one instance.
 3. Run `horizon-launcher native-build --instance <name>`. It stops until you allow new native mods. Check its exit code, or read its last line.
 4. Run `HORIZON_GAME_HOME=<instance folder> skyblock/install.sh`.
@@ -50,7 +50,8 @@ The check fails when a sapling costs too much or, for the two rarest tiers, too 
 | Rich and living soil | Use on a pot: 2 and 4 times the speed. The pot's colour shows the soil. Breaking the pot returns it |
 | Islands | Six blocks. Place one, right-click it with an empty hand, and it becomes a 9x9 island with its own biome, plants and animals. It fills only air |
 | Mega Torch | No monster appears within `TORCH_REACH` blocks ([`torch.rs`](../skyblock/mod/src/torch.rs)). The registry's Torchmaster is for 26.3 |
-| Quest Map | `H`, `/quests`, the Quest Book item or `G`. Left: all quests by chapter. Right: the steps, reward and goal button of one quest, and how the thing works (`learn` in `trees.ts`). A click on a step or an ingredient shows its recipe and where it comes from. The next step stays at the top of the screen, and a tick box on the map turns that off. Optional quests (`side`) become the goal by themselves only when nothing else is open. A step can also be a deed, such as sleeping (`when` in `steps.ts`) |
+| Quest Map | `H`, `/quests`, the Quest Book item or `G`. Left: chapters, the goal and the coins. Middle: the chapter's quests as a tree, to drag and zoom. A click opens a window with tasks, rewards, steps, recipes and explanations. `places()` in [`quests.ts`](../skyblock/quests.ts) sets the tree from each quest's `parent`. The next step stays at the top of the screen, and a tick box turns that off. Optional quests (`side`) become the goal by themselves only when nothing else is open. A step can also be a deed, such as sleeping (`when` in `steps.ts`) |
+| Shop | Claimed rewards pay coins by their XP (`coins`). `OFFERS` in [`trees.ts`](../skyblock/trees.ts) lists the goods. Each one opens with a quest |
 | Achievements | Each quest is one achievement, so the two cannot disagree. The Quest Map opens in place of the achievements screen. The button in the pause menu still opens the plain one |
 | Heart of the Sky | The final block: three cores of nine different things each, a nether star and dragon's breath |
 
@@ -72,6 +73,8 @@ Reused instead of built again:
 - Farmer's Delight crops do not grow wild in a void, so the sieve gives their seeds from dirt.
 - The pack has a recipe for the first netherite upgrade template, because no bastion is near.
 - Items stay with the player on death. The load function sets the game rule once per world, so it can be turned off.
+- A Flux Networks device joins a network only by an operator's command, because the port has no screen for it yet. [`flux.rs`](../skyblock/mod/src/flux.rs) joins each placed one to network 1. The pack has a recipe for Flux Dust, because this Overworld has no bedrock.
+- Apothic Spawners has no recipe for a spawner, so the pack adds one. Spawn eggs come from the shop or its Capturing enchantment.
 - Powah overlaps with Mekanism's generators on purpose: it adds an optional power chapter with a reactor. The uraninite tree replaces its ore.
 
 ## Mob drops, Nether and End
@@ -108,6 +111,8 @@ Checked in the [Horizon registry](https://github.com/horizon-rust/horizon-mods) 
 | [Construction Sticks](https://playhorizon.dev/mods/constructionstick) | Places rows of blocks | Built for 26.4.1. Native mod. No upgrades yet |
 | [Elevators](https://playhorizon.dev/mods/elevatorid) | Moves the player between floors | Built for 26.4.1. Native mod |
 | [Carry On](https://playhorizon.dev/mods/carryon) | Carries full chests and animals | Built for 26.4.1. Native mod |
+| [Flux Networks](https://playhorizon.dev/mods/fluxnetworks) | Power without cables | Built for 26.4.1. Native mod. Partial port: no settings screen |
+| [Apothic Spawners](https://playhorizon.dev/mods/apothic_spawners) | Spawners to move and tune | Built for 26.4.1. Native mod. It logs `Couldn't load tag` for enchantments at the start. An enchanting table and treasure loot still worked in a test world |
 | [Tinkers' Construct](https://playhorizon.dev/mods/tconstruct) | Tools and smeltery | Left out: the listed build is for 26.3, and its ore generation is inactive |
 
 Many other tech ports cover only one or a few machines. Read the "Not yet ported" part of a page before using one.
@@ -181,6 +186,36 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 - Mekanism's heat generator gives power only from its front. An infuser, inscriber or charger there takes it without a cable. The charger takes none through its open front.
 - Mekanism's heat generator needs iron, copper, osmium, planks and a furnace. It is the first power target.
 
+## Plans
+
+### Ideas to borrow
+
+Ideas only: no quest, text, recipe or picture of these packs goes into this repository. [CREDITS.md](../CREDITS.md#ideas-taken-from-other-work) names each source that is used.
+
+1. **One item that needs every mod**, after the Heart of the Sky. From the end of [All the Mods 10](https://github.com/AllTheMods/ATM-10) and the Infinity items of [Avaritia](https://github.com/Morpheus1101/Avaritia).
+2. **Longer production lines**: a few parts that only a chain of machines can make, so that automation pays off. From [GregTech CEu Modern](https://github.com/GregTechCEu/GregTech-Modern) and [GT New Horizons](https://github.com/GTNewHorizons/GT-New-Horizons-Modpack). Not their scale: this pack stays short.
+3. **A reward to choose** from two or three items, as quest books such as FTB Quests offer.
+
+### Help with ports
+
+These registry ports by AdLf0208 are first parts of large mods. Changes go to the author's repository as an issue or a pull request, because only an entry's owner can publish a new version
+([rules](https://github.com/horizon-rust/horizon-mods/blob/main/CONTRIBUTING.md)). Ask the author first: whether they take changes is unverified.
+
+| Order | Port | What is missing for this pack | Why this place |
+| --- | --- | --- | --- |
+| 1 | [Flux Networks](https://github.com/AdLf0208/flux_networks) | A screen to choose the network | We use it, and it would replace `flux.rs` |
+| 2 | [Apothic Spawners](https://github.com/AdLf0208/apothic_spawners) | The `Couldn't load tag` errors at the start | We use it. A report with the log is a small start |
+| 3 | [Hostile Neural Networks](https://github.com/AdLf0208/hostile_neural_networks) | A way to get data models in survival | Both machines work already. A recipe in our pack may be enough |
+| 4 | [Mystical Agriculture](https://github.com/AdLf0208/mystical_agriculture) | Every crop above inferium | Large, and the trees do this job |
+
+Not planned, because another mod here does the job and each needs most of its content first: [Ender IO](https://github.com/AdLf0208/ender_io), [XNet](https://github.com/AdLf0208/xnet), [LaserIO](https://github.com/AdLf0208/laserio),
+[PneumaticCraft](https://github.com/AdLf0208/pneumaticcraft_repressurized), [Industrial Foregoing](https://github.com/AdLf0208/industrial_foregoing), [Modern Industrialization](https://github.com/AdLf0208/modern_industrialization) and [GregTech](https://github.com/AdLf0208/gregtech_ceu_modern).
+
+Not in the registry on 2026-12-26:
+
+- [Woot](https://github.com/Ipsis/Woot) is LGPL-3.0, so a port is allowed. Apothic Spawners does the same job here.
+- [Mob Grinding Utilities](https://github.com/vadis365/Mob-Grinding-Utils) and [Avaritia](https://github.com/Morpheus1101/Avaritia): GitHub finds no licence in these repositories. Ask the authors before any port.
+
 ## Open
 
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
@@ -190,6 +225,7 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 - [ ] Measure the load again with the three extra packs and a line of machines.
 
 Left out: [Create for Horizon](https://playhorizon.dev/mods/create_rs) asks for a throwaway world. Bridging Mod's version for this build fails the mod scan, and the sticks do its job.
-Hostile Neural Networks has no way to get a model in survival. Mystical Agriculture has one crop. Look again when they grow.
+[FTB Quests](https://github.com/FTBTeam/FTB-Quests) is All Rights Reserved, so it cannot be ported. [Heracles](https://github.com/terrarium-earth/Heracles) is MIT, but written in Java for 1.21.1. Our own quest book does the job.
+Mods that may come later are under [Plans](#plans).
 Storage Drawers, Modular Routers and Iron Furnaces are listed for 26.3. Functional Storage has only 1x1 drawers
 without a count on the front. Botany Pots has one pot, without hopper output.

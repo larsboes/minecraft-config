@@ -8,7 +8,7 @@
       "text": "Steel"
     },
     "description": {
-      "text": "Two rounds in the infuser, then the furnace.\nReward: 60 XP, 32 × Coal"
+      "text": "Two rounds in the infuser, then the furnace.\nReward: 60 XP, 3 coins, 32 × Coal"
     },
     "frame": "task",
     "announce_to_chat": false

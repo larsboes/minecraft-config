@@ -1,0 +1,56 @@
+{
+  "parent": "skyblock:eye",
+  "display": {
+    "icon": {
+      "id": "apothic_spawners:spawner"
+    },
+    "title": {
+      "text": "Monsters on order"
+    },
+    "description": {
+      "text": "A spawner that you can move, set and tune.\nReward: 200 XP, 10 coins, 16 × Sugar"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "apothic_spawners_spawner": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "apothic_spawners:spawner"
+            ]
+          }
+        ]
+      }
+    },
+    "minecraft_zombie_spawn_egg": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:zombie_spawn_egg",
+              "minecraft:skeleton_spawn_egg",
+              "minecraft:creeper_spawn_egg",
+              "minecraft:blaze_spawn_egg",
+              "minecraft:enderman_spawn_egg",
+              "minecraft:spider_spawn_egg",
+              "minecraft:slime_spawn_egg",
+              "minecraft:witch_spawn_egg",
+              "minecraft:cow_spawn_egg",
+              "minecraft:sheep_spawn_egg",
+              "minecraft:chicken_spawn_egg",
+              "minecraft:pig_spawn_egg"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/spawner"
+  }
+}

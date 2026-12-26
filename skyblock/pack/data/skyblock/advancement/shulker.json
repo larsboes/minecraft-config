@@ -8,7 +8,7 @@
       "text": "The box that remembers"
     },
     "description": {
-      "text": "It keeps its items when you break it.\nReward: 150 XP, 2 × Shulker Shell"
+      "text": "It keeps its items when you break it.\nReward: 150 XP, 8 coins, 2 × Shulker Shell"
     },
     "frame": "task",
     "announce_to_chat": false

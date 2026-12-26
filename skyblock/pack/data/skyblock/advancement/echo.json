@@ -8,7 +8,7 @@
       "text": "Whispers"
     },
     "description": {
-      "text": "For a compass that shows where you died.\nReward: 100 XP, 8 × Sculk"
+      "text": "For a compass that shows where you died.\nReward: 100 XP, 5 coins, 8 × Sculk"
     },
     "frame": "task",
     "announce_to_chat": false

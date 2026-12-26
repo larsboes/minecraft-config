@@ -80,6 +80,8 @@ function skyblock:quests/claim/orb
 function skyblock:quests/claim/solar
 function skyblock:quests/claim/hardened
 function skyblock:quests/claim/niotic
+function skyblock:quests/claim/flux
+function skyblock:quests/claim/flux_storage
 function skyblock:quests/claim/uraninite
 function skyblock:quests/claim/reactor
 function skyblock:quests/claim/glow
@@ -100,6 +102,7 @@ function skyblock:quests/claim/ender
 function skyblock:quests/claim/magnet
 function skyblock:quests/claim/wireless
 function skyblock:quests/claim/eye
+function skyblock:quests/claim/spawner
 function skyblock:quests/claim/sulfur
 function skyblock:quests/claim/nether
 function skyblock:quests/claim/soul

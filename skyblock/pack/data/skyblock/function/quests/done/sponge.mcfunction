@@ -2,4 +2,4 @@ execute if score @s sq.sponge matches 1.. run return 0
 scoreboard players set @s sq.sponge 1
 function skyblock:quests/had/sponge
 function skyblock:quests/goal
-tellraw @s [{"text":"Quest done: ","color":"gold"},{"text":"Soak it up","color":"yellow"},{"text":". Reward: 100 XP, 2 × Wet Sponge. ","color":"gray"},{"text":"[Claim]","color":"aqua","underlined":true,"click_event":{"action":"run_command","command":"/quests sponge"}},{"text":" ","color":"white"},{"text":"[Quest Map]","color":"green","underlined":true,"click_event":{"action":"run_command","command":"/quests"}}]
+tellraw @s [{"text":"Quest done: ","color":"gold"},{"text":"Soak it up","color":"yellow"},{"text":". Reward: 100 XP, 5 coins, 2 × Wet Sponge. ","color":"gray"},{"text":"[Claim]","color":"aqua","underlined":true,"click_event":{"action":"run_command","command":"/quests sponge"}},{"text":" ","color":"white"},{"text":"[Quest Map]","color":"green","underlined":true,"click_event":{"action":"run_command","command":"/quests"}}]

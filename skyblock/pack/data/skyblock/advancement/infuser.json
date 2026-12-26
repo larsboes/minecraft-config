@@ -8,7 +8,7 @@
       "text": "Infusion"
     },
     "description": {
-      "text": "It makes steel, alloys and circuits.\nReward: 60 XP, 32 × Redstone"
+      "text": "It makes steel, alloys and circuits.\nReward: 60 XP, 3 coins, 32 × Redstone"
     },
     "frame": "task",
     "announce_to_chat": false

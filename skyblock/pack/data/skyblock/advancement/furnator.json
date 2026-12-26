@@ -8,7 +8,7 @@
       "text": "Burn everything"
     },
     "description": {
-      "text": "A generator for coal, wood and charcoal.\nReward: 60 XP, 32 × Coal"
+      "text": "A generator for coal, wood and charcoal.\nReward: 60 XP, 3 coins, 32 × Coal"
     },
     "frame": "task",
     "announce_to_chat": false

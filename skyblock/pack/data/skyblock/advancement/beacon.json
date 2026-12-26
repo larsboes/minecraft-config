@@ -8,7 +8,7 @@
       "text": "Light of the sky"
     },
     "description": {
-      "text": "Build a pyramid of metal blocks and put a beacon on top.\nReward: 300 XP, 16 × Diamond"
+      "text": "Build a pyramid of metal blocks and put a beacon on top.\nReward: 300 XP, 15 coins, 16 × Diamond"
     },
     "frame": "task",
     "announce_to_chat": false

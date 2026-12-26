@@ -8,7 +8,7 @@
       "text": "A place to rest"
     },
     "description": {
-      "text": "Sleep skips the night, and you wake up here if you die.\nReward: 40 XP, 16 × Torch"
+      "text": "Sleep skips the night, and you wake up here if you die.\nReward: 40 XP, 2 coins, 16 × Torch"
     },
     "frame": "task",
     "announce_to_chat": false

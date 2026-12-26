@@ -8,7 +8,7 @@
       "text": "Pop"
     },
     "description": {
-      "text": "Eat one and you land somewhere else. Smelt it for purple blocks.\nReward: 120 XP, 32 × Purpur Block"
+      "text": "Eat one and you land somewhere else. Smelt it for purple blocks.\nReward: 120 XP, 6 coins, 32 × Purpur Block"
     },
     "frame": "task",
     "announce_to_chat": false

@@ -8,7 +8,7 @@
       "text": "Cables to every chest"
     },
     "description": {
-      "text": "Reach chests that stand far away.\nReward: 60 XP, 8 × Chest"
+      "text": "Reach chests that stand far away.\nReward: 60 XP, 3 coins, 8 × Chest"
     },
     "frame": "task",
     "announce_to_chat": false

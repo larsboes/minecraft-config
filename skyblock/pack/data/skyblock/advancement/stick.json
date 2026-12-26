@@ -8,7 +8,7 @@
       "text": "Build it wide"
     },
     "description": {
-      "text": "It places a whole row of blocks at once.\nReward: 40 XP, 64 × Oak Planks"
+      "text": "It places a whole row of blocks at once.\nReward: 40 XP, 2 coins, 64 × Oak Planks"
     },
     "frame": "task",
     "announce_to_chat": false

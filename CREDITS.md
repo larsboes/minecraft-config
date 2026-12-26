@@ -84,6 +84,8 @@ Get them from their authors. The six optional chest tables stay local, because t
 | [Construction Sticks](https://playhorizon.dev/mods/constructionstick) | Mrbysco, AdLf0208 | MIT. Checked 2026-12-26 | [Mrbysco/ConstructionSticks](https://github.com/Mrbysco/ConstructionSticks) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
 | [Elevators](https://playhorizon.dev/mods/elevatorid) | Vasco (VsnGamer), Horizon native mod contributors | MIT. Checked 2026-12-26 | [VsnGamer/ElevatorMod](https://github.com/VsnGamer/ElevatorMod) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
 | [Carry On](https://playhorizon.dev/mods/carryon) | Tschipp, Purplicious_Cow, cy4n | LGPL-3.0-only. Checked 2026-12-26 | [Tschipp/CarryOn](https://github.com/Tschipp/CarryOn) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Flux Networks](https://playhorizon.dev/mods/fluxnetworks) | Sonar Sonic, BloCamLimb, AdLf0208 | MIT. Checked 2026-12-26 | [AdLf0208/flux_networks](https://github.com/AdLf0208/flux_networks) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Apothic Spawners](https://playhorizon.dev/mods/apothic_spawners) | Shadows_of_Fire, AdLf0208 | MIT. Checked 2026-12-26 | [AdLf0208/apothic_spawners](https://github.com/AdLf0208/apothic_spawners) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
 
 ## Ideas taken from other work
 
@@ -98,6 +100,8 @@ says so.
 | [Geophilic](https://modrinth.com/mod/geophilic) | All rights reserved | The stump and mossy-boulder idea in [`forever_wilds`](datapacks/README.md#forever_wilds). Its files are not used. |
 | [Plume 0.8.1](https://playhorizon.dev/mods/plume_shader) by coke | All rights reserved | The look of clear, refracting water in Forever Woods. No Plume code is copied. |
 | [Clumps](https://modrinth.com/mod/clumps) | MIT | Considered and rejected; nothing used |
+| [FTB Quests](https://github.com/FTBTeam/FTB-Quests) by the FTB Team | All rights reserved. Checked 2026-12-26 | The arrangement of the [skyblock quest map](docs/skyblock.md): chapters at the side, quests as a tree, a window with tasks and rewards. Seen in screenshots. Code, drawings and texts are our own. |
+| Project Infinity, a modpack | Unverified: only two screenshots were seen | Coins as a quest reward and a shop chapter in the [skyblock pack](docs/skyblock.md). The offers and prices are our own. |
 | SkyFactory 4 and Ex Nihilo-style sifting | Not checked: no file was used | The resource trees, crook, hammer, sieve and tree pots in the [skyblock pack](docs/skyblock.md). Written from general knowledge of the packs. Names, textures and code are our own, and so are the numbers outside the [vanilla data](#vanilla-game-data-in-this-repository). |
 
 The other datapacks (`timber`, `silk_spawners`, `mob_heads`, `stonecutter` and similar) are our

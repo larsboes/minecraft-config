@@ -8,7 +8,7 @@
       "text": "Fresh wind"
     },
     "description": {
-      "text": "Each rod gives four wind charges to jump with.\nReward: 120 XP, 16 × Wind Charge"
+      "text": "Each rod gives four wind charges to jump with.\nReward: 120 XP, 6 coins, 16 × Wind Charge"
     },
     "frame": "task",
     "announce_to_chat": false

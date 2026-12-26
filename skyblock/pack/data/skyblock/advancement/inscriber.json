@@ -8,7 +8,7 @@
       "text": "Processors"
     },
     "description": {
-      "text": "Processors are the brain of every AE2 block.\nReward: 90 XP, 8 × Gold Ingot"
+      "text": "Processors are the brain of every AE2 block.\nReward: 90 XP, 5 coins, 8 × Gold Ingot"
     },
     "frame": "task",
     "announce_to_chat": false

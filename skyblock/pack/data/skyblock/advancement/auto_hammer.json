@@ -8,7 +8,7 @@
       "text": "Hands off"
     },
     "description": {
-      "text": "A hopper on top feeds it, and the result goes into the container below.\nReward: 60 XP, 64 × Cobblestone"
+      "text": "A hopper on top feeds it, and the result goes into the container below.\nReward: 60 XP, 3 coins, 64 × Cobblestone"
     },
     "frame": "task",
     "announce_to_chat": false

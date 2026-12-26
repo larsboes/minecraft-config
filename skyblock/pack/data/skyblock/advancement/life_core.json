@@ -8,7 +8,7 @@
       "text": "Core of Life"
     },
     "description": {
-      "text": "The core of living things.\nReward: 300 XP, 16 × Experience Bottle"
+      "text": "The core of living things.\nReward: 300 XP, 15 coins, 16 × Experience Bottle"
     },
     "frame": "goal",
     "announce_to_chat": false

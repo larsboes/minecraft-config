@@ -8,7 +8,7 @@
       "text": "Ground down"
     },
     "description": {
-      "text": "It crushes cobblestone, and ingots to dust.\nReward: 60 XP, 16 × Iron Ingot"
+      "text": "It crushes cobblestone, and ingots to dust.\nReward: 60 XP, 3 coins, 16 × Iron Ingot"
     },
     "frame": "task",
     "announce_to_chat": false

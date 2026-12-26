@@ -8,7 +8,7 @@
       "text": "Up, up and away"
     },
     "description": {
-      "text": "Falling off the island is over.\nReward: 120 XP, 32 × Feather"
+      "text": "Falling off the island is over.\nReward: 120 XP, 6 coins, 32 × Feather"
     },
     "frame": "task",
     "announce_to_chat": false

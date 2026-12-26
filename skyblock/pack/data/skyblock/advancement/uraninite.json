@@ -8,7 +8,7 @@
       "text": "Glowing fruit"
     },
     "description": {
-      "text": "Fuel for the reactor.\nReward: 120 XP, 8 × Uraninite"
+      "text": "Fuel for the reactor.\nReward: 120 XP, 6 coins, 8 × Uraninite"
     },
     "frame": "task",
     "announce_to_chat": false

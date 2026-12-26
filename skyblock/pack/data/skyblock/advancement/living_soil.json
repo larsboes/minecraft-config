@@ -8,7 +8,7 @@
       "text": "It moves"
     },
     "description": {
-      "text": "Use it on a pot. The tree grows four times as fast.\nReward: 40 XP, 8 × Slime Ball"
+      "text": "Use it on a pot. The tree grows four times as fast.\nReward: 40 XP, 2 coins, 8 × Slime Ball"
     },
     "frame": "task",
     "announce_to_chat": false

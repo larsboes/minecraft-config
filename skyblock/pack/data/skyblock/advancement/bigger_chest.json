@@ -8,7 +8,7 @@
       "text": "Bigger chests"
     },
     "description": {
-      "text": "Chests and barrels that grow with you.\nReward: 50 XP, 16 × Copper Ingot"
+      "text": "Chests and barrels that grow with you.\nReward: 50 XP, 3 coins, 16 × Copper Ingot"
     },
     "frame": "task",
     "announce_to_chat": false

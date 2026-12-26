@@ -8,7 +8,7 @@
       "text": "Bubbling"
     },
     "description": {
-      "text": "Brew any potion.\nReward: 150 XP, 4 × Glistering Melon Slice"
+      "text": "Brew any potion.\nReward: 150 XP, 8 coins, 4 × Glistering Melon Slice"
     },
     "frame": "task",
     "announce_to_chat": false

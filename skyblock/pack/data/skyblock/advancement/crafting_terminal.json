@@ -8,7 +8,7 @@
       "text": "Craft from every chest"
     },
     "description": {
-      "text": "It crafts with all items in your chests.\nReward: 60 XP, 8 × Chest"
+      "text": "It crafts with all items in your chests.\nReward: 60 XP, 3 coins, 8 × Chest"
     },
     "frame": "task",
     "announce_to_chat": false

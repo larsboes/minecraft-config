@@ -8,7 +8,7 @@
       "text": "Something is cooking"
     },
     "description": {
-      "text": "It turns simple crops into real meals.\nReward: 40 XP, 16 × Bowl"
+      "text": "It turns simple crops into real meals.\nReward: 40 XP, 2 coins, 16 × Bowl"
     },
     "frame": "task",
     "announce_to_chat": false

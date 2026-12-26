@@ -8,7 +8,7 @@
       "text": "Shiny"
     },
     "description": {
-      "text": "One block of each gem.\nReward: 200 XP, 16 × Experience Bottle"
+      "text": "One block of each gem.\nReward: 200 XP, 10 coins, 16 × Experience Bottle"
     },
     "frame": "task",
     "announce_to_chat": false

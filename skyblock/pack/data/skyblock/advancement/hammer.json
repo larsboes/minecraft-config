@@ -8,7 +8,7 @@
       "text": "Hammer time"
     },
     "description": {
-      "text": "It crushes cobblestone to gravel, sand and dust.\nReward: 20 XP, 1 × Lava Bucket"
+      "text": "It crushes cobblestone to gravel, sand and dust.\nReward: 20 XP, 1 coin, 1 × Lava Bucket"
     },
     "frame": "task",
     "announce_to_chat": false

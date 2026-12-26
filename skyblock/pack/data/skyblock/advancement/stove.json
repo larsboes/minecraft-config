@@ -8,7 +8,7 @@
       "text": "The heart of the kitchen"
     },
     "description": {
-      "text": "It fries food on top and heats a pot.\nReward: 40 XP, 16 × Coal"
+      "text": "It fries food on top and heats a pot.\nReward: 40 XP, 2 coins, 16 × Coal"
     },
     "frame": "task",
     "announce_to_chat": false

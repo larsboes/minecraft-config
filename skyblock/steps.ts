@@ -319,6 +319,18 @@ export const STEPS: Record<string, Step[]> = {
     step(`${P}capacitor_hardened`, "Craft Hardened Capacitor", "4 Dielectric Paste, 4 Energized Steel, 1 large Capacitor"),
   ],
   niotic: [step(`${P}crystal_niotic`, "Make a Niotic Crystal", "1 Diamond in the orb")],
+  flux: [
+    step("fluxnetworks:flux_dust", "Craft 8 Flux Dust", "8 Redstone around 1 Obsidian"),
+    step("fluxnetworks:flux_core", "Craft 8 Flux Core", "4 Flux Dust, 4 Obsidian, 1 Eye of Ender make 4"),
+    step("fluxnetworks:flux_block", "Craft Flux Block", "5 Flux Dust, 4 Flux Core"),
+    step("fluxnetworks:flux_plug", "Craft Flux Plug", "4 Flux Core, 1 Flux Block"),
+    step("fluxnetworks:flux_point", "Craft Flux Point", "4 Flux Core, 1 Redstone Block"),
+  ],
+  flux_storage: [step("fluxnetworks:basic_flux_storage", "Craft Basic Flux Storage", "6 Flux Block, 2 Glass Pane")],
+  spawner: [
+    step("apothic_spawners:spawner", "Craft Spawner", "4 Obsidian, 4 Iron Bars, 1 Eye of Ender"),
+    { items: ["zombie", "skeleton", "creeper", "blaze", "enderman", "spider", "slime", "witch", "cow", "sheep", "chicken", "pig"].map((m) => `minecraft:${m}_spawn_egg`), does: "Get a spawn egg", tip: "The shop on the Quest Map sells them for coins" },
+  ],
   uraninite: [...grow("lead"), ...grow("uraninite"), step(`${P}uraninite`, "Smelt Uraninite", "Or put it into the orb for twice as much")],
   reactor: [step(`${P}reactor_starter`, "Craft 36 Reactor (Starter)", "4 Uraninite, 4 tiny Capacitor, 1 Dielectric Casing make 4")],
 

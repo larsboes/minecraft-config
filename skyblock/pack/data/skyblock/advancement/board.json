@@ -8,7 +8,7 @@
       "text": "Chop chop"
     },
     "description": {
-      "text": "It cuts meat and vegetables into more pieces.\nReward: 30 XP, 4 × Beef"
+      "text": "It cuts meat and vegetables into more pieces.\nReward: 30 XP, 2 coins, 4 × Beef"
     },
     "frame": "task",
     "announce_to_chat": false

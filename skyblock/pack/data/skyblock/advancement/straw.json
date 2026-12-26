@@ -8,7 +8,7 @@
       "text": "Last straw"
     },
     "description": {
-      "text": "Straw makes rope and canvas.\nReward: 30 XP, 8 × Rope"
+      "text": "Straw makes rope and canvas.\nReward: 30 XP, 2 coins, 8 × Rope"
     },
     "frame": "task",
     "announce_to_chat": false

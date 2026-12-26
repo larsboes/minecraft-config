@@ -8,7 +8,7 @@
       "text": "Rubble in, ore out"
     },
     "description": {
-      "text": "Stack auto hammers and an auto sieve above a chest, and feed cobblestone at the top.\nReward: 60 XP, 4 × Hopper"
+      "text": "Stack auto hammers and an auto sieve above a chest, and feed cobblestone at the top.\nReward: 60 XP, 3 coins, 4 × Hopper"
     },
     "frame": "goal",
     "announce_to_chat": false

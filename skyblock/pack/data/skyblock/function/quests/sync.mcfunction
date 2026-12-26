@@ -81,6 +81,8 @@ execute if entity @s[advancements={skyblock:orb=true}] unless score @s sq.orb ma
 execute if entity @s[advancements={skyblock:solar=true}] unless score @s sq.solar matches 1.. run scoreboard players set @s sq.solar 1
 execute if entity @s[advancements={skyblock:hardened=true}] unless score @s sq.hardened matches 1.. run scoreboard players set @s sq.hardened 1
 execute if entity @s[advancements={skyblock:niotic=true}] unless score @s sq.niotic matches 1.. run scoreboard players set @s sq.niotic 1
+execute if entity @s[advancements={skyblock:flux=true}] unless score @s sq.flux matches 1.. run scoreboard players set @s sq.flux 1
+execute if entity @s[advancements={skyblock:flux_storage=true}] unless score @s sq.flux_storage matches 1.. run scoreboard players set @s sq.flux_storage 1
 execute if entity @s[advancements={skyblock:uraninite=true}] unless score @s sq.uraninite matches 1.. run scoreboard players set @s sq.uraninite 1
 execute if entity @s[advancements={skyblock:reactor=true}] unless score @s sq.reactor matches 1.. run scoreboard players set @s sq.reactor 1
 execute if entity @s[advancements={skyblock:glow=true}] unless score @s sq.glow matches 1.. run scoreboard players set @s sq.glow 1
@@ -101,6 +103,7 @@ execute if entity @s[advancements={skyblock:ender=true}] unless score @s sq.ende
 execute if entity @s[advancements={skyblock:magnet=true}] unless score @s sq.magnet matches 1.. run scoreboard players set @s sq.magnet 1
 execute if entity @s[advancements={skyblock:wireless=true}] unless score @s sq.wireless matches 1.. run scoreboard players set @s sq.wireless 1
 execute if entity @s[advancements={skyblock:eye=true}] unless score @s sq.eye matches 1.. run scoreboard players set @s sq.eye 1
+execute if entity @s[advancements={skyblock:spawner=true}] unless score @s sq.spawner matches 1.. run scoreboard players set @s sq.spawner 1
 execute if entity @s[advancements={skyblock:sulfur=true}] unless score @s sq.sulfur matches 1.. run scoreboard players set @s sq.sulfur 1
 execute if entity @s[advancements={skyblock:nether=true}] unless score @s sq.nether matches 1.. run scoreboard players set @s sq.nether 1
 execute if entity @s[advancements={skyblock:soul=true}] unless score @s sq.soul matches 1.. run scoreboard players set @s sq.soul 1
@@ -127,3 +130,4 @@ execute if entity @s[advancements={skyblock:beacon=true}] unless score @s sq.bea
 execute if entity @s[advancements={skyblock:netherite_set=true}] unless score @s sq.netherite_set matches 1.. run scoreboard players set @s sq.netherite_set 1
 execute if entity @s[advancements={skyblock:star=true}] unless score @s sq.star matches 1.. run scoreboard players set @s sq.star 1
 execute if entity @s[advancements={skyblock:forest=true}] unless score @s sq.forest matches 1.. run scoreboard players set @s sq.forest 1
+execute unless score @s sq.coins matches 0.. run function skyblock:quests/first_coins
