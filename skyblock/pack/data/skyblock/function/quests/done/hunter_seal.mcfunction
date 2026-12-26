@@ -1,0 +1,5 @@
+execute if score @s sq.hunter_seal matches 1.. run return 0
+scoreboard players set @s sq.hunter_seal 1
+function skyblock:quests/had/hunter_seal
+function skyblock:quests/goal
+tellraw @s [{"text":"Quest done: ","color":"gold"},{"text":"Seal of the Hunter","color":"yellow"},{"text":". Reward: 300 XP, 15 coins, 32 × Experience Bottle or 4 × Golden Apple or 8 × Diamond. ","color":"gray"},{"text":"[Choose]","color":"aqua","underlined":true,"click_event":{"action":"run_command","command":"/quests hunter_seal"}},{"text":" ","color":"white"},{"text":"[Quest Map]","color":"green","underlined":true,"click_event":{"action":"run_command","command":"/quests"}}]

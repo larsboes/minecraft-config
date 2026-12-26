@@ -104,32 +104,46 @@ execute if score @s sq.goal matches 102 unless score @s sq.magnet matches 1.. ru
 execute if score @s sq.goal matches 103 unless score @s sq.wireless matches 1.. run return run scoreboard players set #goal sq.calc 103
 execute if score @s sq.goal matches 104 unless score @s sq.eye matches 1.. run return run scoreboard players set #goal sq.calc 104
 execute if score @s sq.goal matches 105 unless score @s sq.spawner matches 1.. run return run scoreboard players set #goal sq.calc 105
-execute if score @s sq.goal matches 106 unless score @s sq.sulfur matches 1.. run return run scoreboard players set #goal sq.calc 106
-execute if score @s sq.goal matches 107 unless score @s sq.nether matches 1.. run return run scoreboard players set #goal sq.calc 107
-execute if score @s sq.goal matches 108 unless score @s sq.soul matches 1.. run return run scoreboard players set #goal sq.calc 108
-execute if score @s sq.goal matches 109 unless score @s sq.magma matches 1.. run return run scoreboard players set #goal sq.calc 109
-execute if score @s sq.goal matches 110 unless score @s sq.ghast matches 1.. run return run scoreboard players set #goal sq.calc 110
-execute if score @s sq.goal matches 111 unless score @s sq.breeze matches 1.. run return run scoreboard players set #goal sq.calc 111
-execute if score @s sq.goal matches 112 unless score @s sq.skull matches 1.. run return run scoreboard players set #goal sq.calc 112
-execute if score @s sq.goal matches 113 unless score @s sq.living_soil matches 1.. run return run scoreboard players set #goal sq.calc 113
-execute if score @s sq.goal matches 114 unless score @s sq.end_gate matches 1.. run return run scoreboard players set #goal sq.calc 114
-execute if score @s sq.goal matches 115 unless score @s sq.end matches 1.. run return run scoreboard players set #goal sq.calc 115
-execute if score @s sq.goal matches 116 unless score @s sq.end_stone matches 1.. run return run scoreboard players set #goal sq.calc 116
-execute if score @s sq.goal matches 117 unless score @s sq.chorus matches 1.. run return run scoreboard players set #goal sq.calc 117
-execute if score @s sq.goal matches 118 unless score @s sq.shulker matches 1.. run return run scoreboard players set #goal sq.calc 118
-execute if score @s sq.goal matches 119 unless score @s sq.wings matches 1.. run return run scoreboard players set #goal sq.calc 119
-execute if score @s sq.goal matches 120 unless score @s sq.earth_core matches 1.. run return run scoreboard players set #goal sq.calc 120
-execute if score @s sq.goal matches 121 unless score @s sq.life_core matches 1.. run return run scoreboard players set #goal sq.calc 121
-execute if score @s sq.goal matches 122 unless score @s sq.machine_core matches 1.. run return run scoreboard players set #goal sq.calc 122
-execute if score @s sq.goal matches 123 unless score @s sq.heart matches 1.. run return run scoreboard players set #goal sq.calc 123
-execute if score @s sq.goal matches 124 unless score @s sq.metals matches 1.. run return run scoreboard players set #goal sq.calc 124
-execute if score @s sq.goal matches 125 unless score @s sq.gems matches 1.. run return run scoreboard players set #goal sq.calc 125
-execute if score @s sq.goal matches 126 unless score @s sq.enchant matches 1.. run return run scoreboard players set #goal sq.calc 126
-execute if score @s sq.goal matches 127 unless score @s sq.brew matches 1.. run return run scoreboard players set #goal sq.calc 127
-execute if score @s sq.goal matches 128 unless score @s sq.beacon matches 1.. run return run scoreboard players set #goal sq.calc 128
-execute if score @s sq.goal matches 129 unless score @s sq.netherite_set matches 1.. run return run scoreboard players set #goal sq.calc 129
-execute if score @s sq.goal matches 130 unless score @s sq.star matches 1.. run return run scoreboard players set #goal sq.calc 130
-execute if score @s sq.goal matches 131 unless score @s sq.forest matches 1.. run return run scoreboard players set #goal sq.calc 131
+execute if score @s sq.goal matches 106 unless score @s sq.model matches 1.. run return run scoreboard players set #goal sq.calc 106
+execute if score @s sq.goal matches 107 unless score @s sq.simulation matches 1.. run return run scoreboard players set #goal sq.calc 107
+execute if score @s sq.goal matches 108 unless score @s sq.fabricator matches 1.. run return run scoreboard players set #goal sq.calc 108
+execute if score @s sq.goal matches 109 unless score @s sq.heads matches 1.. run return run scoreboard players set #goal sq.calc 109
+execute if score @s sq.goal matches 110 unless score @s sq.totem matches 1.. run return run scoreboard players set #goal sq.calc 110
+execute if score @s sq.goal matches 111 unless score @s sq.sulfur matches 1.. run return run scoreboard players set #goal sq.calc 111
+execute if score @s sq.goal matches 112 unless score @s sq.nether matches 1.. run return run scoreboard players set #goal sq.calc 112
+execute if score @s sq.goal matches 113 unless score @s sq.soul matches 1.. run return run scoreboard players set #goal sq.calc 113
+execute if score @s sq.goal matches 114 unless score @s sq.magma matches 1.. run return run scoreboard players set #goal sq.calc 114
+execute if score @s sq.goal matches 115 unless score @s sq.ghast matches 1.. run return run scoreboard players set #goal sq.calc 115
+execute if score @s sq.goal matches 116 unless score @s sq.breeze matches 1.. run return run scoreboard players set #goal sq.calc 116
+execute if score @s sq.goal matches 117 unless score @s sq.skull matches 1.. run return run scoreboard players set #goal sq.calc 117
+execute if score @s sq.goal matches 118 unless score @s sq.living_soil matches 1.. run return run scoreboard players set #goal sq.calc 118
+execute if score @s sq.goal matches 119 unless score @s sq.end_gate matches 1.. run return run scoreboard players set #goal sq.calc 119
+execute if score @s sq.goal matches 120 unless score @s sq.end matches 1.. run return run scoreboard players set #goal sq.calc 120
+execute if score @s sq.goal matches 121 unless score @s sq.end_stone matches 1.. run return run scoreboard players set #goal sq.calc 121
+execute if score @s sq.goal matches 122 unless score @s sq.chorus matches 1.. run return run scoreboard players set #goal sq.calc 122
+execute if score @s sq.goal matches 123 unless score @s sq.shulker matches 1.. run return run scoreboard players set #goal sq.calc 123
+execute if score @s sq.goal matches 124 unless score @s sq.wings matches 1.. run return run scoreboard players set #goal sq.calc 124
+execute if score @s sq.goal matches 125 unless score @s sq.earth_core matches 1.. run return run scoreboard players set #goal sq.calc 125
+execute if score @s sq.goal matches 126 unless score @s sq.life_core matches 1.. run return run scoreboard players set #goal sq.calc 126
+execute if score @s sq.goal matches 127 unless score @s sq.machine_core matches 1.. run return run scoreboard players set #goal sq.calc 127
+execute if score @s sq.goal matches 128 unless score @s sq.heart matches 1.. run return run scoreboard players set #goal sq.calc 128
+execute if score @s sq.goal matches 129 unless score @s sq.orchard_seal matches 1.. run return run scoreboard players set #goal sq.calc 129
+execute if score @s sq.goal matches 130 unless score @s sq.kitchen_seal matches 1.. run return run scoreboard players set #goal sq.calc 130
+execute if score @s sq.goal matches 131 unless score @s sq.builder_seal matches 1.. run return run scoreboard players set #goal sq.calc 131
+execute if score @s sq.goal matches 132 unless score @s sq.storage_seal matches 1.. run return run scoreboard players set #goal sq.calc 132
+execute if score @s sq.goal matches 133 unless score @s sq.hunter_seal matches 1.. run return run scoreboard players set #goal sq.calc 133
+execute if score @s sq.goal matches 134 unless score @s sq.power_seal matches 1.. run return run scoreboard players set #goal sq.calc 134
+execute if score @s sq.goal matches 135 unless score @s sq.network_seal matches 1.. run return run scoreboard players set #goal sq.calc 135
+execute if score @s sq.goal matches 136 unless score @s sq.machine_seal matches 1.. run return run scoreboard players set #goal sq.calc 136
+execute if score @s sq.goal matches 137 unless score @s sq.crown matches 1.. run return run scoreboard players set #goal sq.calc 137
+execute if score @s sq.goal matches 138 unless score @s sq.metals matches 1.. run return run scoreboard players set #goal sq.calc 138
+execute if score @s sq.goal matches 139 unless score @s sq.gems matches 1.. run return run scoreboard players set #goal sq.calc 139
+execute if score @s sq.goal matches 140 unless score @s sq.enchant matches 1.. run return run scoreboard players set #goal sq.calc 140
+execute if score @s sq.goal matches 141 unless score @s sq.brew matches 1.. run return run scoreboard players set #goal sq.calc 141
+execute if score @s sq.goal matches 142 unless score @s sq.beacon matches 1.. run return run scoreboard players set #goal sq.calc 142
+execute if score @s sq.goal matches 143 unless score @s sq.netherite_set matches 1.. run return run scoreboard players set #goal sq.calc 143
+execute if score @s sq.goal matches 144 unless score @s sq.star matches 1.. run return run scoreboard players set #goal sq.calc 144
+execute if score @s sq.goal matches 145 unless score @s sq.forest matches 1.. run return run scoreboard players set #goal sq.calc 145
 execute unless score @s sq.crook matches 1.. run return run scoreboard players set #goal sq.calc 1
 execute unless score @s sq.dirt matches 1.. run return run scoreboard players set #goal sq.calc 2
 execute unless score @s sq.stone matches 1.. run return run scoreboard players set #goal sq.calc 3
@@ -179,15 +193,24 @@ execute unless score @s sq.ender matches 1.. run return run scoreboard players s
 execute unless score @s sq.magnet matches 1.. run return run scoreboard players set #goal sq.calc 102
 execute unless score @s sq.wireless matches 1.. run return run scoreboard players set #goal sq.calc 103
 execute unless score @s sq.eye matches 1.. run return run scoreboard players set #goal sq.calc 104
-execute unless score @s sq.nether matches 1.. run return run scoreboard players set #goal sq.calc 107
-execute unless score @s sq.living_soil matches 1.. run return run scoreboard players set #goal sq.calc 113
-execute unless score @s sq.end_gate matches 1.. run return run scoreboard players set #goal sq.calc 114
-execute unless score @s sq.end matches 1.. run return run scoreboard players set #goal sq.calc 115
-execute unless score @s sq.wings matches 1.. run return run scoreboard players set #goal sq.calc 119
-execute unless score @s sq.earth_core matches 1.. run return run scoreboard players set #goal sq.calc 120
-execute unless score @s sq.life_core matches 1.. run return run scoreboard players set #goal sq.calc 121
-execute unless score @s sq.machine_core matches 1.. run return run scoreboard players set #goal sq.calc 122
-execute unless score @s sq.heart matches 1.. run return run scoreboard players set #goal sq.calc 123
+execute unless score @s sq.nether matches 1.. run return run scoreboard players set #goal sq.calc 112
+execute unless score @s sq.living_soil matches 1.. run return run scoreboard players set #goal sq.calc 118
+execute unless score @s sq.end_gate matches 1.. run return run scoreboard players set #goal sq.calc 119
+execute unless score @s sq.end matches 1.. run return run scoreboard players set #goal sq.calc 120
+execute unless score @s sq.wings matches 1.. run return run scoreboard players set #goal sq.calc 124
+execute unless score @s sq.earth_core matches 1.. run return run scoreboard players set #goal sq.calc 125
+execute unless score @s sq.life_core matches 1.. run return run scoreboard players set #goal sq.calc 126
+execute unless score @s sq.machine_core matches 1.. run return run scoreboard players set #goal sq.calc 127
+execute unless score @s sq.heart matches 1.. run return run scoreboard players set #goal sq.calc 128
+execute unless score @s sq.orchard_seal matches 1.. run return run scoreboard players set #goal sq.calc 129
+execute unless score @s sq.kitchen_seal matches 1.. run return run scoreboard players set #goal sq.calc 130
+execute unless score @s sq.builder_seal matches 1.. run return run scoreboard players set #goal sq.calc 131
+execute unless score @s sq.storage_seal matches 1.. run return run scoreboard players set #goal sq.calc 132
+execute unless score @s sq.hunter_seal matches 1.. run return run scoreboard players set #goal sq.calc 133
+execute unless score @s sq.power_seal matches 1.. run return run scoreboard players set #goal sq.calc 134
+execute unless score @s sq.network_seal matches 1.. run return run scoreboard players set #goal sq.calc 135
+execute unless score @s sq.machine_seal matches 1.. run return run scoreboard players set #goal sq.calc 136
+execute unless score @s sq.crown matches 1.. run return run scoreboard players set #goal sq.calc 137
 execute unless score @s sq.wool matches 1.. run return run scoreboard players set #goal sq.calc 14
 execute unless score @s sq.breed matches 1.. run return run scoreboard players set #goal sq.calc 19
 execute unless score @s sq.stack_upgrade matches 1.. run return run scoreboard players set #goal sq.calc 30
@@ -244,20 +267,25 @@ execute unless score @s sq.emerald matches 1.. run return run scoreboard players
 execute unless score @s sq.experience matches 1.. run return run scoreboard players set #goal sq.calc 99
 execute unless score @s sq.netherite matches 1.. run return run scoreboard players set #goal sq.calc 100
 execute unless score @s sq.spawner matches 1.. run return run scoreboard players set #goal sq.calc 105
-execute unless score @s sq.sulfur matches 1.. run return run scoreboard players set #goal sq.calc 106
-execute unless score @s sq.soul matches 1.. run return run scoreboard players set #goal sq.calc 108
-execute unless score @s sq.magma matches 1.. run return run scoreboard players set #goal sq.calc 109
-execute unless score @s sq.ghast matches 1.. run return run scoreboard players set #goal sq.calc 110
-execute unless score @s sq.breeze matches 1.. run return run scoreboard players set #goal sq.calc 111
-execute unless score @s sq.skull matches 1.. run return run scoreboard players set #goal sq.calc 112
-execute unless score @s sq.end_stone matches 1.. run return run scoreboard players set #goal sq.calc 116
-execute unless score @s sq.chorus matches 1.. run return run scoreboard players set #goal sq.calc 117
-execute unless score @s sq.shulker matches 1.. run return run scoreboard players set #goal sq.calc 118
-execute unless score @s sq.metals matches 1.. run return run scoreboard players set #goal sq.calc 124
-execute unless score @s sq.gems matches 1.. run return run scoreboard players set #goal sq.calc 125
-execute unless score @s sq.enchant matches 1.. run return run scoreboard players set #goal sq.calc 126
-execute unless score @s sq.brew matches 1.. run return run scoreboard players set #goal sq.calc 127
-execute unless score @s sq.beacon matches 1.. run return run scoreboard players set #goal sq.calc 128
-execute unless score @s sq.netherite_set matches 1.. run return run scoreboard players set #goal sq.calc 129
-execute unless score @s sq.star matches 1.. run return run scoreboard players set #goal sq.calc 130
-execute unless score @s sq.forest matches 1.. run return run scoreboard players set #goal sq.calc 131
+execute unless score @s sq.model matches 1.. run return run scoreboard players set #goal sq.calc 106
+execute unless score @s sq.simulation matches 1.. run return run scoreboard players set #goal sq.calc 107
+execute unless score @s sq.fabricator matches 1.. run return run scoreboard players set #goal sq.calc 108
+execute unless score @s sq.heads matches 1.. run return run scoreboard players set #goal sq.calc 109
+execute unless score @s sq.totem matches 1.. run return run scoreboard players set #goal sq.calc 110
+execute unless score @s sq.sulfur matches 1.. run return run scoreboard players set #goal sq.calc 111
+execute unless score @s sq.soul matches 1.. run return run scoreboard players set #goal sq.calc 113
+execute unless score @s sq.magma matches 1.. run return run scoreboard players set #goal sq.calc 114
+execute unless score @s sq.ghast matches 1.. run return run scoreboard players set #goal sq.calc 115
+execute unless score @s sq.breeze matches 1.. run return run scoreboard players set #goal sq.calc 116
+execute unless score @s sq.skull matches 1.. run return run scoreboard players set #goal sq.calc 117
+execute unless score @s sq.end_stone matches 1.. run return run scoreboard players set #goal sq.calc 121
+execute unless score @s sq.chorus matches 1.. run return run scoreboard players set #goal sq.calc 122
+execute unless score @s sq.shulker matches 1.. run return run scoreboard players set #goal sq.calc 123
+execute unless score @s sq.metals matches 1.. run return run scoreboard players set #goal sq.calc 138
+execute unless score @s sq.gems matches 1.. run return run scoreboard players set #goal sq.calc 139
+execute unless score @s sq.enchant matches 1.. run return run scoreboard players set #goal sq.calc 140
+execute unless score @s sq.brew matches 1.. run return run scoreboard players set #goal sq.calc 141
+execute unless score @s sq.beacon matches 1.. run return run scoreboard players set #goal sq.calc 142
+execute unless score @s sq.netherite_set matches 1.. run return run scoreboard players set #goal sq.calc 143
+execute unless score @s sq.star matches 1.. run return run scoreboard players set #goal sq.calc 144
+execute unless score @s sq.forest matches 1.. run return run scoreboard players set #goal sq.calc 145

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "RFR",
+    "RRR"
+  ],
+  "key": {
+    "R": "minecraft:coal_block",
+    "F": "hostilenetworks:blank_data_model"
+  },
+  "result": {
+    "id": "hostilenetworks:data_model",
+    "components": {
+      "hostilenetworks:data_model": "hostilenetworks:wither_skeleton",
+      "hostilenetworks:data": 6,
+      "minecraft:item_name": "Wither Skeleton Model"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:model",
+  "display": {
+    "icon": {
+      "id": "hostilenetworks:sim_chamber"
+    },
+    "title": {
+      "text": "Only a simulation"
+    },
+    "description": {
+      "text": "It fights the monster in your place, with power and Prediction Matrices.\nReward: 150 XP, 8 coins, 32 × Prediction Matrix"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hostilenetworks:prediction"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/simulation"
+  }
+}

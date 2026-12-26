@@ -104,6 +104,11 @@ execute if entity @s[advancements={skyblock:magnet=true}] unless score @s sq.mag
 execute if entity @s[advancements={skyblock:wireless=true}] unless score @s sq.wireless matches 1.. run scoreboard players set @s sq.wireless 1
 execute if entity @s[advancements={skyblock:eye=true}] unless score @s sq.eye matches 1.. run scoreboard players set @s sq.eye 1
 execute if entity @s[advancements={skyblock:spawner=true}] unless score @s sq.spawner matches 1.. run scoreboard players set @s sq.spawner 1
+execute if entity @s[advancements={skyblock:model=true}] unless score @s sq.model matches 1.. run scoreboard players set @s sq.model 1
+execute if entity @s[advancements={skyblock:simulation=true}] unless score @s sq.simulation matches 1.. run scoreboard players set @s sq.simulation 1
+execute if entity @s[advancements={skyblock:fabricator=true}] unless score @s sq.fabricator matches 1.. run scoreboard players set @s sq.fabricator 1
+execute if entity @s[advancements={skyblock:heads=true}] unless score @s sq.heads matches 1.. run scoreboard players set @s sq.heads 1
+execute if entity @s[advancements={skyblock:totem=true}] unless score @s sq.totem matches 1.. run scoreboard players set @s sq.totem 1
 execute if entity @s[advancements={skyblock:sulfur=true}] unless score @s sq.sulfur matches 1.. run scoreboard players set @s sq.sulfur 1
 execute if entity @s[advancements={skyblock:nether=true}] unless score @s sq.nether matches 1.. run scoreboard players set @s sq.nether 1
 execute if entity @s[advancements={skyblock:soul=true}] unless score @s sq.soul matches 1.. run scoreboard players set @s sq.soul 1
@@ -122,6 +127,15 @@ execute if entity @s[advancements={skyblock:earth_core=true}] unless score @s sq
 execute if entity @s[advancements={skyblock:life_core=true}] unless score @s sq.life_core matches 1.. run scoreboard players set @s sq.life_core 1
 execute if entity @s[advancements={skyblock:machine_core=true}] unless score @s sq.machine_core matches 1.. run scoreboard players set @s sq.machine_core 1
 execute if entity @s[advancements={skyblock:heart=true}] unless score @s sq.heart matches 1.. run scoreboard players set @s sq.heart 2
+execute if entity @s[advancements={skyblock:orchard_seal=true}] unless score @s sq.orchard_seal matches 1.. run scoreboard players set @s sq.orchard_seal 1
+execute if entity @s[advancements={skyblock:kitchen_seal=true}] unless score @s sq.kitchen_seal matches 1.. run scoreboard players set @s sq.kitchen_seal 1
+execute if entity @s[advancements={skyblock:builder_seal=true}] unless score @s sq.builder_seal matches 1.. run scoreboard players set @s sq.builder_seal 1
+execute if entity @s[advancements={skyblock:storage_seal=true}] unless score @s sq.storage_seal matches 1.. run scoreboard players set @s sq.storage_seal 1
+execute if entity @s[advancements={skyblock:hunter_seal=true}] unless score @s sq.hunter_seal matches 1.. run scoreboard players set @s sq.hunter_seal 1
+execute if entity @s[advancements={skyblock:power_seal=true}] unless score @s sq.power_seal matches 1.. run scoreboard players set @s sq.power_seal 1
+execute if entity @s[advancements={skyblock:network_seal=true}] unless score @s sq.network_seal matches 1.. run scoreboard players set @s sq.network_seal 1
+execute if entity @s[advancements={skyblock:machine_seal=true}] unless score @s sq.machine_seal matches 1.. run scoreboard players set @s sq.machine_seal 1
+execute if entity @s[advancements={skyblock:crown=true}] unless score @s sq.crown matches 1.. run scoreboard players set @s sq.crown 1
 execute if entity @s[advancements={skyblock:metals=true}] unless score @s sq.metals matches 1.. run scoreboard players set @s sq.metals 1
 execute if entity @s[advancements={skyblock:gems=true}] unless score @s sq.gems matches 1.. run scoreboard players set @s sq.gems 1
 execute if entity @s[advancements={skyblock:enchant=true}] unless score @s sq.enchant matches 1.. run scoreboard players set @s sq.enchant 1

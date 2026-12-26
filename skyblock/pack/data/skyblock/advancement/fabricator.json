@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:simulation",
+  "display": {
+    "icon": {
+      "id": "hostilenetworks:loot_fabricator"
+    },
+    "title": {
+      "text": "Made to order"
+    },
+    "description": {
+      "text": "It turns a Prediction into the drop you choose.\nReward: 200 XP, 10 coins, 8 × Diamond or 16 × Ender Pearl or 32 × Gold Ingot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hostilenetworks:loot_fabricator"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/fabricator"
+  }
+}

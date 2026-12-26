@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:network_seal",
+  "display": {
+    "icon": {
+      "id": "sky_trees:machine_seal"
+    },
+    "title": {
+      "text": "Seal of the Machines"
+    },
+    "description": {
+      "text": "The best Mekanism machines, one of each.\nReward: 300 XP, 15 coins, 32 × Experience Bottle or 4 × Golden Apple or 8 × Diamond"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:machine_seal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/machine_seal"
+  }
+}

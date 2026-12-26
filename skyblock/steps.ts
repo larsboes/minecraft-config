@@ -2,7 +2,7 @@
  * The steps of each quest, in the order to do them. Steps from the tables of trees.ts, gear.ts and extras.ts
  * write themselves. A step is done once its item was in the inventory. The last step finishes the quest.
  */
-import { CORES, HEART, ISLANDS, MACHINES, MEGA_TORCH, SOILS } from "./extras.ts";
+import { CORES, CROWN, HEART, ISLANDS, MACHINES, MEGA_TORCH, SEALS, SOILS } from "./extras.ts";
 import { named } from "./guide.ts";
 import { PATTERNS, STORAGE_RECIPES, TOOLS } from "./gear.ts";
 import { TIERS, TREES } from "./trees.ts";
@@ -51,7 +51,7 @@ const storage = (id: string) => {
   return recipe(r.result, r.pattern, r.key);
 };
 const core = (id: string) => {
-  const c = CORES.find((x) => x.id === id)!;
+  const c = [...CORES, ...SEALS].find((x) => x.id === id)!;
   return [...c.parts.map((part) => step(part, `Get 1 ${named(part)}`)), step(`sky_trees:${id}`, `Craft ${c.name}`, "One of each, in the order above")];
 };
 
@@ -216,7 +216,7 @@ export const STEPS: Record<string, Step[]> = {
   burger: [
     step(`${F}tomato`, "Harvest 1 Tomato"),
     step(`${F}minced_beef`, "Cut Minced Beef", "Raw Beef on the Cutting Board"),
-    step(`${F}beef_patty`, "Fry a Beef Patty", "Minced Beef on the stove or in a furnace"),
+    step(`${F}beef_patty`, "Fry a Beef Patty", "Right-click the top of a burning stove with it. It takes 30 seconds"),
     step(`${F}hamburger`, "Craft Hamburger", "1 Bread, 1 Beef Patty, 1 Cabbage, 1 Tomato, 1 Onion"),
   ],
   feast: [
@@ -308,7 +308,7 @@ export const STEPS: Record<string, Step[]> = {
   orb: [
     step(`${P}energizing_orb`, "Craft Energizing Orb", "5 Glass, 3 horizontal Rod, 1 Dielectric Casing"),
     step(`${P}energizing_rod_starter`, "Craft Energizing Rod (Starter)", "1 Quartz, 2 tiny Capacitor, 1 Dielectric Casing, 1 Rod"),
-    step(`${P}steel_energized`, "Make Energized Steel", "1 Iron Ingot and 1 Gold Ingot in the orb"),
+    step(`${P}steel_energized`, "Make Energized Steel", "Right-click the orb with 1 Iron Ingot, then with 1 Gold Ingot"),
   ],
   solar: [
     step(`${P}photoelectric_pane`, "Craft 3 Photoelectric Pane", "4 Dielectric Paste, 4 Lapis Lazuli, 1 Glass Pane each"),
@@ -331,6 +331,21 @@ export const STEPS: Record<string, Step[]> = {
     step("apothic_spawners:spawner", "Craft Spawner", "4 Obsidian, 4 Iron Bars, 1 Eye of Ender"),
     { items: ["zombie", "skeleton", "creeper", "blaze", "enderman", "spider", "slime", "witch", "cow", "sheep", "chicken", "pig"].map((m) => `minecraft:${m}_spawn_egg`), does: "Get a spawn egg", tip: "The shop on the Quest Map sells them for coins" },
   ],
+  model: [
+    step("hostilenetworks:blank_data_model", "Craft Model Framework", "4 Smooth Stone, 4 Redstone, 1 Gold Ingot"),
+    step("hostilenetworks:data_model", "Craft any Data Model", "8 drops of a monster around the framework, such as 8 Bone or 8 Gunpowder"),
+  ],
+  simulation: [
+    step("hostilenetworks:prediction_matrix", "Craft Prediction Matrix", "4 Glass Pane, 1 Clay Ball, 1 Iron Ingot, 1 Gold Ingot make 16"),
+    step("hostilenetworks:sim_chamber", "Craft Simulation Chamber", "2 Ender Pearl, 2 Lapis Lazuli, 1 Obsidian, 1 Glass Pane, 1 Comparator"),
+    step("hostilenetworks:prediction", "Simulate a Prediction", "The model first, then the matrices, and power"),
+  ],
+  fabricator: [step("hostilenetworks:loot_fabricator", "Craft Loot Fabricator", "2 Diamond, 2 Gold Ingot, 1 Netherite Ingot, 1 Obsidian, 1 Comparator")],
+  heads: [
+    step(M + "creeper_head", "Fabricate a Creeper Head", "From a prediction of the Creeper Model"),
+    step(M + "skeleton_skull", "Fabricate a Skeleton Skull", "From a prediction of the Skeleton Model"),
+  ],
+  totem: [step(M + "totem_of_undying", "Fabricate a Totem of Undying", "Evoker Model: 8 Emerald Block around a framework")],
   uraninite: [...grow("lead"), ...grow("uraninite"), step(`${P}uraninite`, "Smelt Uraninite", "Or put it into the orb for twice as much")],
   reactor: [step(`${P}reactor_starter`, "Craft 36 Reactor (Starter)", "4 Uraninite, 4 tiny Capacitor, 1 Dielectric Casing make 4")],
 
@@ -413,4 +428,6 @@ export const STEPS: Record<string, Step[]> = {
     step(M + "dragon_breath", "Bottle Dragon's Breath", "Use an empty bottle on the dragon's purple cloud"),
     recipe(`sky_trees:${HEART.id}`, HEART.pattern, HEART.key),
   ],
+  ...Object.fromEntries(SEALS.map((s) => [s.id, core(s.id)])),
+  crown: [recipe(`sky_trees:${CROWN.id}`, CROWN.pattern, CROWN.key)],
 };

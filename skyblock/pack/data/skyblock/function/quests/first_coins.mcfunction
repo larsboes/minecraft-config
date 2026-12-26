@@ -104,6 +104,11 @@ execute if score @s sq.magnet matches 2 run scoreboard players add @s sq.coins 6
 execute if score @s sq.wireless matches 2 run scoreboard players add @s sq.coins 6
 execute if score @s sq.eye matches 2 run scoreboard players add @s sq.coins 6
 execute if score @s sq.spawner matches 2 run scoreboard players add @s sq.coins 10
+execute if score @s sq.model matches 2 run scoreboard players add @s sq.coins 6
+execute if score @s sq.simulation matches 2 run scoreboard players add @s sq.coins 8
+execute if score @s sq.fabricator matches 2 run scoreboard players add @s sq.coins 10
+execute if score @s sq.heads matches 2 run scoreboard players add @s sq.coins 10
+execute if score @s sq.totem matches 2 run scoreboard players add @s sq.coins 13
 execute if score @s sq.sulfur matches 2 run scoreboard players add @s sq.coins 5
 execute if score @s sq.nether matches 2 run scoreboard players add @s sq.coins 6
 execute if score @s sq.soul matches 2 run scoreboard players add @s sq.coins 6
@@ -122,6 +127,15 @@ execute if score @s sq.earth_core matches 2 run scoreboard players add @s sq.coi
 execute if score @s sq.life_core matches 2 run scoreboard players add @s sq.coins 15
 execute if score @s sq.machine_core matches 2 run scoreboard players add @s sq.coins 15
 execute if score @s sq.heart matches 2 run scoreboard players add @s sq.coins 15
+execute if score @s sq.orchard_seal matches 2 run scoreboard players add @s sq.coins 15
+execute if score @s sq.kitchen_seal matches 2 run scoreboard players add @s sq.coins 15
+execute if score @s sq.builder_seal matches 2 run scoreboard players add @s sq.coins 15
+execute if score @s sq.storage_seal matches 2 run scoreboard players add @s sq.coins 15
+execute if score @s sq.hunter_seal matches 2 run scoreboard players add @s sq.coins 15
+execute if score @s sq.power_seal matches 2 run scoreboard players add @s sq.coins 15
+execute if score @s sq.network_seal matches 2 run scoreboard players add @s sq.coins 15
+execute if score @s sq.machine_seal matches 2 run scoreboard players add @s sq.coins 15
+execute if score @s sq.crown matches 2 run scoreboard players add @s sq.coins 50
 execute if score @s sq.metals matches 2 run scoreboard players add @s sq.coins 10
 execute if score @s sq.gems matches 2 run scoreboard players add @s sq.coins 10
 execute if score @s sq.enchant matches 2 run scoreboard players add @s sq.coins 8

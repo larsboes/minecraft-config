@@ -8,7 +8,7 @@
       "text": "New neighbours"
     },
     "description": {
-      "text": "It becomes a 9x9 island with animals. There are six kinds.\nReward: 40 XP, 2 coins, 2 × Lead"
+      "text": "It becomes a 9x9 island with animals. There are six kinds.\nReward: 40 XP, 2 coins, 2 × Lead or 8 × Egg or 8 × Hay Block"
     },
     "frame": "task",
     "announce_to_chat": false

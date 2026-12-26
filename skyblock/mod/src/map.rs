@@ -31,6 +31,8 @@ pub struct Quest {
     big: bool,
     xp: u32,
     coins: u32,
+    /// Only one of the rewards.
+    choose: bool,
     reward: &'static [(&'static str, u32)],
     learn: &'static [&'static str],
     steps: &'static [Step],
@@ -56,7 +58,7 @@ const ID: &str = "sky_trees";
 const READY: u8 = 1;
 const CLAIMED: u8 = 2;
 
-/// What the player clicked: empty to look, a quest id to claim, `*` for all, `@id` for a goal, `$id` to buy, `-` for the bar.
+/// What the player clicked: empty to look, a quest id to claim, `id.n` to claim its reward `n`, `*` for all, `@id` for a goal, `$id` to buy, `-` for the bar.
 #[derive(PayloadCodec)]
 struct Ask {
     what: String,
@@ -69,6 +71,8 @@ struct State {
     bar: bool,
     coins: i32,
     goal: i32,
+    /// The quest to show, or -1.
+    show: i32,
     quests: Vec<u8>,
     steps: Vec<u8>,
 }
@@ -82,7 +86,7 @@ pub fn register(registrar: &mut dyn Registrar) {
         let player = cx.player().map_err(|e| format!("{e:?}"))?;
         let host = cx.server_host().map_err(|e| format!("{e:?}"))?;
         act(host, player, &ask.what);
-        send(host, player, false);
+        send(host, player, false, None);
         Ok(())
     });
     let state = view.play_to_client_typed::<State>(PayloadId("sky_trees:quests".into()), |state, _| {
@@ -91,6 +95,9 @@ pub fn register(registrar: &mut dyn Registrar) {
             ui.wanted = OPEN_TRIES;
         }
         ui.goal = usize::try_from(state.goal - 1).ok();
+        if let Ok(quest) = usize::try_from(state.show) {
+            ui.show = Some(quest);
+        }
         ui.bar = state.bar;
         ui.coins = state.coins;
         ui.quests = state.quests;
@@ -124,14 +131,23 @@ pub fn act(host: &mut dyn ServerHost, player: PlayerRef, ask: &str) {
                 run(host, player, &format!("pick/{}", q.id));
             } else if let Some(o) = ask.strip_prefix('$').and_then(|id| OFFERS.iter().find(|o| o.id == id)) {
                 run(host, player, &format!("buy/{}", o.id));
-            } else if let Some(q) = quest(ask) {
+            } else if let Some((q, n)) = ask.split_once('.').and_then(|(id, n)| Some((quest(id)?, n.parse::<usize>().ok()?))) {
+                if q.choose && n < q.reward.len() {
+                    run(host, player, &format!("claim/{}/{n}", q.id));
+                }
+            } else if let Some(q) = quest(ask).filter(|q| !q.choose) {
                 run(host, player, &format!("claim/{}", q.id));
             }
         }
     }
 }
 
-pub fn send(host: &mut dyn ServerHost, player: PlayerRef, open: bool) {
+/// The quest `id`, if the player must choose its reward on the map.
+pub fn chooses(id: &str) -> Option<usize> {
+    QUESTS.iter().position(|q| q.id == id && q.choose)
+}
+
+pub fn send(host: &mut dyn ServerHost, player: PlayerRef, open: bool, show: Option<usize>) {
     run(host, player, "find");
     let Some(name) = player.profile(&*host).map(|p| p.name) else {
         return;
@@ -152,7 +168,7 @@ pub fn send(host: &mut dyn ServerHost, player: PlayerRef, open: bool) {
         steps.push(u8::from(had));
     }
     if let Some(wire) = STATE.get() {
-        let _ = wire.send(host, player, &State { open, bar, coins, goal, quests, steps });
+        let _ = wire.send(host, player, &State { open, bar, coins, goal, show: show.map_or(-1, |q| q as i32), quests, steps });
     }
 }
 
@@ -213,6 +229,8 @@ struct Ui {
     bar: bool,
     coins: i32,
     goal: Option<usize>,
+    /// The quest to show when the map opens.
+    show: Option<usize>,
     quests: Vec<u8>,
     steps: Vec<u8>,
     page: Page,
@@ -241,9 +259,11 @@ struct Ui {
 impl Ui {
     /// Shows the page of the goal.
     fn restart(&mut self) {
-        self.page = Page::Chapter(self.goal.map_or(0, |q| QUESTS[q].chapter));
+        let show = self.show.take();
+        self.page = Page::Chapter(show.or(self.goal).map_or(0, |q| QUESTS[q].chapter));
         self.fit = true;
         self.shut();
+        self.quest = show;
     }
     fn shut(&mut self) {
         self.quest = None;
@@ -302,6 +322,7 @@ static UI: Mutex<Ui> = Mutex::new(Ui {
     bar: true,
     coins: 0,
     goal: None,
+    show: None,
     quests: Vec::new(),
     steps: Vec::new(),
     page: Page::Chapter(0),
@@ -698,8 +719,12 @@ fn sidebar(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>) {
     if let Some(goal) = ui.goal {
         goal_card(host, ui, pen, goal);
     }
-    if ui.quests.contains(&READY) {
+    let ready = |choose: bool| (0..QUESTS.len()).find(|q| ui.state(*q) == READY && QUESTS[*q].choose == choose);
+    if ready(false).is_some() {
         pen.button("Claim all rewards", Click::Ask("*".into()));
+    }
+    if let Some(quest) = ready(true) {
+        pen.button("Choose a reward", Click::Quest(quest));
     }
     entry(host, ui, pen, Page::Shop, COIN, "Shop", &ui.coins.to_string(), GOLD);
     for side in [false, true] {
@@ -964,7 +989,7 @@ fn quest_page(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, index: usize) {
     let half = (pen.w - GAP) / 2.0;
     let [left, right, top] = [pen.x, pen.x + half + GAP, pen.y];
     pen.draw.text(&format!("Tasks {count}/{}", quest.steps.len()), [left, top], 0xff8a_9cff, true);
-    pen.draw.text("Rewards", [right, top], GOLD, true);
+    pen.draw.text(if quest.choose { "Rewards, choose one" } else { "Rewards" }, [right, top], GOLD, true);
     let tasks: Vec<_> = quest.steps.iter().enumerate().map(|(n, s)| (s.item, 1, had(n))).collect();
     let gifts: Vec<_> = quest.reward.iter().map(|(item, n)| (*item, *n, false)).collect();
     let low = slots(host, pen, [left, top + 12.0], half, &tasks);
@@ -982,6 +1007,18 @@ fn quest_page(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, index: usize) {
     pen.y += 4.0;
     match ui.state(index) {
         CLAIMED => pen.line("✔ Done, reward claimed", 0.0, GREEN),
+        READY if quest.choose => {
+            pen.line("Choose your reward", 0.0, GOLD);
+            pen.y += 2.0;
+            for (n, (item, count)) in quest.reward.iter().enumerate() {
+                let top = pen.y;
+                pen.icon(host, item, [pen.x, top + 1.0], 16.0);
+                let label = format!("{count} × {}", key(host, item).map(|i| name(host, i)).unwrap_or_default());
+                pen.x += 21.0;
+                pen.button(&label, Click::Ask(format!("{}.{n}", quest.id)));
+                pen.x -= 21.0;
+            }
+        }
         READY => pen.button("Claim reward", Click::Ask(quest.id.into())),
         _ if ui.goal == Some(index) => pen.line("This is your goal", 0.0, AQUA),
         _ => pen.button("Make this my goal", Click::Ask(format!("@{}", quest.id))),
@@ -1087,15 +1124,20 @@ fn item_page(host: &dyn ClientHost, ui: &mut Ui, pen: &mut Pen<'_>, id: &str) {
 }
 
 /// Recipe types whose files name their inputs, and sometimes a chemical, outside a grid.
-const MACHINES: [(&str, &str); 6] = [
+const MACHINES: [(&str, &str); 10] = [
     ("minecraft:smelting", "Smelt in a furnace"),
     ("minecraft:stonecutting", "Cut in a stonecutter"),
     ("mekanism:metallurgic_infusing", "Metallurgic Infuser"),
     ("mekanism:enriching", "Enrichment Chamber"),
     ("mekanism:crushing", "Crusher"),
     ("ae2:transform", "Drop into water together"),
+    ("farmersdelight:cooking", "Cooking Pot"),
+    ("farmersdelight:cutting", "Cut on a Cutting Board with a knife"),
+    ("powah:energizing", "Energizing Orb"),
+    ("mekanism:compressing", "Osmium Compressor"),
 ];
-const MOST: usize = 4;
+/// Enough for every Data Model.
+const MOST: usize = 14;
 
 /// How to make `id`, from the recipes that the client knows: the game's, the mods' and this pack's.
 fn recipes(host: &dyn ClientHost, id: &str) -> Vec<Shown> {
@@ -1125,12 +1167,15 @@ fn recipes(host: &dyn ClientHost, id: &str) -> Vec<Shown> {
             cells = list.iter().map(|i| fits(&i.to_string())).collect();
         }
         cells.resize(9, Vec::new());
-        shown.push(Shown { label: "Craft".into(), cells, result, count });
+        let named = made.and_then(|r| r.get("components")?.get("minecraft:item_name")?.as_str());
+        let label = named.map_or("Craft".into(), |name| format!("Craft {name}"));
+        shown.push(Shown { label, cells, result, count });
     }
     for (kind, label) in MACHINES {
         for recipe in host.recipes_of_type(kind).iter() {
             let json = &recipe.json;
             let made = json.get("result").or_else(|| json.get("output"));
+            let made = made.and_then(|r| r.as_array().and_then(|list| list.first()).or(Some(r)));
             if made.and_then(|r| r.get("id")).and_then(|i| i.as_str()) != Some(id) {
                 continue;
             }

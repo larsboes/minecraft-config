@@ -371,8 +371,13 @@ await emit("nethersdelight/loot_table/replace/entities/hoglin.json", {
   type: "minecraft:entity",
   pools: [["porkchop", 2, 4], ["leather", 0, 1]].map(([item, min, max]) => ({
     rolls: 1,
-    entries: [{ type: "minecraft:item", name: `minecraft:${item}`, functions: [{ function: "minecraft:set_count", count: { type: "minecraft:uniform", min, max } }] }],
+    entries: [{ type: "minecraft:item", name: `minecraft:${item}`, modifier: { type: "minecraft:set_count", count: { type: "minecraft:uniform", min, max } } }],
   })),
+});
+// It adds an item of the same missing add-on to the piglins' trades, so 1 trade in 25 would give nothing.
+await emit("nethersdelight/loot_table/inject/gameplay/piglin_bartering.json", {
+  type: "minecraft:barter",
+  pools: [{ rolls: 1, entries: [{ type: "minecraft:item", name: "minecraft:quartz", modifier: { type: "minecraft:set_count", count: { type: "minecraft:uniform", min: 5, max: 12 } } }] }],
 });
 await emit("minecraft/loot_table/blocks/oak_leaves.json", {
   type: "minecraft:block",

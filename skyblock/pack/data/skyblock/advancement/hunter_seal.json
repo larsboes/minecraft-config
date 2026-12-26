@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:storage_seal",
+  "display": {
+    "icon": {
+      "id": "sky_trees:hunter_seal"
+    },
+    "title": {
+      "text": "Seal of the Hunter"
+    },
+    "description": {
+      "text": "Trophies from the lab and from the End.\nReward: 300 XP, 15 coins, 32 × Experience Bottle or 4 × Golden Apple or 8 × Diamond"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:hunter_seal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/hunter_seal"
+  }
+}

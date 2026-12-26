@@ -8,7 +8,7 @@
       "text": "Dinner for four"
     },
     "description": {
-      "text": "A whole dish that you place on a table.\nReward: 90 XP, 5 coins, 2 × Golden Apple"
+      "text": "A whole dish that you place on a table.\nReward: 90 XP, 5 coins, 2 × Golden Apple or 32 × Golden Carrot or 4 × Cake"
     },
     "frame": "task",
     "announce_to_chat": false

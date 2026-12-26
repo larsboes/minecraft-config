@@ -115,3 +115,27 @@ export function orbTexture(color: string, solid = false): Buffer {
     return shade(color, far > 5.4 ? 0.55 : 1.25 - 0.09 * Math.hypot(x - 5.5, y - 5));
   });
 }
+
+/** A round medal with a bright rim and a star. */
+export function sealTexture(color: string): Buffer {
+  return png((x, y) => {
+    const [dx, dy] = [Math.abs(x - 7.5), Math.abs(y - 7.5)];
+    const far = Math.hypot(dx, dy);
+    if (far > 7) return CLEAR;
+    if (far > 5.6) return shade("e6c65a", x + y < 15 ? 1.1 : 0.7);
+    if (dx + dy < 2 || (Math.min(dx, dy) < 1 && far < 4.6)) return shade("ffffff", 1 - 0.04 * far);
+    return shade(color, 1.15 - 0.03 * (x + y));
+  });
+}
+
+/** Three points with a stone each. The colours are those of the seals. */
+export function crownTexture(colors: string[]): Buffer {
+  const stones: [number, number][] = [[2, 3], [7, 1], [13, 3], [3, 11], [6, 11], [9, 11], [12, 11], [8, 7]];
+  return png((x, y) => {
+    const stone = stones.findIndex(([sx, sy]) => (x === sx || x === sx + 1) && (y === sy || y === sy + 1));
+    if (stone >= 0) return shade(colors[stone % colors.length], y === stones[stone][1] ? 1.2 : 0.85);
+    const edge = 5 + 5 * Math.abs(Math.sin(((x - 2.5) / 11) * 2 * Math.PI + Math.PI / 2) - 1) / 2;
+    if (x < 2 || x > 14 || y > 13 || y < edge) return CLEAR;
+    return shade("f2c84b", y >= 13 || x === 14 ? 0.65 : 1.05 - 0.02 * y);
+  });
+}

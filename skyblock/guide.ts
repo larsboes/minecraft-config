@@ -2,7 +2,7 @@
  * The information pages JEI shows for an item: where it comes from and what it is for.
  * JEI reads them from the language file, so they follow the tables without any code.
  */
-import { CORES, HEART, ISLANDS, MACHINES, SOILS } from "./extras.ts";
+import { CORES, CROWN, HEART, ISLANDS, MACHINES, MODELS, SEALS, SOILS } from "./extras.ts";
 import { CRUSH, POT_MAX, SIEVE, TOOLS } from "./gear.ts";
 import { TIERS, TREES } from "./trees.ts";
 
@@ -58,7 +58,10 @@ export function sources(ns: string): Map<string, string[]> {
   say(own("mega_torch"), "No monsters appear within 64 blocks. Spawners still work.");
   say(own("quest_book"), "Opens the Quest Map with all steps, recipes and rewards. H and /quests open it too.");
   for (const core of CORES) say(own(core.id), `One of the three cores of the ${HEART.name}.`);
-  say(own(HEART.id), "The goal of the pack.");
+  say(own(HEART.id), `The first goal of the pack, and the middle of the ${CROWN.name}.`);
+  for (const seal of SEALS) say(own(seal.id), `One of the ${SEALS.length} seals of the ${CROWN.name}.`);
+  say(own(CROWN.id), "Right-click it to fly as in creative mode, and again to stop. It is never used up.");
+  say("hostilenetworks:data_model", `Craft it from a Model Framework and 8 drops of the monster: ${MODELS.map((m) => m.name).join(", ")}.`);
   say(own("end_gate"), "Use an ender eye on it to open a portal to the End. The portal can never be removed.");
 
   return pages;

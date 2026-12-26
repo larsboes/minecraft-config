@@ -9,7 +9,7 @@ The full path to autocrafting has not been played through yet.
 ## Install
 
 1. Create a separate Horizon instance on the build in [Findings](#findings).
-2. Install `mekanism_horizon`, `ae2_horizon`, `jei_horizon`, `sophisticatedcore`, `toms_storage`, `farmersdelight`, `powah_horizon`, `constructionstick`, `elevatorid`, `carryon`, `fluxnetworks` and `apothic_spawners`
+2. Install `mekanism_horizon`, `ae2_horizon`, `jei_horizon`, `sophisticatedcore`, `toms_storage`, `farmersdelight`, `powah_horizon`, `constructionstick`, `elevatorid`, `carryon`, `fluxnetworks`, `apothic_spawners` and `hostilenetworks`
    with `horizon-launcher mods install <id> --source horizon --instance <name>`. All but AE2 and JEI are native mods. Run `tools/mod_scan.py` before you allow them. Horizon stores the permission for native code for the whole install, not for one instance.
 3. Run `horizon-launcher native-build --instance <name>`. It stops until you allow new native mods. Check its exit code, or read its last line.
 4. Run `HORIZON_GAME_HOME=<instance folder> skyblock/install.sh`.
@@ -19,7 +19,7 @@ Trees, quests and their rewards come from [`skyblock/trees.ts`](../skyblock/tree
 The generator stops if a step asks for a tree before the trees it is made of, also for someone who skips every optional quest.
 `bun skyblock/balance.ts` prints what each tree gives and what its sapling costs ([Balance](#balance)).
 Never rename a quest id: it names the saved progress. Tools, sieve drops, pot speed and storage recipes come from
-[`skyblock/gear.ts`](../skyblock/gear.ts). Machines, soils, islands and the final goal come from [`skyblock/extras.ts`](../skyblock/extras.ts). After a change, close the game and run the installer.
+[`skyblock/gear.ts`](../skyblock/gear.ts). Machines, soils, islands, monster models, seals and the crown come from [`skyblock/extras.ts`](../skyblock/extras.ts). After a change, close the game and run the installer.
 A world that already exists keeps its old datapack. Add the world's name to the installer command to update it. Its blocks and items stay.
 
 ## Early game
@@ -51,9 +51,11 @@ The check fails when a sapling costs too much or, for the two rarest tiers, too 
 | Islands | Six blocks. Place one, right-click it with an empty hand, and it becomes a 9x9 island with its own biome, plants and animals. It fills only air |
 | Mega Torch | No monster appears within `TORCH_REACH` blocks ([`torch.rs`](../skyblock/mod/src/torch.rs)). The registry's Torchmaster is for 26.3 |
 | Quest Map | `H`, `/quests`, the Quest Book item or `G`. Left: chapters, the goal and the coins. Middle: the chapter's quests as a tree, to drag and zoom. A click opens a window with tasks, rewards, steps, recipes and explanations. `places()` in [`quests.ts`](../skyblock/quests.ts) sets the tree from each quest's `parent`. The next step stays at the top of the screen, and a tick box turns that off. Optional quests (`side`) become the goal by themselves only when nothing else is open. A step can also be a deed, such as sleeping (`when` in `steps.ts`) |
+| Choice of reward | A quest with `choose` in [`trees.ts`](../skyblock/trees.ts) gives one of its rewards. The player picks it in the quest's window. **Claim all rewards** leaves these quests alone |
 | Shop | Claimed rewards pay coins by their XP (`coins`). `OFFERS` in [`trees.ts`](../skyblock/trees.ts) lists the goods. Each one opens with a quest |
 | Achievements | Each quest is one achievement, so the two cannot disagree. The Quest Map opens in place of the achievements screen. The button in the pause menu still opens the plain one |
-| Heart of the Sky | The final block: three cores of nine different things each, a nether star and dragon's breath |
+| Heart of the Sky | Three cores of nine different things each, a nether star and dragon's breath |
+| Crown of the Sky | The end of the pack: the Heart and eight seals (`SEALS` in [`extras.ts`](../skyblock/extras.ts)). Each seal needs the best things of one part of the pack, so the crown needs every mod that adds items. A right-click lets the player fly as in creative mode, the next one stops it ([`crown.rs`](../skyblock/mod/src/crown.rs)). A tag on the player keeps the flight after a death or a restart, so nothing runs meanwhile |
 
 Reused instead of built again:
 
@@ -74,7 +76,11 @@ Reused instead of built again:
 - The pack has a recipe for the first netherite upgrade template, because no bastion is near.
 - Items stay with the player on death. The load function sets the game rule once per world, so it can be turned off.
 - A Flux Networks device joins a network only by an operator's command, because the port has no screen for it yet. [`flux.rs`](../skyblock/mod/src/flux.rs) joins each placed one to network 1. The pack has a recipe for Flux Dust, because this Overworld has no bedrock.
+- A Flux Point fills machines and energy cubes, but not a Powah Energy Cell: by default the cell gives the power straight back. Set the cell's side to Receive.
 - Apothic Spawners has no recipe for a spawner, so the pack adds one. Spawn eggs come from the shop or its Capturing enchantment.
+- Hostile Neural Networks makes monster drops from power. The port has no way yet to get its models, so `MODELS` in [`extras.ts`](../skyblock/extras.ts) lists a recipe for each: eight drops around a framework. A model starts at the lowest tier that works, and training in the chamber improves it.
+- Farmer's Delight points hoglins and piglin trades at loot of an add-on that is not installed. The pack supplies both tables. Without them a hoglin drops nothing and 1 trade in 25 is empty.
+- A hopper fills the first free slot of a Powah furnator or a Simulation Chamber, which is not the slot for fuel or matrices. The quests say so.
 - Powah overlaps with Mekanism's generators on purpose: it adds an optional power chapter with a reactor. The uraninite tree replaces its ore.
 
 ## Mob drops, Nether and End
@@ -113,6 +119,7 @@ Checked in the [Horizon registry](https://github.com/horizon-rust/horizon-mods) 
 | [Carry On](https://playhorizon.dev/mods/carryon) | Carries full chests and animals | Built for 26.4.1. Native mod |
 | [Flux Networks](https://playhorizon.dev/mods/fluxnetworks) | Power without cables | Built for 26.4.1. Native mod. Partial port: no settings screen |
 | [Apothic Spawners](https://playhorizon.dev/mods/apothic_spawners) | Spawners to move and tune | Built for 26.4.1. Native mod. It logs `Couldn't load tag` for enchantments at the start. An enchanting table and treasure loot still worked in a test world |
+| [Hostile Neural Networks](https://playhorizon.dev/mods/hostilenetworks) | Monster drops from power | Built for 26.4.1. Native mod. Partial port: both machines work, without the Deep Learner |
 | [Tinkers' Construct](https://playhorizon.dev/mods/tconstruct) | Tools and smeltery | Left out: the listed build is for 26.3, and its ore generation is inactive |
 
 Many other tech ports cover only one or a few machines. Read the "Not yet ported" part of a page before using one.
@@ -181,6 +188,7 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 - With both storage mods, Sky Trees 0.1.0 and an empty island: 17 % of one core and about 1,700 MB once settled.
 - With the five mods for food, building and power, 55 trees and 128 quests, in a new world on 2026-12-26: 19 to 20 % of one core and 2,243 MB, 20 seconds after the start.
   100 pots on 100 hoppers added about 4 points, still at 60 fps. Two 10-second samples each.
+- With Hostile Neural Networks, the crown and 145 quests, in a played world on 2026-12-27: 19 to 20 % of one core and 2,275 MB. Two 8-second samples.
 - The first load after installing new mods used 3,235 MB. The next start did not.
 - AE2's inscriber presses come from the mysterious cube of a meteorite. The pack adds a recipe for the cube.
 - Mekanism's heat generator gives power only from its front. An infuser, inscriber or charger there takes it without a cable. The charger takes none through its open front.
@@ -192,9 +200,7 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 
 Ideas only: no quest, text, recipe or picture of these packs goes into this repository. [CREDITS.md](../CREDITS.md#ideas-taken-from-other-work) names each source that is used.
 
-1. **One item that needs every mod**, after the Heart of the Sky. From the end of [All the Mods 10](https://github.com/AllTheMods/ATM-10) and the Infinity items of [Avaritia](https://github.com/Morpheus1101/Avaritia).
-2. **Longer production lines**: a few parts that only a chain of machines can make, so that automation pays off. From [GregTech CEu Modern](https://github.com/GregTechCEu/GregTech-Modern) and [GT New Horizons](https://github.com/GTNewHorizons/GT-New-Horizons-Modpack). Not their scale: this pack stays short.
-3. **A reward to choose** from two or three items, as quest books such as FTB Quests offer.
+- **Longer production lines**: a few parts that only a chain of machines can make, so that automation pays off. From [GregTech CEu Modern](https://github.com/GregTechCEu/GregTech-Modern) and [GT New Horizons](https://github.com/GTNewHorizons/GT-New-Horizons-Modpack). Not their scale: this pack stays short. Wait until the pack has been played further, because long lines get tedious.
 
 ### Help with ports
 
@@ -205,7 +211,7 @@ These registry ports by AdLf0208 are first parts of large mods. Changes go to th
 | --- | --- | --- | --- |
 | 1 | [Flux Networks](https://github.com/AdLf0208/flux_networks) | A screen to choose the network | We use it, and it would replace `flux.rs` |
 | 2 | [Apothic Spawners](https://github.com/AdLf0208/apothic_spawners) | The `Couldn't load tag` errors at the start | We use it. A report with the log is a small start |
-| 3 | [Hostile Neural Networks](https://github.com/AdLf0208/hostile_neural_networks) | A way to get data models in survival | Both machines work already. A recipe in our pack may be enough |
+| 3 | [Hostile Neural Networks](https://github.com/AdLf0208/hostile_neural_networks) | Models from kills, and the Deep Learner | Our recipes for the models would go |
 | 4 | [Mystical Agriculture](https://github.com/AdLf0208/mystical_agriculture) | Every crop above inferium | Large, and the trees do this job |
 
 Not planned, because another mod here does the job and each needs most of its content first: [Ender IO](https://github.com/AdLf0208/ender_io), [XNet](https://github.com/AdLf0208/xnet), [LaserIO](https://github.com/AdLf0208/laserio),
@@ -219,7 +225,8 @@ Not in the registry on 2026-12-26:
 ## Open
 
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
-- [ ] Play the kitchen, building and power chapters. In a test world these worked: cutting, straw, harvesting cabbage and onion, the stick, elevators, carrying a chest, the Mega Torch, sleeping and lighting a beacon. Cooking, Powah's machines, enchanting and brewing were not tried.
+- [ ] Play the kitchen, building, power and lab chapters. In a test world every recipe a quest asks for was made in a Crafter, and every kind of machine in these chapters ran once.
+- [ ] Play to the Crown of the Sky, and tune the parts of its seals.
 - [ ] Try backpack upgrades and the crafting terminal in play. Checked in a test world: terminal, connector, cables, wireless terminal, a hopper into the connector and the copper chest upgrade.
 - [ ] Play from the island to the Heart of the Sky, and tune the drop rates and costs.
 - [ ] Measure the load again with the three extra packs and a line of machines.

@@ -109,6 +109,11 @@ scoreboard objectives add sq.magnet dummy
 scoreboard objectives add sq.wireless dummy
 scoreboard objectives add sq.eye dummy
 scoreboard objectives add sq.spawner dummy
+scoreboard objectives add sq.model dummy
+scoreboard objectives add sq.simulation dummy
+scoreboard objectives add sq.fabricator dummy
+scoreboard objectives add sq.heads dummy
+scoreboard objectives add sq.totem dummy
 scoreboard objectives add sq.sulfur dummy
 scoreboard objectives add sq.nether dummy
 scoreboard objectives add sq.soul dummy
@@ -127,6 +132,15 @@ scoreboard objectives add sq.earth_core dummy
 scoreboard objectives add sq.life_core dummy
 scoreboard objectives add sq.machine_core dummy
 scoreboard objectives add sq.heart dummy
+scoreboard objectives add sq.orchard_seal dummy
+scoreboard objectives add sq.kitchen_seal dummy
+scoreboard objectives add sq.builder_seal dummy
+scoreboard objectives add sq.storage_seal dummy
+scoreboard objectives add sq.hunter_seal dummy
+scoreboard objectives add sq.power_seal dummy
+scoreboard objectives add sq.network_seal dummy
+scoreboard objectives add sq.machine_seal dummy
+scoreboard objectives add sq.crown dummy
 scoreboard objectives add sq.metals dummy
 scoreboard objectives add sq.gems dummy
 scoreboard objectives add sq.enchant dummy

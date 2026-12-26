@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": "constructionstick:netherite_stick",
+    "B": "constructionstick:template_angel",
+    "C": "elevatorid:elevator_white",
+    "D": "sky_trees:mega_torch",
+    "E": "minecraft:lodestone",
+    "F": "minecraft:crafter",
+    "G": "sky_trees:diamond_hammer",
+    "H": "sky_trees:jungle_island",
+    "I": "sky_trees:mushroom_island"
+  },
+  "result": {
+    "id": "sky_trees:builder_seal"
+  },
+  "show_notification": false
+}

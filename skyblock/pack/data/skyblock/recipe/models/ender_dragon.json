@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "RFR",
+    "RRR"
+  ],
+  "key": {
+    "R": "minecraft:dragon_breath",
+    "F": "hostilenetworks:blank_data_model"
+  },
+  "result": {
+    "id": "hostilenetworks:data_model",
+    "components": {
+      "hostilenetworks:data_model": "hostilenetworks:ender_dragon",
+      "hostilenetworks:data": 6,
+      "minecraft:item_name": "Ender Dragon Model"
+    }
+  }
+}

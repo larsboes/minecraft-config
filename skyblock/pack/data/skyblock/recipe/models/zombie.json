@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "RFR",
+    "RRR"
+  ],
+  "key": {
+    "R": "minecraft:rotten_flesh",
+    "F": "hostilenetworks:blank_data_model"
+  },
+  "result": {
+    "id": "hostilenetworks:data_model",
+    "components": {
+      "hostilenetworks:data_model": "hostilenetworks:zombie",
+      "hostilenetworks:data": 6,
+      "minecraft:item_name": "Zombie Model"
+    }
+  }
+}

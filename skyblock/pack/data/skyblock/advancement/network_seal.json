@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:power_seal",
+  "display": {
+    "icon": {
+      "id": "sky_trees:network_seal"
+    },
+    "title": {
+      "text": "Seal of the Network"
+    },
+    "description": {
+      "text": "The far end of AE2.\nReward: 300 XP, 15 coins, 32 × Experience Bottle or 4 × Golden Apple or 8 × Diamond"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:network_seal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/network_seal"
+  }
+}

@@ -8,12 +8,13 @@ use mod_api::{
     BlockEntityRef, BlockClick, BlockGrowFeatureEvent, BlockKey, BlockPart, BlockState, BlockUpdateFlags,
     Command, Hand, RightClickBlockEvent, CommandArgumentValue, CommandSource, Compound, ContentsChangedEvent, Direction, Flow, Holder, Hooks, HostBlockStates, HostSide,
     HostTransaction, ITEMS, InteractionResult, ItemKey, ItemPart, RegisterCommandsEvent, RunModCommandEvent, UseItemEvent, ItemResource, ItemStack, LevelRandomHost,
-    LevelRef, LevelWriteHost, ModContainer, PlayerToggleSneakEvent, RandomSource, RandomTickEvent, Registrar,
+    LevelRef, LevelWriteHost, ModContainer, PlayerLoggedInEvent, PlayerRespawnedEvent, PlayerToggleSneakEvent, RandomSource, RandomTickEvent, Registrar,
     RegistrationContext, ResourceHandler, ScheduledTaskEvent, ServerHost, ServerStartingEvent,
     SoundSource, Tag, Transaction, UseItemOnEvent, UseWithoutItemEvent,
 };
 use std::sync::{Mutex, OnceLock};
 
+mod crown;
 mod flux;
 mod map;
 mod sort;
@@ -140,6 +141,8 @@ impl Hooks for Mod {
         registrar.block_part(gate, EndGate { portal });
         let book = registrar.item_key("sky_trees:quest_book");
         registrar.item_part(book, QuestBook);
+        let crown = registrar.item_key("sky_trees:sky_crown");
+        registrar.item_part(crown, crown::Crown);
         torch::register(registrar);
         map::register(registrar);
     }
@@ -247,9 +250,18 @@ impl Hooks for Mod {
                 _ => "",
             };
             map::act(host, *player, quest);
-            map::send(host, *player, quest.is_empty());
+            let show = map::chooses(quest);
+            map::send(host, *player, quest.is_empty() || show.is_some(), show);
         }
         Flow::Cancel
+    }
+
+    fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
+        crown::arrived(host, event.player);
+    }
+
+    fn player_respawned(&self, host: &mut dyn ServerHost, event: &mut PlayerRespawnedEvent<'_>) {
+        crown::arrived(host, event.player);
     }
 
     fn server_starting(&self, _: &mut dyn ServerHost, _: &mut ServerStartingEvent) {
@@ -268,7 +280,7 @@ impl Hooks for Mod {
     }
 
     fn scheduled_task(&self, host: &mut dyn ServerHost, event: &mut ScheduledTaskEvent<'_>) {
-        if flux::join(host, event.token) {
+        if crown::resend(host, event.token) || flux::join(host, event.token) {
             return;
         }
         let due = {
@@ -615,7 +627,7 @@ impl ItemPart for QuestBook {
         if let HostSide::Server(host) = host {
             let player = host.player(event.player)?;
             map::act(host, player, "");
-            map::send(host, player, true);
+            map::send(host, player, true, None);
         }
         Some(InteractionResult::Success)
     }

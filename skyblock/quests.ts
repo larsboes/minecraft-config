@@ -23,7 +23,10 @@ const CALC = "sq.calc";
 const number = (q: Quest) => QUESTS.indexOf(q) + 1;
 const T = (text: string, color = "white", extra: object = {}) => ({ text, color, ...extra });
 const score = (q: Quest) => `@s sq.${q.id}`;
-export const rewardText = (q: Quest) => [`${q.xp} XP`, `${coins(q)} ${coins(q) === 1 ? "coin" : "coins"}`, ...q.reward.map(([item, n]) => `${n} × ${named(item)}`)].join(", ");
+export const rewardText = (q: Quest) => {
+  const items = q.reward.map(([item, n]) => `${n} × ${named(item)}`);
+  return [`${q.xp} XP`, `${coins(q)} ${coins(q) === 1 ? "coin" : "coins"}`, ...(q.choose ? [items.join(" or ")] : items)].join(", ");
+};
 const link = (words: string, color: string, command: string) => T(words, color, { underlined: true, click_event: { action: "run_command", command } });
 
 /** What the advancement runs when the quest is done. */
@@ -99,7 +102,7 @@ export function mapTable(ns: string): string {
     "// Written by skyblock/generate.ts from trees.ts, steps.ts and guide.ts.\n",
     list("CHAPTERS", "Chapter", CHAPTERS.map((c) => `Chapter { title: ${s(c.title)}, item: ${s(c.item)}, side: ${c.side ?? false} }`)),
     list("QUESTS", "Quest", QUESTS.map((q) =>
-      `Quest { id: ${s(q.id)}, parent: ${s(q.parent)}, side: ${isSide(q)}, all: ${q.all ?? false}, chapter: ${CHAPTERS.findIndex((c) => c.id === q.chapter)}, item: ${s(q.item)}, title: ${s(q.title)}, how: ${s(q.how)}, at: [${at.get(q.id)!.map(real).join(", ")}], big: ${QUESTS.filter((c) => c.parent === q.id).length > 2 || (q.all ?? false)}, xp: ${q.xp}, coins: ${coins(q)}, reward: &[${q.reward.map(([item, n]) => `(${s(item)}, ${n})`).join(", ")}], learn: &[${(q.learn ?? []).map((l) => s(l)).join(", ")}], steps: &[${
+      `Quest { id: ${s(q.id)}, parent: ${s(q.parent)}, side: ${isSide(q)}, all: ${q.all ?? false}, chapter: ${CHAPTERS.findIndex((c) => c.id === q.chapter)}, item: ${s(q.item)}, title: ${s(q.title)}, how: ${s(q.how)}, at: [${at.get(q.id)!.map(real).join(", ")}], big: ${QUESTS.filter((c) => c.parent === q.id).length > 2 || (q.all ?? false)}, xp: ${q.xp}, coins: ${coins(q)}, choose: ${q.choose ?? false}, reward: &[${q.reward.map(([item, n]) => `(${s(item)}, ${n})`).join(", ")}], learn: &[${(q.learn ?? []).map((l) => s(l)).join(", ")}], steps: &[${
         STEPS[q.id].map((x) => `Step { item: ${s(x.items[0])}, had: ${s(had(x))}, does: ${s(x.does)}, tip: ${s(x.tip ?? "")} }`).join(", ")}] }`)),
     list("OFFERS", "Offer", OFFERS.map((o) => `Offer { id: ${s(o.id)}, item: ${s(o.item)}, name: ${s(o.name ?? "")}, count: ${o.count}, price: ${o.price}, after: ${s(o.after ?? "")} }`)),
     "/// Where an item comes from and what it is for.\n",
@@ -155,16 +158,20 @@ export async function questBook(sky: string, emit: Emit) {
       call(`had/${q.id}`),
       call("goal"),
       `tellraw @s ${JSON.stringify([T("Quest done: ", "gold"), T(q.title, "yellow"), T(`. Reward: ${rewardText(q)}. `, "gray"),
-        link("[Claim]", "aqua", `/quests ${q.id}`), T(" "), link("[Quest Map]", "green", "/quests")])}`,
+        link(q.choose ? "[Choose]" : "[Claim]", "aqua", `/quests ${q.id}`), T(" "), link("[Quest Map]", "green", "/quests")])}`,
     ]);
-    await fn(`claim/${q.id}`, [
-      `execute unless score ${score(q)} matches ${READY} run return 0`,
-      `scoreboard players set ${score(q)} ${CLAIMED}`,
-      `experience add @s ${q.xp} points`,
-      `scoreboard players add @s ${COINS} ${coins(q)}`,
-      ...q.reward.map(([item, n]) => `give @s ${item} ${n}`),
-      "playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.6 1.2",
-    ]);
+    const claim = (path: string, items: Quest["reward"]) =>
+      fn(`claim/${path}`, [
+        `execute unless score ${score(q)} matches ${READY} run return 0`,
+        `scoreboard players set ${score(q)} ${CLAIMED}`,
+        `experience add @s ${q.xp} points`,
+        `scoreboard players add @s ${COINS} ${coins(q)}`,
+        ...items.map(([item, n]) => `give @s ${item} ${n}`),
+        "playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.6 1.2",
+      ]);
+    // With a choice there is one function for each item, and none for the quest itself.
+    if (q.choose) for (const [n, gift] of q.reward.entries()) await claim(`${q.id}/${n}`, [gift]);
+    else await claim(q.id, q.reward);
     await fn(`pick/${q.id}`, [`scoreboard players set @s ${PICKED} ${number(q)}`, call("goal")]);
     await fn(`had/${q.id}`, steps.map((s) => `advancement grant @s only ${sky}:had/${had(s)}`));
     // The last line that runs wins, so the first open step comes last.
@@ -176,7 +183,7 @@ export async function questBook(sky: string, emit: Emit) {
       ...steps.toReversed().map((s) => `execute unless entity ${has(s)} run bossbar set ${sky}:goal name ${JSON.stringify(["", T(`${q.title}: `, "yellow"), T(s.does)])}`),
     ]);
   }
-  await fn("claim_all", QUESTS.map((q) => call(`claim/${q.id}`)));
+  await fn("claim_all", QUESTS.filter((q) => !q.choose).map((q) => call(`claim/${q.id}`)));
   // #goal: the picked quest while it is open, else the first open one, else 0.
   await fn("find", [
     `scoreboard players set #goal ${CALC} 0`,

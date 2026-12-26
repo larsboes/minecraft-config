@@ -107,3 +107,85 @@ export const HEART: Recipe & { id: string; name: string } = {
   pattern: [" N ", "EML", " D "],
   key: { N: "minecraft:nether_star", E: "sky_trees:earth_core", M: "sky_trees:machine_core", L: "sky_trees:life_core", D: "minecraft:dragon_breath" },
 };
+
+/** One seal per part of the pack, made of its best things. Together they need every mod that adds items. */
+export const SEALS: { id: string; name: string; color: string; parts: string[] }[] = [
+  {
+    id: "orchard_seal",
+    name: "Seal of the Orchard",
+    color: "7fc65a",
+    parts: ["minecraft:netherite_ingot", "minecraft:echo_shard", "minecraft:sponge", "minecraft:phantom_membrane", "minecraft:emerald_block", "minecraft:amethyst_block", "minecraft:honeycomb_block", "minecraft:blue_ice", "minecraft:prismarine_bricks"],
+  },
+  {
+    id: "kitchen_seal",
+    name: "Seal of the Kitchen",
+    color: "e8944a",
+    parts: ["farmersdelight:roast_chicken_block", "farmersdelight:stuffed_pumpkin_block", "farmersdelight:shepherds_pie_block", "farmersdelight:honey_glazed_ham_block", "farmersdelight:apple_pie", "farmersdelight:hamburger", "farmersdelight:beef_stew", "farmersdelight:ratatouille", "farmersdelight:diamond_knife"],
+  },
+  {
+    id: "builder_seal",
+    name: "Seal of the Builder",
+    color: "c9a26b",
+    parts: ["constructionstick:netherite_stick", "constructionstick:template_angel", "elevatorid:elevator_white", "sky_trees:mega_torch", "minecraft:lodestone", "minecraft:crafter", "sky_trees:diamond_hammer", "sky_trees:jungle_island", "sky_trees:mushroom_island"],
+  },
+  {
+    id: "storage_seal",
+    name: "Seal of the Vault",
+    color: "a9743f",
+    parts: ["sophisticatedstorage:diamond_to_netherite_tier_upgrade", "sophisticatedbackpacks:stack_upgrade_tier_3", "sophisticatedbackpacks:advanced_magnet_upgrade", "sophisticatedbackpacks:advanced_feeding_upgrade", "sophisticatedbackpacks:advanced_void_upgrade", "sophisticatedstorage:controller", "toms_storage:ts.crafting_terminal", "toms_storage:ts.adv_wireless_terminal", "minecraft:ender_chest"],
+  },
+  {
+    id: "hunter_seal",
+    name: "Seal of the Hunter",
+    color: "c0504d",
+    parts: ["hostilenetworks:sim_chamber", "hostilenetworks:loot_fabricator", "apothic_spawners:spawner", "minecraft:totem_of_undying", "minecraft:creeper_head", "minecraft:skeleton_skull", "minecraft:wither_skeleton_skull", "minecraft:dragon_breath", "minecraft:shulker_shell"],
+  },
+  {
+    id: "power_seal",
+    name: "Seal of Power",
+    color: "f2d14a",
+    parts: ["powah:crystal_nitro", "powah:energy_cell_spirited", "powah:solar_panel_spirited", "powah:battery_spirited", "powah:reactor_spirited", "powah:blazing_crystal_block", "powah:uraninite_block", "fluxnetworks:herculean_flux_storage", "fluxnetworks:flux_controller"],
+  },
+  {
+    id: "network_seal",
+    name: "Seal of the Network",
+    color: "8a6fe0",
+    parts: ["ae2:controller", "ae2:quantum_ring", "ae2:quantum_link", "ae2:wireless_crafting_terminal", "ae2:item_storage_cell_64k", "ae2:molecular_assembler", "ae2:pattern_provider", "ae2:spatial_pylon", "ae2:dense_energy_cell"],
+  },
+  {
+    id: "machine_seal",
+    name: "Seal of the Machines",
+    color: "7fb3c8",
+    parts: ["mekanism:atomic_disassembler", "mekanism:ultimate_energy_cube", "mekanism:ultimate_smelting_factory", "mekanism:quantum_entangloporter", "mekanism:digital_miner", "mekanism:robit", "mekanismgenerators:advanced_solar_generator", "mekanism:ingot_refined_glowstone", "mekanism:ingot_refined_obsidian"],
+  },
+];
+/** Right-click it to fly. The Heart of the Sky in the middle, the seals around it. */
+export const CROWN: Recipe & { id: string; name: string } = {
+  id: "sky_crown",
+  name: "Crown of the Sky",
+  pattern: ["OKB", "SHP", "UNM"],
+  key: { O: "sky_trees:orchard_seal", K: "sky_trees:kitchen_seal", B: "sky_trees:builder_seal", S: "sky_trees:storage_seal", H: "sky_trees:heart_of_the_sky", P: "sky_trees:power_seal", U: "sky_trees:hunter_seal", N: "sky_trees:network_seal", M: "sky_trees:machine_seal" },
+};
+
+/** The port of Hostile Neural Networks has no way yet to get its models. A drop of the monster around a framework makes one. */
+export const FRAMEWORK: Recipe = {
+  pattern: ["SRS", "RGR", "SRS"],
+  key: { S: "minecraft:smooth_stone", R: "minecraft:redstone", G: "minecraft:gold_ingot" },
+};
+/** What a model knows at the start: enough to work, the first of the mod's useful tiers. */
+export const MODEL_DATA = 6;
+export const MODELS: { id: string; name: string; ring: string }[] = [
+  { id: "zombie", name: "Zombie", ring: "minecraft:rotten_flesh" },
+  { id: "skeleton", name: "Skeleton", ring: "minecraft:bone" },
+  { id: "creeper", name: "Creeper", ring: "minecraft:gunpowder" },
+  { id: "spider", name: "Spider", ring: "minecraft:string" },
+  { id: "witch", name: "Witch", ring: "minecraft:glass_bottle" },
+  { id: "guardian", name: "Guardian", ring: "minecraft:prismarine_shard" },
+  { id: "enderman", name: "Enderman", ring: "minecraft:ender_pearl" },
+  { id: "blaze", name: "Blaze", ring: "minecraft:blaze_rod" },
+  { id: "ghast", name: "Ghast", ring: "minecraft:ghast_tear" },
+  { id: "wither_skeleton", name: "Wither Skeleton", ring: "minecraft:coal_block" },
+  { id: "shulker", name: "Shulker", ring: "minecraft:shulker_shell" },
+  { id: "evoker", name: "Evoker", ring: "minecraft:emerald_block" },
+  { id: "ender_dragon", name: "Ender Dragon", ring: "minecraft:dragon_breath" },
+];

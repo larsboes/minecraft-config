@@ -1,7 +1,7 @@
 /** Emits what extras.ts lists: the mod's blocks and items, then the pack's recipes, loot and functions. */
-import { CORES, HEART, ISLANDS, MACHINES, MEGA_TORCH, SOILS } from "./extras.ts";
+import { CORES, CROWN, FRAMEWORK, HEART, ISLANDS, MACHINES, MEGA_TORCH, MODELS, MODEL_DATA, SEALS, SOILS } from "./extras.ts";
 import { CRUSH } from "./gear.ts";
-import { heapTexture, orbTexture } from "./textures.ts";
+import { crownTexture, heapTexture, orbTexture, sealTexture } from "./textures.ts";
 
 type Put = (path: string, content: Uint8Array | string | object) => Promise<unknown>;
 
@@ -29,6 +29,8 @@ export async function modExtras(ns: string, lang: Record<string, string>, put: P
   await put(`assets/${ns}/textures/block/${HEART.id}.png`, orbTexture("9fe8ff", true));
   for (const soil of SOILS) await flatItem(soil.id, soil.name, heapTexture(soil.color));
   for (const core of CORES) await flatItem(core.id, core.name, orbTexture(core.color));
+  for (const seal of SEALS) await flatItem(seal.id, seal.name, sealTexture(seal.color));
+  await flatItem(CROWN.id, CROWN.name, crownTexture(SEALS.map((s) => s.color)));
   // A thick post with a glowing head, from vanilla's own pictures.
   lang[`block.${ns}.${MEGA_TORCH.id}`] = MEGA_TORCH.name;
   await put(`data/${ns}/horizon/block/${MEGA_TORCH.id}.json`, {
@@ -91,15 +93,21 @@ export async function packExtras(
     emit(`${sky}/recipe/${id}.json`, { type: "minecraft:crafting_shaped", category: "misc", pattern, key, result });
   await other("flux_dust", { id: "fluxnetworks:flux_dust", count: 8 }, ["RRR", "ROR", "RRR"], { R: "minecraft:redstone", O: "minecraft:obsidian" });
   await other("spawner", { id: "apothic_spawners:spawner" }, ["OBO", "BEB", "OBO"], { O: "minecraft:obsidian", B: "minecraft:iron_bars", E: "minecraft:ender_eye" });
+  await other("model_framework", { id: "hostilenetworks:blank_data_model" }, FRAMEWORK.pattern, FRAMEWORK.key);
+  for (const m of MODELS) {
+    const components = { "hostilenetworks:data_model": `hostilenetworks:${m.id}`, "hostilenetworks:data": MODEL_DATA, "minecraft:item_name": `${m.name} Model` };
+    await other(`models/${m.id}`, { id: "hostilenetworks:data_model", components }, ["RRR", "RFR", "RRR"], { R: m.ring, F: "hostilenetworks:blank_data_model" });
+  }
   for (const m of MACHINES) await shaped(m.id, m.pattern, m.key);
   for (const soil of SOILS) await shaped(soil.id, soil.pattern, soil.key, soil.count);
   for (const i of ISLANDS) {
     await shaped(`${i.id}_island`, ["DBD", "BCB", "DBD"], { D: "minecraft:dirt", B: "minecraft:bone_block", C: i.center });
   }
-  for (const core of CORES) {
+  for (const core of [...CORES, ...SEALS]) {
     await shaped(core.id, ["ABC", "DEF", "GHI"], Object.fromEntries(core.parts.map((part, n) => ["ABCDEFGHI"[n], part])));
   }
   await shaped(HEART.id, HEART.pattern, HEART.key);
+  await shaped(CROWN.id, CROWN.pattern, CROWN.key);
   await shaped(MEGA_TORCH.id, MEGA_TORCH.pattern, MEGA_TORCH.key);
 
   // Run at the island block, which becomes ground. `keep` fills only air, so nothing built is lost.
