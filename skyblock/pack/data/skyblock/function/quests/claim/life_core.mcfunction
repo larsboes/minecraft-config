@@ -1,0 +1,5 @@
+execute unless score @s sq.life_core matches 1 run return 0
+scoreboard players set @s sq.life_core 2
+experience add @s 300 points
+give @s minecraft:experience_bottle 16
+playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.6 1.2

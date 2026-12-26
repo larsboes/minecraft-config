@@ -1,0 +1,3 @@
+execute if score @s sq.heart matches 1.. run return 0
+scoreboard players set @s sq.heart 1
+tellraw @s [{"text":"Quest done: ","color":"gold"},{"text":"Heart of the Sky","color":"yellow"},{"text":". Reward: 300 XP, 4 × Enchanted Golden Apple, 64 × Firework Rocket. ","color":"gray"},{"text":"[Open the Quest Book]","color":"green","click_event":{"action":"run_command","command":"/quests"}}]

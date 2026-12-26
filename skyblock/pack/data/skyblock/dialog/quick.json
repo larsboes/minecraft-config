@@ -1,0 +1,71 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "Skyblock",
+    "color": "gold"
+  },
+  "columns": 1,
+  "pause": false,
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "contents": [
+        "",
+        {
+          "text": "Hold C",
+          "color": "yellow"
+        },
+        {
+          "text": ": mine all connected blocks\n",
+          "color": "gray"
+        },
+        {
+          "text": "Hold Z",
+          "color": "yellow"
+        },
+        {
+          "text": ": zoom\n",
+          "color": "gray"
+        },
+        {
+          "text": "Crouch again and again",
+          "color": "yellow"
+        },
+        {
+          "text": ": grow plants nearby\n",
+          "color": "gray"
+        },
+        {
+          "text": "R and U over an item",
+          "color": "yellow"
+        },
+        {
+          "text": ": recipes and uses\n",
+          "color": "gray"
+        },
+        {
+          "text": "Option + click in a chest",
+          "color": "yellow"
+        },
+        {
+          "text": ": move all stacks of an item\n",
+          "color": "gray"
+        }
+      ],
+      "width": 300
+    }
+  ],
+  "actions": [
+    {
+      "label": {
+        "text": "Quest Book",
+        "color": "green"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/quests main"
+      }
+    }
+  ]
+}

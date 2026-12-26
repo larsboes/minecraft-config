@@ -9,9 +9,10 @@ import { TREES } from "./trees.ts";
 /** JEI has its own page for these. Two mods must not set the same text. */
 const TAKEN = ["cobblestone", "obsidian", "slime_ball", "ender_pearl", "blaze_rod"].map((id) => `minecraft:${id}`);
 
-const named = (id: string) =>
+export const named = (id: string) =>
   id
     .split(":")[1]
+    .replace("ts.", "")
     .split("_")
     .map((word) => word[0].toUpperCase() + word.slice(1))
     .join(" ");
@@ -52,6 +53,7 @@ export function guide(ns: string): Record<string, string> {
   for (const i of ISLANDS) {
     say(own(`${i.id}_island`), "Place it away from home and right-click it with an empty hand. It becomes a 9x9 island with its own biome, plants and animals. It fills only air.");
   }
+  say(own("quest_book"), "Use it to see your quests and claim their rewards. G and /quests open it too.");
   for (const core of CORES) say(own(core.id), `One of the three cores of the ${HEART.name}.`);
   say(own(HEART.id), "The goal of the pack.");
   say(own("end_gate"), "Use an ender eye on it to open a portal to the End. The portal can never be removed.");

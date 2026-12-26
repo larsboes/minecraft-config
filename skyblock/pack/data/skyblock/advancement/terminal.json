@@ -26,8 +26,6 @@
     }
   },
   "rewards": {
-    "loot": [
-      "skyblock:reward/terminal"
-    ]
+    "function": "skyblock:quests/done/terminal"
   }
 }

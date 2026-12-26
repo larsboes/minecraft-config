@@ -29,6 +29,11 @@ export async function modExtras(ns: string, lang: Record<string, string>, put: P
   await put(`assets/${ns}/textures/block/${HEART.id}.png`, orbTexture("9fe8ff", true));
   for (const soil of SOILS) await flatItem(soil.id, soil.name, heapTexture(soil.color));
   for (const core of CORES) await flatItem(core.id, core.name, orbTexture(core.color));
+  // Vanilla's own book picture.
+  lang[`item.${ns}.quest_book`] = "Quest Book";
+  await put(`data/${ns}/horizon/item/quest_book.json`, { template: "minecraft:stick" });
+  await put(`assets/${ns}/models/item/quest_book.json`, { parent: "minecraft:item/generated", textures: { layer0: "minecraft:item/knowledge_book" } });
+  await put(`assets/${ns}/items/quest_book.json`, model("item/quest_book"));
 }
 
 export async function packExtras(
@@ -57,6 +62,12 @@ export async function packExtras(
       key,
       result: { id: `${ns}:${id}`, ...(count > 1 ? { count } : {}) },
     });
+  await emit(`${ns}/recipe/quest_book.json`, {
+    type: "minecraft:crafting_shapeless",
+    category: "misc",
+    ingredients: ["#minecraft:planks", "#minecraft:saplings"],
+    result: { id: `${ns}:quest_book` },
+  });
   for (const m of MACHINES) await shaped(m.id, m.pattern, m.key);
   for (const soil of SOILS) await shaped(soil.id, soil.pattern, soil.key, soil.count);
   for (const i of ISLANDS) {

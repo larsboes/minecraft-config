@@ -26,8 +26,6 @@
     }
   },
   "rewards": {
-    "loot": [
-      "skyblock:reward/power"
-    ]
+    "function": "skyblock:quests/done/power"
   }
 }

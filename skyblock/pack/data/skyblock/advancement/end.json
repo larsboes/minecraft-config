@@ -26,8 +26,6 @@
     }
   },
   "rewards": {
-    "loot": [
-      "skyblock:reward/end"
-    ]
+    "function": "skyblock:quests/done/end"
   }
 }

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:planks",
+    "#minecraft:saplings"
+  ],
+  "result": {
+    "id": "sky_trees:quest_book"
+  }
+}

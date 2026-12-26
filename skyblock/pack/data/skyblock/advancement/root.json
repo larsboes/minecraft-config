@@ -7,7 +7,7 @@
       "text": "Skyblock Tech"
     },
     "description": {
-      "text": "One island, one tree, and a long way to autocrafting."
+      "text": "One island, one tree, and a long way to autocrafting. Press G for the Quest Book."
     },
     "background": "minecraft:gui/advancements/backgrounds/adventure",
     "show_toast": false,

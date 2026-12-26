@@ -26,8 +26,6 @@
     }
   },
   "rewards": {
-    "loot": [
-      "skyblock:reward/auto_sieve"
-    ]
+    "function": "skyblock:quests/done/auto_sieve"
   }
 }

@@ -26,8 +26,6 @@
     }
   },
   "rewards": {
-    "loot": [
-      "skyblock:reward/island"
-    ]
+    "function": "skyblock:quests/done/island"
   }
 }

@@ -1,0 +1,1 @@
+$data modify storage skyblock:quests d.actions append value {"label":["",{"text":"Heart of the Sky  ","color":"white"},{"text":"$(n)/4","color":"yellow"},{"text":"  $(r) to claim","color":"green"}],"width":300,"action":{"type":"minecraft:run_command","command":"/quests c_heart"},"tooltip":{"text":"Core of Earth, Core of Machines, Core of Life, Heart of the Sky","color":"gray"}}

@@ -26,8 +26,6 @@
     }
   },
   "rewards": {
-    "loot": [
-      "skyblock:reward/heart"
-    ]
+    "function": "skyblock:quests/done/heart"
   }
 }

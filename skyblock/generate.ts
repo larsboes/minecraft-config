@@ -13,6 +13,7 @@ import { CROOK_SAPLING, CROOK_STRING, CRUSH, PATTERNS, POT_LUCK, POT_MAX, SIEVE,
 import { modExtras, packExtras } from "./emit-extras.ts";
 import { HEART, ISLANDS, MACHINES, SOILS } from "./extras.ts";
 import { guide } from "./guide.ts";
+import { questBook, questDone } from "./quests.ts";
 import { dustTexture, leavesTexture, meshTexture, saplingTexture, toolTexture } from "./textures.ts";
 import { QUESTS, TREES } from "./trees.ts";
 
@@ -446,6 +447,7 @@ await emit(`${SKY}/recipe/mysterious_cube.json`, {
 const Y = 64;
 const CHEST: [string, number][] = [
   [`${NS}:dirt_sapling`, 2],
+  [`${NS}:quest_book`, 1],
   ["minecraft:oak_sapling", 2],
   ["minecraft:bone_meal", 24],
   ["minecraft:water_bucket", 1],
@@ -459,7 +461,7 @@ const fn = (name: string, lines: string[]) => emit(`${SKY}/function/${name}.mcfu
 const UNLESS_BUILT = `execute unless score #island ${SKY} matches 1 run`;
 
 await emit("minecraft/tags/function/load.json", { values: [`${SKY}:load`] });
-await fn("load", [`scoreboard objectives add ${SKY} dummy`, `${UNLESS_BUILT} function ${SKY}:wait`]);
+await fn("load", [`scoreboard objectives add ${SKY} dummy`, `function ${SKY}:quests/load`, `${UNLESS_BUILT} function ${SKY}:wait`]);
 await fn("wait", [
   "execute in minecraft:overworld run forceload add 0 0",
   `execute in minecraft:overworld if loaded 0 ${Y} 0 run function ${SKY}:island`,
@@ -486,7 +488,7 @@ await emit(`${SKY}/advancement/root.json`, {
   display: {
     icon: { id: `${NS}:dirt_sapling` },
     title: { text: "Skyblock Tech" },
-    description: { text: "One island, one tree, and a long way to autocrafting." },
+    description: { text: "One island, one tree, and a long way to autocrafting. Press G for the Quest Book." },
     background: "minecraft:gui/advancements/backgrounds/adventure",
     show_toast: false,
     announce_to_chat: false,
@@ -505,15 +507,8 @@ for (const q of QUESTS) {
       announce_to_chat: false,
     },
     criteria: { has: { trigger: "minecraft:inventory_changed", conditions: { items: [{ items: q.item }] } } },
-    ...(q.reward ? { rewards: { loot: [`${SKY}:reward/${q.id}`] } } : {}),
-  });
-  if (!q.reward) continue;
-  await emit(`${SKY}/loot_table/reward/${q.id}.json`, {
-    type: "minecraft:advancement_reward",
-    pools: q.reward.map(([name, count]) => ({
-      rolls: 1,
-      entries: [{ type: "minecraft:item", name, ...(count > 1 ? { modifier: { type: "minecraft:set_count", count } } : {}) }],
-    })),
+    rewards: { function: questDone(SKY, q) },
   });
 }
+await questBook(SKY, emit);
 console.log(`Generated ${TREES.length} trees and ${QUESTS.length} quests.`);

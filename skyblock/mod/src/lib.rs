@@ -4,8 +4,8 @@
 use mod_api::{
     AttachmentCodec, AttachmentError, AttachmentType, BlockEntityOnLoadEvent, BlockEntityPart,
     BlockEntityRef, BlockGrowFeatureEvent, BlockKey, BlockPart, BlockState, BlockUpdateFlags,
-    Compound, ContentsChangedEvent, Direction, Flow, Holder, Hooks, HostBlockStates, HostSide,
-    HostTransaction, ITEMS, InteractionResult, ItemKey, ItemResource, ItemStack, LevelRandomHost,
+    Command, CommandArgumentValue, CommandSource, Compound, ContentsChangedEvent, Direction, Flow, Holder, Hooks, HostBlockStates, HostSide,
+    HostTransaction, ITEMS, InteractionResult, ItemKey, ItemPart, PermissionLevel, PlayerRef, RegisterCommandsEvent, RunModCommandEvent, UseItemEvent, ItemResource, ItemStack, LevelRandomHost,
     LevelRef, LevelWriteHost, ModContainer, PlayerToggleSneakEvent, RandomSource, RandomTickEvent, Registrar,
     RegistrationContext, ResourceHandler, ScheduledTaskEvent, ServerHost, ServerStartingEvent,
     SoundSource, Tag, Transaction, UseItemOnEvent, UseWithoutItemEvent,
@@ -125,6 +125,27 @@ impl Hooks for Mod {
         let gate = registrar.block_key("sky_trees:end_gate");
         let portal = registrar.block_key("minecraft:end_portal");
         registrar.block_part(gate, EndGate { portal });
+        let book = registrar.item_key("sky_trees:quest_book");
+        registrar.item_part(book, QuestBook);
+    }
+
+    fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
+        event.commands.push(Command::new("quests"));
+        event.commands.push(Command::new("quests <page:word>"));
+    }
+
+    fn run_mod_command(&self, host: &mut dyn ServerHost, event: &mut RunModCommandEvent<'_>) -> Flow {
+        if event.command.literals != ["quests"] {
+            return Flow::Continue;
+        }
+        if let CommandSource::Player { player, .. } = event.source {
+            let page = match event.command.argument("page") {
+                Some(CommandArgumentValue::String(page)) => page,
+                _ => "main",
+            };
+            open_quests(host, *player, page);
+        }
+        Flow::Cancel
     }
 
     fn server_starting(&self, _: &mut dyn ServerHost, _: &mut ServerStartingEvent) {
@@ -339,6 +360,28 @@ impl BlockPart for Island {
         let line = format!("execute in {dimension} positioned {x} {y} {z} run {run}");
         host.commands().run_command(&line);
         Some(InteractionResult::SuccessServer)
+    }
+}
+
+/// Opens a page of the Quest Book, or claims a reward. The datapack's functions do the work, so a
+/// page can only be one of theirs: the name must not leave their folder.
+fn open_quests(host: &mut dyn ServerHost, player: PlayerRef, page: &str) {
+    if page.bytes().all(|c| c.is_ascii_lowercase() || c == b'_') {
+        let line = format!("function skyblock:quests/do/{page}");
+        player.entity().run_command_silent(host, &line, PermissionLevel::Gamemasters);
+    }
+}
+
+struct QuestBook;
+
+#[mod_api::horizon_part]
+impl ItemPart for QuestBook {
+    fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
+        if let HostSide::Server(host) = host {
+            let player = host.player(event.player)?;
+            open_quests(host, player, "main");
+        }
+        Some(InteractionResult::Success)
     }
 }
 

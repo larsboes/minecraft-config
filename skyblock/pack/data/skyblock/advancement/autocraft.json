@@ -26,8 +26,6 @@
     }
   },
   "rewards": {
-    "loot": [
-      "skyblock:reward/autocraft"
-    ]
+    "function": "skyblock:quests/done/autocraft"
   }
 }
