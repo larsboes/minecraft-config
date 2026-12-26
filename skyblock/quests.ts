@@ -21,6 +21,9 @@ const rewardText = (q: Quest) => [`${q.xp} XP`, ...q.reward.map(([item, n]) => `
 const run = (page = "") => ({ type: "minecraft:run_command", command: `/quests${page && ` ${page}`}` });
 const OPEN = T("[Open the Quest Book]", "green", { click_event: { action: "run_command", command: "/quests" } });
 
+/** In the text, because buttons stand below all quests of a chapter. */
+const claim = (q: Quest) => T("[Claim]", "aqua", { underlined: true, click_event: { action: "run_command", command: `/quests ${q.id}` } });
+
 /** What the advancement runs when the quest is done. */
 export const questDone = (sky: string, q: Quest) => `${sky}:quests/done/${q.id}`;
 
@@ -93,9 +96,8 @@ export async function questBook(sky: string, emit: Emit) {
       begin(c.title),
       ...quests.flatMap((q) => [
         `execute unless score ${score(q)} matches 1.. run ${add("body", openRow(q))}`,
-        `execute if score ${score(q)} matches ${READY} run ${add("body", row(q, ["", T(`${q.title}  done\n`, "green"), T("Reward: ", "gold"), T(rewardText(q))]))}`,
+        `execute if score ${score(q)} matches ${READY} run ${add("body", row(q, ["", T(`${q.title}  `, "green"), claim(q), T("\nReward: ", "gold"), T(rewardText(q))]))}`,
         `execute if score ${score(q)} matches ${CLAIMED} run ${add("body", row(q, ["", T(q.title, "gray"), T("  ✔ reward claimed", "dark_green")]))}`,
-        `execute if score ${score(q)} matches ${READY} run ${add("actions", button(T(`Claim: ${q.title}`, "green"), q.id, rewardText(q)))}`,
       ]),
       add("actions", button(T("‹ All chapters", "aqua"), "main")),
       SHOW,
@@ -128,7 +130,7 @@ export async function questBook(sky: string, emit: Emit) {
     columns: 1,
     pause: false,
     body: [text(["", ...[
-      ["Hold C", "mine all connected blocks"], ["Hold Z", "zoom"], ["Crouch again and again", "grow plants nearby"],
+      ["Hold C", "mine all connected blocks, with a crook all leaves"], ["Hold Z", "zoom"], ["Crouch again and again", "grow plants nearby"],
       ["R and U over an item", "recipes and uses"], ["Option + click in a chest", "move all stacks of an item"],
     ].flatMap(([key, does]) => [T(key, "yellow"), T(`: ${does}\n`, "gray")])])],
     actions: [button(T("Quest Book", "green"), "main")],

@@ -103,7 +103,7 @@ Its sort key `R` is also JEI's recipe key. Set it to `G` in `horizon-mod-data/it
 ### Mining several blocks
 
 [Vein Miner](https://playhorizon.dev/mods/gearbox_veinminer) breaks all connected blocks of one kind while you hold its key, up to 64.
-A connected trunk of one log type counts as well. The wheel changes the shape while the key is held. Its limits are in `config/gearbox_veinminer-common.toml`.
+A connected trunk of one log type counts as well, and so do leaves: with a crook, each leaf gives its drops. The wheel changes the shape while the key is held. Its limits are in `config/gearbox_veinminer-common.toml`.
 
 ### Keys
 
