@@ -98,6 +98,27 @@ Item Scroller starts switched off: turn on **Enable gameplay shortcuts** in its 
 
 Its sort key `R` is also JEI's recipe key. Set it to `G` in `horizon-mod-data/item_scroller/keybinds.txt`: `sort`, a tab, `g`, a tab, `0`.
 
+### Mining several blocks
+
+[Vein Miner](https://playhorizon.dev/mods/gearbox_veinminer) breaks all connected blocks of one kind while you hold its key, up to 64.
+A connected trunk of one log type counts as well. The wheel changes the shape while the key is held. Its limits are in `config/gearbox_veinminer-common.toml`.
+
+### Keys
+
+Mods ship with keys that clash. Close the game and put these lines into the instance's `horizon-mods.txt`, or set them in Controls:
+
+```text
+key.gearbox_veinminer.activate:key.keyboard.c
+key.gearbox_veinminer.cycle_shape:key.keyboard.unknown
+key.mekanism_horizon.chest_mode:key.keyboard.k
+key.mekanism_horizon.key_hud:key.keyboard.m
+key.jade_horizon.toggle:key.keyboard.unknown
+```
+
+- `C`: Vein Miner's own key, the grave accent, is hard to reach on a German keyboard. Unbind the creative-only **Save Hotbar Activator**, which uses `C`.
+- `K` and `M`: Mekanism's chest mode and HUD keys were `G` (quick actions) and `H` (advancements, which hold the quests).
+- Jade's toggle needs a number pad.
+
 ## Findings
 
 Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on `nightly-2026-12-25-0342a42`.

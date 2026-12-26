@@ -75,6 +75,22 @@ horizon-launcher mods update
 horizon-launcher mods list
 ```
 
+### Scan installed mods
+
+```sh
+tools/mod_scan.py "<instance folder>"   # horizon-launcher instance list shows the folder
+```
+
+[`tools/mod_scan.py`](../tools/mod_scan.py) only reads files. `install-mods.sh` runs it at the end. It fails when a mod:
+
+- differs from every registry build, or the registry revoked it
+- asks for more than content registries, or imports system functions
+- is native and its source uses the network, files, other programs, unsafe code or extra dependencies
+- locks a crate with a known vulnerability (needs `osv-scanner`, which sends crate names to osv.dev)
+
+Read each finding, then record the package in [`tools/mod-scan.toml`](../tools/mod-scan.toml). A new version is checked again.
+The source check is a text search. It does not find hidden code, and it cannot prove that `mod.wasm` came from the source beside it.
+
 Our own mods build with `cargo horizon-mod`: [Sack UI](../mods/sack_ui/README.md) (V) and
 [Village UI](../mods/village_ui/README.md) (J, and a ring of a village bell).
 [Steady Scroll](../mods/steady_scroll/README.md) is client-only: one hotbar slot per wheel turn on macOS.
