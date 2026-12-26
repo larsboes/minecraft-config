@@ -189,7 +189,7 @@ pub const OFFERS: [Offer; 24] = [
     Offer { id: "totem", item: "minecraft:totem_of_undying", name: "", count: 1, price: 20, after: "skull" },
 ];
 /// Where an item comes from and what it is for.
-pub const SOURCES: [(&str, &str); 271] = [
+pub const SOURCES: [(&str, &str); 272] = [
     ("minecraft:dirt", "Dirt Tree (basic): 1 in 3 leaves. Also from its pot.\nSieve it for Wheat Seeds, Carrot, Potato, Melon Seeds, Birch Sapling, Spruce Sapling, Red Mushroom, Beetroot Seeds, Sweet Berries, Cabbage Seeds, Tomato Seeds, Onion, Rice."),
     ("sky_trees:dirt_sapling", "Grows a tree whose leaves drop Dirt. Use a crook to get more. Crouch again and again beside it to make it grow."),
     ("sky_trees:dirt_leaves", "Drop Dirt, 1 in 3. A crook rolls twice and gives more saplings."),
@@ -430,6 +430,7 @@ pub const SOURCES: [(&str, &str); 271] = [
     ("minecraft:bone_meal", "Sieve Dust: 1 in 5."),
     ("sky_trees:crook", "Break leaves with it for more drops, saplings and string."),
     ("sky_trees:iron_crook", "Break leaves with it for more drops, saplings and string."),
+    ("sky_trees:diamond_crook", "Break leaves with it for more drops, saplings and string."),
     ("sky_trees:stone_hammer", "Crushes Cobblestone to Gravel, Gravel to Sand and Sand to Dust."),
     ("sky_trees:iron_hammer", "Crushes Cobblestone to Gravel, Gravel to Sand and Sand to Dust."),
     ("sky_trees:diamond_hammer", "Crushes Cobblestone to Gravel, Gravel to Sand and Sand to Dust."),

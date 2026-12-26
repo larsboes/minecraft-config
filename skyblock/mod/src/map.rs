@@ -103,6 +103,7 @@ pub fn register(registrar: &mut dyn Registrar) {
         ui.quests = state.quests;
         ui.steps = state.steps;
         if std::mem::take(&mut ui.stale) {
+            ui.recipe_cache.clear();
             ui.restart();
         }
         Ok(())
@@ -210,6 +211,7 @@ enum Click {
     Ask(String),
 }
 /// A recipe as the page draws it. A cell holds every item that fits.
+#[derive(Clone)]
 struct Shown {
     label: String,
     cells: Vec<Vec<ItemKey>>,
@@ -239,6 +241,7 @@ struct Ui {
     /// The items opened from the quest, the last one on top.
     items: Vec<String>,
     recipes: Option<Vec<Shown>>,
+    recipe_cache: Vec<(String, Vec<Shown>)>,
     asks: Vec<String>,
     /// The middle of the page, in pixels from the middle of its first quest.
     pan: [f32; 2],
@@ -313,7 +316,19 @@ fn parent(quest: usize) -> Option<usize> {
 }
 /// Where the quest's steps begin in [`State::steps`].
 fn first_step(quest: usize) -> usize {
-    QUESTS[..quest].iter().map(|q| q.steps.len()).sum()
+    static OFFSETS: OnceLock<Vec<usize>> = OnceLock::new();
+    let offsets = OFFSETS.get_or_init(|| {
+        let mut total = 0;
+        QUESTS
+            .iter()
+            .map(|q| {
+                let start = total;
+                total += q.steps.len();
+                start
+            })
+            .collect()
+    });
+    offsets.get(quest).copied().unwrap_or(0)
 }
 static UI: Mutex<Ui> = Mutex::new(Ui {
     wanted: 0,
@@ -329,6 +344,7 @@ static UI: Mutex<Ui> = Mutex::new(Ui {
     quest: None,
     items: Vec::new(),
     recipes: None,
+    recipe_cache: Vec::new(),
     asks: Vec::new(),
     pan: [0.0; 2],
     zoom: 1.0,
@@ -381,6 +397,10 @@ pub fn tick(host: &mut dyn ClientHost) {
 
 pub fn close() {
     UI.lock().unwrap().close = true;
+}
+
+pub fn fit() {
+    UI.lock().unwrap().fit = true;
 }
 
 /// Escape closes the window first. False when there is none.
@@ -626,10 +646,9 @@ impl Pen<'_> {
         let flat = if big { half * 0.5 } else { half };
         let (l, r, t, b) = (x - half, x + half, y - half, y + half);
         if big {
-            self.draw.quad([[l, y - flat], [x, t - half * 0.1], [r, y - flat], [r, y]], color);
-            self.draw.quad([[l, y - flat], [r, y], [r, y + flat], [l, y + flat]], color);
-            self.draw.quad([[l, y + flat], [r, y + flat], [x, b + half * 0.1], [l, y + flat]], color);
+            self.draw.quad([[l, y - flat], [x, t - half * 0.1], [r, y - flat], [r, y - flat]], color);
             self.draw.quad([[l, y - flat], [r, y - flat], [r, y + flat], [l, y + flat]], color);
+            self.draw.quad([[l, y + flat], [r, y + flat], [x, b + half * 0.1], [x, b + half * 0.1]], color);
         } else {
             self.draw.quad([[l + cut, t], [r - cut, t], [r, t + cut], [l, t + cut]], color);
             self.draw.quad([[l, t + cut], [r, t + cut], [r, b - cut], [l, b - cut]], color);
@@ -826,7 +845,7 @@ fn chapter(host: &dyn ClientHost, ui: &Ui, pen: &mut Pen<'_>, chapter: usize) {
     let title = &CHAPTERS[chapter];
     pen.line(&format!("{}{}", title.title, if title.side { "  (optional)" } else { "" }), 0.0, YELLOW);
     pen.y = pen.view[3] - 14.0;
-    pen.line("Drag to move, scroll to zoom", 0.0, 0xff78_7e8c);
+    pen.line("Drag to move, scroll to zoom, F to fit", 0.0, 0xff78_7e8c);
 }
 
 fn lock(pen: &mut Pen<'_>, [x, y]: [f32; 2], zoom: f32) {
@@ -1095,7 +1114,17 @@ fn item_page(host: &dyn ClientHost, ui: &mut Ui, pen: &mut Pen<'_>, id: &str) {
         pen.line("It grows on this tree", 23.0, WHITE);
         pen.y = top + 22.0;
     }
-    let shown = ui.recipes.get_or_insert_with(|| recipes(host, id));
+    let shown = ui.recipes.get_or_insert_with(|| {
+        if let Some((_, cached)) = ui.recipe_cache.iter().find(|(k, _)| k == id) {
+            return cached.clone();
+        }
+        let found = recipes(host, id);
+        if ui.recipe_cache.len() >= 64 {
+            ui.recipe_cache.remove(0);
+        }
+        ui.recipe_cache.push((id.to_owned(), found.clone()));
+        found
+    });
     if shown.is_empty() && source.is_none() && tip.is_none() {
         pen.text("No recipe here. JEI may know more: point at the item in your inventory and press R.", 0.0, GRAY);
     }

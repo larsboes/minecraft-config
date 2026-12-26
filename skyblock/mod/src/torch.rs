@@ -4,13 +4,18 @@ use mod_api::{
     AffectNeighborsAfterRemovalEvent, BlockEntityOnLoadEvent, BlockEntityPart, BlockPart, HostSide, LevelHost, LevelWriteHost, OnPlaceEvent,
     Flow, Registrar,
 };
-use std::sync::Mutex;
+use std::collections::HashMap;
+use std::sync::{Mutex, OnceLock};
 
 const ID: &str = "sky_trees:mega_torch";
 /// To each side, and up and down. guide.ts and trees.ts tell the player.
 const TORCH_REACH: i32 = 64;
 
-static TORCHES: Mutex<Vec<(String, [i32; 3])>> = Mutex::new(Vec::new());
+static TORCHES: OnceLock<Mutex<HashMap<String, Vec<[i32; 3]>>>> = OnceLock::new();
+
+fn torches() -> &'static Mutex<HashMap<String, Vec<[i32; 3]>>> {
+    TORCHES.get_or_init(|| Mutex::new(HashMap::new()))
+}
 
 pub fn register(registrar: &mut dyn Registrar) {
     let kind = registrar.block_entity_type(ID).blocks(&[ID]).build();
@@ -18,18 +23,21 @@ pub fn register(registrar: &mut dyn Registrar) {
 }
 
 pub fn forget() {
-    TORCHES.lock().unwrap().clear();
+    torches().lock().unwrap().clear();
 }
 
 pub fn guards(dimension: &str, pos: [i32; 3]) -> bool {
-    let torches = TORCHES.lock().unwrap();
-    torches.iter().any(|(d, at)| d == dimension && at.iter().zip(pos).all(|(a, b)| (a - b).abs() <= TORCH_REACH))
+    let map = torches().lock().unwrap();
+    map.get(dimension).is_some_and(|list| {
+        list.iter().any(|at| at.iter().zip(pos).all(|(a, b)| (a - b).abs() <= TORCH_REACH))
+    })
 }
 
 fn add(dimension: String, pos: [i32; 3]) {
-    let mut torches = TORCHES.lock().unwrap();
-    if !torches.iter().any(|(d, at)| *d == dimension && *at == pos) {
-        torches.push((dimension, pos));
+    let mut map = torches().lock().unwrap();
+    let list = map.entry(dimension).or_default();
+    if !list.contains(&pos) {
+        list.push(pos);
     }
 }
 
@@ -43,8 +51,11 @@ impl BlockPart for Torch {
     }
 
     fn affect_neighbors_after_removal(&self, _: &dyn LevelHost, event: &mut AffectNeighborsAfterRemovalEvent<'_>) {
-        let (dimension, pos) = (event.dimension.key().id().to_string(), [event.pos.x, event.pos.y, event.pos.z]);
-        TORCHES.lock().unwrap().retain(|(d, at)| *d != dimension || *at != pos);
+        let pos = [event.pos.x, event.pos.y, event.pos.z];
+        let mut map = torches().lock().unwrap();
+        if let Some(list) = map.get_mut(event.dimension.key().id()) {
+            list.retain(|at| *at != pos);
+        }
     }
 }
 

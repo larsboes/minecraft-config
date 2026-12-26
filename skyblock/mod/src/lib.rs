@@ -3,7 +3,7 @@
 //! click, a crouch grows what is near, machines act when an item arrives, and a pot is read only when a hopper or pipe asks.
 use mod_api::{
     ClientHost, ClientTickPostEvent, Host, PotentialSpawnsEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenMouseDraggedPreEvent, ScreenMouseButtonReleasedPreEvent, EntityPlaceEvent,
-    ScreenOpening, ScreenOpeningEvent, ScreenRenderPostEvent,
+    ScreenOpening, ScreenOpeningEvent, ScreenRenderPostEvent, PlayerBreakSpeedEvent, PlayerDestroyedBlockEvent,
     AttachmentCodec, AttachmentError, AttachmentType, BlockEntityOnLoadEvent, BlockEntityPart,
     BlockEntityRef, BlockClick, BlockGrowFeatureEvent, BlockKey, BlockPart, BlockState, BlockUpdateFlags,
     Command, Hand, RightClickBlockEvent, CommandArgumentValue, CommandSource, Compound, ContentsChangedEvent, Direction, Flow, Holder, Hooks, HostBlockStates, HostSide,
@@ -18,6 +18,7 @@ mod crown;
 mod flux;
 mod map;
 mod sort;
+mod tools;
 mod torch;
 
 include!("trees.generated.rs");
@@ -50,7 +51,12 @@ const REACH: [i32; 2] = [3, 1];
 const GROWS: i32 = 3;
 
 /// Bone meal for some of the saplings and crops around the player, and a random tick for some pots.
-fn encourage(host: &mut dyn ServerHost, player: u128) -> Option<()> {
+fn encourage(
+    host: &mut dyn ServerHost,
+    player: u128,
+    saplings: Option<&[BlockKey]>,
+    wild_keys: Option<&[BlockKey]>,
+) -> Option<()> {
     let player = host.player(player)?;
     if player.is_spectator(&*host)? {
         return None;
@@ -65,15 +71,17 @@ fn encourage(host: &mut dyn ServerHost, player: u128) -> Option<()> {
                 let Some(state) = level.block_state(&*host, pos) else { continue };
                 let block = state.block();
                 let pot = state.property(&host.block_states(), STORED).ok().flatten().is_some();
-                let plant = ["minecraft:saplings", "minecraft:crops"]
-                    .iter()
-                    .any(|tag| host.block_in_tag(block, tag) == Some(true));
-                let wild = WILD.iter().any(|id| block.id(&*host) == *id);
+                let plant = !pot
+                    && ["minecraft:saplings", "minecraft:crops"]
+                        .iter()
+                        .any(|tag| host.block_in_tag(block, tag) == Some(true));
+                let wild = !pot && !plant && wild_keys.is_some_and(|keys| keys.contains(&block));
                 if !(pot || plant || wild) {
                     continue;
                 }
-                let id = block.id(&*host);
-                let patience = TREES.iter().find(|(sapling, ..)| *sapling == id).map_or(GROWS, |(.., n)| *n);
+                let patience = saplings
+                    .and_then(|keys| keys.iter().position(|k| *k == block))
+                    .map_or(GROWS, |i| TREES[i].2);
                 if level.random(host)?.next_int_bound(patience).ok()? != 0 {
                     continue;
                 }
@@ -91,6 +99,7 @@ fn encourage(host: &mut dyn ServerHost, player: u128) -> Option<()> {
 #[derive(Default)]
 pub struct Mod {
     saplings: OnceLock<Vec<BlockKey>>,
+    wild: OnceLock<Vec<BlockKey>>,
 }
 
 #[mod_api::horizon_mod]
@@ -98,6 +107,8 @@ impl Hooks for Mod {
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
         let keys = TREES.iter().map(|(sapling, ..)| registrar.block_key(sapling));
         let _ = self.saplings.set(keys.collect());
+        let wild_keys = WILD.iter().map(|id| registrar.block_key(id));
+        let _ = self.wild.set(wild_keys.collect());
         let soils = SOILS.map(|(soil, _)| registrar.item_key(soil));
         for (pot, drop, chance) in POTS {
             let block = registrar.block_key(pot);
@@ -144,6 +155,7 @@ impl Hooks for Mod {
         let crown = registrar.item_key("sky_trees:sky_crown");
         registrar.item_part(crown, crown::Crown);
         torch::register(registrar);
+        tools::register(registrar);
         map::register(registrar);
     }
 
@@ -199,11 +211,15 @@ impl Hooks for Mod {
         Flow::Cancel
     }
 
-    /// H closes the map, Escape first the window in it.
+    /// H closes the map, Escape first the window in it, F fits the chapter.
     fn screen_key_pressed_pre(&self, host: &dyn ClientHost, press: &mut ScreenKeyPressedPreEvent<'_>) -> Flow {
         let ScreenKeyPressedPreEvent { key: pressed, .. } = press;
         if map::is_open(host) && *pressed == "key.keyboard.h" {
             map::close();
+            return Flow::Cancel;
+        }
+        if map::is_open(host) && *pressed == "key.keyboard.f" {
+            map::fit();
             return Flow::Cancel;
         }
         if map::is_open(host) && *pressed == "key.keyboard.escape" && map::back() {
@@ -293,10 +309,27 @@ impl Hooks for Mod {
         }
     }
 
-    /// Crouching beside plants makes them grow.
+    /// Crouching beside plants makes them grow and ticks Moss auto-repair on held sky tools.
     fn player_toggle_sneak(&self, host: &mut dyn ServerHost, event: &mut PlayerToggleSneakEvent<'_>) {
         if event.sneaking {
-            let _ = encourage(host, event.player);
+            tools::maybe_auto_repair(host, event.player);
+            let _ = encourage(
+                host,
+                event.player,
+                self.saplings.get().map(Vec::as_slice),
+                self.wild.get().map(Vec::as_slice),
+            );
+        }
+    }
+
+    fn player_break_speed(&self, host: HostSide, event: &mut PlayerBreakSpeedEvent) -> Flow {
+        tools::apply_break_speed(host, event);
+        Flow::Continue
+    }
+
+    fn player_destroyed_block(&self, host: &mut dyn ServerHost, _event: &mut PlayerDestroyedBlockEvent) {
+        if let Some(player) = host.players().acting_player() {
+            tools::reward_break(host, player);
         }
     }
 

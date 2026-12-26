@@ -15,6 +15,7 @@ export interface Tool {
 export const TOOLS: Tool[] = [
   { id: "crook", name: "Crook", kind: "crook", template: "minecraft:stone_hoe", material: "minecraft:stick", speed: 6, color: "9a7444" },
   { id: "iron_crook", name: "Iron Crook", kind: "crook", template: "minecraft:iron_hoe", material: "minecraft:iron_ingot", speed: 12, color: "d8d8d8" },
+  { id: "diamond_crook", name: "Diamond Crook", kind: "crook", template: "minecraft:diamond_hoe", material: "minecraft:diamond", speed: 18, color: "4aedd9" },
   { id: "stone_hammer", name: "Stone Hammer", kind: "hammer", template: "minecraft:stone_pickaxe", material: "minecraft:cobblestone", speed: 4, color: "8c8c8c" },
   { id: "iron_hammer", name: "Iron Hammer", kind: "hammer", template: "minecraft:iron_pickaxe", material: "minecraft:iron_ingot", speed: 6, color: "d8d8d8" },
   { id: "diamond_hammer", name: "Diamond Hammer", kind: "hammer", template: "minecraft:diamond_pickaxe", material: "minecraft:diamond", speed: 9, color: "4aedd9" },

@@ -26,7 +26,8 @@ A world that already exists keeps its old datapack. Add the world's name to the 
 
 | Piece | What it does |
 | --- | --- |
-| Crook | Rolls a tree's drop a second time, gives more saplings, and string for a backpack |
+| Crook | Rolls a tree's drop a second time, gives more saplings, and string for a backpack (wood, iron, diamond) |
+| Tool leveling & repair | `sky_trees` crooks and hammers gain XP per block broken (up to level 10: +12 % speed and +6 % durability save per level), auto-repair slowly (Moss trait), and repair 35 % durability when crouching + right-clicking with the matching material in the offhand (planks/stick for wood crook, iron, cobblestone, or diamond) |
 | Crouching | Each crouch gives bone meal to some of the saplings and crops nearby (`GROWS` and `REACH` in `skyblock/mod/src/lib.rs`), and a random tick to some pots. Sugar cane, cactus and nether wart grow too |
 | Right-click a ripe crop | Harvests it and replants it with one seed (`CROPS` in `lib.rs`). It works with anything in the hand, so bone meal can be held on one plant |
 | Sugar cane, cactus, nether wart | Bone meal grows them, stalks up to `TALL` blocks. A right-click on a taller stalk harvests all but its lowest block |
@@ -227,7 +228,7 @@ Not in the registry on 2026-12-26:
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
 - [ ] Play the kitchen, building, power and lab chapters. In a test world every recipe a quest asks for was made in a Crafter, and every kind of machine in these chapters ran once.
 - [ ] Play to the Crown of the Sky, and tune the parts of its seals.
-- [ ] Try backpack upgrades and the crafting terminal in play. Checked in a test world: terminal, connector, cables, wireless terminal, a hopper into the connector and the copper chest upgrade.
+- [ ] Try backpack upgrades and the crafting terminal in play. Reported issue: putting items inside a Sophisticated Backpack does not work yet (third-party native mod `sophisticatedcore`; `sort.rs` only intercepts middle-click). Check `logs/latest.log` and the upstream port.
 - [ ] Play from the island to the Heart of the Sky, and tune the drop rates and costs.
 - [ ] Measure the load again with the three extra packs and a line of machines.
 
