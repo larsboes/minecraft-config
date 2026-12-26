@@ -85,11 +85,12 @@ See [Horizon differences](../datapacks/README.md#horizon-differences) for the up
 
 - [ ] Release the sack changes to the server: auto-store switch, survival pick, menu trigger. The Sack UI build must match on both ends.
 - [ ] Check [Forever UI](../mods/forever_ui/README.md) on the live server after the sack release. All of it works on a local dedicated server.
-- [ ] Decide whether to rebuild a small SkyFactory-style pack for Horizon. A direct port of SkyFactory 4 (4.2.4) is not practical.
-  Checked 2026-12-26: the pack has 202 mods for Minecraft 1.12.2 Forge, about 48,000 class files and 136 CraftTweaker scripts.
-  Horizon's [mod check](https://github.com/horizon-rust/horizon/blob/main/docs/modpacks.md) marks jars made for 1.20 or older as "Doesn't run".
-  Its importer reads their names. Machines, storage networks and progression would need new Rust mods.
-  A rebuild could start with datapacks: a void start, resource trees and staged unlocks. The effort is not estimated.
+- [ ] Decide the scope of a skyblock tech pack for Horizon. SkyFactory 4 itself cannot be imported.
+  Checked 2026-12-26: it targets Minecraft 1.12.2 Forge. Horizon's [mod check](https://github.com/horizon-rust/horizon/blob/main/docs/modpacks.md) marks jars made for 1.20 or older as "Doesn't run".
+  The [Horizon catalogue](https://playhorizon.dev/mods) lists ports of newer tech mods, including Applied Energistics 2, Mekanism and Industrial Foregoing.
+  By their own descriptions, [Mekanism: Horizon Edition](https://playhorizon.dev/mods/mekanism_horizon), [Applied Energistics 2](https://playhorizon.dev/mods/ae2_horizon) and [Tinkers' Construct](https://playhorizon.dev/mods/tconstruct) are broad.
+  Most others cover a few machines. None has been tested here. Test each one before the progression depends on it.
+  Proposal: a new pack from those ports, with the void start, resource loop and quests as datapacks here.
 
 ## Village management
 
