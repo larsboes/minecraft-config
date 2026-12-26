@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:ender",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "text": "It blinks"
+    },
+    "description": {
+      "text": "Ring a gold sapling with gunpowder for blaze rods, then craft an ender eye."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:ender_eye"
+          }
+        ]
+      }
+    }
+  }
+}

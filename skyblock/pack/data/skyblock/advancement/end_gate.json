@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:eye",
+  "display": {
+    "icon": {
+      "id": "sky_trees:end_gate"
+    },
+    "title": {
+      "text": "A door in the void"
+    },
+    "description": {
+      "text": "Craft an End Gate and use an ender eye on it. The portal can never be removed, so choose its place well."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sky_trees:end_gate"
+          }
+        ]
+      }
+    }
+  }
+}

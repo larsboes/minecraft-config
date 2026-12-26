@@ -29,6 +29,14 @@ A world that already exists keeps its old datapack. Add the world's name to the 
 | Backpack, chests, barrels | Sophisticated Backpacks and Storage |
 | Terminal and cables | Tom's Storage. Put the terminal on an inventory connector, a cable connector or a chest, not on a plain cable |
 
+## Mob drops, Nether and End
+
+- Leather, bones, slime, gunpowder, ender pearls and blaze rods grow on trees. Monsters also spawn on dark platforms.
+- The obsidian tree gives the blocks for a Nether portal.
+- A void world has no stronghold. The End Gate replaces it: use an ender eye on it and it becomes one End portal block.
+  Survival players cannot remove that portal.
+- The way back from the End is vanilla's: beat the dragon or die.
+
 ## Decisions
 
 - Build a new single-player pack for Horizon. Do not port an existing pack. Horizon does not run Java mods.
@@ -59,7 +67,7 @@ Many other tech ports cover only one or a few machines. Read the "Not yet ported
 Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on `nightly-2026-12-25-0342a42`.
 
 - The mods load in one world with Sky Trees. Mekanism's heat generator heats up beside lava and stores energy. No other machine was tested.
-- All 19 saplings grew their own tree by random ticks. All tree recipes loaded, and every tree dropped its resource.
+- All saplings grew their own tree by random ticks. All tree recipes loaded, and every tree dropped its resource.
 - Every quest completed when its item entered the inventory. A stone sapling was crafted by hand.
 - Load in the same instance, a new world each, render distance 6, 60 fps cap, two 8-second CPU samples:
 
@@ -72,6 +80,7 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 - Saplings need a mod. Growth places vanilla's features even when a datapack overrides them
   ([Horizon's note](https://github.com/horizon-rust/horizon/blob/main/docs/world-generation.md#data-packs)).
   Sky Trees names another feature in the `block_grow_feature` hook, so it runs only when a tree grows.
+- In a test world the End Gate led to the End, and a Nether portal opened. 39 monsters spawned on a dark 25x25 platform within 12 seconds.
 - Keep the void pack out of `datapacks/packs/`. `tools/install-packs.sh` installs every pack there by default,
   which would put the void dimension into an existing world.
 - Horizon's `match_tool` loot condition never matches a list of items. One item or a tag works, so the pack uses tags.
@@ -85,8 +94,6 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 ## Open
 
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
-- [ ] Find a way to the End. A void world has no stronghold.
-- [ ] Design a way to get mob drops on purpose.
 - [ ] Try backpack upgrades, tiered chests and the crafting terminal in play. Only the backpack recipe and the storage terminal were tested.
 
 Left out: Storage Drawers, Modular Routers and Iron Furnaces are listed for 26.3. Functional Storage has only 1x1 drawers

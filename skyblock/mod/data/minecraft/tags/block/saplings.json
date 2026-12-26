@@ -18,6 +18,13 @@
     "sky_trees:sky_stone_sapling",
     "sky_trees:diamond_sapling",
     "sky_trees:fluorite_sapling",
-    "sky_trees:uranium_sapling"
+    "sky_trees:uranium_sapling",
+    "sky_trees:leather_sapling",
+    "sky_trees:bone_sapling",
+    "sky_trees:slime_sapling",
+    "sky_trees:gunpowder_sapling",
+    "sky_trees:obsidian_sapling",
+    "sky_trees:ender_sapling",
+    "sky_trees:blaze_sapling"
   ]
 }

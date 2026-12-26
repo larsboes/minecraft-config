@@ -36,6 +36,14 @@ export const TREES: Tree[] = [
   { id: "diamond", name: "Diamond", drop: "minecraft:diamond", chance: 0.03, from: "sky_trees:gold_sapling", ring: "minecraft:lapis_block", color: "4aedd9" },
   { id: "fluorite", name: "Fluorite", drop: "mekanism:fluorite_gem", chance: 0.08, from: "sky_trees:lead_sapling", ring: "minecraft:lapis_lazuli", color: "7fe0b0" },
   { id: "uranium", name: "Uranium", drop: "mekanism:raw_uranium", chance: 0.06, from: "sky_trees:fluorite_sapling", ring: "mekanism:ingot_lead", color: "7fae4a" },
+  // Mob drops and the way to the other dimensions. New trees go last: the position seeds the texture.
+  { id: "leather", name: "Leather", drop: "minecraft:leather", chance: 0.12, from: "sky_trees:dirt_sapling", ring: "minecraft:wheat", color: "b0653a" },
+  { id: "bone", name: "Bone", drop: "minecraft:bone", chance: 0.15, from: "sky_trees:stone_sapling", ring: "minecraft:bone_meal", color: "ece8d6" },
+  { id: "slime", name: "Slime", drop: "minecraft:slime_ball", chance: 0.12, from: "sky_trees:clay_sapling", ring: "minecraft:sugar_cane", color: "7be05a" },
+  { id: "gunpowder", name: "Gunpowder", drop: "minecraft:gunpowder", chance: 0.12, from: "sky_trees:coal_sapling", ring: "minecraft:flint", color: "6a6a6a" },
+  { id: "obsidian", name: "Obsidian", drop: "minecraft:obsidian", chance: 0.1, from: "sky_trees:coal_sapling", ring: "minecraft:lapis_lazuli", color: "3b2459" },
+  { id: "ender", name: "Ender", drop: "minecraft:ender_pearl", chance: 0.05, from: "sky_trees:quartz_sapling", ring: "minecraft:obsidian", color: "128a76" },
+  { id: "blaze", name: "Blaze", drop: "minecraft:blaze_rod", chance: 0.05, from: "sky_trees:gold_sapling", ring: "minecraft:gunpowder", color: "ffab1f" },
 ];
 
 /** One step of the quest tab: done when `item` enters the inventory. */
@@ -70,4 +78,10 @@ export const QUESTS: Quest[] = [
   { id: "controller", parent: "inscriber", item: "ae2:controller", title: "A network", how: "Craft an ME controller." },
   { id: "drive", parent: "controller", item: "ae2:drive", title: "One chest for everything", how: "Craft an ME drive and a storage cell." },
   { id: "autocraft", parent: "drive", item: "ae2:pattern_provider", title: "Autocrafting", how: "Craft a pattern provider, a molecular assembler and a crafting CPU.", goal: true },
+  { id: "leather", parent: "backpack", item: "minecraft:leather", title: "No cows harmed", how: "Sift dirt for seeds, then ring a dirt sapling with wheat." },
+  { id: "obsidian", parent: "iron", item: "minecraft:obsidian", title: "Black bark", how: "Ring a coal sapling with lapis. Ten obsidian and a flint and steel open the Nether." },
+  { id: "ender", parent: "obsidian", item: "minecraft:ender_pearl", title: "Pearls on branches", how: "Ring a quartz sapling with obsidian." },
+  { id: "eye", parent: "ender", item: "minecraft:ender_eye", title: "It blinks", how: "Ring a gold sapling with gunpowder for blaze rods, then craft an ender eye." },
+  { id: "end_gate", parent: "eye", item: "sky_trees:end_gate", title: "A door in the void", how: "Craft an End Gate and use an ender eye on it. The portal can never be removed, so choose its place well." },
+  { id: "end", parent: "end_gate", item: "minecraft:end_stone", title: "The End", how: "Step through and bring back end stone. Pack blocks, a bow and food first.", goal: true },
 ];

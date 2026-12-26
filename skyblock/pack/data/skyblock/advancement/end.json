@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:end_gate",
+  "display": {
+    "icon": {
+      "id": "minecraft:end_stone"
+    },
+    "title": {
+      "text": "The End"
+    },
+    "description": {
+      "text": "Step through and bring back end stone. Pack blocks, a bow and food first."
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:end_stone"
+          }
+        ]
+      }
+    }
+  }
+}

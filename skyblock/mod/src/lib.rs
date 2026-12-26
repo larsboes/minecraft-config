@@ -2,8 +2,9 @@
 //! Nothing here runs on every tick. Saplings and pots use vanilla's random ticks, the sieve runs on
 //! a click, and a pot's items are read only when a hopper or pipe asks.
 use mod_api::{
-    BlockGrowFeatureEvent, BlockKey, BlockPart, BlockUpdateFlags, Flow, Hooks,
-    HostBlockStates, ITEMS, InteractionResult, ItemKey, ItemResource, ItemStack, LevelRandomHost, LevelRef, LevelWriteHost,
+    BlockGrowFeatureEvent, BlockKey, BlockPart, BlockState, BlockUpdateFlags, Flow, Hooks,
+    HostBlockStates, ITEMS, InteractionResult, ItemKey, ItemResource, ItemStack, LevelRandomHost,
+    LevelRef, LevelWriteHost,
     RandomSource, RandomTickEvent, Registrar, RegistrationContext, ResourceHandler, ServerHost,
     SoundSource, Transaction, UseItemOnEvent, UseWithoutItemEvent,
 };
@@ -34,6 +35,9 @@ impl Hooks for Mod {
         }
         let sieve = registrar.block_key("sky_trees:sieve");
         registrar.block_part(sieve, Sieve);
+        let gate = registrar.block_key("sky_trees:end_gate");
+        let portal = registrar.block_key("minecraft:end_portal");
+        registrar.block_part(gate, EndGate { portal });
     }
 
     fn block_grow_feature(
@@ -81,6 +85,40 @@ impl BlockPart for Sieve {
             let _ = level.pop_resource(host, [x, y + 1, z], drop);
         }
         level.play_sound(host, "minecraft:block.gravel.hit", above, SoundSource::Blocks, 0.6, 1.2);
+        Some(InteractionResult::SuccessServer)
+    }
+}
+
+/// An ender eye turns the gate into one End portal block. The game's own portal does the rest.
+struct EndGate {
+    portal: BlockKey,
+}
+
+#[mod_api::horizon_part]
+impl BlockPart for EndGate {
+    fn use_item_on(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut UseItemOnEvent<'_>,
+    ) -> Option<InteractionResult> {
+        let click = event.click;
+        let stack = click.stack?;
+        if stack.item().id(&*host) != "minecraft:ender_eye" {
+            return None;
+        }
+        let level = host.level(click.dimension.key().id())?;
+        let player = host.player(click.player)?;
+        let open = BlockState::of(&host.block_states(), self.portal, &[]).ok()?;
+        let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
+        if !level.set_block(host, click.pos, open, flags).ok()? {
+            return None;
+        }
+        if player.has_infinite_materials(&*host) != Some(true) {
+            let hand = host.living(player.entity())?;
+            hand.set_hand_item(host, click.hand, stack.clone().shrink(1)).ok()?;
+        }
+        let at = click.pos.map(|c| f64::from(c) + 0.5);
+        level.play_sound(host, "minecraft:block.end_portal.spawn", at, SoundSource::Blocks, 0.5, 1.0);
         Some(InteractionResult::SuccessServer)
     }
 }

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:obsidian",
+    "S": "sky_trees:quartz_sapling"
+  },
+  "result": {
+    "id": "sky_trees:ender_sapling"
+  }
+}

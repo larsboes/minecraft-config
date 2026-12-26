@@ -1,5 +1,6 @@
 {
   "values": [
+    "sky_trees:end_gate",
     "sky_trees:dirt_pot",
     "sky_trees:stone_pot",
     "sky_trees:sand_pot",
@@ -18,6 +19,13 @@
     "sky_trees:sky_stone_pot",
     "sky_trees:diamond_pot",
     "sky_trees:fluorite_pot",
-    "sky_trees:uranium_pot"
+    "sky_trees:uranium_pot",
+    "sky_trees:leather_pot",
+    "sky_trees:bone_pot",
+    "sky_trees:slime_pot",
+    "sky_trees:gunpowder_pot",
+    "sky_trees:obsidian_pot",
+    "sky_trees:ender_pot",
+    "sky_trees:blaze_pot"
   ]
 }

@@ -1,6 +1,6 @@
 // Written by skyblock/generate.ts from trees.ts.
 /// Each tree's sapling block and the feature it grows into.
-const TREES: [(&str, &str); 19] = [
+const TREES: [(&str, &str); 26] = [
     ("sky_trees:dirt_sapling", "sky_trees:dirt"),
     ("sky_trees:stone_sapling", "sky_trees:stone"),
     ("sky_trees:sand_sapling", "sky_trees:sand"),
@@ -20,9 +20,16 @@ const TREES: [(&str, &str); 19] = [
     ("sky_trees:diamond_sapling", "sky_trees:diamond"),
     ("sky_trees:fluorite_sapling", "sky_trees:fluorite"),
     ("sky_trees:uranium_sapling", "sky_trees:uranium"),
+    ("sky_trees:leather_sapling", "sky_trees:leather"),
+    ("sky_trees:bone_sapling", "sky_trees:bone"),
+    ("sky_trees:slime_sapling", "sky_trees:slime"),
+    ("sky_trees:gunpowder_sapling", "sky_trees:gunpowder"),
+    ("sky_trees:obsidian_sapling", "sky_trees:obsidian"),
+    ("sky_trees:ender_sapling", "sky_trees:ender"),
+    ("sky_trees:blaze_sapling", "sky_trees:blaze"),
 ];
 /// Each pot, what it grows, and the chance out of 10000 that a random tick adds one.
-const POTS: [(&str, &str, i32); 19] = [
+const POTS: [(&str, &str, i32); 26] = [
     ("sky_trees:dirt_pot", "minecraft:dirt", 10000),
     ("sky_trees:stone_pot", "minecraft:cobblestone", 10000),
     ("sky_trees:sand_pot", "minecraft:sand", 9000),
@@ -42,6 +49,13 @@ const POTS: [(&str, &str, i32); 19] = [
     ("sky_trees:diamond_pot", "minecraft:diamond", 900),
     ("sky_trees:fluorite_pot", "mekanism:fluorite_gem", 2400),
     ("sky_trees:uranium_pot", "mekanism:raw_uranium", 1800),
+    ("sky_trees:leather_pot", "minecraft:leather", 3600),
+    ("sky_trees:bone_pot", "minecraft:bone", 4500),
+    ("sky_trees:slime_pot", "minecraft:slime_ball", 3600),
+    ("sky_trees:gunpowder_pot", "minecraft:gunpowder", 3600),
+    ("sky_trees:obsidian_pot", "minecraft:obsidian", 3000),
+    ("sky_trees:ender_pot", "minecraft:ender_pearl", 1500),
+    ("sky_trees:blaze_pot", "minecraft:blaze_rod", 1500),
 ];
 const POT_MAX: u32 = 7;
 /// What the sieve takes, and the loot table it rolls.

@@ -18,6 +18,13 @@
     "sky_trees:sky_stone_leaves",
     "sky_trees:diamond_leaves",
     "sky_trees:fluorite_leaves",
-    "sky_trees:uranium_leaves"
+    "sky_trees:uranium_leaves",
+    "sky_trees:leather_leaves",
+    "sky_trees:bone_leaves",
+    "sky_trees:slime_leaves",
+    "sky_trees:gunpowder_leaves",
+    "sky_trees:obsidian_leaves",
+    "sky_trees:ender_leaves",
+    "sky_trees:blaze_leaves"
   ]
 }

@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:obsidian",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "text": "Pearls on branches"
+    },
+    "description": {
+      "text": "Ring a quartz sapling with obsidian."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:ender_pearl"
+          }
+        ]
+      }
+    }
+  }
+}

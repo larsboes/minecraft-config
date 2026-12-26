@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:iron",
+  "display": {
+    "icon": {
+      "id": "minecraft:obsidian"
+    },
+    "title": {
+      "text": "Black bark"
+    },
+    "description": {
+      "text": "Ring a coal sapling with lapis. Ten obsidian and a flint and steel open the Nether."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:obsidian"
+          }
+        ]
+      }
+    }
+  }
+}

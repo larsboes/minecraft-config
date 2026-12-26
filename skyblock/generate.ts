@@ -143,6 +143,17 @@ await put(`assets/${NS}/models/block/sieve.json`, {
 await blockItem("sieve");
 await put(`assets/${NS}/textures/block/mesh.png`, meshTexture());
 
+lang[`block.${NS}.end_gate`] = "End Gate";
+await put(`data/${NS}/horizon/block/end_gate.json`, {
+  template: "minecraft:glass",
+  item: true,
+  properties: { hardness: 3, sounds: "minecraft:end_stone" },
+  shapes: { default: [[0, 0, 0, 1, 0.8125, 1]] },
+});
+await put(`assets/${NS}/blockstates/end_gate.json`, { variants: { "": { model: `${NS}:block/end_gate` } } });
+await put(`assets/${NS}/models/block/end_gate.json`, { parent: "minecraft:block/end_portal_frame" });
+await blockItem("end_gate");
+
 lang[`block.${NS}.dust`] = "Dust";
 await put(`data/${NS}/horizon/block/dust.json`, { template: "minecraft:sand", item: true });
 await put(`assets/${NS}/blockstates/dust.json`, { variants: { "": { model: `${NS}:block/dust` } } });
@@ -175,7 +186,7 @@ for (const kind of ["crook", "hammer"]) await put(`data/${NS}/tags/item/${kind}s
 await put("data/minecraft/tags/item/hoes.json", { values: toolIds("crook") });
 await put("data/minecraft/tags/item/pickaxes.json", { values: toolIds("hammer") });
 await put("data/minecraft/tags/block/mineable/shovel.json", { values: [`${NS}:dust`] });
-await put("data/minecraft/tags/block/mineable/pickaxe.json", { values: TREES.map((t) => `${NS}:${t.id}_pot`) });
+await put("data/minecraft/tags/block/mineable/pickaxe.json", { values: [`${NS}:end_gate`, ...TREES.map((t) => `${NS}:${t.id}_pot`)] });
 await put("data/minecraft/tags/block/mineable/axe.json", { values: [`${NS}:sieve`] });
 await put("data/minecraft/tags/block/mineable/hoe.json", { values: TREES.map((t) => `${NS}:${t.id}_leaves`) });
 await put(`assets/${NS}/lang/en_us.json`, lang);
@@ -333,7 +344,7 @@ for (const [item, results] of Object.entries(SIEVE)) {
     pools: results.map(([name, p]) => ({ rolls: 1, entries: [{ type: "minecraft:item", condition: chance(p), name }] })),
   });
 }
-for (const id of ["dust", "sieve"]) await emit(`${NS}/loot_table/blocks/${id}.json`, selfDrop(`${NS}:${id}`));
+for (const id of ["dust", "sieve", "end_gate"]) await emit(`${NS}/loot_table/blocks/${id}.json`, selfDrop(`${NS}:${id}`));
 for (const tool of TOOLS) {
   await emit(`${NS}/recipe/${tool.id}.json`, {
     type: "minecraft:crafting_shaped",
@@ -349,6 +360,14 @@ await emit(`${NS}/recipe/sieve.json`, {
   pattern: ["PSP", "PSP", "S S"],
   key: { P: "#minecraft:planks", S: "minecraft:stick" },
   result: { id: `${NS}:sieve` },
+});
+// A void world has no stronghold.
+await emit(`${NS}/recipe/end_gate.json`, {
+  type: "minecraft:crafting_shaped",
+  category: "misc",
+  pattern: ["SPS", "PDP", "SPS"],
+  key: { S: "ae2:sky_stone_block", P: "minecraft:ender_eye", D: "minecraft:diamond_block" },
+  result: { id: `${NS}:end_gate` },
 });
 for (const { id, pattern, key, result, count } of STORAGE_RECIPES) {
   await emit(`${SKY}/recipe/${id}.json`, {
