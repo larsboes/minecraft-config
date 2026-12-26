@@ -13,6 +13,7 @@ export const named = (id: string) =>
   id
     .split(":")[1]
     .replace("ts.", "")
+    .replace(/^(ingot|block)_(\w+)$/, "$2_$1")
     .split("_")
     .map((word) => word[0].toUpperCase() + word.slice(1))
     .join(" ");

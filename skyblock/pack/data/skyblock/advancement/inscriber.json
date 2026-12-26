@@ -8,7 +8,7 @@
       "text": "Processors"
     },
     "description": {
-      "text": "Craft an inscriber and press your first processor."
+      "text": "Processors are the brain of every AE2 block.\nReward: 90 XP, 8 × Gold Ingot"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "ae2:inscriber"
+            "items": [
+              "ae2:logic_processor"
+            ]
           }
         ]
       }

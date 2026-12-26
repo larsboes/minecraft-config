@@ -8,7 +8,7 @@
       "text": "One screen for all chests"
     },
     "description": {
-      "text": "Put an inventory connector next to your chests, then a storage terminal on it. Cables reach further."
+      "text": "See and take everything in your chests from one screen. Cables reach further.\nReward: 60 XP, 16 × Inventory Cable"
     },
     "frame": "goal",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "toms_storage:ts.storage_terminal"
+            "items": [
+              "toms_storage:ts.storage_terminal"
+            ]
           }
         ]
       }

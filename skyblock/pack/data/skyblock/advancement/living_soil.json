@@ -1,5 +1,5 @@
 {
-  "parent": "skyblock:soil",
+  "parent": "skyblock:eye",
   "display": {
     "icon": {
       "id": "sky_trees:living_soil"
@@ -8,7 +8,7 @@
       "text": "It moves"
     },
     "description": {
-      "text": "Craft living soil and use it on a pot. The tree grows four times as fast."
+      "text": "Use it on a pot. The tree grows four times as fast.\nReward: 40 XP, 8 × Slime Ball"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "sky_trees:living_soil"
+            "items": [
+              "sky_trees:living_soil"
+            ]
           }
         ]
       }

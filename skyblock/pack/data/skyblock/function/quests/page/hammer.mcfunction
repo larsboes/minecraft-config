@@ -1,0 +1,6 @@
+data modify storage skyblock:quests d.body append value {"type":"minecraft:item","item":{"id":"sky_trees:stone_hammer"},"show_decorations":false,"description":{"contents":["",{"text":"Hammer time\n","color":"yellow"},{"text":"It crushes cobblestone to gravel, sand and dust.","color":"gray"}],"width":260}}
+data modify storage skyblock:quests d.body append value {"type":"minecraft:plain_message","contents":[""],"width":300}
+execute if entity @s[advancements={skyblock:had/sky_trees/stone_hammer=true}] run data modify storage skyblock:quests d.body[-1].contents append value {"text":"\n✔ Craft Stone Hammer","color":"dark_green"}
+execute unless entity @s[advancements={skyblock:had/sky_trees/stone_hammer=true}] run data modify storage skyblock:quests d.body[-1].contents append value ["",{"text":"\n○ Craft Stone Hammer","color":"white"},{"text":"\n   5 Cobblestone, 2 Stick","color":"gray"}]
+data modify storage skyblock:quests d.body append value {"type":"minecraft:plain_message","contents":["",{"text":"Reward: ","color":"gold"},{"text":"20 XP, 1 × Lava Bucket","color":"white"}],"width":300}
+execute if score @s sq.hammer matches 1 run data modify storage skyblock:quests d.body append value {"type":"minecraft:plain_message","contents":{"text":"[Claim]","color":"aqua","underlined":true,"click_event":{"action":"run_command","command":"/quests hammer"}},"width":300}

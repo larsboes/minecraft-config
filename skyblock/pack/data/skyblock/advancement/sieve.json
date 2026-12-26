@@ -8,7 +8,7 @@
       "text": "Sift the rubble"
     },
     "description": {
-      "text": "Craft a sieve. Right-click it with dirt, gravel, sand or dust."
+      "text": "It finds seeds, ores and gems in dirt, gravel, sand and dust.\nReward: 20 XP, 32 × Gravel"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "sky_trees:sieve"
+            "items": [
+              "sky_trees:sieve"
+            ]
           }
         ]
       }

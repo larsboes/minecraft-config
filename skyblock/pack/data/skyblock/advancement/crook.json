@@ -8,7 +8,7 @@
       "text": "By hook or by crook"
     },
     "description": {
-      "text": "Craft a crook from four sticks. It gives more from every leaf, and string. Hold C to clear up to 64 leaves at once."
+      "text": "It gives more from every leaf, and string. Hold C to clear up to 64 leaves at once.\nReward: 20 XP, 16 × Bone Meal"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "sky_trees:crook"
+            "items": [
+              "sky_trees:crook"
+            ]
           }
         ]
       }

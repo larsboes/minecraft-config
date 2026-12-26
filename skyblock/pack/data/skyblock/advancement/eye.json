@@ -8,7 +8,7 @@
       "text": "It blinks"
     },
     "description": {
-      "text": "Ring a gold sapling with gunpowder for blaze rods, then craft an ender eye."
+      "text": "You need five for the way to the End.\nReward: 120 XP, 2 × Golden Apple"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:ender_eye"
+            "items": [
+              "minecraft:ender_eye"
+            ]
           }
         ]
       }

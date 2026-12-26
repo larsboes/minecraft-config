@@ -8,7 +8,7 @@
       "text": "The End"
     },
     "description": {
-      "text": "Step through and bring back end stone. Pack blocks, a bow and food first."
+      "text": "Step through the gate.\nReward: 120 XP, 8 × Diamond"
     },
     "frame": "goal",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:end_stone"
+            "items": [
+              "minecraft:end_stone"
+            ]
           }
         ]
       }

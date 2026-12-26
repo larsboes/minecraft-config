@@ -2,13 +2,13 @@
   "parent": "skyblock:hammer",
   "display": {
     "icon": {
-      "id": "minecraft:brick"
+      "id": "sky_trees:dirt_pot"
     },
     "title": {
       "text": "Trees in pots"
     },
     "description": {
-      "text": "Smelt clay to bricks and pot a sapling. A hopper below collects its drops."
+      "text": "A pot grows a tree in one block and fills the hopper below it.\nReward: 40 XP, 16 × Clay Ball"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,34 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:brick"
+            "items": [
+              "sky_trees:dirt_pot",
+              "sky_trees:stone_pot",
+              "sky_trees:sand_pot",
+              "sky_trees:clay_pot",
+              "sky_trees:coal_pot",
+              "sky_trees:iron_pot",
+              "sky_trees:copper_pot",
+              "sky_trees:redstone_pot",
+              "sky_trees:osmium_pot",
+              "sky_trees:tin_pot",
+              "sky_trees:gold_pot",
+              "sky_trees:lead_pot",
+              "sky_trees:lapis_pot",
+              "sky_trees:quartz_pot",
+              "sky_trees:certus_pot",
+              "sky_trees:sky_stone_pot",
+              "sky_trees:diamond_pot",
+              "sky_trees:fluorite_pot",
+              "sky_trees:uranium_pot",
+              "sky_trees:leather_pot",
+              "sky_trees:bone_pot",
+              "sky_trees:slime_pot",
+              "sky_trees:gunpowder_pot",
+              "sky_trees:obsidian_pot",
+              "sky_trees:ender_pot",
+              "sky_trees:blaze_pot"
+            ]
           }
         ]
       }

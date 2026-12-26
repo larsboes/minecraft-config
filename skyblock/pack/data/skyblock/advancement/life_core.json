@@ -8,7 +8,7 @@
       "text": "Core of Life"
     },
     "description": {
-      "text": "Craft the third core. It needs living soil and AE2's sky stone."
+      "text": "The core of living things.\nReward: 300 XP, 16 × Experience Bottle"
     },
     "frame": "goal",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "sky_trees:life_core"
+            "items": [
+              "sky_trees:life_core"
+            ]
           }
         ]
       }

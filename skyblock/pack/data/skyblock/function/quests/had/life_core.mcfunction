@@ -1,0 +1,10 @@
+advancement grant @s only skyblock:had/minecraft/bone_block
+advancement grant @s only skyblock:had/minecraft/slime_block
+advancement grant @s only skyblock:had/minecraft/leather
+advancement grant @s only skyblock:had/minecraft/tnt
+advancement grant @s only skyblock:had/sky_trees/living_soil
+advancement grant @s only skyblock:had/minecraft/obsidian
+advancement grant @s only skyblock:had/minecraft/ender_eye
+advancement grant @s only skyblock:had/minecraft/blaze_rod
+advancement grant @s only skyblock:had/ae2/sky_stone_block
+advancement grant @s only skyblock:had/sky_trees/life_core

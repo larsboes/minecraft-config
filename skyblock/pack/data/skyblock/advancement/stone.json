@@ -8,7 +8,7 @@
       "text": "Stone from leaves"
     },
     "description": {
-      "text": "Ring a dirt sapling with eight dirt to craft a stone sapling."
+      "text": "Every new sapling is an old one with eight things around it.\nReward: 20 XP, 8 × Bread"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:cobblestone"
+            "items": [
+              "minecraft:cobblestone"
+            ]
           }
         ]
       }

@@ -8,7 +8,7 @@
       "text": "Core of Machines"
     },
     "description": {
-      "text": "Craft the second core. Let the network do it."
+      "text": "The biggest core. Let the network do the work.\nReward: 300 XP, 16 × Experience Bottle"
     },
     "frame": "goal",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "sky_trees:machine_core"
+            "items": [
+              "sky_trees:machine_core"
+            ]
           }
         ]
       }

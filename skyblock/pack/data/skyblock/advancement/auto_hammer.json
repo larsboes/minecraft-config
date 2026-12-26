@@ -8,7 +8,7 @@
       "text": "Hands off"
     },
     "description": {
-      "text": "Craft an auto hammer. A hopper on top feeds it, and the result goes into the container below."
+      "text": "A hopper on top feeds it, and the result goes into the container below.\nReward: 60 XP, 64 × Cobblestone"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "sky_trees:auto_hammer"
+            "items": [
+              "sky_trees:auto_hammer"
+            ]
           }
         ]
       }

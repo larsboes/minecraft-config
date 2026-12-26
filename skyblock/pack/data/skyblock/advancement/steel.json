@@ -8,7 +8,7 @@
       "text": "Steel"
     },
     "description": {
-      "text": "Infuse iron with carbon twice, then smelt the dust."
+      "text": "Two rounds in the infuser, then the furnace.\nReward: 60 XP, 32 × Coal"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "mekanism:ingot_steel"
+            "items": [
+              "mekanism:ingot_steel"
+            ]
           }
         ]
       }

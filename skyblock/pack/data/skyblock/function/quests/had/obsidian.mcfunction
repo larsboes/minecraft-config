@@ -1,0 +1,10 @@
+advancement grant @s only skyblock:had/minecraft/copper_ingot
+advancement grant @s only skyblock:had/sky_trees/redstone_sapling
+advancement grant @s only skyblock:had/minecraft/redstone
+advancement grant @s only skyblock:had/sky_trees/lapis_sapling
+advancement grant @s only skyblock:had/minecraft/lapis_lazuli
+advancement grant @s only skyblock:had/minecraft/charcoal
+advancement grant @s only skyblock:had/sky_trees/coal_sapling
+advancement grant @s only skyblock:had/minecraft/coal
+advancement grant @s only skyblock:had/sky_trees/obsidian_sapling
+advancement grant @s only skyblock:had/minecraft/obsidian

@@ -8,7 +8,7 @@
       "text": "Heart of the Sky"
     },
     "description": {
-      "text": "Join the three cores with a nether star and dragon's breath. You have finished the pack."
+      "text": "The last block. You have finished the pack.\nReward: 300 XP, 4 × Enchanted Golden Apple, 64 × Firework Rocket"
     },
     "frame": "goal",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "sky_trees:heart_of_the_sky"
+            "items": [
+              "sky_trees:heart_of_the_sky"
+            ]
           }
         ]
       }

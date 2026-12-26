@@ -8,7 +8,7 @@
       "text": "A door in the void"
     },
     "description": {
-      "text": "Craft an End Gate, then use one more ender eye on it. The portal can never be removed, so choose its place well."
+      "text": "The portal can never be removed, so choose its place well.\nReward: 120 XP, 8 × Ender Pearl"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "sky_trees:end_gate"
+            "items": [
+              "sky_trees:end_gate"
+            ]
           }
         ]
       }

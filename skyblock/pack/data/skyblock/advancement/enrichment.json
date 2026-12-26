@@ -8,7 +8,7 @@
       "text": "More from every leaf"
     },
     "description": {
-      "text": "Craft an enrichment chamber to get more metal from raw ore."
+      "text": "It gets more metal from raw ore.\nReward: 60 XP, 4 × Slime Ball"
     },
     "frame": "goal",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "mekanism:enrichment_chamber"
+            "items": [
+              "mekanism:enrichment_chamber"
+            ]
           }
         ]
       }

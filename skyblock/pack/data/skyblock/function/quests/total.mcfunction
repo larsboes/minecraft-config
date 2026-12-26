@@ -1,1 +1,1 @@
-$data modify storage skyblock:quests d.body append value {"type":"minecraft:plain_message","contents":["",{"text":"$(done)","color":"yellow"},{"text":" of 36 quests done","color":"gray"}],"width":300}
+$data modify storage skyblock:quests d.body append value {"type":"minecraft:plain_message","contents":["",{"text":"$(done)","color":"yellow"},{"text":" of 36 quests done. ","color":"gray"},{"keybind":"key.advancements","color":"yellow"},{"text":" shows them as a map, in the Skyblock Tech tab","color":"gray"}],"width":300}

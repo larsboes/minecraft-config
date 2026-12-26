@@ -1,5 +1,5 @@
 {
-  "parent": "skyblock:root",
+  "parent": "skyblock:crook",
   "display": {
     "icon": {
       "id": "minecraft:dirt"
@@ -8,7 +8,7 @@
       "text": "More ground"
     },
     "description": {
-      "text": "Grow the dirt sapling from the chest. Its leaves drop dirt."
+      "text": "Leaves drop resources here. Your first tree gives dirt.\nReward: 20 XP, 8 × Bone Meal"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:dirt"
+            "items": [
+              "minecraft:dirt"
+            ]
           }
         ]
       }

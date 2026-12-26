@@ -15,7 +15,8 @@ The full path to autocrafting has not been played through yet.
 4. Run `HORIZON_GAME_HOME=<instance folder> skyblock/install.sh`.
 5. Create a new world in that instance.
 
-Trees, quests and their rewards come from [`skyblock/trees.ts`](../skyblock/trees.ts). [`skyblock/quests.ts`](../skyblock/quests.ts) builds the book.
+Trees, quests and their rewards come from [`skyblock/trees.ts`](../skyblock/trees.ts). [`skyblock/steps.ts`](../skyblock/steps.ts) holds the steps, and [`skyblock/quests.ts`](../skyblock/quests.ts) builds the book.
+The generator stops if a step asks for a tree before the trees it is made of.
 Never rename a quest id: it names the saved progress. Tools, sieve drops, pot speed and storage recipes come from
 [`skyblock/gear.ts`](../skyblock/gear.ts). Machines, soils, islands and the final goal come from [`skyblock/extras.ts`](../skyblock/extras.ts). After a change, close the game and run the installer.
 A world that already exists keeps its old datapack. Add the world's name to the installer command to update it. Its blocks and items stay.
@@ -39,7 +40,8 @@ A world that already exists keeps its old datapack. Add the world's name to the 
 | Auto hammer, auto sieve | Process what a hopper or pipe puts in and hand the result to the block below. Without room there they keep the input and try again every 2 seconds. With nothing below, the result drops. Other items pass through, so they stack: three hammers and a sieve turn cobblestone into sieved dust. No power |
 | Rich and living soil | Use on a pot: 2 and 4 times the speed. The pot's colour shows the soil. Breaking the pot returns it |
 | Islands | Six blocks. Place one, right-click it with an empty hand, and it becomes a 9x9 island with its own biome, plants and animals. It fills only air |
-| Quest Book | `G`, `/quests` or the Quest Book item. It shows the next quest and six chapters, and every quest has a reward to claim once |
+| Quest Book | `G`, `/quests` or the Quest Book item. Each quest has steps that tick themselves off and a reward to claim once. The next step stays at the top of the screen. The player can pick another goal or hide it |
+| Achievements | The same quests as a map, with the same texts and rewards. A quest is one achievement, so the two cannot disagree |
 | Heart of the Sky | The final block: three cores of nine different things each, a nether star and dragon's breath |
 
 Reused instead of built again:
@@ -148,6 +150,7 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
   100 pots on 100 hoppers added about 4 points, still at 60 fps. Two 10-second samples each.
 - The first load after installing new mods used 3,235 MB. The next start did not.
 - AE2's inscriber presses come from the mysterious cube of a meteorite. The pack adds a recipe for the cube.
+- Mekanism's heat generator gives power only from its front. An infuser, inscriber or charger there takes it without a cable. The charger takes none through its open front.
 - Mekanism's heat generator needs iron, copper, osmium, planks and a furnace. It is the first power target.
 
 ## Open

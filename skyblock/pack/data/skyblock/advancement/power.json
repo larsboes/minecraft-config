@@ -8,7 +8,7 @@
       "text": "First power"
     },
     "description": {
-      "text": "Craft a heat generator."
+      "text": "Machines need power, and this makes your first.\nReward: 60 XP, 8 × Bone Block"
     },
     "frame": "goal",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "mekanismgenerators:heat_generator"
+            "items": [
+              "mekanismgenerators:heat_generator"
+            ]
           }
         ]
       }

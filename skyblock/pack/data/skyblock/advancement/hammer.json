@@ -8,7 +8,7 @@
       "text": "Hammer time"
     },
     "description": {
-      "text": "Craft a stone hammer. It crushes cobblestone to gravel, sand and dust."
+      "text": "It crushes cobblestone to gravel, sand and dust.\nReward: 20 XP, 1 × Lava Bucket"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "sky_trees:stone_hammer"
+            "items": [
+              "sky_trees:stone_hammer"
+            ]
           }
         ]
       }

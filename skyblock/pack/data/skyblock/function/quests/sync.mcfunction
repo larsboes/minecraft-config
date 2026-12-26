@@ -1,19 +1,18 @@
 # Done without a score: the quest was finished before the book existed.
+execute if entity @s[advancements={skyblock:crook=true}] unless score @s sq.crook matches 1.. run scoreboard players set @s sq.crook 2
 execute if entity @s[advancements={skyblock:dirt=true}] unless score @s sq.dirt matches 1.. run scoreboard players set @s sq.dirt 1
 execute if entity @s[advancements={skyblock:stone=true}] unless score @s sq.stone matches 1.. run scoreboard players set @s sq.stone 1
-execute if entity @s[advancements={skyblock:iron=true}] unless score @s sq.iron matches 1.. run scoreboard players set @s sq.iron 1
-execute if entity @s[advancements={skyblock:crook=true}] unless score @s sq.crook matches 1.. run scoreboard players set @s sq.crook 2
 execute if entity @s[advancements={skyblock:hammer=true}] unless score @s sq.hammer matches 1.. run scoreboard players set @s sq.hammer 2
 execute if entity @s[advancements={skyblock:sieve=true}] unless score @s sq.sieve matches 1.. run scoreboard players set @s sq.sieve 1
+execute if entity @s[advancements={skyblock:iron=true}] unless score @s sq.iron matches 1.. run scoreboard players set @s sq.iron 1
 execute if entity @s[advancements={skyblock:backpack=true}] unless score @s sq.backpack matches 1.. run scoreboard players set @s sq.backpack 1
-execute if entity @s[advancements={skyblock:pot=true}] unless score @s sq.pot matches 1.. run scoreboard players set @s sq.pot 1
-execute if entity @s[advancements={skyblock:soil=true}] unless score @s sq.soil matches 1.. run scoreboard players set @s sq.soil 1
-execute if entity @s[advancements={skyblock:living_soil=true}] unless score @s sq.living_soil matches 1.. run scoreboard players set @s sq.living_soil 1
-execute if entity @s[advancements={skyblock:leather=true}] unless score @s sq.leather matches 1.. run scoreboard players set @s sq.leather 1
 execute if entity @s[advancements={skyblock:copper=true}] unless score @s sq.copper matches 1.. run scoreboard players set @s sq.copper 1
+execute if entity @s[advancements={skyblock:pot=true}] unless score @s sq.pot matches 1.. run scoreboard players set @s sq.pot 1
+execute if entity @s[advancements={skyblock:leather=true}] unless score @s sq.leather matches 1.. run scoreboard players set @s sq.leather 1
+execute if entity @s[advancements={skyblock:island=true}] unless score @s sq.island matches 1.. run scoreboard players set @s sq.island 2
+execute if entity @s[advancements={skyblock:soil=true}] unless score @s sq.soil matches 1.. run scoreboard players set @s sq.soil 1
 execute if entity @s[advancements={skyblock:osmium=true}] unless score @s sq.osmium matches 1.. run scoreboard players set @s sq.osmium 1
 execute if entity @s[advancements={skyblock:obsidian=true}] unless score @s sq.obsidian matches 1.. run scoreboard players set @s sq.obsidian 1
-execute if entity @s[advancements={skyblock:island=true}] unless score @s sq.island matches 1.. run scoreboard players set @s sq.island 2
 execute if entity @s[advancements={skyblock:terminal=true}] unless score @s sq.terminal matches 1.. run scoreboard players set @s sq.terminal 2
 execute if entity @s[advancements={skyblock:auto_hammer=true}] unless score @s sq.auto_hammer matches 1.. run scoreboard players set @s sq.auto_hammer 1
 execute if entity @s[advancements={skyblock:auto_sieve=true}] unless score @s sq.auto_sieve matches 1.. run scoreboard players set @s sq.auto_sieve 2
@@ -29,9 +28,10 @@ execute if entity @s[advancements={skyblock:drive=true}] unless score @s sq.driv
 execute if entity @s[advancements={skyblock:autocraft=true}] unless score @s sq.autocraft matches 1.. run scoreboard players set @s sq.autocraft 2
 execute if entity @s[advancements={skyblock:ender=true}] unless score @s sq.ender matches 1.. run scoreboard players set @s sq.ender 1
 execute if entity @s[advancements={skyblock:eye=true}] unless score @s sq.eye matches 1.. run scoreboard players set @s sq.eye 1
+execute if entity @s[advancements={skyblock:living_soil=true}] unless score @s sq.living_soil matches 1.. run scoreboard players set @s sq.living_soil 1
 execute if entity @s[advancements={skyblock:end_gate=true}] unless score @s sq.end_gate matches 1.. run scoreboard players set @s sq.end_gate 1
 execute if entity @s[advancements={skyblock:end=true}] unless score @s sq.end matches 1.. run scoreboard players set @s sq.end 2
 execute if entity @s[advancements={skyblock:earth_core=true}] unless score @s sq.earth_core matches 1.. run scoreboard players set @s sq.earth_core 1
-execute if entity @s[advancements={skyblock:machine_core=true}] unless score @s sq.machine_core matches 1.. run scoreboard players set @s sq.machine_core 1
 execute if entity @s[advancements={skyblock:life_core=true}] unless score @s sq.life_core matches 1.. run scoreboard players set @s sq.life_core 1
+execute if entity @s[advancements={skyblock:machine_core=true}] unless score @s sq.machine_core matches 1.. run scoreboard players set @s sq.machine_core 1
 execute if entity @s[advancements={skyblock:heart=true}] unless score @s sq.heart matches 1.. run scoreboard players set @s sq.heart 2

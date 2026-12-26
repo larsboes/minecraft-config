@@ -8,7 +8,7 @@
       "text": "Osmium orchard"
     },
     "description": {
-      "text": "Ring an iron sapling with iron ingots."
+      "text": "Mekanism's metal, for every machine.\nReward: 40 XP, 8 × Iron Ingot"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "mekanism:raw_osmium"
+            "items": [
+              "mekanism:raw_osmium"
+            ]
           }
         ]
       }

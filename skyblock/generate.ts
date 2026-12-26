@@ -13,7 +13,8 @@ import { CROOK_SAPLING, CROOK_STRING, CRUSH, PATTERNS, POT_LUCK, POT_MAX, SIEVE,
 import { modExtras, packExtras } from "./emit-extras.ts";
 import { HEART, ISLANDS, MACHINES, SOILS } from "./extras.ts";
 import { guide } from "./guide.ts";
-import { questBook, questDone } from "./quests.ts";
+import { questBook, questDone, rewardText } from "./quests.ts";
+import { STEPS } from "./steps.ts";
 import { dustTexture, leavesTexture, meshTexture, saplingTexture, toolTexture } from "./textures.ts";
 import { QUESTS, TREES } from "./trees.ts";
 
@@ -488,7 +489,7 @@ await emit(`${SKY}/advancement/root.json`, {
   display: {
     icon: { id: `${NS}:dirt_sapling` },
     title: { text: "Skyblock Tech" },
-    description: { text: "One island, one tree, and a long way to autocrafting. Press G for the Quest Book." },
+    description: { text: "One island, one tree, and a long way to autocrafting. Press G for the steps and rewards of each quest." },
     background: "minecraft:gui/advancements/backgrounds/adventure",
     show_toast: false,
     announce_to_chat: false,
@@ -502,11 +503,11 @@ for (const q of QUESTS) {
     display: {
       icon: { id: q.item },
       title: { text: q.title },
-      description: { text: q.how },
+      description: { text: `${q.how}\nReward: ${rewardText(q)}` },
       frame: q.goal ? "goal" : "task",
       announce_to_chat: false,
     },
-    criteria: { has: { trigger: "minecraft:inventory_changed", conditions: { items: [{ items: q.item }] } } },
+    criteria: { has: { trigger: "minecraft:inventory_changed", conditions: { items: [{ items: STEPS[q.id].at(-1)!.items }] } } },
     rewards: { function: questDone(SKY, q) },
   });
 }

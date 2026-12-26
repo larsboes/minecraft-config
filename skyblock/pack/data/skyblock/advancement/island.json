@@ -8,7 +8,7 @@
       "text": "New neighbours"
     },
     "description": {
-      "text": "Craft a meadow island, place it away from home and right-click it with an empty hand. There are six kinds."
+      "text": "It becomes a 9x9 island with animals. There are six kinds.\nReward: 40 XP, 2 × Lead"
     },
     "frame": "task",
     "announce_to_chat": false
@@ -19,7 +19,9 @@
       "conditions": {
         "items": [
           {
-            "items": "sky_trees:meadow_island"
+            "items": [
+              "sky_trees:meadow_island"
+            ]
           }
         ]
       }
