@@ -9,7 +9,8 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createEmitter, createPackMeta } from "../datapacks/lib/datapack.ts";
-import { leavesTexture, saplingTexture } from "./textures.ts";
+import { CROOK_SAPLING, CROOK_STRING, CRUSH, PATTERNS, POT_LUCK, POT_MAX, SIEVE, STORAGE_RECIPES, TOOLS } from "./gear.ts";
+import { dustTexture, leavesTexture, meshTexture, saplingTexture, toolTexture } from "./textures.ts";
 import { QUESTS, TREES } from "./trees.ts";
 
 const ROOT = new URL(".", import.meta.url).pathname;
@@ -22,6 +23,8 @@ const SAPLING_CHANCE = [0.05, 0.0625, 0.0833, 0.1];
 const STICK_CHANCE = [0.02, 0.0222, 0.025, 0.0333];
 /** How each Fortune level multiplies a tree's `chance`. */
 const FORTUNE = [1, 1.25, 1.5, 2];
+
+const sieveTable = (item: string) => `${SKY}:sieve/${item.split(":")[1]}`;
 
 const { clean, emit } = createEmitter(PACK);
 async function put(path: string, content: Uint8Array | string | object) {
@@ -69,6 +72,112 @@ for (const [i, tree] of TREES.entries()) {
   await put(`assets/${NS}/textures/block/${sapling}.png`, saplingTexture(tree.color, i));
   await put(`assets/${NS}/textures/block/${leaves}.png`, leavesTexture(tree.color, i));
 }
+
+type Box = [number, number, number, number, number, number];
+/** One cuboid with the same texture on every face. */
+const box = ([x1, y1, z1, x2, y2, z2]: Box, texture: string) => ({
+  from: [x1, y1, z1],
+  to: [x2, y2, z2],
+  faces: Object.fromEntries(["up", "down", "north", "south", "east", "west"].map((f) => [f, { texture }])),
+});
+const blockItem = (id: string, model = id) =>
+  put(`assets/${NS}/items/${id}.json`, { model: { type: "minecraft:model", model: `${NS}:block/${model}` } });
+
+// The pots: one block per tree, so what grows needs no saved data. `stored` counts the ripe drops.
+const POT = box([2, 0, 2, 14, 7, 14], "#pot");
+await put(`assets/${NS}/models/block/pot_growing.json`, {
+  parent: "minecraft:block/block",
+  textures: { pot: "minecraft:block/terracotta", particle: "minecraft:block/terracotta" },
+  elements: [
+    POT,
+    ...[45, -45].map((angle) => ({
+      from: [2, 7, 8],
+      to: [14, 16, 8],
+      rotation: { origin: [8, 8, 8], axis: "y", angle },
+      faces: { north: { uv: [0, 0, 16, 16], texture: "#plant" }, south: { uv: [0, 0, 16, 16], texture: "#plant" } },
+    })),
+  ],
+});
+await put(`assets/${NS}/models/block/pot_ripe.json`, {
+  parent: "minecraft:block/block",
+  textures: { pot: "minecraft:block/terracotta", particle: "minecraft:block/terracotta", log: "minecraft:block/oak_log" },
+  elements: [POT, box([7, 7, 7, 9, 9, 9], "#log"), box([3, 9, 3, 13, 16, 13], "#leaves")],
+});
+for (const tree of TREES) {
+  const pot = `${tree.id}_pot`;
+  lang[`block.${NS}.${pot}`] = `Potted ${tree.name} Tree`;
+  const stored = Array.from({ length: POT_MAX + 1 }, (_, n) => String(n));
+  await put(`data/${NS}/horizon/block/${pot}.json`, {
+    template: "minecraft:glass",
+    item: true,
+    properties: { hardness: 0.6, sounds: "minecraft:terracotta", random_ticks: { property: "stored", values: stored.slice(0, -1) } },
+    state_properties: { stored: { type: "enum", values: stored } },
+    default_state: { stored: "0" },
+    shapes: { default: [[0.125, 0, 0.125, 0.875, 1, 0.875]] },
+  });
+  await put(`assets/${NS}/blockstates/${pot}.json`, {
+    variants: Object.fromEntries(stored.map((n) => [`stored=${n}`, { model: `${NS}:block/${pot}${n === "0" ? "" : "_ripe"}` }])),
+  });
+  await put(`assets/${NS}/models/block/${pot}.json`, { parent: `${NS}:block/pot_growing`, textures: { plant: `${NS}:block/${tree.id}_sapling` } });
+  await put(`assets/${NS}/models/block/${pot}_ripe.json`, { parent: `${NS}:block/pot_ripe`, textures: { leaves: `${NS}:block/${tree.id}_leaves` } });
+  await blockItem(pot, `${pot}_ripe`);
+}
+
+lang[`block.${NS}.sieve`] = "Sieve";
+await put(`data/${NS}/horizon/block/sieve.json`, {
+  template: "minecraft:glass",
+  item: true,
+  properties: { hardness: 1, sounds: "minecraft:oak_planks" },
+  shapes: { default: [[0, 0, 0, 1, 0.75, 1]] },
+});
+await put(`assets/${NS}/blockstates/sieve.json`, { variants: { "": { model: `${NS}:block/sieve` } } });
+await put(`assets/${NS}/models/block/sieve.json`, {
+  parent: "minecraft:block/block",
+  textures: { wood: "minecraft:block/oak_planks", mesh: `${NS}:block/mesh`, particle: "minecraft:block/oak_planks" },
+  elements: [
+    ...([[1, 0, 1], [13, 0, 1], [1, 0, 13], [13, 0, 13]] as const).map(([x, y, z]) => box([x, y, z, x + 2, 8, z + 2], "#wood")),
+    ...([[0, 8, 0, 16, 12, 1], [0, 8, 15, 16, 12, 16], [0, 8, 1, 1, 12, 15], [15, 8, 1, 16, 12, 15]] as Box[]).map((b) => box(b, "#wood")),
+    box([1, 9, 1, 15, 9.5, 15], "#mesh"),
+  ],
+});
+await blockItem("sieve");
+await put(`assets/${NS}/textures/block/mesh.png`, meshTexture());
+
+lang[`block.${NS}.dust`] = "Dust";
+await put(`data/${NS}/horizon/block/dust.json`, { template: "minecraft:sand", item: true });
+await put(`assets/${NS}/blockstates/dust.json`, { variants: { "": { model: `${NS}:block/dust` } } });
+await put(`assets/${NS}/models/block/dust.json`, { parent: "minecraft:block/cube_all", textures: { all: `${NS}:block/dust` } });
+await blockItem("dust");
+await put(`assets/${NS}/textures/block/dust.png`, dustTexture());
+
+const MINES = { crook: ["#minecraft:mineable/hoe"], hammer: ["#minecraft:mineable/pickaxe", "#minecraft:mineable/shovel"] };
+const TIER: Record<string, string> = { stone: "stone", iron: "iron", diamond: "diamond" };
+for (const tool of TOOLS) {
+  lang[`item.${NS}.${tool.id}`] = tool.name;
+  const tier = TIER[tool.template.split(":")[1].split("_")[0]];
+  await put(`data/${NS}/horizon/item/${tool.id}.json`, {
+    template: tool.template,
+    components: {
+      "minecraft:tool": {
+        rules: [
+          { blocks: `#minecraft:incorrect_for_${tier}_tool`, correct_for_drops: false },
+          ...MINES[tool.kind].map((blocks) => ({ blocks, speed: tool.speed, correct_for_drops: true })),
+        ],
+      },
+    },
+  });
+  await put(`assets/${NS}/models/item/${tool.id}.json`, { parent: "minecraft:item/handheld", textures: { layer0: `${NS}:item/${tool.id}` } });
+  await put(`assets/${NS}/items/${tool.id}.json`, { model: { type: "minecraft:model", model: `${NS}:item/${tool.id}` } });
+  await put(`assets/${NS}/textures/item/${tool.id}.png`, toolTexture(tool.kind, tool.color));
+}
+const toolIds = (kind: string) => TOOLS.filter((t) => t.kind === kind).map((t) => `${NS}:${t.id}`);
+for (const kind of ["crook", "hammer"]) await put(`data/${NS}/tags/item/${kind}s.json`, { values: toolIds(kind) });
+await put("data/minecraft/tags/item/hoes.json", { values: toolIds("crook") });
+await put("data/minecraft/tags/item/pickaxes.json", { values: toolIds("hammer") });
+await put("data/minecraft/tags/block/mineable/shovel.json", { values: [`${NS}:dust`] });
+await put("data/minecraft/tags/block/mineable/pickaxe.json", { values: TREES.map((t) => `${NS}:${t.id}_pot`) });
+await put("data/minecraft/tags/block/mineable/axe.json", { values: [`${NS}:sieve`] });
+await put("data/minecraft/tags/block/mineable/hoe.json", { values: TREES.map((t) => `${NS}:${t.id}_leaves`) });
 await put(`assets/${NS}/lang/en_us.json`, lang);
 for (const registry of ["block", "item"]) {
   for (const [tag, kind] of [["saplings", "sapling"], ["leaves", "leaves"]]) {
@@ -82,6 +191,15 @@ await put(
     "/// Each tree's sapling block and the feature it grows into.",
     `const TREES: [(&str, &str); ${TREES.length}] = [`,
     ...TREES.map((t) => `    ("${NS}:${t.id}_sapling", "${NS}:${t.id}"),`),
+    "];",
+    "/// Each pot, what it grows, and the chance out of 10000 that a random tick adds one.",
+    `const POTS: [(&str, &str, i32); ${TREES.length}] = [`,
+    ...TREES.map((t) => `    ("${NS}:${t.id}_pot", "${t.drop}", ${Math.min(10000, Math.round(t.chance * POT_LUCK * 10000))}),`),
+    "];",
+    `const POT_MAX: u32 = ${POT_MAX};`,
+    "/// What the sieve takes, and the loot table it rolls.",
+    `const SIEVE: [(&str, &str); ${Object.keys(SIEVE).length}] = [`,
+    ...Object.keys(SIEVE).map((item) => `    ("${item}", "${sieveTable(item)}"),`),
     "];",
     "",
   ].join("\n"),
@@ -111,14 +229,33 @@ await emit("minecraft/dimension/overworld.json", {
 
 const cut = { type: "minecraft:any_of", terms: ["minecraft:tool/can_shear", "minecraft:tool/can_silk_touch"] };
 const uncut = { type: "minecraft:inverted", term: cut };
+// A tag, because Horizon's match_tool never matches a list of items.
+const holding = (kind: string) => ({ type: "minecraft:match_tool", predicate: { items: `#${NS}:${kind}s` } });
+const chance = (value: number) => ({ type: "minecraft:random_chance", chance: value });
+/** The pools a crook adds to a leaf block: a second roll of its drops, more saplings, and string. */
+const crookPools = (sapling: string, drop?: [string, number]) =>
+  ([[sapling, CROOK_SAPLING], ["minecraft:string", CROOK_STRING], ...(drop ? [drop] : [])] as [string, number][]).map(([name, p]) => ({
+    rolls: 1,
+    condition: holding("crook"),
+    entries: [{ type: "minecraft:item", condition: chance(p), name }],
+  }));
+const selfDrop = (name: string) => ({
+  type: "minecraft:block",
+  pools: [{ rolls: 1, condition: { type: "minecraft:survives_explosion" }, entries: [{ type: "minecraft:item", name }] }],
+});
 const luck = (chances: number[]) => ({ type: "minecraft:table_bonus", chances, enchantment: "minecraft:fortune" });
 for (const tree of TREES) {
   const sapling = `${NS}:${tree.id}_sapling`;
   const leaves = `${NS}:${tree.id}_leaves`;
   const drops = FORTUNE.map((k) => Number(Math.min(1, tree.chance * k).toFixed(4)));
-  await emit(`${NS}/loot_table/blocks/${tree.id}_sapling.json`, {
-    type: "minecraft:block",
-    pools: [{ rolls: 1, condition: { type: "minecraft:survives_explosion" }, entries: [{ type: "minecraft:item", name: sapling }] }],
+  await emit(`${NS}/loot_table/blocks/${tree.id}_sapling.json`, selfDrop(sapling));
+  await emit(`${NS}/loot_table/blocks/${tree.id}_pot.json`, selfDrop(`${NS}:${tree.id}_pot`));
+  await emit(`${NS}/recipe/${tree.id}_pot.json`, {
+    type: "minecraft:crafting_shaped",
+    category: "misc",
+    pattern: ["BSB", "BDB", " B "],
+    key: { B: "minecraft:brick", S: sapling, D: "minecraft:dirt" },
+    result: { id: `${NS}:${tree.id}_pot` },
   });
   await emit(`${NS}/loot_table/blocks/${tree.id}_leaves.json`, {
     type: "minecraft:block",
@@ -137,6 +274,7 @@ for (const tree of TREES) {
       },
       { rolls: 1, condition: uncut, entries: [{ type: "minecraft:item", condition: luck(drops), name: tree.drop }] },
       { rolls: 1, condition: uncut, entries: [{ type: "minecraft:item", condition: luck(STICK_CHANCE), name: "minecraft:stick" }] },
+      ...crookPools(sapling, [tree.drop, tree.chance]),
     ],
   });
   await emit(`${NS}/recipe/${tree.id}_sapling.json`, {
@@ -145,6 +283,80 @@ for (const tree of TREES) {
     pattern: ["###", "#S#", "###"],
     key: { "#": tree.ring, S: tree.from },
     result: { id: sapling },
+  });
+}
+// The oak on the island, so the crook helps from the first minute.
+await emit("minecraft/loot_table/blocks/oak_leaves.json", {
+  type: "minecraft:block",
+  pools: [
+    {
+      rolls: 1,
+      entries: [
+        {
+          type: "minecraft:alternatives",
+          children: [
+            { type: "minecraft:item", condition: cut, name: "minecraft:oak_leaves" },
+            { type: "minecraft:item", condition: luck(SAPLING_CHANCE), name: "minecraft:oak_sapling" },
+          ],
+        },
+      ],
+    },
+    { rolls: 1, condition: uncut, entries: [{ type: "minecraft:item", condition: luck(STICK_CHANCE), name: "minecraft:stick" }] },
+    { rolls: 1, condition: uncut, entries: [{ type: "minecraft:item", condition: luck([0.005, 0.0056, 0.0063, 0.0083]), name: "minecraft:apple" }] },
+    ...crookPools("minecraft:oak_sapling"),
+  ],
+});
+for (const [block, result] of CRUSH) {
+  const normal: object[] = [{ type: "minecraft:item", condition: { type: "minecraft:survives_explosion" }, name: block }];
+  // Gravel keeps its flint.
+  if (block === "minecraft:gravel") {
+    normal.unshift(
+      { type: "minecraft:item", condition: "minecraft:tool/can_silk_touch", name: block },
+      { type: "minecraft:item", condition: luck([0.1, 0.1429, 0.25, 1]), name: "minecraft:flint" },
+    );
+  }
+  await emit(`minecraft/loot_table/blocks/${block.split(":")[1]}.json`, {
+    type: "minecraft:block",
+    pools: [
+      {
+        rolls: 1,
+        entries: [
+          { type: "minecraft:alternatives", children: [{ type: "minecraft:item", condition: holding("hammer"), name: result }, ...normal] },
+        ],
+      },
+    ],
+  });
+}
+for (const [item, results] of Object.entries(SIEVE)) {
+  await emit(`${SKY}/loot_table/sieve/${item.split(":")[1]}.json`, {
+    type: "minecraft:chest",
+    pools: results.map(([name, p]) => ({ rolls: 1, entries: [{ type: "minecraft:item", condition: chance(p), name }] })),
+  });
+}
+for (const id of ["dust", "sieve"]) await emit(`${NS}/loot_table/blocks/${id}.json`, selfDrop(`${NS}:${id}`));
+for (const tool of TOOLS) {
+  await emit(`${NS}/recipe/${tool.id}.json`, {
+    type: "minecraft:crafting_shaped",
+    category: "equipment",
+    pattern: PATTERNS[tool.kind],
+    key: { "#": tool.material, S: "minecraft:stick" },
+    result: { id: `${NS}:${tool.id}` },
+  });
+}
+await emit(`${NS}/recipe/sieve.json`, {
+  type: "minecraft:crafting_shaped",
+  category: "misc",
+  pattern: ["PSP", "PSP", "S S"],
+  key: { P: "#minecraft:planks", S: "minecraft:stick" },
+  result: { id: `${NS}:sieve` },
+});
+for (const { id, pattern, key, result, count } of STORAGE_RECIPES) {
+  await emit(`${SKY}/recipe/${id}.json`, {
+    type: "minecraft:crafting_shaped",
+    category: "misc",
+    pattern,
+    key,
+    result: { id: result, ...(count ? { count } : {}) },
   });
 }
 // AE2's presses come from a meteorite's cube, and a void world has no meteorites.

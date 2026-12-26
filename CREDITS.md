@@ -85,6 +85,7 @@ says so.
 | [Geophilic](https://modrinth.com/mod/geophilic) | All rights reserved | The stump and mossy-boulder idea in [`forever_wilds`](datapacks/README.md#forever_wilds). Its files are not used. |
 | [Plume 0.8.1](https://playhorizon.dev/mods/plume_shader) by coke | All rights reserved | The look of clear, refracting water in Forever Woods. No Plume code is copied. |
 | [Clumps](https://modrinth.com/mod/clumps) | MIT | Considered and rejected; nothing used |
+| SkyFactory 4 and Ex Nihilo-style sifting | Not checked: no file was used | The resource trees, crook, hammer, sieve and tree pots in the [skyblock pack](docs/skyblock.md). Written from general knowledge of the packs. Names, numbers, textures and code are our own. |
 
 The other datapacks (`timber`, `silk_spawners`, `mob_heads`, `stonecutter` and similar) are our
 own implementations of common vanilla-plus ideas. No source is recorded for them: the earlier private

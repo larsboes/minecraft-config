@@ -2,20 +2,32 @@
 
 [Owner note](Minecraft.md) · [Packs](../datapacks/README.md) · [Setup](setup.md)
 
-Status: playable from the empty island. The world, 19 resource trees and 15 quests work in game.
+Status: playable from the empty island. The world, resource trees, hand tools, sieve, tree pots, early storage and quests work in game.
 The full path to autocrafting has not been played through yet.
 
 ## Install
 
 1. Create a separate Horizon instance on the build in [Findings](#findings).
-2. Install `mekanism_horizon`, `ae2_horizon` and `jei_horizon` from the Horizon registry with `horizon-launcher mods install`.
-   Mekanism is a native mod. Horizon stores the permission for native code for the whole install, not for one instance.
-3. Run `horizon-launcher native-build --instance <name>`.
+2. Install `mekanism_horizon`, `ae2_horizon`, `jei_horizon`, `sophisticatedcore` and `toms_storage` from the Horizon registry with `horizon-launcher mods install`.
+   Mekanism and both storage mods are native mods. Horizon stores the permission for native code for the whole install, not for one instance.
+3. Run `horizon-launcher native-build --instance <name>`. It stops until you allow new native mods, so read its last line.
 4. Run `HORIZON_GAME_HOME=<instance folder> skyblock/install.sh`.
 5. Create a new world in that instance.
 
-Trees, drops, recipes and quests come from [`skyblock/trees.ts`](../skyblock/trees.ts). Run `bun skyblock/generate.ts` after a change.
-A changed tree needs the installer. A world that already exists keeps its old copy of the datapack.
+Trees and quests come from [`skyblock/trees.ts`](../skyblock/trees.ts). Tools, sieve drops, pot speed and storage recipes come from
+[`skyblock/gear.ts`](../skyblock/gear.ts). After a change, close the game and run the installer.
+A world that already exists keeps its old datapack. Add the world's name to the installer command to update it. Its blocks and items stay.
+
+## Early game
+
+| Piece | What it does |
+| --- | --- |
+| Crook | Rolls a tree's drop a second time, gives more saplings, and string for a backpack |
+| Hammer | Crushes cobblestone to gravel, gravel to sand, and sand to dust |
+| Sieve | Right-click with dirt, gravel, sand or dust for seeds, ores and gems |
+| Tree pot | Grows one tree in one block and stores up to `POT_MAX` drops. A hopper or pipe takes them, or an empty hand |
+| Backpack, chests, barrels | Sophisticated Backpacks and Storage |
+| Terminal and cables | Tom's Storage. Put the terminal on an inventory connector, a cable connector or a chest, not on a plain cable |
 
 ## Decisions
 
@@ -23,6 +35,8 @@ A changed tree needs the installer. A world that already exists keeps its old co
 - Resource trees drive progression: saplings yield dirt, stone and metals, then machines automate them.
 - The void start, recipes, drops and quests are a datapack. A small mod adds the trees. Existing Horizon mods supply the machines.
 - Keep it light. Nothing may run on every tick. Growth uses vanilla's random ticks, and quests are advancements.
+- One mod per job. Tom's Storage joins chests, Mekanism moves items between machines, and AE2 autocrafts later.
+- The pack adds cheap recipes for the first storage blocks. The mods' own need leather, ender pearls, diamonds or glowstone.
 - Use a separate Horizon instance. Never open an existing world with this mod set.
 
 ## Mods
@@ -33,6 +47,8 @@ Checked in the [Horizon registry](https://github.com/horizon-rust/horizon-mods) 
 | --- | --- | --- |
 | [Mekanism: Horizon Edition](https://playhorizon.dev/mods/mekanism_horizon) | Power, ore processing, logistics | Built for 26.4.1. Its page asks for testers. Native mod: runs with the player's rights |
 | [Applied Energistics 2](https://playhorizon.dev/mods/ae2_horizon) | Storage and autocrafting | Preview for 26.4.1, tested by its author on `nightly-2026-12-25-0342a42` |
+| [Sophisticated Backpacks and Storage](https://playhorizon.dev/mods/sophisticatedcore) | Backpacks, tiered chests and barrels | Built for 26.4.1. Native mod. Some upgrades do nothing yet, such as smelting and tanks |
+| [Tom's Storage](https://playhorizon.dev/mods/toms_storage) | Cables and one searchable terminal before AE2 | Built for 26.4.1. Native mod. Filters, level emitter and its hopper do nothing yet |
 | [JEI](https://playhorizon.dev/mods/jei_horizon) | Recipe lookup | Built for 26.4.1 |
 | [Tinkers' Construct](https://playhorizon.dev/mods/tconstruct) | Tools and smeltery | Left out: the listed build is for 26.3, and its ore generation is inactive |
 
@@ -58,6 +74,11 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
   Sky Trees names another feature in the `block_grow_feature` hook, so it runs only when a tree grows.
 - Keep the void pack out of `datapacks/packs/`. `tools/install-packs.sh` installs every pack there by default,
   which would put the void dimension into an existing world.
+- Horizon's `match_tool` loot condition never matches a list of items. One item or a tag works, so the pack uses tags.
+- A pot keeps its drops in its block state. That write does not roll back, so a refused transfer can waste a drop. It cannot copy one.
+- With both storage mods, Sky Trees 0.1.0 and an empty island: 17 % of one core and about 1,700 MB once settled.
+  100 pots on 100 hoppers added about 4 points, still at 60 fps. Two 10-second samples each.
+- The first load after installing new mods used 3,235 MB. The next start did not.
 - AE2's inscriber presses come from the mysterious cube of a meteorite. The pack adds a recipe for the cube.
 - Mekanism's heat generator needs iron, copper, osmium, planks and a furnace. It is the first power target.
 
@@ -65,17 +86,8 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
 - [ ] Find a way to the End. A void world has no stronghold.
+- [ ] Design a way to get mob drops on purpose.
+- [ ] Try backpack upgrades, tiered chests and the crafting terminal in play. Only the backpack recipe and the storage terminal were tested.
 
-## Proposed next steps
-
-Not decided yet. Port status is from the registry pages on 2026-12-26. None of these mods has been audited or tested here.
-
-1. **Hand tools, own work.** A crook gives more saplings and drops from leaves. A hammer crushes cobblestone to gravel, sand and dust.
-2. **Early storage, existing ports.** [Sophisticated Backpacks and Storage](https://playhorizon.dev/mods/sophisticatedcore) 0.5.2 for backpacks, tiered chests and barrels.
-   [Tom's Storage](https://playhorizon.dev/mods/toms_storage) 0.4.1 for one searchable terminal before AE2. Both are native mods for 26.4.1.
-3. **Tree pot, own work.** A pot grows one of our saplings in a single block and gives its drops to a hopper. It must grow on random ticks.
-4. **Sieve, own work.** Gravel, sand and dust give small amounts of metals and gems, as a second route beside the trees.
-5. **Mob and End route.** A way to get mob drops on purpose, and a route to the End.
-
-Left out for now: Storage Drawers is listed for 26.3. Functional Storage has only 1x1 drawers without a count on the front.
-Botany Pots has one pot, without hopper output. Modular Routers and Iron Furnaces are listed for 26.3.
+Left out: Storage Drawers, Modular Routers and Iron Furnaces are listed for 26.3. Functional Storage has only 1x1 drawers
+without a count on the front. Botany Pots has one pot, without hopper output.

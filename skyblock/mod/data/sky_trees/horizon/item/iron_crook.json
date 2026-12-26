@@ -1,0 +1,18 @@
+{
+  "template": "minecraft:iron_hoe",
+  "components": {
+    "minecraft:tool": {
+      "rules": [
+        {
+          "blocks": "#minecraft:incorrect_for_iron_tool",
+          "correct_for_drops": false
+        },
+        {
+          "blocks": "#minecraft:mineable/hoe",
+          "speed": 12,
+          "correct_for_drops": true
+        }
+      ]
+    }
+  }
+}

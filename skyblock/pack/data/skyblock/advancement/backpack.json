@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:crook",
+  "display": {
+    "icon": {
+      "id": "sophisticatedbackpacks:backpack"
+    },
+    "title": {
+      "text": "Room to carry"
+    },
+    "description": {
+      "text": "Craft a backpack from string, planks and a chest."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sophisticatedbackpacks:backpack"
+          }
+        ]
+      }
+    }
+  }
+}

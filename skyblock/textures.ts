@@ -76,3 +76,28 @@ export function saplingTexture(color: string, salt: number): Buffer {
     return shade(LEAF, 0.7 + 0.5 * noise(x, y, salt + 9));
   });
 }
+
+export function dustTexture(): Buffer {
+  return png((x, y) => shade("cfc6b4", 0.82 + 0.22 * noise(x, y, 400)));
+}
+
+/** Threads with holes between them. */
+export function meshTexture(): Buffer {
+  return png((x, y) => (x % 3 === 0 || y % 3 === 0 ? shade("e6e0d0", 0.8 + 0.2 * noise(x, y, 401)) : CLEAR));
+}
+
+/** A handle from the lower left to the upper right, with the head of the tool on top. */
+export function toolTexture(kind: "crook" | "hammer", color: string): Buffer {
+  return png((x, y) => {
+    const along = (x + 15 - y) / 2;
+    const across = x - (15 - y);
+    if (kind === "hammer" && along >= 9 && along <= 13 && Math.abs(across) <= 7) {
+      return shade(color, along >= 12.5 || Math.abs(across) >= 6 ? 0.65 : 0.85 + 0.2 * noise(x, y, 402));
+    }
+    if (kind === "crook" && ((y === 2 && x >= 6 && x <= 12) || (y === 3 && x >= 5 && x <= 12) || (x >= 4 && x <= 5 && y >= 3 && y <= 6))) {
+      return shade(color, y === 3 ? 0.75 : 1);
+    }
+    if (Math.abs(across) <= 1 && along >= 1 && along <= 12) return shade(kind === "crook" ? color : BARK, across > 0 ? 0.75 : 1);
+    return CLEAR;
+  });
+}

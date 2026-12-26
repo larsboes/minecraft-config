@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:hammer",
+  "display": {
+    "icon": {
+      "id": "sky_trees:sieve"
+    },
+    "title": {
+      "text": "Sift the rubble"
+    },
+    "description": {
+      "text": "Craft a sieve. Right-click it with dirt, gravel, sand or dust."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sky_trees:sieve"
+          }
+        ]
+      }
+    }
+  }
+}

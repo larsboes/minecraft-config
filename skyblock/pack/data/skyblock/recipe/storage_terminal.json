@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PIP",
+    "RGR",
+    "PCP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "G": "minecraft:glass",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "toms_storage:ts.storage_terminal"
+  }
+}

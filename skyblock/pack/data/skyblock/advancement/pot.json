@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:hammer",
+  "display": {
+    "icon": {
+      "id": "minecraft:brick"
+    },
+    "title": {
+      "text": "Trees in pots"
+    },
+    "description": {
+      "text": "Smelt clay to bricks and pot a sapling. A hopper below collects its drops."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:brick"
+          }
+        ]
+      }
+    }
+  }
+}

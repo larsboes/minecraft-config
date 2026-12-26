@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "stored=0": {
+      "model": "sky_trees:block/certus_pot"
+    },
+    "stored=1": {
+      "model": "sky_trees:block/certus_pot_ripe"
+    },
+    "stored=2": {
+      "model": "sky_trees:block/certus_pot_ripe"
+    },
+    "stored=3": {
+      "model": "sky_trees:block/certus_pot_ripe"
+    },
+    "stored=4": {
+      "model": "sky_trees:block/certus_pot_ripe"
+    },
+    "stored=5": {
+      "model": "sky_trees:block/certus_pot_ripe"
+    },
+    "stored=6": {
+      "model": "sky_trees:block/certus_pot_ripe"
+    },
+    "stored=7": {
+      "model": "sky_trees:block/certus_pot_ripe"
+    }
+  }
+}

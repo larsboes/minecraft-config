@@ -1,0 +1,20 @@
+{
+  "template": "minecraft:glass",
+  "item": true,
+  "properties": {
+    "hardness": 1,
+    "sounds": "minecraft:oak_planks"
+  },
+  "shapes": {
+    "default": [
+      [
+        0,
+        0,
+        0,
+        1,
+        0.75,
+        1
+      ]
+    ]
+  }
+}

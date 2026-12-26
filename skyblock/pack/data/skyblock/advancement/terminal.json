@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:iron",
+  "display": {
+    "icon": {
+      "id": "toms_storage:ts.storage_terminal"
+    },
+    "title": {
+      "text": "One screen for all chests"
+    },
+    "description": {
+      "text": "Put an inventory connector next to your chests, then a storage terminal on it. Cables reach further."
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "toms_storage:ts.storage_terminal"
+          }
+        ]
+      }
+    }
+  }
+}

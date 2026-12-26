@@ -1,0 +1,6 @@
+{
+  "parent": "sky_trees:block/pot_ripe",
+  "textures": {
+    "leaves": "sky_trees:block/redstone_leaves"
+  }
+}

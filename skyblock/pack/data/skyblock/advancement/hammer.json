@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:stone",
+  "display": {
+    "icon": {
+      "id": "sky_trees:stone_hammer"
+    },
+    "title": {
+      "text": "Hammer time"
+    },
+    "description": {
+      "text": "Craft a stone hammer. It crushes cobblestone to gravel, sand and dust."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sky_trees:stone_hammer"
+          }
+        ]
+      }
+    }
+  }
+}
