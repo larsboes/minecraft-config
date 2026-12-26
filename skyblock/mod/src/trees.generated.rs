@@ -30,8 +30,8 @@ const TREES: [(&str, &str); 26] = [
 ];
 /// Each pot, what it grows, and the chance out of 10000 that a random tick adds one.
 const POTS: [(&str, &str, i32); 26] = [
-    ("sky_trees:dirt_pot", "minecraft:dirt", 10000),
-    ("sky_trees:stone_pot", "minecraft:cobblestone", 10000),
+    ("sky_trees:dirt_pot", "minecraft:dirt", 10500),
+    ("sky_trees:stone_pot", "minecraft:cobblestone", 10500),
     ("sky_trees:sand_pot", "minecraft:sand", 9000),
     ("sky_trees:clay_pot", "minecraft:clay_ball", 9000),
     ("sky_trees:coal_pot", "minecraft:coal", 6000),

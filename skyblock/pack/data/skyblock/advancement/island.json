@@ -8,7 +8,7 @@
       "text": "New neighbours"
     },
     "description": {
-      "text": "Craft a meadow island, place it away from home and right-click it. There are six kinds."
+      "text": "Craft a meadow island, place it away from home and right-click it with an empty hand. There are six kinds."
     },
     "frame": "task",
     "announce_to_chat": false

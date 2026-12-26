@@ -6,10 +6,10 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "sky_trees:living_soil",
+          "name": "minecraft:glowstone",
           "modifier": {
             "type": "minecraft:set_count",
-            "count": 4
+            "count": 8
           }
         }
       ]

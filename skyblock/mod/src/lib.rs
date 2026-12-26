@@ -152,16 +152,20 @@ impl Machine {
         }
         let [x, y, z] = pos;
         let below = level.capability(host, &ITEMS, [x, y - 1, z], Some(Direction::Up));
-        for stack in output {
-            let item = ItemResource::of(&stack);
-            let amount = stack.count();
+        for (item, amount) in merged(&output) {
             let moved = below.as_ref().map_or(0, |below| {
                 host.transaction(|host, tx| Ok::<u32, ()>(below.insert_any(host, tx, &item, amount)))
                     .unwrap_or(0)
             });
-            // Nothing below, or no room there.
-            if let Some(rest) = item.to_stack(amount.saturating_sub(moved)) {
-                let _ = level.pop_resource(host, pos, rest);
+            // Nothing below, or no room there: drop the rest, in stacks of the item's own size.
+            let mut rest = amount.saturating_sub(moved);
+            let limit = host.max_stack_size(item.item()).unwrap_or(1).max(1);
+            while rest > 0 {
+                let part = rest.min(limit);
+                if let Some(stack) = item.to_stack(part) {
+                    let _ = level.pop_resource(host, pos, stack);
+                }
+                rest -= part;
             }
         }
         Some(())
@@ -358,6 +362,19 @@ impl ResourceHandler<ItemResource> for PotItems {
         }
         taken
     }
+}
+
+/// Equal items as one amount, so that a full stack makes one move for each kind of item.
+fn merged(stacks: &[ItemStack]) -> Vec<(ItemResource, u32)> {
+    let mut sums: Vec<(ItemResource, u32)> = Vec::new();
+    for stack in stacks {
+        let item = ItemResource::of(stack);
+        match sums.iter_mut().find(|(known, _)| *known == item) {
+            Some((_, amount)) => *amount += stack.count(),
+            None => sums.push((item, stack.count())),
+        }
+    }
+    sums
 }
 
 fn soil_speed(soil: u32) -> i32 {

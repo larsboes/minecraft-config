@@ -228,7 +228,7 @@ await put(
     "];",
     "/// Each pot, what it grows, and the chance out of 10000 that a random tick adds one.",
     `const POTS: [(&str, &str, i32); ${TREES.length}] = [`,
-    ...TREES.map((t) => `    ("${NS}:${t.id}_pot", "${t.drop}", ${Math.min(10000, Math.round(t.chance * POT_LUCK * 10000))}),`),
+    ...TREES.map((t) => `    ("${NS}:${t.id}_pot", "${t.drop}", ${Math.round(t.chance * POT_LUCK * 10000)}),`),
     "];",
     `const POT_MAX: u32 = ${POT_MAX};`,
     "/// What the sieve takes, and the loot table it rolls.",

@@ -6,10 +6,10 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "sky_trees:rich_soil",
+          "name": "minecraft:bone_block",
           "modifier": {
             "type": "minecraft:set_count",
-            "count": 2
+            "count": 8
           }
         }
       ]

@@ -8,7 +8,7 @@
       "text": "A door in the void"
     },
     "description": {
-      "text": "Craft an End Gate and use an ender eye on it. The portal can never be removed, so choose its place well."
+      "text": "Craft an End Gate, then use one more ender eye on it. The portal can never be removed, so choose its place well."
     },
     "frame": "task",
     "announce_to_chat": false

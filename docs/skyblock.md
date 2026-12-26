@@ -84,6 +84,19 @@ Checked in the [Horizon registry](https://github.com/horizon-rust/horizon-mods) 
 
 Many other tech ports cover only one or a few machines. Read the "Not yet ported" part of a page before using one.
 
+### Moving items
+
+[Item Scroller](https://playhorizon.dev/mods/item_scroller) and [Jade](https://playhorizon.dev/mods/jade_horizon) are optional client mods from the registry.
+Item Scroller starts switched off: turn on **Enable gameplay shortcuts** in its config.
+
+| Over a slot | Moves |
+| --- | --- |
+| Option + click | all stacks of that item |
+| Shift + Option + click | everything |
+| Shift + drag | each stack you pass |
+
+Its sort key `R` is also JEI's recipe key. Set it to `G` in `horizon-mod-data/item_scroller/keybinds.txt`: `sort`, a tab, `g`, a tab, `0`.
+
 ## Findings
 
 Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on `nightly-2026-12-25-0342a42`.

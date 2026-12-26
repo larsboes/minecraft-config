@@ -50,7 +50,7 @@ export function guide(ns: string): Record<string, string> {
     say(own(soil.id), `Use it on a pot: the tree grows ${soil.speed} times as fast. You get it back when you break the pot.`);
   }
   for (const i of ISLANDS) {
-    say(own(`${i.id}_island`), "Place it away from home and right-click it. It becomes a 9x9 island with its own biome, plants and animals. It fills only air.");
+    say(own(`${i.id}_island`), "Place it away from home and right-click it with an empty hand. It becomes a 9x9 island with its own biome, plants and animals. It fills only air.");
   }
   for (const core of CORES) say(own(core.id), `One of the three cores of the ${HEART.name}.`);
   say(own(HEART.id), "The goal of the pack.");

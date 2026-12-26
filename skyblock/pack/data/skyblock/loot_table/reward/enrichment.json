@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "sky_trees:rich_soil",
+          "name": "minecraft:slime_ball",
           "modifier": {
             "type": "minecraft:set_count",
             "count": 4
