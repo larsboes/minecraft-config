@@ -86,7 +86,8 @@ Many other tech ports cover only one or a few machines. Read the "Not yet ported
 
 ### Moving items
 
-[Item Scroller](https://playhorizon.dev/mods/item_scroller) and [Jade](https://playhorizon.dev/mods/jade_horizon) are optional client mods from the registry.
+[Item Scroller](https://playhorizon.dev/mods/item_scroller), [Jade](https://playhorizon.dev/mods/jade_horizon) and [Zoom](https://playhorizon.dev/mods/zoom) are optional client mods from the registry.
+Horizon has no built-in zoom. With the mod, hold `Z` and turn the wheel to change the zoom.
 Item Scroller starts switched off: turn on **Enable gameplay shortcuts** in its config.
 
 | Over a slot | Moves |
@@ -131,8 +132,6 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
 - [ ] Try backpack upgrades, tiered chests and the crafting terminal in play. Only the backpack recipe and the storage terminal were tested.
 - [ ] Play from the island to the Heart of the Sky, and tune the drop rates and costs.
-- [ ] Before publishing a modpack: a Horizon `.hpack` lists mods for download and refuses datapacks in its overrides.
-  Sky Trees must be in the registry first, and the datapack needs its own download.
 - [ ] Measure the load again with the three extra packs and a line of machines.
 
 Left out: Storage Drawers, Modular Routers and Iron Furnaces are listed for 26.3. Functional Storage has only 1x1 drawers
