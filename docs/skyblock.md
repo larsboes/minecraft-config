@@ -86,7 +86,7 @@ Many other tech ports cover only one or a few machines. Read the "Not yet ported
 
 ### Moving items
 
-[Item Scroller](https://playhorizon.dev/mods/item_scroller), [Jade](https://playhorizon.dev/mods/jade_horizon) and [Zoom](https://playhorizon.dev/mods/zoom) are optional client mods from the registry.
+[Item Scroller](https://playhorizon.dev/mods/item_scroller), [Jade](https://playhorizon.dev/mods/jade_horizon), [Zoom](https://playhorizon.dev/mods/zoom) and [AppleSkin Plus](https://playhorizon.dev/mods/appleskin_plus) are optional client mods from the registry.
 Horizon has no built-in zoom. With the mod, hold `Z` and turn the wheel to change the zoom.
 Item Scroller starts switched off: turn on **Enable gameplay shortcuts** in its config.
 
