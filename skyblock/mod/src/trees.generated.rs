@@ -65,3 +65,23 @@ const SIEVE: [(&str, &str); 4] = [
     ("minecraft:sand", "skyblock:sieve/sand"),
     ("sky_trees:dust", "skyblock:sieve/dust"),
 ];
+/// What the auto hammer takes, and the loot table it rolls.
+const HAMMER: [(&str, &str); 3] = [
+    ("minecraft:cobblestone", "skyblock:hammer/cobblestone"),
+    ("minecraft:gravel", "skyblock:hammer/gravel"),
+    ("minecraft:sand", "skyblock:hammer/sand"),
+];
+/// The soils in the order of the pot's `soil` state, from 1, and how much faster each one grows.
+const SOILS: [(&str, i32); 2] = [
+    ("sky_trees:rich_soil", 2),
+    ("sky_trees:living_soil", 4),
+];
+/// The island blocks and the function each one runs.
+const ISLANDS: [(&str, &str); 6] = [
+    ("sky_trees:meadow_island", "skyblock:islands/meadow"),
+    ("sky_trees:cherry_island", "skyblock:islands/cherry"),
+    ("sky_trees:desert_island", "skyblock:islands/desert"),
+    ("sky_trees:jungle_island", "skyblock:islands/jungle"),
+    ("sky_trees:swamp_island", "skyblock:islands/swamp"),
+    ("sky_trees:mushroom_island", "skyblock:islands/mushroom"),
+];

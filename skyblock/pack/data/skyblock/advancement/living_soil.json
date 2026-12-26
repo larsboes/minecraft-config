@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:soil",
+  "display": {
+    "icon": {
+      "id": "sky_trees:living_soil"
+    },
+    "title": {
+      "text": "It moves"
+    },
+    "description": {
+      "text": "Craft living soil and use it on a pot. The tree grows four times as fast."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sky_trees:living_soil"
+          }
+        ]
+      }
+    }
+  }
+}

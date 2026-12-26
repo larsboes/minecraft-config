@@ -101,3 +101,17 @@ export function toolTexture(kind: "crook" | "hammer", color: string): Buffer {
     return CLEAR;
   });
 }
+
+/** A small heap, for the soils. */
+export function heapTexture(color: string): Buffer {
+  return png((x, y) => (y >= 5 + Math.abs(x - 7.5) * 0.9 && y <= 13 && x >= 1 && x <= 14 ? shade(color, 0.7 + 0.5 * noise(x, y, 403)) : CLEAR));
+}
+
+/** A lit ball, for the cores and the final block. */
+export function orbTexture(color: string, solid = false): Buffer {
+  return png((x, y) => {
+    const far = Math.hypot(x - 7.5, y - 7.5);
+    if (far > 6.5) return solid ? shade("2a2438", 0.8 + 0.3 * noise(x, y, 404)) : CLEAR;
+    return shade(color, far > 5.4 ? 0.55 : 1.25 - 0.09 * Math.hypot(x - 5.5, y - 5));
+  });
+}

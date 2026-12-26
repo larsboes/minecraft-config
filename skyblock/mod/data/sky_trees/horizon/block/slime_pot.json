@@ -18,6 +18,14 @@
     }
   },
   "state_properties": {
+    "soil": {
+      "type": "enum",
+      "values": [
+        "0",
+        "1",
+        "2"
+      ]
+    },
     "stored": {
       "type": "enum",
       "values": [
@@ -33,6 +41,7 @@
     }
   },
   "default_state": {
+    "soil": "0",
     "stored": "0"
   },
   "shapes": {

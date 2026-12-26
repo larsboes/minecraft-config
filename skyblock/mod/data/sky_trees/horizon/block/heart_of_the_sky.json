@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:stone",
+  "item": true,
+  "properties": {
+    "hardness": 2,
+    "light": 15,
+    "sounds": "minecraft:amethyst_block"
+  }
+}

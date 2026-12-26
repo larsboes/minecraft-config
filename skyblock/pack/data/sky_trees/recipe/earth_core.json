@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": "minecraft:coal_block",
+    "B": "minecraft:iron_block",
+    "C": "minecraft:copper_block",
+    "D": "minecraft:gold_block",
+    "E": "minecraft:diamond_block",
+    "F": "minecraft:redstone_block",
+    "G": "minecraft:lapis_block",
+    "H": "minecraft:quartz_block",
+    "I": "minecraft:bricks"
+  },
+  "result": {
+    "id": "sky_trees:earth_core"
+  }
+}

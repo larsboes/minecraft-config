@@ -1,0 +1,84 @@
+/** Emits what extras.ts lists: the mod's blocks and items, then the pack's recipes, loot and functions. */
+import { CORES, HEART, ISLANDS, MACHINES, SOILS } from "./extras.ts";
+import { CRUSH } from "./gear.ts";
+import { heapTexture, orbTexture } from "./textures.ts";
+
+type Put = (path: string, content: Uint8Array | string | object) => Promise<unknown>;
+
+export async function modExtras(ns: string, lang: Record<string, string>, put: Put) {
+  const model = (path: string) => ({ model: { type: "minecraft:model", model: `${ns}:${path}` } });
+  /** A full block with its own top. */
+  const pillar = async (id: string, name: string, side: string, top: string, properties: object) => {
+    lang[`block.${ns}.${id}`] = name;
+    await put(`data/${ns}/horizon/block/${id}.json`, { template: "minecraft:stone", item: true, properties });
+    await put(`assets/${ns}/blockstates/${id}.json`, { variants: { "": { model: `${ns}:block/${id}` } } });
+    await put(`assets/${ns}/models/block/${id}.json`, { parent: "minecraft:block/cube_bottom_top", textures: { side, top, bottom: side } });
+    await put(`assets/${ns}/items/${id}.json`, model(`block/${id}`));
+  };
+  const flatItem = async (id: string, name: string, texture: Uint8Array) => {
+    lang[`item.${ns}.${id}`] = name;
+    await put(`data/${ns}/horizon/item/${id}.json`, { template: "minecraft:stick" });
+    await put(`assets/${ns}/models/item/${id}.json`, { parent: "minecraft:item/generated", textures: { layer0: `${ns}:item/${id}` } });
+    await put(`assets/${ns}/items/${id}.json`, model(`item/${id}`));
+    await put(`assets/${ns}/textures/item/${id}.png`, texture);
+  };
+  for (const m of MACHINES) await pillar(m.id, m.name, m.side, m.top, { hardness: 2 });
+  for (const i of ISLANDS) await pillar(`${i.id}_island`, `${i.name} Island`, i.side, i.top, { hardness: 0.5 });
+  const heart = `${ns}:block/${HEART.id}`;
+  await pillar(HEART.id, HEART.name, heart, heart, { hardness: 2, light: 15, sounds: "minecraft:amethyst_block" });
+  await put(`assets/${ns}/textures/block/${HEART.id}.png`, orbTexture("9fe8ff", true));
+  for (const soil of SOILS) await flatItem(soil.id, soil.name, heapTexture(soil.color));
+  for (const core of CORES) await flatItem(core.id, core.name, orbTexture(core.color));
+}
+
+export async function packExtras(
+  ns: string,
+  sky: string,
+  emit: (path: string, content: string | object) => Promise<unknown>,
+  hammerTable: (item: string) => string,
+) {
+  for (const [item, result] of CRUSH) {
+    await emit(`${sky}/loot_table/${hammerTable(item).split(":")[1]}.json`, {
+      type: "minecraft:chest",
+      pools: [{ rolls: 1, entries: [{ type: "minecraft:item", name: result }] }],
+    });
+  }
+  // Mekanism's crusher already does the two steps before this one.
+  await emit(`${sky}/recipe/crushing/dust.json`, {
+    type: "mekanism:crushing",
+    input: { count: 1, ingredient: "minecraft:sand" },
+    output: { count: 1, id: `${ns}:dust` },
+  });
+  const shaped = (id: string, pattern: string[], key: Record<string, string>, count = 1) =>
+    emit(`${ns}/recipe/${id}.json`, {
+      type: "minecraft:crafting_shaped",
+      category: "misc",
+      pattern,
+      key,
+      result: { id: `${ns}:${id}`, ...(count > 1 ? { count } : {}) },
+    });
+  for (const m of MACHINES) await shaped(m.id, m.pattern, m.key);
+  for (const soil of SOILS) await shaped(soil.id, soil.pattern, soil.key, soil.count);
+  for (const i of ISLANDS) {
+    await shaped(`${i.id}_island`, ["DBD", "BCB", "DBD"], { D: "minecraft:dirt", B: "minecraft:bone_block", C: i.center });
+  }
+  for (const core of CORES) {
+    await shaped(core.id, ["ABC", "DEF", "GHI"], Object.fromEntries(core.parts.map((part, n) => ["ABCDEFGHI"[n], part])));
+  }
+  await shaped(HEART.id, HEART.pattern, HEART.key);
+
+  // Run at the island block, which becomes ground. `keep` fills only air, so nothing built is lost.
+  for (const i of ISLANDS) {
+    const lines = [
+      `setblock ~ ~ ~ ${i.ground}`,
+      `fill ~-4 ~-2 ~-4 ~4 ~-1 ~4 ${i.base} keep`,
+      `fill ~-4 ~ ~-4 ~4 ~ ~4 ${i.ground} keep`,
+      `fillbiome ~-4 ~-8 ~-4 ~4 ~16 ~4 ${i.biome}`,
+      `place feature ${i.feature} ~2 ~1 ~2`,
+      ...i.plants.map((plant, n) => `setblock ~${n - 3} ~1 ~3 ${plant} keep`),
+      ...i.animals.map((animal, n) => `summon ${animal} ~${(n % 3) - 3} ~1 ~${n > 2 ? -2 : -3}`),
+      "playsound minecraft:block.beacon.activate block @a ~ ~ ~ 1 1.2",
+    ];
+    await emit(`${sky}/function/islands/${i.id}.mcfunction`, lines.join("\n"));
+  }
+}

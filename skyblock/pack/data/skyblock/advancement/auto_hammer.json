@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:sieve",
+  "display": {
+    "icon": {
+      "id": "sky_trees:auto_hammer"
+    },
+    "title": {
+      "text": "Hands off"
+    },
+    "description": {
+      "text": "Craft an auto hammer. A hopper on top feeds it, and the result goes into the container below."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sky_trees:auto_hammer"
+          }
+        ]
+      }
+    }
+  }
+}

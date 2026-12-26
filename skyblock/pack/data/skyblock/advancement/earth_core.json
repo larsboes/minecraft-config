@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:terminal",
+  "display": {
+    "icon": {
+      "id": "sky_trees:earth_core"
+    },
+    "title": {
+      "text": "Core of Earth"
+    },
+    "description": {
+      "text": "Craft the first of three cores."
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sky_trees:earth_core"
+          }
+        ]
+      }
+    }
+  }
+}

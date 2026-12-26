@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IHI",
+    "RVR",
+    "IPI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "H": "minecraft:hopper",
+    "R": "minecraft:redstone",
+    "V": "sky_trees:sieve",
+    "P": "minecraft:piston"
+  },
+  "result": {
+    "id": "sky_trees:auto_sieve"
+  }
+}

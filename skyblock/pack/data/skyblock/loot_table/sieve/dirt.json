@@ -78,6 +78,19 @@
           "name": "minecraft:spruce_sapling"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:random_chance",
+            "chance": 0.02
+          },
+          "name": "minecraft:red_mushroom"
+        }
+      ]
     }
   ]
 }

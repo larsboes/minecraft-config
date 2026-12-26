@@ -11,24 +11,36 @@ home="${HORIZON_GAME_HOME:?Set HORIZON_GAME_HOME to the folder of the skyblock i
 for mod in mekanism_horizon ae2_horizon sophisticatedcore toms_storage; do
   grep -qx "mod.$mod:true" "$home/horizon-mods.txt" || { echo "Install $mod first (docs/skyblock.md)." >&2; exit 1; }
 done
+# Packs of this repository that also fit an island.
+extras=(fast_leaf_decay replant waystones)
+install_packs() {
+  mkdir -p "$1"
+  rm -rf "${1:?}/skyblock"
+  cp -R pack "$1/skyblock"
+  for extra in "${extras[@]}"; do
+    rm -rf "${1:?}/$extra"
+    mkdir -p "$1/$extra"
+    cp ../datapacks/packs/"$extra"/pack.mcmeta "$1/$extra/"
+    cp -R ../datapacks/packs/"$extra"/data "$1/$extra/data"
+  done
+}
 
+if pgrep -f "horizon-client.*$(basename "$home")" >/dev/null || lsof "$home/logs/latest.log" >/dev/null 2>&1; then
+  echo "Close the game first." >&2
+  exit 1
+fi
 world="${1:+$home/saves/$1/datapacks}"
 if [[ -n "$world" ]]; then
   [[ -d "$world/skyblock" ]] || { echo "Not a skyblock world: $1" >&2; exit 1; }
-  if lsof +D "$home/saves/$1" >/dev/null 2>&1; then echo "Close the world $1 first." >&2; exit 1; fi
 fi
 
 bun generate.ts
 (cd mod && cargo horizon-mod build --wasm)
 cp mod/target/horizon-mod/sky_trees.hmod "$home/horizon-mods/"
 grep -q '^mod.sky_trees:' "$home/horizon-mods.txt" || echo 'mod.sky_trees:true' >>"$home/horizon-mods.txt"
-packs="$home/new-world-datapacks"
-mkdir -p "$packs"
-rm -rf "$packs/skyblock"
-cp -R pack "$packs/skyblock"
+install_packs "$home/new-world-datapacks"
 if [[ -n "$world" ]]; then
-  rm -rf "$world/skyblock"
-  cp -R pack "$world/skyblock"
+  install_packs "$world"
   echo "Installed, and updated the world $1."
 else
   echo "Installed. Create a new world in this instance to play."

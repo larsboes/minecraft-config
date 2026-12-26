@@ -1,28 +1,44 @@
 {
-  "variants": {
-    "stored=0": {
-      "model": "sky_trees:block/clay_pot"
+  "multipart": [
+    {
+      "when": {
+        "soil": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_0"
+      }
     },
-    "stored=1": {
-      "model": "sky_trees:block/clay_pot_ripe"
+    {
+      "when": {
+        "soil": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_1"
+      }
     },
-    "stored=2": {
-      "model": "sky_trees:block/clay_pot_ripe"
+    {
+      "when": {
+        "soil": "2"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_2"
+      }
     },
-    "stored=3": {
-      "model": "sky_trees:block/clay_pot_ripe"
+    {
+      "when": {
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/clay_pot"
+      }
     },
-    "stored=4": {
-      "model": "sky_trees:block/clay_pot_ripe"
-    },
-    "stored=5": {
-      "model": "sky_trees:block/clay_pot_ripe"
-    },
-    "stored=6": {
-      "model": "sky_trees:block/clay_pot_ripe"
-    },
-    "stored=7": {
-      "model": "sky_trees:block/clay_pot_ripe"
+    {
+      "when": {
+        "stored": "1|2|3|4|5|6|7"
+      },
+      "apply": {
+        "model": "sky_trees:block/clay_pot_ripe"
+      }
     }
-  }
+  ]
 }

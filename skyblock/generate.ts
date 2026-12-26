@@ -10,6 +10,9 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createEmitter, createPackMeta } from "../datapacks/lib/datapack.ts";
 import { CROOK_SAPLING, CROOK_STRING, CRUSH, PATTERNS, POT_LUCK, POT_MAX, SIEVE, STORAGE_RECIPES, TOOLS } from "./gear.ts";
+import { modExtras, packExtras } from "./emit-extras.ts";
+import { HEART, ISLANDS, MACHINES, SOILS } from "./extras.ts";
+import { guide } from "./guide.ts";
 import { dustTexture, leavesTexture, meshTexture, saplingTexture, toolTexture } from "./textures.ts";
 import { QUESTS, TREES } from "./trees.ts";
 
@@ -25,6 +28,7 @@ const STICK_CHANCE = [0.02, 0.0222, 0.025, 0.0333];
 const FORTUNE = [1, 1.25, 1.5, 2];
 
 const sieveTable = (item: string) => `${SKY}:sieve/${item.split(":")[1]}`;
+const hammerTable = (item: string) => `${SKY}:hammer/${item.split(":")[1]}`;
 
 const { clean, emit } = createEmitter(PACK);
 async function put(path: string, content: Uint8Array | string | object) {
@@ -84,24 +88,32 @@ const blockItem = (id: string, model = id) =>
   put(`assets/${NS}/items/${id}.json`, { model: { type: "minecraft:model", model: `${NS}:block/${model}` } });
 
 // The pots: one block per tree, so what grows needs no saved data. `stored` counts the ripe drops.
+// The pot's colour shows its soil.
 const POT = box([2, 0, 2, 14, 7, 14], "#pot");
+const POT_TEXTURES = ["minecraft:block/terracotta", ...SOILS.map((soil) => soil.pot)];
+for (const [soil, texture] of POT_TEXTURES.entries()) {
+  await put(`assets/${NS}/models/block/pot_${soil}.json`, {
+    parent: "minecraft:block/block",
+    textures: { pot: texture, particle: texture },
+    elements: [POT],
+  });
+}
 await put(`assets/${NS}/models/block/pot_growing.json`, {
-  parent: "minecraft:block/block",
-  textures: { pot: "minecraft:block/terracotta", particle: "minecraft:block/terracotta" },
-  elements: [
-    POT,
-    ...[45, -45].map((angle) => ({
-      from: [2, 7, 8],
-      to: [14, 16, 8],
-      rotation: { origin: [8, 8, 8], axis: "y", angle },
-      faces: { north: { uv: [0, 0, 16, 16], texture: "#plant" }, south: { uv: [0, 0, 16, 16], texture: "#plant" } },
-    })),
-  ],
+  textures: { particle: "minecraft:block/terracotta" },
+  elements: [45, -45].map((angle) => ({
+    from: [2, 7, 8],
+    to: [14, 16, 8],
+    rotation: { origin: [8, 8, 8], axis: "y", angle },
+    faces: { north: { uv: [0, 0, 16, 16], texture: "#plant" }, south: { uv: [0, 0, 16, 16], texture: "#plant" } },
+  })),
 });
-await put(`assets/${NS}/models/block/pot_ripe.json`, {
+const CROWN = [box([7, 7, 7, 9, 9, 9], "#log"), box([3, 9, 3, 13, 16, 13], "#leaves")];
+const RIPE = { log: "minecraft:block/oak_log", particle: "minecraft:block/terracotta" };
+await put(`assets/${NS}/models/block/pot_ripe.json`, { textures: RIPE, elements: CROWN });
+await put(`assets/${NS}/models/block/pot_item.json`, {
   parent: "minecraft:block/block",
-  textures: { pot: "minecraft:block/terracotta", particle: "minecraft:block/terracotta", log: "minecraft:block/oak_log" },
-  elements: [POT, box([7, 7, 7, 9, 9, 9], "#log"), box([3, 9, 3, 13, 16, 13], "#leaves")],
+  textures: { ...RIPE, pot: POT_TEXTURES[0] },
+  elements: [POT, ...CROWN],
 });
 for (const tree of TREES) {
   const pot = `${tree.id}_pot`;
@@ -111,16 +123,25 @@ for (const tree of TREES) {
     template: "minecraft:glass",
     item: true,
     properties: { hardness: 0.6, sounds: "minecraft:terracotta", random_ticks: { property: "stored", values: stored.slice(0, -1) } },
-    state_properties: { stored: { type: "enum", values: stored } },
-    default_state: { stored: "0" },
+    state_properties: {
+      soil: { type: "enum", values: POT_TEXTURES.map((_, n) => String(n)) },
+      stored: { type: "enum", values: stored },
+    },
+    default_state: { soil: "0", stored: "0" },
     shapes: { default: [[0.125, 0, 0.125, 0.875, 1, 0.875]] },
   });
   await put(`assets/${NS}/blockstates/${pot}.json`, {
-    variants: Object.fromEntries(stored.map((n) => [`stored=${n}`, { model: `${NS}:block/${pot}${n === "0" ? "" : "_ripe"}` }])),
+    multipart: [
+      ...POT_TEXTURES.map((_, soil) => ({ when: { soil: String(soil) }, apply: { model: `${NS}:block/pot_${soil}` } })),
+      { when: { stored: "0" }, apply: { model: `${NS}:block/${pot}` } },
+      { when: { stored: stored.slice(1).join("|") }, apply: { model: `${NS}:block/${pot}_ripe` } },
+    ],
   });
+  const leaves = `${NS}:block/${tree.id}_leaves`;
   await put(`assets/${NS}/models/block/${pot}.json`, { parent: `${NS}:block/pot_growing`, textures: { plant: `${NS}:block/${tree.id}_sapling` } });
-  await put(`assets/${NS}/models/block/${pot}_ripe.json`, { parent: `${NS}:block/pot_ripe`, textures: { leaves: `${NS}:block/${tree.id}_leaves` } });
-  await blockItem(pot, `${pot}_ripe`);
+  await put(`assets/${NS}/models/block/${pot}_ripe.json`, { parent: `${NS}:block/pot_ripe`, textures: { leaves } });
+  await put(`assets/${NS}/models/block/${pot}_item.json`, { parent: `${NS}:block/pot_item`, textures: { leaves } });
+  await blockItem(pot, `${pot}_item`);
 }
 
 lang[`block.${NS}.sieve`] = "Sieve";
@@ -185,10 +206,12 @@ const toolIds = (kind: string) => TOOLS.filter((t) => t.kind === kind).map((t) =
 for (const kind of ["crook", "hammer"]) await put(`data/${NS}/tags/item/${kind}s.json`, { values: toolIds(kind) });
 await put("data/minecraft/tags/item/hoes.json", { values: toolIds("crook") });
 await put("data/minecraft/tags/item/pickaxes.json", { values: toolIds("hammer") });
-await put("data/minecraft/tags/block/mineable/shovel.json", { values: [`${NS}:dust`] });
-await put("data/minecraft/tags/block/mineable/pickaxe.json", { values: [`${NS}:end_gate`, ...TREES.map((t) => `${NS}:${t.id}_pot`)] });
+await put("data/minecraft/tags/block/mineable/shovel.json", { values: [`${NS}:dust`, ...ISLANDS.map((i) => `${NS}:${i.id}_island`)] });
+await put("data/minecraft/tags/block/mineable/pickaxe.json", { values: [`${NS}:end_gate`, `${NS}:${HEART.id}`, ...MACHINES.map((m) => `${NS}:${m.id}`), ...TREES.map((t) => `${NS}:${t.id}_pot`)] });
 await put("data/minecraft/tags/block/mineable/axe.json", { values: [`${NS}:sieve`] });
 await put("data/minecraft/tags/block/mineable/hoe.json", { values: TREES.map((t) => `${NS}:${t.id}_leaves`) });
+await modExtras(NS, lang, put);
+Object.assign(lang, guide(NS));
 await put(`assets/${NS}/lang/en_us.json`, lang);
 for (const registry of ["block", "item"]) {
   for (const [tag, kind] of [["saplings", "sapling"], ["leaves", "leaves"]]) {
@@ -211,6 +234,18 @@ await put(
     "/// What the sieve takes, and the loot table it rolls.",
     `const SIEVE: [(&str, &str); ${Object.keys(SIEVE).length}] = [`,
     ...Object.keys(SIEVE).map((item) => `    ("${item}", "${sieveTable(item)}"),`),
+    "];",
+    "/// What the auto hammer takes, and the loot table it rolls.",
+    `const HAMMER: [(&str, &str); ${CRUSH.length}] = [`,
+    ...CRUSH.map(([item]) => `    ("${item}", "${hammerTable(item)}"),`),
+    "];",
+    "/// The soils in the order of the pot's `soil` state, from 1, and how much faster each one grows.",
+    `const SOILS: [(&str, i32); ${SOILS.length}] = [`,
+    ...SOILS.map((soil) => `    ("${NS}:${soil.id}", ${soil.speed}),`),
+    "];",
+    "/// The island blocks and the function each one runs.",
+    `const ISLANDS: [(&str, &str); ${ISLANDS.length}] = [`,
+    ...ISLANDS.map((i) => `    ("${NS}:${i.id}_island", "${SKY}:islands/${i.id}"),`),
     "];",
     "",
   ].join("\n"),
@@ -260,7 +295,18 @@ for (const tree of TREES) {
   const leaves = `${NS}:${tree.id}_leaves`;
   const drops = FORTUNE.map((k) => Number(Math.min(1, tree.chance * k).toFixed(4)));
   await emit(`${NS}/loot_table/blocks/${tree.id}_sapling.json`, selfDrop(sapling));
-  await emit(`${NS}/loot_table/blocks/${tree.id}_pot.json`, selfDrop(`${NS}:${tree.id}_pot`));
+  const pot = `${NS}:${tree.id}_pot`;
+  await emit(`${NS}/loot_table/blocks/${tree.id}_pot.json`, {
+    type: "minecraft:block",
+    pools: [
+      ...selfDrop(pot).pools,
+      ...SOILS.map((soil, n) => ({
+        rolls: 1,
+        condition: { type: "minecraft:match_block", blocks: pot, state: { soil: String(n + 1) } },
+        entries: [{ type: "minecraft:item", name: `${NS}:${soil.id}` }],
+      })),
+    ],
+  });
   await emit(`${NS}/recipe/${tree.id}_pot.json`, {
     type: "minecraft:crafting_shaped",
     category: "misc",
@@ -344,7 +390,7 @@ for (const [item, results] of Object.entries(SIEVE)) {
     pools: results.map(([name, p]) => ({ rolls: 1, entries: [{ type: "minecraft:item", condition: chance(p), name }] })),
   });
 }
-for (const id of ["dust", "sieve", "end_gate"]) await emit(`${NS}/loot_table/blocks/${id}.json`, selfDrop(`${NS}:${id}`));
+for (const id of ["dust", "sieve", "end_gate", HEART.id, ...MACHINES.map((m) => m.id), ...ISLANDS.map((i) => `${i.id}_island`)]) await emit(`${NS}/loot_table/blocks/${id}.json`, selfDrop(`${NS}:${id}`));
 for (const tool of TOOLS) {
   await emit(`${NS}/recipe/${tool.id}.json`, {
     type: "minecraft:crafting_shaped",
@@ -378,6 +424,7 @@ for (const { id, pattern, key, result, count } of STORAGE_RECIPES) {
     result: { id: result, ...(count ? { count } : {}) },
   });
 }
+await packExtras(NS, SKY, emit, hammerTable);
 // AE2's presses come from a meteorite's cube, and a void world has no meteorites.
 await emit(`${SKY}/recipe/mysterious_cube.json`, {
   type: "minecraft:crafting_shaped",
@@ -452,6 +499,15 @@ for (const q of QUESTS) {
       announce_to_chat: false,
     },
     criteria: { has: { trigger: "minecraft:inventory_changed", conditions: { items: [{ items: q.item }] } } },
+    ...(q.reward ? { rewards: { loot: [`${SKY}:reward/${q.id}`] } } : {}),
+  });
+  if (!q.reward) continue;
+  await emit(`${SKY}/loot_table/reward/${q.id}.json`, {
+    type: "minecraft:advancement_reward",
+    pools: q.reward.map(([name, count]) => ({
+      rolls: 1,
+      entries: [{ type: "minecraft:item", name, ...(count > 1 ? { modifier: { type: "minecraft:set_count", count } } : {}) }],
+    })),
   });
 }
 console.log(`Generated ${TREES.length} trees and ${QUESTS.length} quests.`);

@@ -54,34 +54,45 @@ export interface Quest {
   title: string;
   how: string;
   goal?: boolean;
+  /** Given once, when the quest is done. */
+  reward?: [item: string, count: number][];
 }
 
 export const QUESTS: Quest[] = [
   { id: "dirt", parent: "root", item: "minecraft:dirt", title: "More ground", how: "Grow the dirt sapling from the chest. Its leaves drop dirt." },
   { id: "stone", parent: "dirt", item: "minecraft:cobblestone", title: "Stone from leaves", how: "Ring a dirt sapling with eight dirt to craft a stone sapling." },
   { id: "iron", parent: "stone", item: "minecraft:raw_iron", title: "Metal fruit", how: "Ring a stone sapling with cobblestone." },
-  { id: "crook", parent: "root", item: "sky_trees:crook", title: "By hook or by crook", how: "Craft a crook from four sticks. It gives more from every leaf, and string." },
+  { id: "crook", parent: "root", item: "sky_trees:crook", title: "By hook or by crook", how: "Craft a crook from four sticks. It gives more from every leaf, and string.", reward: [["minecraft:bone_meal", 16]] },
   { id: "backpack", parent: "crook", item: "sophisticatedbackpacks:backpack", title: "Room to carry", how: "Craft a backpack from string, planks and a chest." },
-  { id: "hammer", parent: "stone", item: "sky_trees:stone_hammer", title: "Hammer time", how: "Craft a stone hammer. It crushes cobblestone to gravel, sand and dust." },
+  { id: "hammer", parent: "stone", item: "sky_trees:stone_hammer", title: "Hammer time", how: "Craft a stone hammer. It crushes cobblestone to gravel, sand and dust.", reward: [["minecraft:lava_bucket", 1]] },
   { id: "sieve", parent: "hammer", item: "sky_trees:sieve", title: "Sift the rubble", how: "Craft a sieve. Right-click it with dirt, gravel, sand or dust." },
   { id: "pot", parent: "hammer", item: "minecraft:brick", title: "Trees in pots", how: "Smelt clay to bricks and pot a sapling. A hopper below collects its drops." },
-  { id: "terminal", parent: "iron", item: "toms_storage:ts.storage_terminal", title: "One screen for all chests", how: "Put an inventory connector next to your chests, then a storage terminal on it. Cables reach further.", goal: true },
+  { id: "terminal", parent: "iron", item: "toms_storage:ts.storage_terminal", title: "One screen for all chests", how: "Put an inventory connector next to your chests, then a storage terminal on it. Cables reach further.", goal: true, reward: [["toms_storage:ts.inventory_cable", 16]] },
   { id: "copper", parent: "iron", item: "minecraft:raw_copper", title: "Copper canopy", how: "Ring a stone sapling with raw iron." },
   { id: "osmium", parent: "iron", item: "mekanism:raw_osmium", title: "Osmium orchard", how: "Ring an iron sapling with iron ingots." },
-  { id: "power", parent: "osmium", item: "mekanismgenerators:heat_generator", title: "First power", how: "Craft a heat generator.", goal: true },
+  { id: "power", parent: "osmium", item: "mekanismgenerators:heat_generator", title: "First power", how: "Craft a heat generator.", goal: true, reward: [["sky_trees:rich_soil", 2]] },
   { id: "infuser", parent: "power", item: "mekanism:metallurgic_infuser", title: "Infusion", how: "Craft a metallurgic infuser for steel and alloys. It needs redstone." },
   { id: "steel", parent: "infuser", item: "mekanism:ingot_steel", title: "Steel", how: "Infuse iron with carbon twice, then smelt the dust." },
-  { id: "enrichment", parent: "steel", item: "mekanism:enrichment_chamber", title: "More from every leaf", how: "Craft an enrichment chamber to get more metal from raw ore.", goal: true },
+  { id: "enrichment", parent: "steel", item: "mekanism:enrichment_chamber", title: "More from every leaf", how: "Craft an enrichment chamber to get more metal from raw ore.", goal: true, reward: [["sky_trees:rich_soil", 4]] },
   { id: "certus", parent: "power", item: "ae2:certus_quartz_crystal", title: "Certus without meteorites", how: "Ring a quartz sapling with quartz." },
   { id: "cube", parent: "certus", item: "ae2:mysterious_cube", title: "The missing meteorite", how: "Craft a mysterious cube, then break it for the inscriber presses." },
   { id: "inscriber", parent: "cube", item: "ae2:inscriber", title: "Processors", how: "Craft an inscriber and press your first processor." },
   { id: "controller", parent: "inscriber", item: "ae2:controller", title: "A network", how: "Craft an ME controller." },
   { id: "drive", parent: "controller", item: "ae2:drive", title: "One chest for everything", how: "Craft an ME drive and a storage cell." },
-  { id: "autocraft", parent: "drive", item: "ae2:pattern_provider", title: "Autocrafting", how: "Craft a pattern provider, a molecular assembler and a crafting CPU.", goal: true },
+  { id: "autocraft", parent: "drive", item: "ae2:pattern_provider", title: "Autocrafting", how: "Craft a pattern provider, a molecular assembler and a crafting CPU.", goal: true, reward: [["sky_trees:living_soil", 4]] },
   { id: "leather", parent: "backpack", item: "minecraft:leather", title: "No cows harmed", how: "Sift dirt for seeds, then ring a dirt sapling with wheat." },
   { id: "obsidian", parent: "iron", item: "minecraft:obsidian", title: "Black bark", how: "Ring a coal sapling with lapis. Ten obsidian and a flint and steel open the Nether." },
   { id: "ender", parent: "obsidian", item: "minecraft:ender_pearl", title: "Pearls on branches", how: "Ring a quartz sapling with obsidian." },
   { id: "eye", parent: "ender", item: "minecraft:ender_eye", title: "It blinks", how: "Ring a gold sapling with gunpowder for blaze rods, then craft an ender eye." },
   { id: "end_gate", parent: "eye", item: "sky_trees:end_gate", title: "A door in the void", how: "Craft an End Gate and use an ender eye on it. The portal can never be removed, so choose its place well." },
-  { id: "end", parent: "end_gate", item: "minecraft:end_stone", title: "The End", how: "Step through and bring back end stone. Pack blocks, a bow and food first.", goal: true },
+  { id: "end", parent: "end_gate", item: "minecraft:end_stone", title: "The End", how: "Step through and bring back end stone. Pack blocks, a bow and food first.", goal: true, reward: [["sky_trees:living_soil", 4]] },
+  { id: "auto_hammer", parent: "sieve", item: "sky_trees:auto_hammer", title: "Hands off", how: "Craft an auto hammer. A hopper on top feeds it, and the result goes into the container below." },
+  { id: "auto_sieve", parent: "auto_hammer", item: "sky_trees:auto_sieve", title: "Rubble in, ore out", how: "Stack auto hammers and an auto sieve above a chest, and feed cobblestone at the top.", goal: true, reward: [["minecraft:hopper", 4]] },
+  { id: "soil", parent: "pot", item: "sky_trees:rich_soil", title: "Good dirt", how: "Craft rich soil and use it on a pot. The tree grows twice as fast." },
+  { id: "living_soil", parent: "soil", item: "sky_trees:living_soil", title: "It moves", how: "Craft living soil and use it on a pot. The tree grows four times as fast." },
+  { id: "island", parent: "leather", item: "sky_trees:meadow_island", title: "New neighbours", how: "Craft a meadow island, place it away from home and right-click it. There are six kinds.", reward: [["minecraft:lead", 2]] },
+  { id: "earth_core", parent: "terminal", item: "sky_trees:earth_core", title: "Core of Earth", how: "Craft the first of three cores.", goal: true },
+  { id: "machine_core", parent: "autocraft", item: "sky_trees:machine_core", title: "Core of Machines", how: "Craft the second core. Let the network do it.", goal: true },
+  { id: "life_core", parent: "eye", item: "sky_trees:life_core", title: "Core of Life", how: "Craft the third core.", goal: true },
+  { id: "heart", parent: "machine_core", item: "sky_trees:heart_of_the_sky", title: "Heart of the Sky", how: "Join the three cores with a nether star and dragon's breath. You have finished the pack.", goal: true, reward: [["minecraft:enchanted_golden_apple", 4], ["minecraft:firework_rocket", 64]] },
 ];

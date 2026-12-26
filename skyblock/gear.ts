@@ -45,6 +45,7 @@ export const SIEVE: Record<string, [item: string, chance: number][]> = {
     ["minecraft:melon_seeds", 0.03],
     ["minecraft:birch_sapling", 0.03],
     ["minecraft:spruce_sapling", 0.03],
+    ["minecraft:red_mushroom", 0.02],
   ],
   "minecraft:gravel": [
     ["minecraft:flint", 0.2],
@@ -73,7 +74,7 @@ export const SIEVE: Record<string, [item: string, chance: number][]> = {
   ],
 };
 
-/** A pot stores up to this many drops, and gains one on a random tick with the tree's `chance` times POT_LUCK. */
+/** A pot stores up to this many drops, and gains one on a random tick with the tree's `chance` times POT_LUCK and its soil's speed. */
 export const POT_MAX = 7;
 export const POT_LUCK = 3;
 

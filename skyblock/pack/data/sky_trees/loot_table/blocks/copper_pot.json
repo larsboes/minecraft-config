@@ -12,6 +12,38 @@
           "name": "sky_trees:copper_pot"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "sky_trees:copper_pot",
+        "state": {
+          "soil": "1"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sky_trees:rich_soil"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "sky_trees:copper_pot",
+        "state": {
+          "soil": "2"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sky_trees:living_soil"
+        }
+      ]
     }
   ]
 }

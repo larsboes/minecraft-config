@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:leather",
+  "display": {
+    "icon": {
+      "id": "sky_trees:meadow_island"
+    },
+    "title": {
+      "text": "New neighbours"
+    },
+    "description": {
+      "text": "Craft a meadow island, place it away from home and right-click it. There are six kinds."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sky_trees:meadow_island"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "loot": [
+      "skyblock:reward/island"
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+/**
+ * The information pages JEI shows for an item: where it comes from and what it is for.
+ * JEI reads them from the language file, so they follow the tables without any code.
+ */
+import { CORES, HEART, ISLANDS, MACHINES, SOILS } from "./extras.ts";
+import { CRUSH, POT_MAX, SIEVE, TOOLS } from "./gear.ts";
+import { TREES } from "./trees.ts";
+
+/** JEI has its own page for these. Two mods must not set the same text. */
+const TAKEN = ["cobblestone", "obsidian", "slime_ball", "ender_pearl", "blaze_rod"].map((id) => `minecraft:${id}`);
+
+const named = (id: string) =>
+  id
+    .split(":")[1]
+    .split("_")
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(" ");
+/** No percent signs: the game can read them as placeholders. */
+const odds = (chance: number) => `1 in ${Math.round(1 / chance)}`;
+
+export function guide(ns: string): Record<string, string> {
+  const pages = new Map<string, string[]>();
+  const say = (id: string, text: string) => pages.set(id, [...(pages.get(id) ?? []), text]);
+  const own = (id: string) => `${ns}:${id}`;
+
+  for (const tree of TREES) {
+    const drop = named(tree.drop);
+    say(tree.drop, `${tree.name} Tree: ${odds(tree.chance)} leaves. Also from its pot.`);
+    say(own(`${tree.id}_sapling`), `Grows a tree whose leaves drop ${drop}. Use a crook to get more.`);
+    say(own(`${tree.id}_leaves`), `Drop ${drop}, ${odds(tree.chance)}. A crook rolls twice and gives more saplings.`);
+    say(own(`${tree.id}_pot`), `Grows ${drop} and holds up to ${POT_MAX}. Put a hopper below, or take them with an empty hand. Soil makes it faster.`);
+  }
+  for (const [input, results] of Object.entries(SIEVE)) {
+    say(input, `Sieve it for ${results.map(([item]) => named(item)).join(", ")}.`);
+    for (const [item, chance] of results) say(item, `Sieve ${named(input)}: ${odds(chance)}.`);
+  }
+  for (const [input, result] of CRUSH) {
+    say(input, `A hammer turns it into ${named(result)}.`);
+    say(result, `Break ${named(input)} with a hammer.`);
+  }
+  for (const tool of TOOLS) {
+    say(own(tool.id), tool.kind === "crook" ? "Break leaves with it for more drops, saplings and string." : "Crushes Cobblestone to Gravel, Gravel to Sand and Sand to Dust.");
+  }
+  say(own("sieve"), `Right-click it with ${Object.keys(SIEVE).map(named).join(", ")}.`);
+  for (const m of MACHINES) {
+    const does = m.id === "auto_sieve" ? "Sieves" : "Hammers";
+    say(own(m.id), `${does} what a hopper or pipe puts in. The result goes into the container or machine below. Other items pass through. Needs no power.`);
+  }
+  for (const soil of SOILS) {
+    say(own(soil.id), `Use it on a pot: the tree grows ${soil.speed} times as fast. You get it back when you break the pot.`);
+  }
+  for (const i of ISLANDS) {
+    say(own(`${i.id}_island`), "Place it away from home and right-click it. It becomes a 9x9 island with its own biome, plants and animals. It fills only air.");
+  }
+  for (const core of CORES) say(own(core.id), `One of the three cores of the ${HEART.name}.`);
+  say(own(HEART.id), "The goal of the pack.");
+  say(own("end_gate"), "Use an ender eye on it to open a portal to the End. The portal can never be removed.");
+
+  return Object.fromEntries(
+    [...pages].filter(([id]) => !TAKEN.includes(id)).map(([id, lines]) => [`jei_horizon.info.${id.replace(":", ".")}`, lines.join(" ")]),
+  );
+}

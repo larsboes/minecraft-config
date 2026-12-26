@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "sky_trees:block/heart_of_the_sky",
+    "top": "sky_trees:block/heart_of_the_sky",
+    "bottom": "sky_trees:block/heart_of_the_sky"
+  }
+}

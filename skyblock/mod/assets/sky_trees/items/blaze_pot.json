@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "sky_trees:block/blaze_pot_ripe"
+    "model": "sky_trees:block/blaze_pot_item"
   }
 }

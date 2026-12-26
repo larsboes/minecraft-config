@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:autocraft",
+  "display": {
+    "icon": {
+      "id": "sky_trees:machine_core"
+    },
+    "title": {
+      "text": "Core of Machines"
+    },
+    "description": {
+      "text": "Craft the second core. Let the network do it."
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sky_trees:machine_core"
+          }
+        ]
+      }
+    }
+  }
+}

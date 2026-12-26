@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BDB",
+    "DSD",
+    "BDB"
+  ],
+  "key": {
+    "B": "minecraft:bone_block",
+    "D": "minecraft:dirt",
+    "S": "minecraft:slime_ball"
+  },
+  "result": {
+    "id": "sky_trees:rich_soil"
+  }
+}

@@ -1,18 +1,19 @@
-//! Sky Trees: saplings that grow resource trees, pots that grow them in one block, and a sieve.
-//! Nothing here runs on every tick. Saplings and pots use vanilla's random ticks, the sieve runs on
-//! a click, and a pot's items are read only when a hopper or pipe asks.
+//! Sky Trees: resource trees, pots that grow them in one block, sieving and hammering, and islands.
+//! Nothing here runs on every tick. Saplings and pots use vanilla's random ticks, blocks act on a
+//! click, machines act when an item arrives, and a pot is read only when a hopper or pipe asks.
 use mod_api::{
-    BlockGrowFeatureEvent, BlockKey, BlockPart, BlockState, BlockUpdateFlags, Flow, Hooks,
-    HostBlockStates, ITEMS, InteractionResult, ItemKey, ItemResource, ItemStack, LevelRandomHost,
-    LevelRef, LevelWriteHost,
-    RandomSource, RandomTickEvent, Registrar, RegistrationContext, ResourceHandler, ServerHost,
-    SoundSource, Transaction, UseItemOnEvent, UseWithoutItemEvent,
+    BlockGrowFeatureEvent, BlockKey, BlockPart, BlockState, BlockUpdateFlags, ContentsChangedEvent,
+    Direction, Flow, Hooks, HostBlockStates, HostTransaction, ITEMS, InteractionResult, ItemKey,
+    ItemResource, ItemStack, LevelRandomHost, LevelRef, LevelWriteHost, ModContainer, RandomSource,
+    RandomTickEvent, Registrar, RegistrationContext, ResourceHandler, ServerHost, SoundSource,
+    Transaction, UseItemOnEvent, UseWithoutItemEvent,
 };
 use std::sync::OnceLock;
 
 include!("trees.generated.rs");
 
 const STORED: &str = "stored";
+const SOIL: &str = "soil";
 
 #[derive(Default)]
 pub struct Mod {
@@ -24,10 +25,11 @@ impl Hooks for Mod {
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
         let keys = TREES.iter().map(|(sapling, _)| registrar.block_key(sapling));
         let _ = self.saplings.set(keys.collect());
+        let soils = SOILS.map(|(soil, _)| registrar.item_key(soil));
         for (pot, drop, chance) in POTS {
             let block = registrar.block_key(pot);
             let drop = registrar.item_key(drop);
-            registrar.block_part(block, Pot { drop, chance });
+            registrar.block_part(block, Pot { drop, chance, soils });
             registrar.block_capability(&ITEMS, &block, move |_, at, _, _| {
                 let (level, pos) = (at.level, at.pos);
                 Some(Box::new(PotItems { level, pos, drop }) as Box<dyn ResourceHandler<ItemResource>>)
@@ -35,6 +37,30 @@ impl Hooks for Mod {
         }
         let sieve = registrar.block_key("sky_trees:sieve");
         registrar.block_part(sieve, Sieve);
+        let machines = [
+            ("sky_trees:auto_hammer", &HAMMER[..]),
+            ("sky_trees:auto_sieve", &SIEVE[..]),
+        ];
+        registrar
+            .block_entity_type("sky_trees:machine")
+            .blocks(&machines.map(|(id, _)| id))
+            .build();
+        for (id, recipes) in machines {
+            let block = registrar.block_key(id);
+            // Every face puts into the one slot. None takes from it.
+            let container = ModContainer {
+                slots: 1,
+                faces: std::array::from_fn(|_| vec![0]),
+                inputs: vec![0],
+                ..Default::default()
+            };
+            registrar.block_container(&block, container);
+            registrar.block_part(block, Machine { recipes });
+        }
+        for (id, function) in ISLANDS {
+            let block = registrar.block_key(id);
+            registrar.block_part(block, Island { function });
+        }
         let gate = registrar.block_key("sky_trees:end_gate");
         let portal = registrar.block_key("minecraft:end_portal");
         registrar.block_part(gate, EndGate { portal });
@@ -89,6 +115,82 @@ impl BlockPart for Sieve {
     }
 }
 
+/// Processes what a hopper or pipe puts in, at the moment it arrives, so it never ticks.
+/// `recipes` names the loot table to roll for each input. Any other item passes through.
+struct Machine {
+    recipes: &'static [(&'static str, &'static str)],
+}
+
+#[mod_api::horizon_part]
+impl BlockPart for Machine {
+    fn contents_changed(&self, host: &mut dyn ServerHost, event: &mut ContentsChangedEvent) {
+        let pos = [event.pos.x, event.pos.y, event.pos.z];
+        let _ = self.process(host, event.level, pos);
+    }
+}
+
+impl Machine {
+    fn process(&self, host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<()> {
+        let entity = host.block_entity(level, pos)?;
+        let input = entity.item_slot(&*host, 0).ok()??;
+        let held = input.item().id(&*host);
+        let centre = pos.map(|c| f64::from(c) + 0.5);
+        // Roll first: a missing table must not eat the input.
+        let output = match self.recipes.iter().find(|(item, _)| *item == held) {
+            Some((_, table)) => {
+                let mut rolled = Vec::new();
+                for _ in 0..input.count() {
+                    rolled.extend(level.roll_loot(host, table, centre, None, None).ok()??);
+                }
+                rolled
+            }
+            None => vec![input],
+        };
+        let emptied = host.transaction(|host, tx| entity.set_item_slot(host, tx, 0, None));
+        if !matches!(emptied, Ok(true)) {
+            return None;
+        }
+        let [x, y, z] = pos;
+        let below = level.capability(host, &ITEMS, [x, y - 1, z], Some(Direction::Up));
+        for stack in output {
+            let item = ItemResource::of(&stack);
+            let amount = stack.count();
+            let moved = below.as_ref().map_or(0, |below| {
+                host.transaction(|host, tx| Ok::<u32, ()>(below.insert_any(host, tx, &item, amount)))
+                    .unwrap_or(0)
+            });
+            // Nothing below, or no room there.
+            if let Some(rest) = item.to_stack(amount.saturating_sub(moved)) {
+                let _ = level.pop_resource(host, pos, rest);
+            }
+        }
+        Some(())
+    }
+}
+
+/// A right-click turns the block into an island. The datapack's function builds it.
+struct Island {
+    function: &'static str,
+}
+
+#[mod_api::horizon_part]
+impl BlockPart for Island {
+    fn use_without_item(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut UseWithoutItemEvent<'_>,
+    ) -> Option<InteractionResult> {
+        let [x, y, z] = event.click.pos;
+        let dimension = event.click.dimension.key().id();
+        let line = format!(
+            "execute in {dimension} positioned {x} {y} {z} run function {}",
+            self.function
+        );
+        host.commands().run_command(&line);
+        Some(InteractionResult::SuccessServer)
+    }
+}
+
 /// An ender eye turns the gate into one End portal block. The game's own portal does the rest.
 struct EndGate {
     portal: BlockKey,
@@ -127,24 +229,65 @@ struct Pot {
     drop: ItemKey,
     /// Out of 10000, per random tick.
     chance: i32,
+    soils: [ItemKey; SOILS.len()],
 }
 
 #[mod_api::horizon_part]
 impl BlockPart for Pot {
     fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow {
-        let lucky = level
+        let roll = level
             .random()
             .and_then(|mut random| random.next_int_bound(10_000).ok())
-            .is_some_and(|roll| roll < self.chance);
-        let stored = count(event.state.property(&level.block_states(), STORED).ok().flatten());
-        if lucky && stored < POT_MAX {
-            let next = (stored + 1).to_string();
-            if let Ok(state) = event.state.with(&level.block_states(), STORED, &next) {
+            .unwrap_or(10_000);
+        let states = level.block_states();
+        let soil = count(event.state.property(&states, SOIL).ok().flatten());
+        let stored = count(event.state.property(&states, STORED).ok().flatten());
+        // Above 10000 the pot is sure of one drop and rolls for the next.
+        let chance = self.chance * soil_speed(soil);
+        let grown = u32::try_from(chance / 10_000).unwrap_or(0) + u32::from(roll < chance % 10_000);
+        let next = (stored + grown).min(POT_MAX);
+        if next != stored {
+            if let Ok(state) = event.state.with(&states, STORED, &next.to_string()) {
                 let at = [event.pos.x, event.pos.y, event.pos.z];
                 level.set_block(at, state, BlockUpdateFlags::CLIENTS);
             }
         }
         Flow::Continue
+    }
+
+    /// Better soil goes into the pot, and the old soil comes out.
+    fn use_item_on(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut UseItemOnEvent<'_>,
+    ) -> Option<InteractionResult> {
+        let click = event.click;
+        let stack = click.stack?;
+        let held = stack.item().id(&*host);
+        let soil = SOILS.iter().position(|(item, _)| *item == held)? + 1;
+        let level = host.level(click.dimension.key().id())?;
+        let player = host.player(click.player)?;
+        let state = level.block_state(&*host, click.pos)?;
+        let states = host.block_states();
+        let old = count(state.property(&states, SOIL).ok().flatten()) as usize;
+        if soil <= old {
+            return Some(InteractionResult::Consume);
+        }
+        let next = state.with(&states, SOIL, &soil.to_string()).ok()?;
+        if !level.set_block(host, click.pos, next, BlockUpdateFlags::CLIENTS).ok()? {
+            return None;
+        }
+        if player.has_infinite_materials(&*host) != Some(true) {
+            let hand = host.living(player.entity())?;
+            hand.set_hand_item(host, click.hand, stack.clone().shrink(1)).ok()?;
+        }
+        if let Some(back) = old.checked_sub(1).and_then(|i| ItemStack::new(self.soils[i], 1)) {
+            let [x, y, z] = click.pos;
+            let _ = level.pop_resource(host, [x, y + 1, z], back);
+        }
+        let at = click.pos.map(|c| f64::from(c) + 0.5);
+        level.play_sound(host, "minecraft:item.bone_meal.use", at, SoundSource::Blocks, 0.8, 1.0);
+        Some(InteractionResult::SuccessServer)
     }
 
     /// An empty hand takes everything that is ripe.
@@ -215,6 +358,11 @@ impl ResourceHandler<ItemResource> for PotItems {
         }
         taken
     }
+}
+
+fn soil_speed(soil: u32) -> i32 {
+    let index = (soil as usize).checked_sub(1);
+    index.and_then(|i| SOILS.get(i)).map_or(1, |(_, speed)| *speed)
 }
 
 fn count(value: Option<&str>) -> u32 {

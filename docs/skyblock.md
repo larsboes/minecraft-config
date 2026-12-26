@@ -3,6 +3,7 @@
 [Owner note](Minecraft.md) · [Packs](../datapacks/README.md) · [Setup](setup.md)
 
 Status: playable from the empty island. The world, resource trees, hand tools, sieve, tree pots, early storage and quests work in game.
+[Automation, soils, islands, rewards and the final goal](#automation-to-the-end) are built and compile. **They have not been tested in game.**
 The full path to autocrafting has not been played through yet.
 
 ## Install
@@ -15,7 +16,7 @@ The full path to autocrafting has not been played through yet.
 5. Create a new world in that instance.
 
 Trees and quests come from [`skyblock/trees.ts`](../skyblock/trees.ts). Tools, sieve drops, pot speed and storage recipes come from
-[`skyblock/gear.ts`](../skyblock/gear.ts). After a change, close the game and run the installer.
+[`skyblock/gear.ts`](../skyblock/gear.ts). Machines, soils, islands and the final goal come from [`skyblock/extras.ts`](../skyblock/extras.ts). After a change, close the game and run the installer.
 A world that already exists keeps its old datapack. Add the world's name to the installer command to update it. Its blocks and items stay.
 
 ## Early game
@@ -28,6 +29,27 @@ A world that already exists keeps its old datapack. Add the world's name to the 
 | Tree pot | Grows one tree in one block and stores up to `POT_MAX` drops. A hopper or pipe takes them, or an empty hand |
 | Backpack, chests, barrels | Sophisticated Backpacks and Storage |
 | Terminal and cables | Tom's Storage. Put the terminal on an inventory connector, a cable connector or a chest, not on a plain cable |
+
+## Automation to the end
+
+| Piece | What it does |
+| --- | --- |
+| Auto hammer, auto sieve | Process what a hopper or pipe puts in and hand the result to the block below. Other items pass through, so they stack: three hammers and a sieve turn cobblestone into sieved dust. No power |
+| Rich and living soil | Use on a pot: 2 and 4 times the speed. The pot's colour shows the soil. Breaking the pot returns it |
+| Islands | Six blocks. Place one, right-click it with an empty hand, and it becomes a 9x9 island with its own biome, plants and animals. It fills only air |
+| Quest rewards | Some quests give items once. A quest that is already done gives nothing |
+| Heart of the Sky | The final block: three cores of nine different things each, a nether star and dragon's breath |
+
+Reused instead of built again:
+
+- **JEI** shows an information page for our items and resources: which tree, which sieve input and the odds.
+  [`skyblock/guide.ts`](../skyblock/guide.ts) writes the texts from the tables, because JEI reads `jei_horizon.info.<namespace>.<item>` from any language file.
+  JEI keeps its own page for cobblestone, obsidian, slime balls, ender pearls and blaze rods.
+- **Mekanism's crusher** already turns cobblestone into gravel and sand. The pack adds sand to dust.
+- **Our own packs:** the installer adds [`fast_leaf_decay`](../datapacks/README.md#fast_leaf_decay), [`replant`](../datapacks/README.md#replant)
+  and [`waystones`](../datapacks/README.md#waystones). Lodestones link the islands. Each pack checks for players every 4 ticks, the only polling here.
+- Left out: `timber` would replant an oak, because every tree has an oak trunk. `block_crushing` makes the hammer pointless.
+  `forever_guide` and `sacks` belong to the survival world, and advancements and Tom's Storage do their jobs here.
 
 ## Mob drops, Nether and End
 
@@ -42,7 +64,7 @@ A world that already exists keeps its old datapack. Add the world's name to the 
 - Build a new single-player pack for Horizon. Do not port an existing pack. Horizon does not run Java mods.
 - Resource trees drive progression: saplings yield dirt, stone and metals, then machines automate them.
 - The void start, recipes, drops and quests are a datapack. A small mod adds the trees. Existing Horizon mods supply the machines.
-- Keep it light. Nothing may run on every tick. Growth uses vanilla's random ticks, and quests are advancements.
+- Keep it light. Nothing may run on every tick. Growth uses vanilla's random ticks, quests are advancements, and a machine works when an item arrives.
 - One mod per job. Tom's Storage joins chests, Mekanism moves items between machines, and AE2 autocrafts later.
 - The pack adds cheap recipes for the first storage blocks. The mods' own need leather, ender pearls, diamonds or glowstone.
 - Use a separate Horizon instance. Never open an existing world with this mod set.
@@ -95,16 +117,9 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
 - [ ] Try backpack upgrades, tiered chests and the crafting terminal in play. Only the backpack recipe and the storage terminal were tested.
-
-## Ideas
-
-Proposed, not decided. In the suggested order.
-
-1. **Auto-sieve and auto-hammer.** Blocks fed by hoppers, so cobblestone becomes ores without clicking.
-2. **Tree tiers.** Craft a better pot that grows faster, as a use for spare resources.
-3. **Quest rewards.** Finishing a chapter gives a useful item, for example an extra lava bucket.
-4. **Island upgrades.** Craftable island pieces with other biomes, for animals and a change of scenery.
-5. **A final goal.** One very expensive block that needs every resource and full autocrafting.
+- [ ] Test in game: both machines alone and stacked, a full container below, soils on old and new pots, all six islands,
+  the rewards, the core recipes and JEI's information pages.
+- [ ] Measure the load again with the three extra packs and a line of machines.
 
 Left out: Storage Drawers, Modular Routers and Iron Furnaces are listed for 26.3. Functional Storage has only 1x1 drawers
 without a count on the front. Botany Pots has one pot, without hopper output.

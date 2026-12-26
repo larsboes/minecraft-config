@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:machine_core",
+  "display": {
+    "icon": {
+      "id": "sky_trees:heart_of_the_sky"
+    },
+    "title": {
+      "text": "Heart of the Sky"
+    },
+    "description": {
+      "text": "Join the three cores with a nether star and dragon's breath. You have finished the pack."
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sky_trees:heart_of_the_sky"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "loot": [
+      "skyblock:reward/heart"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": "minecraft:bone_block",
+    "B": "minecraft:slime_block",
+    "C": "minecraft:leather",
+    "D": "minecraft:tnt",
+    "E": "sky_trees:living_soil",
+    "F": "minecraft:obsidian",
+    "G": "minecraft:ender_eye",
+    "H": "minecraft:blaze_rod",
+    "I": "ae2:sky_stone_block"
+  },
+  "result": {
+    "id": "sky_trees:life_core"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:eye",
+  "display": {
+    "icon": {
+      "id": "sky_trees:life_core"
+    },
+    "title": {
+      "text": "Core of Life"
+    },
+    "description": {
+      "text": "Craft the third core."
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "sky_trees:life_core"
+          }
+        ]
+      }
+    }
+  }
+}
