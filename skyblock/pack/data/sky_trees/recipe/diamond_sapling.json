@@ -12,5 +12,6 @@
   },
   "result": {
     "id": "sky_trees:diamond_sapling"
-  }
+  },
+  "show_notification": false
 }

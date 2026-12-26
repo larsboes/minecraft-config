@@ -19,5 +19,6 @@
   },
   "result": {
     "id": "sky_trees:machine_core"
-  }
+  },
+  "show_notification": false
 }

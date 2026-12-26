@@ -13,5 +13,7 @@
   },
   "result": {
     "id": "sky_trees:leather_pot"
-  }
+  },
+  "group": "sky_trees:pot",
+  "show_notification": false
 }

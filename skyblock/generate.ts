@@ -9,7 +9,7 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createEmitter, createPackMeta } from "../datapacks/lib/datapack.ts";
-import { CROOK_SAPLING, CROOK_STRING, CRUSH, PATTERNS, POT_LUCK, POT_MAX, SIEVE, STORAGE_RECIPES, TOOLS } from "./gear.ts";
+import { CROOK_SAPLING, CROOK_STRING, CRUSH, PATTERNS, POT_LUCK, POT_MAX, SIEVE, STORAGE_RECIPES, TOOLS, UNLOCKS } from "./gear.ts";
 import { modExtras, packExtras } from "./emit-extras.ts";
 import { HEART, ISLANDS, MACHINES, SOILS } from "./extras.ts";
 import { guide } from "./guide.ts";
@@ -32,7 +32,23 @@ const FORTUNE = [1, 1.25, 1.5, 2];
 const sieveTable = (item: string) => `${SKY}:sieve/${item.split(":")[1]}`;
 const hammerTable = (item: string) => `${SKY}:hammer/${item.split(":")[1]}`;
 
-const { clean, emit } = createEmitter(PACK);
+const { clean, emit: write } = createEmitter(PACK);
+
+/** The game's recipe book shows only what the player unlocked. Each of these unlocks itself once, without a toast. */
+const unlock = (id: string) =>
+  write(`${SKY}/advancement/recipe/${id.replace(":", "/")}.json`, {
+    criteria: { joined: { trigger: "minecraft:tick" } },
+    rewards: { recipes: [id] },
+  });
+/** One button in the book for all recipes that only differ in the tree or the biome. */
+const GROUPS = ["pot", "island"];
+async function emit(path: string, content: string | object) {
+  const recipe = /^(\w+)\/recipe\/(\w+)\.json$/.exec(path);
+  if (!recipe || typeof content === "string") return write(path, content);
+  const group = GROUPS.find((g) => recipe[2].endsWith(`_${g}`));
+  await write(path, { ...content, ...(group ? { group: `${NS}:${group}` } : {}), show_notification: false });
+  await unlock(`${recipe[1]}:${recipe[2]}`);
+}
 async function put(path: string, content: Uint8Array | string | object) {
   const full = join(MOD, path);
   await mkdir(dirname(full), { recursive: true });
@@ -432,6 +448,7 @@ for (const { id, pattern, key, result, count } of STORAGE_RECIPES) {
     result: { id: result, ...(count ? { count } : {}) },
   });
 }
+for (const id of UNLOCKS) await unlock(id);
 await packExtras(NS, SKY, emit, hammerTable);
 // AE2's presses come from a meteorite's cube, and a void world has no meteorites.
 await emit(`${SKY}/recipe/mysterious_cube.json`, {

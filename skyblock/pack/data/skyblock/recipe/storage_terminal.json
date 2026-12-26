@@ -15,5 +15,6 @@
   },
   "result": {
     "id": "toms_storage:ts.storage_terminal"
-  }
+  },
+  "show_notification": false
 }

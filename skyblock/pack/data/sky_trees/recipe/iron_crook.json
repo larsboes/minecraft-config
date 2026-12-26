@@ -12,5 +12,6 @@
   },
   "result": {
     "id": "sky_trees:iron_crook"
-  }
+  },
+  "show_notification": false
 }

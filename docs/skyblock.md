@@ -27,6 +27,7 @@ A world that already exists keeps its old datapack. Add the world's name to the 
 | --- | --- |
 | Crook | Rolls a tree's drop a second time, gives more saplings, and string for a backpack |
 | Crouching | Each crouch gives bone meal to some of the saplings and crops nearby (`GROWS` and `REACH` in `skyblock/mod/src/lib.rs`), and a random tick to some pots |
+| Right-click a ripe crop | Harvests it and replants it with one seed (`CROPS` in `lib.rs`). It works with anything in the hand, so bone meal can be held on one plant |
 | Hammer | Crushes cobblestone to gravel, gravel to sand, and sand to dust |
 | Sieve | Right-click with dirt, gravel, sand or dust for seeds, ores and gems |
 | Tree pot | Grows one tree in one block and stores up to `POT_MAX` drops. A hopper or pipe takes them, or an empty hand |
@@ -50,6 +51,8 @@ Reused instead of built again:
   [`skyblock/guide.ts`](../skyblock/guide.ts) writes the texts from the tables, because JEI reads `jei_horizon.info.<namespace>.<item>` from any language file.
   JEI keeps its own page for cobblestone, obsidian, slime balls, ender pearls and blaze rods.
 - **Mekanism's crusher** already turns cobblestone into gravel and sand. The pack adds sand to dust.
+- **The recipe book** shows every recipe of this pack from the start. AE2 and Mekanism unlock their crafting recipes themselves.
+  Sophisticated Storage and Backpacks unlock none, so `UNLOCKS` in `gear.ts` names the useful ones. Machine recipes are only in JEI.
 - **Our own packs:** the installer adds [`fast_leaf_decay`](../datapacks/README.md#fast_leaf_decay), [`replant`](../datapacks/README.md#replant)
   and [`waystones`](../datapacks/README.md#waystones). Lodestones link the islands. Each pack checks for players every 4 ticks, the only polling here.
 - Left out: `timber` would replant an oak, because every tree has an oak trunk. `block_crushing` makes the hammer pointless.

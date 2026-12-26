@@ -12,5 +12,6 @@
   },
   "result": {
     "id": "sky_trees:tin_sapling"
-  }
+  },
+  "show_notification": false
 }

@@ -13,5 +13,6 @@
   },
   "result": {
     "id": "sophisticatedbackpacks:backpack"
-  }
+  },
+  "show_notification": false
 }

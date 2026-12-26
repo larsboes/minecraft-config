@@ -13,5 +13,7 @@
   },
   "result": {
     "id": "sky_trees:diamond_pot"
-  }
+  },
+  "group": "sky_trees:pot",
+  "show_notification": false
 }

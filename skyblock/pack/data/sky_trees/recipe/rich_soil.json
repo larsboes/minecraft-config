@@ -13,5 +13,6 @@
   },
   "result": {
     "id": "sky_trees:rich_soil"
-  }
+  },
+  "show_notification": false
 }

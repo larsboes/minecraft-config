@@ -36,6 +36,14 @@
           "color": "gray"
         },
         {
+          "text": "Right-click a ripe crop",
+          "color": "yellow"
+        },
+        {
+          "text": ": harvest and replant it, also with bone meal\n",
+          "color": "gray"
+        },
+        {
           "text": "R and U over an item",
           "color": "yellow"
         },

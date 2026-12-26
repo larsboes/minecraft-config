@@ -15,5 +15,6 @@
   },
   "result": {
     "id": "sky_trees:heart_of_the_sky"
-  }
+  },
+  "show_notification": false
 }

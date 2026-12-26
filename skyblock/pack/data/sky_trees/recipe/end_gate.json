@@ -13,5 +13,6 @@
   },
   "result": {
     "id": "sky_trees:end_gate"
-  }
+  },
+  "show_notification": false
 }

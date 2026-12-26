@@ -111,3 +111,12 @@ export const STORAGE_RECIPES: { id: string; pattern: string[]; key: Record<strin
     result: "toms_storage:ts.crafting_terminal",
   },
 ];
+
+/** Recipes the recipe book should show although their mod never unlocks them. AE2 and Mekanism unlock their own. */
+export const UNLOCKS = [
+  ...["upgrade_base", "pickup_upgrade", "filter_upgrade", "crafting_upgrade", "void_upgrade", "deposit_upgrade", "restock_upgrade", "refill_upgrade", "compacting_upgrade",
+    "feeding_upgrade", "stack_upgrade_starter_tier", "stack_upgrade_tier_1_from_starter", "stack_upgrade_tier_2"].map((id) => `sophisticatedbackpacks:${id}`),
+  ...["oak_barrel", "oak_chest", "oak_chest_from_vanilla_chest", "basic_tier_upgrade", "basic_to_copper_tier_upgrade", "copper_to_iron_tier_upgrade", "iron_to_gold_tier_upgrade",
+    "gold_to_diamond_tier_upgrade", "upgrade_base", "pickup_upgrade", "filter_upgrade", "void_upgrade", "compacting_upgrade", "hopper_upgrade", "stack_upgrade_tier_1",
+    "stack_upgrade_tier_2", "controller", "storage_link", "storage_io", "packing_tape"].map((id) => `sophisticatedstorage:${id}`),
+];

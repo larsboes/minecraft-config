@@ -14,5 +14,6 @@
   },
   "result": {
     "id": "toms_storage:ts.inventory_cable_connector"
-  }
+  },
+  "show_notification": false
 }

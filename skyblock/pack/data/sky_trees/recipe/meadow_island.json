@@ -13,5 +13,7 @@
   },
   "result": {
     "id": "sky_trees:meadow_island"
-  }
+  },
+  "group": "sky_trees:island",
+  "show_notification": false
 }

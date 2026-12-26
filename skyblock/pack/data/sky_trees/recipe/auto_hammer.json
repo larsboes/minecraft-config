@@ -15,5 +15,6 @@
   },
   "result": {
     "id": "sky_trees:auto_hammer"
-  }
+  },
+  "show_notification": false
 }

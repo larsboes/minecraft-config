@@ -12,5 +12,6 @@
   },
   "result": {
     "id": "sky_trees:iron_sapling"
-  }
+  },
+  "show_notification": false
 }

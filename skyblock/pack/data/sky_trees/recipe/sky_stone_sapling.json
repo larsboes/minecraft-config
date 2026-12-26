@@ -12,5 +12,6 @@
   },
   "result": {
     "id": "sky_trees:sky_stone_sapling"
-  }
+  },
+  "show_notification": false
 }

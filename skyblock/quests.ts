@@ -247,7 +247,7 @@ export async function questBook(sky: string, emit: Emit) {
     columns: 1,
     pause: false,
     body: [text(["", ...[
-      ["Hold C", "mine all connected blocks, with a crook all leaves"], ["Hold Z", "zoom"], ["Crouch again and again", "grow plants nearby"],
+      ["Hold C", "mine all connected blocks, with a crook all leaves"], ["Hold Z", "zoom"], ["Crouch again and again", "grow plants nearby"], ["Right-click a ripe crop", "harvest and replant it, also with bone meal"],
       ["R and U over an item", "recipes and uses"], ["Option + click in a chest", "move all stacks of an item"],
     ].flatMap(([key, does]) => [T(key, "yellow"), T(`: ${does}\n`, "gray")])])],
     actions: [button(T("Quest Book", "green"), "main")],

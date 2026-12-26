@@ -15,5 +15,6 @@
   },
   "result": {
     "id": "sky_trees:auto_sieve"
-  }
+  },
+  "show_notification": false
 }

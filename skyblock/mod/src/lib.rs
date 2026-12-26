@@ -3,8 +3,8 @@
 //! click, a crouch grows what is near, machines act when an item arrives, and a pot is read only when a hopper or pipe asks.
 use mod_api::{
     AttachmentCodec, AttachmentError, AttachmentType, BlockEntityOnLoadEvent, BlockEntityPart,
-    BlockEntityRef, BlockGrowFeatureEvent, BlockKey, BlockPart, BlockState, BlockUpdateFlags,
-    Command, CommandArgumentValue, CommandSource, Compound, ContentsChangedEvent, Direction, Flow, Holder, Hooks, HostBlockStates, HostSide,
+    BlockEntityRef, BlockClick, BlockGrowFeatureEvent, BlockKey, BlockPart, BlockState, BlockUpdateFlags,
+    Command, Hand, RightClickBlockEvent, CommandArgumentValue, CommandSource, Compound, ContentsChangedEvent, Direction, Flow, Holder, Hooks, HostBlockStates, HostSide,
     HostTransaction, ITEMS, InteractionResult, ItemKey, ItemPart, PermissionLevel, PlayerRef, RegisterCommandsEvent, RunModCommandEvent, UseItemEvent, ItemResource, ItemStack, LevelRandomHost,
     LevelRef, LevelWriteHost, ModContainer, PlayerToggleSneakEvent, RandomSource, RandomTickEvent, Registrar,
     RegistrationContext, ResourceHandler, ScheduledTaskEvent, ServerHost, ServerStartingEvent,
@@ -127,6 +127,16 @@ impl Hooks for Mod {
         registrar.block_part(gate, EndGate { portal });
         let book = registrar.item_key("sky_trees:quest_book");
         registrar.item_part(book, QuestBook);
+    }
+
+    /// Before the held item acts, so bone meal grows a crop and the next click harvests it.
+    fn right_click_block(&self, host: HostSide, event: &mut RightClickBlockEvent<'_>) -> Flow {
+        let HostSide::Server(host) = host else { return Flow::Continue };
+        if event.click.hand != Hand::Main || harvest(host, event.click).is_none() {
+            return Flow::Continue;
+        }
+        *event.cancellation_result = InteractionResult::SuccessServer;
+        Flow::Cancel
     }
 
     fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
@@ -361,6 +371,51 @@ impl BlockPart for Island {
         host.commands().run_command(&line);
         Some(InteractionResult::SuccessServer)
     }
+}
+
+/// Crops that a right-click harvests: the block, its ripe age and the seed one replant costs.
+const CROPS: [(&str, u32, &str); 6] = [
+    ("minecraft:wheat", 7, "minecraft:wheat_seeds"),
+    ("minecraft:carrots", 7, "minecraft:carrot"),
+    ("minecraft:potatoes", 7, "minecraft:potato"),
+    ("minecraft:beetroots", 3, "minecraft:beetroot_seeds"),
+    ("minecraft:nether_wart", 3, "minecraft:nether_wart"),
+    ("minecraft:cocoa", 2, "minecraft:cocoa_beans"),
+];
+
+/// Drops what a ripe crop gives and sets it back to young. The rest of its state stays, such as the
+/// side a cocoa pod hangs on.
+fn harvest(host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<()> {
+    let level = host.level(click.dimension.key().id())?;
+    let player = host.player(click.player)?;
+    if player.is_spectator(&*host)? {
+        return None;
+    }
+    let state = level.block_state(&*host, click.pos)?;
+    let id = state.block().id(&*host);
+    let (_, ripe, seed) = CROPS.iter().find(|(block, ..)| *block == id)?;
+    let states = host.block_states();
+    if count(state.property(&states, "age").ok().flatten()) != *ripe {
+        return None;
+    }
+    let young = state.with(&states, "age", "0").ok()?;
+    let drops = level.block_drops(host, click.pos, click.stack, Some(player.entity())).ok()??;
+    if !level.set_block(host, click.pos, young, BlockUpdateFlags::CLIENTS).ok()? {
+        return None;
+    }
+    // At the player, so nothing falls off the island.
+    let feet = player.entity().block_position(&*host).unwrap_or(click.pos);
+    let mut paid = false;
+    for stack in drops {
+        let seeds = !paid && stack.item().id(&*host) == *seed;
+        paid |= seeds;
+        if let Some(stack) = if seeds { stack.shrink(1) } else { Some(stack) } {
+            let _ = level.pop_resource(host, feet, stack);
+        }
+    }
+    let at = click.pos.map(|c| f64::from(c) + 0.5);
+    level.play_sound(host, "minecraft:block.crop.break", at, SoundSource::Blocks, 1.0, 1.0);
+    Some(())
 }
 
 /// Opens a page of the Quest Book, or claims a reward. The datapack's functions do the work, so a
