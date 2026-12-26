@@ -34,7 +34,7 @@ A world that already exists keeps its old datapack. Add the world's name to the 
 
 | Piece | What it does |
 | --- | --- |
-| Auto hammer, auto sieve | Process what a hopper or pipe puts in and hand the result to the block below. Other items pass through, so they stack: three hammers and a sieve turn cobblestone into sieved dust. No power |
+| Auto hammer, auto sieve | Process what a hopper or pipe puts in and hand the result to the block below. Without room there they keep the input and try again every 2 seconds. With nothing below, the result drops. Other items pass through, so they stack: three hammers and a sieve turn cobblestone into sieved dust. No power |
 | Rich and living soil | Use on a pot: 2 and 4 times the speed. The pot's colour shows the soil. Breaking the pot returns it |
 | Islands | Six blocks. Place one, right-click it with an empty hand, and it becomes a 9x9 island with its own biome, plants and animals. It fills only air |
 | Quest rewards | Some quests give items once. A quest that is already done gives nothing |

@@ -282,7 +282,8 @@ const chance = (value: number) => ({ type: "minecraft:random_chance", chance: va
 const crookPools = (sapling: string, drop?: [string, number]) =>
   ([[sapling, CROOK_SAPLING], ["minecraft:string", CROOK_STRING], ...(drop ? [drop] : [])] as [string, number][]).map(([name, p]) => ({
     rolls: 1,
-    condition: holding("crook"),
+    // Not with Silk Touch: it returns the leaf, so the same leaf would pay again and again.
+    condition: { type: "minecraft:all_of", terms: [holding("crook"), uncut] },
     entries: [{ type: "minecraft:item", condition: chance(p), name }],
   }));
 const selfDrop = (name: string) => ({
@@ -304,6 +305,11 @@ for (const tree of TREES) {
         rolls: 1,
         condition: { type: "minecraft:match_block", blocks: pot, state: { soil: String(n + 1) } },
         entries: [{ type: "minecraft:item", name: `${NS}:${soil.id}` }],
+      })),
+      ...Array.from({ length: POT_MAX }, (_, n) => ({
+        rolls: 1,
+        condition: { type: "minecraft:match_block", blocks: pot, state: { stored: String(n + 1) } },
+        entries: [{ type: "minecraft:item", name: tree.drop, ...(n ? { modifier: { type: "minecraft:set_count", count: n + 1 } } : {}) }],
       })),
     ],
   });

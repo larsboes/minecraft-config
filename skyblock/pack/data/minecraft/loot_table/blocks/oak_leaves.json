@@ -97,10 +97,25 @@
     {
       "rolls": 1,
       "condition": {
-        "type": "minecraft:match_tool",
-        "predicate": {
-          "items": "#sky_trees:crooks"
-        }
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:match_tool",
+            "predicate": {
+              "items": "#sky_trees:crooks"
+            }
+          },
+          {
+            "type": "minecraft:inverted",
+            "term": {
+              "type": "minecraft:any_of",
+              "terms": [
+                "minecraft:tool/can_shear",
+                "minecraft:tool/can_silk_touch"
+              ]
+            }
+          }
+        ]
       },
       "entries": [
         {
@@ -116,10 +131,25 @@
     {
       "rolls": 1,
       "condition": {
-        "type": "minecraft:match_tool",
-        "predicate": {
-          "items": "#sky_trees:crooks"
-        }
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:match_tool",
+            "predicate": {
+              "items": "#sky_trees:crooks"
+            }
+          },
+          {
+            "type": "minecraft:inverted",
+            "term": {
+              "type": "minecraft:any_of",
+              "terms": [
+                "minecraft:tool/can_shear",
+                "minecraft:tool/can_silk_touch"
+              ]
+            }
+          }
+        ]
       },
       "entries": [
         {

@@ -44,7 +44,7 @@ export function guide(ns: string): Record<string, string> {
   say(own("sieve"), `Right-click it with ${Object.keys(SIEVE).map(named).join(", ")}.`);
   for (const m of MACHINES) {
     const does = m.id === "auto_sieve" ? "Sieves" : "Hammers";
-    say(own(m.id), `${does} what a hopper or pipe puts in. The result goes into the container or machine below. Other items pass through. Needs no power.`);
+    say(own(m.id), `${does} what a hopper or pipe puts in. The result goes into the container or machine below. It waits while there is no room. Other items pass through. Needs no power.`);
   }
   for (const soil of SOILS) {
     say(own(soil.id), `Use it on a pot: the tree grows ${soil.speed} times as fast. You get it back when you break the pot.`);

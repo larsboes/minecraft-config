@@ -33,7 +33,7 @@ committed. The six optional [chest overrides](datapacks/README.md#forever_loot) 
 | `datapacks/packs/*/mod-table.generated.rs` | Item ids and names for the two UI mods | The pack generators |
 | `datapacks/packs/*/data/minecraft/` | Overrides of vanilla loot tables, recipes and tags; most start from the vanilla file | The pack generators |
 | `skyblock/mod/data/sky_trees/worldgen/` | Tree shapes modelled on the vanilla oak | [`skyblock/generate.ts`](skyblock/generate.ts) |
-| `skyblock/pack/data/minecraft/loot_table/` | Overrides that follow the vanilla oak leaf and gravel tables | [`skyblock/generate.ts`](skyblock/generate.ts) |
+| `skyblock/pack/data/minecraft/loot_table/`, `skyblock/pack/data/sky_trees/loot_table/blocks/*_leaves.json` | Tables that follow the vanilla oak leaf and gravel tables, with their sapling, stick and Fortune chances. The resource chances are our own | [`skyblock/generate.ts`](skyblock/generate.ts) |
 | [Forever Nature](client-packs/forever_nature.py) | Block models that point at vanilla textures; no texture is copied | The build script |
 
 ## Releases

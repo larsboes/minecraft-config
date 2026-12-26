@@ -13,6 +13,15 @@ for mod in mekanism_horizon ae2_horizon sophisticatedcore toms_storage; do
 done
 # Packs of this repository that also fit an island.
 extras=(fast_leaf_decay replant waystones)
+# Replaces a pack only if it is ours: our packs hold a data folder of their own name.
+check_packs() {
+  for pack in skyblock "${extras[@]}"; do
+    if [[ -e "$1/$pack" && ! -d "$1/$pack/data/$pack" ]]; then
+      echo "Not our pack, nothing changed: $1/$pack" >&2
+      exit 1
+    fi
+  done
+}
 install_packs() {
   mkdir -p "$1"
   rm -rf "${1:?}/skyblock"
@@ -29,15 +38,20 @@ if pgrep -f "horizon-client.*$(basename "$home")" >/dev/null || lsof "$home/logs
   echo "Close the game first." >&2
   exit 1
 fi
+if [[ "${1:-}" == */* || "${1:-}" == .* ]]; then echo "Give the name of a world folder in saves." >&2; exit 1; fi
 world="${1:+$home/saves/$1/datapacks}"
+check_packs "$home/new-world-datapacks"
 if [[ -n "$world" ]]; then
-  [[ -d "$world/skyblock" ]] || { echo "Not a skyblock world: $1" >&2; exit 1; }
+  # The Sky Trees recipes tell our pack from another one with the same name.
+  [[ -d "$world/skyblock/data/sky_trees" ]] || { echo "Not a skyblock world: $1" >&2; exit 1; }
+  check_packs "$world"
 fi
 
 bun generate.ts
 (cd mod && cargo horizon-mod build --wasm)
 cp mod/target/horizon-mod/sky_trees.hmod "$home/horizon-mods/"
-grep -q '^mod.sky_trees:' "$home/horizon-mods.txt" || echo 'mod.sky_trees:true' >>"$home/horizon-mods.txt"
+mods="$(grep -v '^mod.sky_trees:' "$home/horizon-mods.txt")"
+printf '%s\nmod.sky_trees:true\n' "$mods" >"$home/horizon-mods.txt"
 install_packs "$home/new-world-datapacks"
 if [[ -n "$world" ]]; then
   install_packs "$world"

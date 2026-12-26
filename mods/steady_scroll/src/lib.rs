@@ -8,6 +8,8 @@ use std::sync::Mutex;
 
 const PAUSE: f64 = 90.0;
 const SLOTS: i32 = 9;
+/// The Shift bit of the event's modifiers.
+const SHIFT: u32 = 1;
 
 #[derive(Default)]
 struct Mod {
@@ -26,10 +28,14 @@ fn pause() -> SettingSpec {
         .tooltip("steady_scroll.setting.pause.tooltip")
 }
 
-/// Whether the wheel turned up. Holding Shift makes macOS report a sideways turn, with the same
-/// sign. Vanilla reads that backwards.
-fn direction([x, y]: [f64; 2]) -> Option<bool> {
-    let turn = if y == 0.0 { x } else { y };
+/// Whether the wheel turned up. Holding Shift makes macOS report the turn sideways, with the same
+/// sign. A real sideways turn, without Shift, counts the other way, as in vanilla.
+fn direction([x, y]: [f64; 2], shift: bool) -> Option<bool> {
+    let turn = match (y == 0.0, shift) {
+        (false, _) => y,
+        (true, true) => x,
+        (true, false) => -x,
+    };
     (turn != 0.0).then_some(turn > 0.0)
 }
 
@@ -53,7 +59,7 @@ impl Hooks for Mod {
     #[listener(priority = -100)]
     fn mouse_scrolling(&self, host: &mut dyn ClientHost, event: &mut MouseScrollingEvent) -> Flow {
         let pause = host.setting_f64("pause").unwrap_or(PAUSE) as u64;
-        let (Some(up), Some(slot)) = (direction(event.scroll), host.local_selected_slot()) else {
+        let (Some(up), Some(slot)) = (direction(event.scroll, event.modifiers & SHIFT != 0), host.local_selected_slot()) else {
             return Flow::Continue;
         };
         if pause == 0 {
@@ -61,11 +67,13 @@ impl Hooks for Mod {
         }
         let now = Step { at: host.millis(), up };
         let mut last = self.last.lock().unwrap();
-        if due(*last, now, pause) {
-            // Refused for a spectator, whose wheel sets the flying speed.
-            if host.select_hotbar_slot(next(slot, up)).is_err() {
-                return Flow::Continue;
-            }
+        let step = due(*last, now, pause);
+        // Refused for a spectator, whose wheel sets the flying speed.
+        if host.select_hotbar_slot(if step { next(slot, up) } else { slot }).is_err() {
+            *last = None;
+            return Flow::Continue;
+        }
+        if step {
             *last = Some(now);
         }
         Flow::Cancel
@@ -109,7 +117,8 @@ mod tests {
     #[test]
     fn the_hotbar_wraps_and_shift_keeps_the_direction() {
         assert_eq!((next(0, true), next(8, false)), (8, 0));
-        assert_eq!(direction([1.0, 0.0]), direction([0.0, 1.0]));
-        assert_eq!(direction([0.0, 0.0]), None);
+        assert_eq!(direction([1.0, 0.0], true), direction([0.0, 1.0], true));
+        assert_eq!(direction([1.0, 0.0], false), Some(false));
+        assert_eq!(direction([0.0, 0.0], false), None);
     }
 }
