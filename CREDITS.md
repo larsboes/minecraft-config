@@ -32,6 +32,8 @@ committed. The six optional [chest overrides](datapacks/README.md#forever_loot) 
 | [`datapacks/lib/items.generated.ts`](datapacks/lib/items.generated.ts) | Item ids, English names, sprite paths and item tags | [`tools/item-table.ts`](tools/item-table.ts) from the 26.4.1 client jar |
 | `datapacks/packs/*/mod-table.generated.rs` | Item ids and names for the two UI mods | The pack generators |
 | `datapacks/packs/*/data/minecraft/` | Overrides of vanilla loot tables, recipes and tags; most start from the vanilla file | The pack generators |
+| `skyblock/mod/data/sky_trees/worldgen/` | Tree shapes modelled on the vanilla oak | [`skyblock/generate.ts`](skyblock/generate.ts) |
+| `skyblock/pack/data/minecraft/loot_table/` | Overrides that follow the vanilla oak leaf and gravel tables | [`skyblock/generate.ts`](skyblock/generate.ts) |
 | [Forever Nature](client-packs/forever_nature.py) | Block models that point at vanilla textures; no texture is copied | The build script |
 
 ## Releases
@@ -71,11 +73,11 @@ Get them from their authors. The six optional chest tables stay local, because t
 | [Towns and Towers](https://modrinth.com/mod/towns-and-towers) | see page | CC-BY-NC-SA-4.0 | Modrinth | Structure datapack |
 | [Dungeons and Taverns](https://modrinth.com/mod/dungeons-and-taverns) | see page | All rights reserved | Modrinth | Structure datapack. Never commit or rehost it. |
 | [Structory](https://modrinth.com/mod/structory) | Stardust Labs | [Stardust Labs License](https://github.com/Stardust-Labs-MC/license/blob/main/license.txt) | [Stardust-Labs-MC/Structory](https://github.com/Stardust-Labs-MC/Structory) | Structure datapack |
-| [Mekanism: Horizon Edition](https://playhorizon.dev/mods/mekanism_horizon) | Aidan C. Brady, Mekanism contributors, thomasxd24 | MIT (registry) | [thomasxd24/horizon-mekanism](https://github.com/thomasxd24/horizon-mekanism) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
-| [Applied Energistics 2](https://playhorizon.dev/mods/ae2_horizon) | TeamAppliedEnergistics, AlgorithmX2 et al., Joeypc6 | LGPL-3.0-or-later AND CC-BY-NC-SA-3.0 (registry) | [gtlux34/ae2-horizon](https://github.com/gtlux34/ae2-horizon) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
-| [JEI](https://playhorizon.dev/mods/jei_horizon) | mezz, Dinorap4009, Hark | MIT (registry) | [redere1234/jei-horizon](https://github.com/redere1234/jei-horizon) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
-| [Sophisticated Backpacks and Storage](https://playhorizon.dev/mods/sophisticatedcore) | lavoide, P3pp3rF1y, Ridanisaurus, Salandora | GPL-3.0-only (registry) | [lavoide/horizon-ports](https://github.com/lavoide/horizon-ports) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
-| [Tom's Storage](https://playhorizon.dev/mods/toms_storage) | lavoide, tom5454 | MIT (registry) | [lavoide/horizon-ports](https://github.com/lavoide/horizon-ports) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Mekanism: Horizon Edition](https://playhorizon.dev/mods/mekanism_horizon) | Aidan C. Brady, Mekanism contributors, thomasxd24 | MIT. Checked 2026-12-26 | [thomasxd24/horizon-mekanism](https://github.com/thomasxd24/horizon-mekanism) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Applied Energistics 2](https://playhorizon.dev/mods/ae2_horizon) | TeamAppliedEnergistics, AlgorithmX2 et al., Joeypc6 | Code LGPL-3.0-or-later, art CC-BY-NC-SA-3.0, text CC0. Checked 2026-12-26 | [gtlux34/ae2-horizon](https://github.com/gtlux34/ae2-horizon) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [JEI](https://playhorizon.dev/mods/jei_horizon) | mezz, Dinorap4009, Hark | MIT. Checked 2026-12-26 | [redere1234/jei-horizon](https://github.com/redere1234/jei-horizon) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Sophisticated Backpacks and Storage](https://playhorizon.dev/mods/sophisticatedcore) | lavoide, P3pp3rF1y, Ridanisaurus, Salandora | The port and the Fabric 1.20.1 branches it builds on say GPL-3.0-only. The original projects changed to All Rights Reserved on 2025-02-10. Whether later code from them is in those branches is unverified. Never bundle it. Checked 2026-12-26 | [lavoide/horizon-ports](https://github.com/lavoide/horizon-ports) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Tom's Storage](https://playhorizon.dev/mods/toms_storage) | lavoide, tom5454 | MIT. Checked 2026-12-26 | [lavoide/horizon-ports](https://github.com/lavoide/horizon-ports) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
 
 ## Ideas taken from other work
 
@@ -90,7 +92,7 @@ says so.
 | [Geophilic](https://modrinth.com/mod/geophilic) | All rights reserved | The stump and mossy-boulder idea in [`forever_wilds`](datapacks/README.md#forever_wilds). Its files are not used. |
 | [Plume 0.8.1](https://playhorizon.dev/mods/plume_shader) by coke | All rights reserved | The look of clear, refracting water in Forever Woods. No Plume code is copied. |
 | [Clumps](https://modrinth.com/mod/clumps) | MIT | Considered and rejected; nothing used |
-| SkyFactory 4 and Ex Nihilo-style sifting | Not checked: no file was used | The resource trees, crook, hammer, sieve and tree pots in the [skyblock pack](docs/skyblock.md). Written from general knowledge of the packs. Names, numbers, textures and code are our own. |
+| SkyFactory 4 and Ex Nihilo-style sifting | Not checked: no file was used | The resource trees, crook, hammer, sieve and tree pots in the [skyblock pack](docs/skyblock.md). Written from general knowledge of the packs. Names, textures and code are our own, and so are the numbers outside the [vanilla data](#vanilla-game-data-in-this-repository). |
 
 The other datapacks (`timber`, `silk_spawners`, `mob_heads`, `stonecutter` and similar) are our
 own implementations of common vanilla-plus ideas. No source is recorded for them: the earlier private

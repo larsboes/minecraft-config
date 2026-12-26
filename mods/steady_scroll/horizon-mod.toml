@@ -1,0 +1,15 @@
+id = "steady_scroll"
+name = "Steady Scroll"
+version = "0.1.0"
+description = "One hotbar slot per wheel turn on macOS, however many scroll events the mouse sends."
+authors = []
+license = "MIT"
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins.
+api = "0.2"
+side = "client"
+# registries: "May add blocks, items, mob effects and entity types to your worlds"; the build requires it.
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "ea272686904ff11396a731726c4719b92d7e68d5855d52aecd7556aaabf3a73fdcd4214d022db2b1c01d27ceda636e0c1ae0c9493d5a524b98b73831d5bb234b"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

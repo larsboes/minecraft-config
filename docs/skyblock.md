@@ -3,7 +3,7 @@
 [Owner note](Minecraft.md) · [Packs](../datapacks/README.md) · [Setup](setup.md)
 
 Status: playable from the empty island. The world, resource trees, hand tools, sieve, tree pots, early storage and quests work in game.
-[Automation, soils, islands, rewards and the final goal](#automation-to-the-end) are built and compile. **They have not been tested in game.**
+[Automation, soils, islands, rewards and the final goal](#automation-to-the-end) were tested one by one in a separate instance on 2026-12-26. Nobody has played them through.
 The full path to autocrafting has not been played through yet.
 
 ## Install
@@ -117,8 +117,9 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
 - [ ] Try backpack upgrades, tiered chests and the crafting terminal in play. Only the backpack recipe and the storage terminal were tested.
-- [ ] Test in game: both machines alone and stacked, a full container below, soils on old and new pots, all six islands,
-  the rewards, the core recipes and JEI's information pages.
+- [ ] Play from the island to the Heart of the Sky, and tune the drop rates and costs.
+- [ ] Before publishing a modpack: a Horizon `.hpack` lists mods for download and refuses datapacks in its overrides.
+  Sky Trees must be in the registry first, and the datapack needs its own download.
 - [ ] Measure the load again with the three extra packs and a line of machines.
 
 Left out: Storage Drawers, Modular Routers and Iron Furnaces are listed for 26.3. Functional Storage has only 1x1 drawers

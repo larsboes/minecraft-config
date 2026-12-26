@@ -77,6 +77,8 @@ horizon-launcher mods list
 
 Our own mods build with `cargo horizon-mod`: [Sack UI](../mods/sack_ui/README.md) (V) and
 [Village UI](../mods/village_ui/README.md) (J, and a ring of a village bell).
+[Steady Scroll](../mods/steady_scroll/README.md) is client-only: one hotbar slot per wheel turn on macOS.
+
 [Forever UI](../mods/forever_ui/README.md) is client-only: smaller held items, and Sack, Quest Book and Tickets
 buttons in the inventory. The datapacks work without them; the mods replace the datapack dialogs with Horizon screens.
 

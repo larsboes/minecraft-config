@@ -1,0 +1,4 @@
+{
+  "steady_scroll.setting.pause": "Pause between slots (ms)",
+  "steady_scroll.setting.pause.tooltip": "The shortest time between two hotbar steps. Higher is calmer. 0 turns the mod off."
+}
