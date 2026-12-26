@@ -85,7 +85,7 @@ See [Horizon differences](../datapacks/README.md#horizon-differences) for the up
 
 - [ ] Release the sack changes to the server: auto-store switch, survival pick, menu trigger. The Sack UI build must match on both ends.
 - [ ] Check [Forever UI](../mods/forever_ui/README.md) on the live server after the sack release. All of it works on a local dedicated server.
-- [ ] Build the [skyblock tech pack](skyblock.md). Next: load its three mods together in a disposable world.
+- [ ] Build the [skyblock tech pack](skyblock.md). Next: the void world and the first resource trees.
 
 ## Village management
 
