@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:diamond",
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "text": "Green with envy"
+    },
+    "description": {
+      "text": "For trades with villagers.\nReward: 100 XP, 16 × Golden Carrot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:emerald"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/emerald"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "sky_trees:block/glowstone_sapling"
+  }
+}

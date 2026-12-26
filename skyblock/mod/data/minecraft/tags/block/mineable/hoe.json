@@ -25,6 +25,14 @@
     "sky_trees:gunpowder_leaves",
     "sky_trees:obsidian_leaves",
     "sky_trees:ender_leaves",
-    "sky_trees:blaze_leaves"
+    "sky_trees:blaze_leaves",
+    "sky_trees:string_leaves",
+    "sky_trees:feather_leaves",
+    "sky_trees:glowstone_leaves",
+    "sky_trees:amethyst_leaves",
+    "sky_trees:prismarine_leaves",
+    "sky_trees:emerald_leaves",
+    "sky_trees:netherite_leaves",
+    "sky_trees:experience_leaves"
   ]
 }

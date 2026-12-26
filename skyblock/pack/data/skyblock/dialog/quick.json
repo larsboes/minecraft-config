@@ -9,8 +9,17 @@
   "body": [
     {
       "type": "minecraft:plain_message",
+      "width": 300,
       "contents": [
         "",
+        {
+          "text": "H",
+          "color": "yellow"
+        },
+        {
+          "text": ": Quest Map with all steps, recipes and rewards\n",
+          "color": "gray"
+        },
         {
           "text": "Hold C",
           "color": "yellow"
@@ -36,11 +45,11 @@
           "color": "gray"
         },
         {
-          "text": "Right-click a ripe crop",
+          "text": "Right-click a ripe crop or tall cane",
           "color": "yellow"
         },
         {
-          "text": ": harvest and replant it, also with bone meal\n",
+          "text": ": harvest it, also with bone meal\n",
           "color": "gray"
         },
         {
@@ -59,20 +68,19 @@
           "text": ": move all stacks of an item\n",
           "color": "gray"
         }
-      ],
-      "width": 300
+      ]
     }
   ],
   "actions": [
     {
       "label": {
-        "text": "Quest Book",
+        "text": "Quest Map",
         "color": "green"
       },
       "width": 300,
       "action": {
         "type": "minecraft:run_command",
-        "command": "/quests main"
+        "command": "/quests"
       }
     }
   ]

@@ -1,1 +1,0 @@
-$data modify storage skyblock:quests d.actions append value {"label":["",{"text":"Beyond the void  ","color":"white"},{"text":"$(n)/5","color":"yellow"},{"text":"","color":"white"}],"width":300,"action":{"type":"minecraft:run_command","command":"/quests c_beyond"},"tooltip":{"text":"Pearls on branches, It blinks, It moves, A door in the void, The End","color":"gray"}}

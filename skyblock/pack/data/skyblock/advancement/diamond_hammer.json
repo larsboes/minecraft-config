@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:diamond",
+  "display": {
+    "icon": {
+      "id": "sky_trees:diamond_hammer"
+    },
+    "title": {
+      "text": "Hammer of dreams"
+    },
+    "description": {
+      "text": "The fastest hammer, and the one that lasts.\nReward: 100 XP, 8 × Experience Bottle"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:diamond_hammer"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/diamond_hammer"
+  }
+}

@@ -25,6 +25,14 @@
     "sky_trees:gunpowder_sapling",
     "sky_trees:obsidian_sapling",
     "sky_trees:ender_sapling",
-    "sky_trees:blaze_sapling"
+    "sky_trees:blaze_sapling",
+    "sky_trees:string_sapling",
+    "sky_trees:feather_sapling",
+    "sky_trees:glowstone_sapling",
+    "sky_trees:amethyst_sapling",
+    "sky_trees:prismarine_sapling",
+    "sky_trees:emerald_sapling",
+    "sky_trees:netherite_sapling",
+    "sky_trees:experience_sapling"
   ]
 }

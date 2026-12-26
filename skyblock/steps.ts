@@ -21,7 +21,8 @@ const M = "minecraft:";
 const step = (item: string, does: string, tip?: string): Step => ({ items: [item], does, tip });
 const label = (id: string) => (id.startsWith("#") ? named(id.slice(1)) : named(id));
 const parts = (pattern: string[], key: Record<string, string>) =>
-  Object.entries(key).map(([letter, id]) => `${pattern.join("").split(letter).length - 1} ${label(id)}`).join(", ");
+  Object.entries(Object.groupBy(pattern.join("").replaceAll(" ", ""), (letter) => label(key[letter])))
+    .map(([name, cells]) => `${cells!.length} ${name}`).join(", ");
 const recipe = (item: string, pattern: string[], key: Record<string, string>) => step(item, `Craft ${named(item)}`, parts(pattern, key));
 
 function grow(id: string): Step[] {
@@ -52,6 +53,7 @@ export const STEPS: Record<string, Step[]> = {
   crook: [step(M + "stick", "Craft Stick", "Fell the oak, turn its logs into planks, and replant it"), tool("crook")],
   dirt: [step(M + "dirt", "Grow the Dirt Tree for Dirt", "Plant a Dirt Sapling from the chest, crouch beside it until it grows, then break its leaves with the crook")],
   stone: grow("stone"),
+  furnace: [step(M + "furnace", "Craft Furnace", "8 Cobblestone")],
   hammer: [tool("stone_hammer")],
   sieve: [step("sky_trees:sieve", "Craft Sieve", "4 Planks, 4 Stick. Then right-click it with dirt or gravel")],
   iron: grow("iron"),
@@ -64,7 +66,13 @@ export const STEPS: Record<string, Step[]> = {
     step(M + "brick", "Smelt 5 Brick", "From Clay Balls"),
     { items: TREES.map((t) => `sky_trees:${t.id}_pot`), does: "Craft any Tree Pot", tip: "5 Brick, 1 Dirt and a sapling of your choice. Put a hopper and a chest below it" },
   ],
-  leather: [step(M + "wheat_seeds", "Get Wheat Seeds", "Sieve Dirt"), step(M + "wheat", "Harvest 8 Wheat", "Use a hoe on dirt near water. Hold right-click with bone meal to grow and harvest"), ...grow("leather")],
+  bread: [step(M + "wheat_seeds", "Get Wheat Seeds", "Sieve Dirt"), step(M + "wheat", "Harvest 8 Wheat", "Use a hoe on dirt near water. Hold right-click with bone meal to grow and harvest"), step(M + "bread", "Craft Bread", "3 Wheat")],
+  leather: [step(M + "wheat", "Harvest 8 Wheat", "Hold right-click with bone meal on the crop"), ...grow("leather")],
+  silk: [step(M + "string", "Get 8 String", "Break leaves with the crook"), ...grow("string")],
+  feather: grow("feather"),
+  iron_crook: [step(M + "iron_ingot", "Smelt 4 Iron Ingot"), tool("iron_crook")],
+  paper: [step(M + "sugar_cane", "Harvest 3 Sugar Cane", "Crouch beside it, or use bone meal on it"), step(M + "paper", "Craft 3 Paper", "3 Sugar Cane"), step(M + "book", "Craft Book", "3 Paper, 1 Leather")],
+  travel: [step(M + "lodestone", "Craft Lodestone", "You need two of them to travel")],
   island: [
     ...grow("bone"),
     step(M + "bone_block", "Craft 4 Bone Block", "9 Bone Meal each. One Bone gives 3"),
@@ -83,10 +91,14 @@ export const STEPS: Record<string, Step[]> = {
   ],
 
   terminal: [step(M + "glass", "Smelt 1 Glass", "From Sand"), storage("inventory_connector"), storage("storage_terminal")],
+  crafting_terminal: [storage("crafting_terminal")],
   auto_hammer: [tool("iron_hammer"), step(M + "hopper", "Craft Hopper", "5 Iron Ingot, 1 Chest"), step(M + "piston", "Craft Piston", "3 Planks, 4 Cobblestone, 1 Iron Ingot, 1 Redstone"), ours(MACHINES, "auto_hammer")],
   auto_sieve: [ours(MACHINES, "auto_sieve")],
   power: [step("mekanism:ingot_osmium", "Smelt 1 Osmium Ingot"), step("mekanismgenerators:heat_generator", "Craft Heat Generator", "3 Iron Ingot, 2 Planks, 1 Osmium Ingot, 2 Copper Ingot, 1 Furnace. Heat it with lava beside it, or put coal in")],
   infuser: [step("mekanism:metallurgic_infuser", "Craft Metallurgic Infuser", "4 Iron Ingot, 2 Furnace, 2 Redstone, 1 Osmium Ingot. Put it at the front of the generator: only that side gives power")],
+  cable: [step("mekanism:basic_universal_cable", "Craft Basic Universal Cable")],
+  crusher: [step("mekanism:crusher", "Craft Crusher")],
+  battery: [step("mekanism:basic_energy_cube", "Craft Basic Energy Cube")],
   steel: [
     step("mekanism:enriched_iron", "Make Enriched Iron", "In the infuser: 1 Iron Ingot and 1 Coal"),
     step("mekanism:dust_steel", "Make Steel Dust", "In the infuser: 1 Enriched Iron and 1 Coal"),
@@ -133,6 +145,7 @@ export const STEPS: Record<string, Step[]> = {
     step("ae2:annihilation_core", "Craft Annihilation Core", "1 Quartz, 1 Fluix Dust, 1 Logic Processor"),
     step("ae2:terminal", "Craft ME Terminal", "Both cores, 1 Logic Processor and 1 Illuminated Panel. JEI shows the panel"),
   ],
+  cell_4k: [step("ae2:cell_component_4k", "Craft 4k Storage Component"), step("ae2:item_storage_cell_4k", "Craft 4k Storage Cell")],
   autocraft: [
     step("ae2:calculation_processor", "Press a Calculation Processor", "Like the logic one, with the Calculation Press and a Certus Quartz Crystal"),
     step("ae2:pattern_provider", "Craft Pattern Provider", "4 Iron Ingot, 2 Crafting Table and both cores"),
@@ -143,6 +156,15 @@ export const STEPS: Record<string, Step[]> = {
     step("ae2:blank_pattern", "Craft Blank Pattern", "2 Quartz Glass, 3 Glowstone Dust, 1 Certus Quartz Crystal, 2 Iron Ingot, 1 Copper Ingot. Write a recipe on it, then put it into the provider"),
   ],
 
+  glow: grow("glowstone"),
+  amethyst: grow("amethyst"),
+  prismarine: grow("prismarine"),
+  diamond: [step(M + "lapis_block", "Craft 8 Lapis Block", "9 Lapis Lazuli each"), ...grow("diamond")],
+  diamond_hammer: [tool("diamond_hammer")],
+  emerald: grow("emerald"),
+  experience: grow("experience"),
+  netherite: [...grow("netherite"), step(M + "netherite_ingot", "Craft Netherite Ingot", "4 Netherite Scrap, 4 Gold Ingot")],
+
   ender: grow("ender"),
   eye: [
     step(M + "flint", "Get 8 Flint", "Sieve Gravel"),
@@ -150,13 +172,18 @@ export const STEPS: Record<string, Step[]> = {
     ...grow("blaze"),
     step(M + "ender_eye", "Craft Ender Eye", "1 Ender Pearl, 1 Blaze Powder"),
   ],
+  nether: [
+    step(M + "obsidian", "Get 10 Obsidian", "Build a frame, 4 wide and 5 high, without the corners"),
+    step(M + "flint_and_steel", "Craft Flint And Steel", "1 Iron Ingot, 1 Flint. Use it inside the frame"),
+    step(M + "netherrack", "Bring back Netherrack"),
+  ],
   living_soil: [step(M + "glowstone", "Craft 2 Glowstone", "4 Glowstone Dust each. Sieve Dust for it"), ours(SOILS, "living_soil")],
   end_gate: [
-    ...grow("diamond"),
-    step(M + "diamond_block", "Craft Diamond Block"),
+    step(M + "diamond_block", "Craft Diamond Block", "9 Diamond"),
     step("sky_trees:end_gate", "Craft End Gate", "4 Sky Stone, 4 Ender Eye, 1 Diamond Block. Use one more eye on it"),
   ],
   end: [step(M + "end_stone", "Bring back End Stone", "Pack blocks, a bow and food. The way back is to beat the dragon, or to die")],
+  wings: [step(M + "elytra", "Find an Elytra", "Beat the dragon, throw a pearl through the small gateway, and look for a ship")],
 
   earth_core: core("earth_core"),
   life_core: core("life_core"),

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:enrichment",
+  "display": {
+    "icon": {
+      "id": "mekanism:basic_energy_cube"
+    },
+    "title": {
+      "text": "Saved for later"
+    },
+    "description": {
+      "text": "It stores power for busy moments.\nReward: 60 XP, 32 × Redstone"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:basic_energy_cube"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/battery"
+  }
+}

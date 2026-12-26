@@ -45,7 +45,15 @@
               "sky_trees:gunpowder_pot",
               "sky_trees:obsidian_pot",
               "sky_trees:ender_pot",
-              "sky_trees:blaze_pot"
+              "sky_trees:blaze_pot",
+              "sky_trees:string_pot",
+              "sky_trees:feather_pot",
+              "sky_trees:glowstone_pot",
+              "sky_trees:amethyst_pot",
+              "sky_trees:prismarine_pot",
+              "sky_trees:emerald_pot",
+              "sky_trees:netherite_pot",
+              "sky_trees:experience_pot"
             ]
           }
         ]

@@ -13,7 +13,7 @@ import { CROOK_SAPLING, CROOK_STRING, CRUSH, PATTERNS, POT_LUCK, POT_MAX, SIEVE,
 import { modExtras, packExtras } from "./emit-extras.ts";
 import { HEART, ISLANDS, MACHINES, SOILS } from "./extras.ts";
 import { guide } from "./guide.ts";
-import { questBook, questDone, rewardText } from "./quests.ts";
+import { mapTable, questBook, questDone, rewardText } from "./quests.ts";
 import { STEPS } from "./steps.ts";
 import { dustTexture, leavesTexture, meshTexture, saplingTexture, toolTexture } from "./textures.ts";
 import { QUESTS, TREES } from "./trees.ts";
@@ -506,7 +506,7 @@ await emit(`${SKY}/advancement/root.json`, {
   display: {
     icon: { id: `${NS}:dirt_sapling` },
     title: { text: "Skyblock Tech" },
-    description: { text: "One island, one tree, and a long way to autocrafting. Press G for the steps and rewards of each quest." },
+    description: { text: "One island, one tree, and a long way to autocrafting. The Quest Map shows the steps, recipes and rewards." },
     background: "minecraft:gui/advancements/backgrounds/adventure",
     show_toast: false,
     announce_to_chat: false,
@@ -529,4 +529,5 @@ for (const q of QUESTS) {
   });
 }
 await questBook(SKY, emit);
+await put("src/quests.generated.rs", mapTable(NS));
 console.log(`Generated ${TREES.length} trees and ${QUESTS.length} quests.`);

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:island",
+  "display": {
+    "icon": {
+      "id": "minecraft:lodestone"
+    },
+    "title": {
+      "text": "Fast travel"
+    },
+    "description": {
+      "text": "Lodestones link your islands. Stand on one to travel to another.\nReward: 40 XP, 16 × Bread"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:lodestone"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/travel"
+  }
+}

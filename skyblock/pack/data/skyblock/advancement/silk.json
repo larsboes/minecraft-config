@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:leather",
+  "display": {
+    "icon": {
+      "id": "minecraft:string"
+    },
+    "title": {
+      "text": "Silk without spiders"
+    },
+    "description": {
+      "text": "Enough string for backpacks, wool and bows.\nReward: 40 XP, 8 × White Wool"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:string"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/silk"
+  }
+}

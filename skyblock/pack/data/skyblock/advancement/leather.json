@@ -1,5 +1,5 @@
 {
-  "parent": "skyblock:backpack",
+  "parent": "skyblock:bread",
   "display": {
     "icon": {
       "id": "minecraft:leather"

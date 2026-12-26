@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:end",
+  "display": {
+    "icon": {
+      "id": "minecraft:elytra"
+    },
+    "title": {
+      "text": "Wings"
+    },
+    "description": {
+      "text": "End ships carry them, far out from the main island.\nReward: 120 XP, 32 × Firework Rocket"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:elytra"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/wings"
+  }
+}

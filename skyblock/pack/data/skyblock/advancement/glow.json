@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:certus",
+  "display": {
+    "icon": {
+      "id": "minecraft:glowstone_dust"
+    },
+    "title": {
+      "text": "Light on a branch"
+    },
+    "description": {
+      "text": "AE2 and living soil need a lot of it.\nReward: 100 XP, 8 × Glowstone"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:glowstone_dust"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/glow"
+  }
+}

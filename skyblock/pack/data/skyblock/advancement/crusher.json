@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:enrichment",
+  "display": {
+    "icon": {
+      "id": "mekanism:crusher"
+    },
+    "title": {
+      "text": "Ground down"
+    },
+    "description": {
+      "text": "It crushes cobblestone, and ingots to dust.\nReward: 60 XP, 16 × Iron Ingot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:crusher"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/crusher"
+  }
+}

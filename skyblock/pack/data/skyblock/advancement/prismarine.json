@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:glow",
+  "display": {
+    "icon": {
+      "id": "minecraft:prismarine_shard"
+    },
+    "title": {
+      "text": "The sea in the sky"
+    },
+    "description": {
+      "text": "Building blocks no ocean can give you here.\nReward: 100 XP, 8 × Sea Lantern"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:prismarine_shard"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/prismarine"
+  }
+}

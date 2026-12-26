@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:iron",
+  "display": {
+    "icon": {
+      "id": "sky_trees:iron_crook"
+    },
+    "title": {
+      "text": "A better crook"
+    },
+    "description": {
+      "text": "It cuts leaves twice as fast and lasts longer.\nReward: 40 XP, 32 × Bone Meal"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:iron_crook"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/iron_crook"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:steel",
+  "display": {
+    "icon": {
+      "id": "mekanism:basic_universal_cable"
+    },
+    "title": {
+      "text": "Longer reach"
+    },
+    "description": {
+      "text": "Cables carry power, so machines can stand anywhere.\nReward: 60 XP, 16 × Redstone"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:basic_universal_cable"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/cable"
+  }
+}

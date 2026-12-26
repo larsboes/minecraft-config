@@ -1,0 +1,5 @@
+execute unless score @s sq.feather matches 1 run return 0
+scoreboard players set @s sq.feather 2
+experience add @s 40 points
+give @s minecraft:arrow 16
+playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.6 1.2

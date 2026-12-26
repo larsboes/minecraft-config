@@ -2,15 +2,19 @@
 //! Nothing here runs on every tick. Saplings and pots use vanilla's random ticks, blocks act on a
 //! click, a crouch grows what is near, machines act when an item arrives, and a pot is read only when a hopper or pipe asks.
 use mod_api::{
+    ClientHost, ClientTickPostEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent,
+    ScreenOpening, ScreenOpeningEvent, ScreenRenderPostEvent,
     AttachmentCodec, AttachmentError, AttachmentType, BlockEntityOnLoadEvent, BlockEntityPart,
     BlockEntityRef, BlockClick, BlockGrowFeatureEvent, BlockKey, BlockPart, BlockState, BlockUpdateFlags,
     Command, Hand, RightClickBlockEvent, CommandArgumentValue, CommandSource, Compound, ContentsChangedEvent, Direction, Flow, Holder, Hooks, HostBlockStates, HostSide,
-    HostTransaction, ITEMS, InteractionResult, ItemKey, ItemPart, PermissionLevel, PlayerRef, RegisterCommandsEvent, RunModCommandEvent, UseItemEvent, ItemResource, ItemStack, LevelRandomHost,
+    HostTransaction, ITEMS, InteractionResult, ItemKey, ItemPart, RegisterCommandsEvent, RunModCommandEvent, UseItemEvent, ItemResource, ItemStack, LevelRandomHost,
     LevelRef, LevelWriteHost, ModContainer, PlayerToggleSneakEvent, RandomSource, RandomTickEvent, Registrar,
     RegistrationContext, ResourceHandler, ScheduledTaskEvent, ServerHost, ServerStartingEvent,
     SoundSource, Tag, Transaction, UseItemOnEvent, UseWithoutItemEvent,
 };
 use std::sync::{Mutex, OnceLock};
+
+mod map;
 
 include!("trees.generated.rs");
 
@@ -60,12 +64,13 @@ fn encourage(host: &mut dyn ServerHost, player: u128) -> Option<()> {
                 let plant = ["minecraft:saplings", "minecraft:crops"]
                     .iter()
                     .any(|tag| host.block_in_tag(block, tag) == Some(true));
-                if !(pot || plant) || level.random(host)?.next_int_bound(GROWS).ok()? != 0 {
+                let wild = WILD.iter().any(|id| block.id(&*host) == *id);
+                if !(pot || plant || wild) || level.random(host)?.next_int_bound(GROWS).ok()? != 0 {
                     continue;
                 }
                 if pot {
                     level.block_random_tick(host, pos);
-                } else {
+                } else if !sprout(host, level, pos) {
                     level.bone_meal(host, pos);
                 }
             }
@@ -127,12 +132,63 @@ impl Hooks for Mod {
         registrar.block_part(gate, EndGate { portal });
         let book = registrar.item_key("sky_trees:quest_book");
         registrar.item_part(book, QuestBook);
+        map::register(registrar);
+    }
+
+    /// Every quest is an achievement, so the Quest Map takes the place of that screen.
+    /// The pause menu's button still opens the game's own.
+    fn screen_opening(&self, _: &dyn ClientHost, event: &mut ScreenOpeningEvent<'_>) -> Option<ScreenOpening> {
+        if event.new.id != "advancements" || event.current.id == "paused" {
+            return None;
+        }
+        map::opening();
+        Some(ScreenOpening::ModScreen)
+    }
+
+    fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
+        if map::is_open(host) {
+            map::render(host, event.draw, event.screen.mouse);
+        }
+    }
+
+    fn screen_mouse_button_pressed_pre(&self, host: &dyn ClientHost, event: &mut ScreenMouseButtonPressedPreEvent<'_>) -> Flow {
+        if !map::is_open(host) {
+            return Flow::Continue;
+        }
+        if event.button == 0 {
+            map::click(host, event.screen.mouse);
+        }
+        Flow::Cancel
+    }
+
+    fn screen_mouse_scrolled_pre(&self, host: &dyn ClientHost, event: &mut ScreenMouseScrolledPreEvent<'_>) -> Flow {
+        if !map::is_open(host) {
+            return Flow::Continue;
+        }
+        map::scroll(event.screen.mouse, event.scroll[1] as f32);
+        Flow::Cancel
+    }
+
+    /// H closes the map as well.
+    fn screen_key_pressed_pre(&self, host: &dyn ClientHost, press: &mut ScreenKeyPressedPreEvent<'_>) -> Flow {
+        let ScreenKeyPressedPreEvent { key: pressed, .. } = press;
+        if map::is_open(host) && *pressed == "key.keyboard.h" {
+            map::close();
+            return Flow::Cancel;
+        }
+        Flow::Continue
+    }
+
+    fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
+        map::tick(host);
     }
 
     /// Before the held item acts, so bone meal grows a crop and the next click harvests it.
     fn right_click_block(&self, host: HostSide, event: &mut RightClickBlockEvent<'_>) -> Flow {
         let HostSide::Server(host) = host else { return Flow::Continue };
-        if event.click.hand != Hand::Main || harvest(host, event.click).is_none() {
+        if event.click.hand != Hand::Main
+            || harvest(host, event.click).or_else(|| tend(host, event.click)).is_none()
+         {
             return Flow::Continue;
         }
         *event.cancellation_result = InteractionResult::SuccessServer;
@@ -141,7 +197,7 @@ impl Hooks for Mod {
 
     fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
         event.commands.push(Command::new("quests"));
-        event.commands.push(Command::new("quests <page:word>"));
+        event.commands.push(Command::new("quests <quest:word>"));
     }
 
     fn run_mod_command(&self, host: &mut dyn ServerHost, event: &mut RunModCommandEvent<'_>) -> Flow {
@@ -149,11 +205,13 @@ impl Hooks for Mod {
             return Flow::Continue;
         }
         if let CommandSource::Player { player, .. } = event.source {
-            let page = match event.command.argument("page") {
-                Some(CommandArgumentValue::String(page)) => page,
-                _ => "main",
+            // Without a word it opens the map. With a quest's id, as in the chat's link, it claims the reward.
+            let quest = match event.command.argument("quest") {
+                Some(CommandArgumentValue::String(quest)) => quest.as_str(),
+                _ => "",
             };
-            open_quests(host, *player, page);
+            map::act(host, *player, quest);
+            map::send(host, *player, quest.is_empty());
         }
         Flow::Cancel
     }
@@ -373,6 +431,86 @@ impl BlockPart for Island {
     }
 }
 
+/// Plants that grow in height, up to TALL blocks. Bone meal does nothing to them in the plain game.
+const STALKS: [&str; 2] = ["minecraft:sugar_cane", "minecraft:cactus"];
+const WART: &str = "minecraft:nether_wart";
+const WILD: [&str; 3] = [STALKS[0], STALKS[1], WART];
+const TALL: i32 = 3;
+
+/// The stalk at `pos`: its block, the height of its lowest block, and how many there are.
+fn stalk(host: &dyn ServerHost, level: LevelRef, [x, y, z]: [i32; 3]) -> Option<(BlockState, i32, i32)> {
+    let state = level.block_state(host, [x, y, z])?;
+    let block = state.block();
+    if !STALKS.iter().any(|id| block.id(host) == *id) {
+        return None;
+    }
+    let same = |y: i32| level.block_state(host, [x, y, z]).is_some_and(|s| s.block() == block);
+    let low = (1..16).map(|n| y - n).find(|y| !same(*y))? + 1;
+    let high = (1..16).map(|n| y + n).find(|y| !same(*y))? - 1;
+    Some((state, low, high - low + 1))
+}
+
+/// Grows what bone meal cannot: a stalk by one block, nether wart by one age.
+/// Only the lowest block of a stalk answers, so a crouch counts each stalk once.
+fn sprout(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> bool {
+    let states = host.block_states();
+    let Some(state) = level.block_state(&*host, pos) else {
+        return false;
+    };
+    let next = if let Some((_, low, height)) = stalk(&*host, level, pos) {
+        let top = [pos[0], low + height, pos[2]];
+        let free = level.block_state(&*host, top).is_some_and(|s| s.block().id(&*host) == "minecraft:air");
+        if height >= TALL || pos[1] != low || !free {
+            return false;
+        }
+        state.with(&states, "age", "0").ok().map(|young| (top, young))
+    } else if state.block().id(&*host) == WART {
+        let age = count(state.property(&states, "age").ok().flatten());
+        state.with(&states, "age", &(age + 1).to_string()).ok().map(|older| (pos, older))
+    } else {
+        None
+    };
+    let Some((at, state)) = next else {
+        return false;
+    };
+    level.set_block(host, at, state, BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS).unwrap_or(false)
+}
+
+/// A click on a stalk or on nether wart: bone meal grows it. A stalk that is tall enough loses all but
+/// its lowest block. More of the same plant in the hand still builds.
+fn tend(host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<()> {
+    let level = host.level(click.dimension.key().id())?;
+    let player = host.player(click.player)?;
+    if player.is_spectator(&*host)? {
+        return None;
+    }
+    let [x, _, z] = click.pos;
+    let grown = stalk(&*host, level, click.pos);
+    let base = grown.as_ref().map_or(click.pos, |(_, low, _)| [x, *low, z]);
+    let holds = |id: &str| click.stack.is_some_and(|s| s.item().id(&*host) == *id);
+    let (feeds, builds) = (holds("minecraft:bone_meal"), STALKS.iter().any(|id| holds(id)));
+    if feeds && sprout(host, level, base) {
+        if player.has_infinite_materials(&*host) != Some(true) {
+            let left = click.stack?.clone().shrink(1);
+            host.living(player.entity())?.set_hand_item(host, click.hand, left).ok()?;
+        }
+        let at = click.pos.map(|c| f64::from(c) + 0.5);
+        level.play_sound(host, "minecraft:item.bone_meal.use", at, SoundSource::Blocks, 0.8, 1.0);
+        return Some(());
+    }
+    let (_, low, height) = grown?;
+    if height < 2 || builds {
+        return None;
+    }
+    let feet = player.entity().block_position(&*host).unwrap_or(click.pos);
+    for y in (low + 1..low + height).rev() {
+        for stack in level.destroy_block(host, [x, y, z], true, None, true).ok()?.unwrap_or_default() {
+            let _ = level.pop_resource(host, feet, stack);
+        }
+    }
+    Some(())
+}
+
 /// Crops that a right-click harvests: the block, its ripe age and the seed one replant costs.
 const CROPS: [(&str, u32, &str); 6] = [
     ("minecraft:wheat", 7, "minecraft:wheat_seeds"),
@@ -418,15 +556,6 @@ fn harvest(host: &mut dyn ServerHost, click: &BlockClick<'_>) -> Option<()> {
     Some(())
 }
 
-/// Opens a page of the Quest Book, or claims a reward. The datapack's functions do the work, so a
-/// page can only be one of theirs: the name must not leave their folder.
-fn open_quests(host: &mut dyn ServerHost, player: PlayerRef, page: &str) {
-    if page.bytes().all(|c| c.is_ascii_lowercase() || c == b'_') {
-        let line = format!("function skyblock:quests/do/{page}");
-        player.entity().run_command_silent(host, &line, PermissionLevel::Gamemasters);
-    }
-}
-
 struct QuestBook;
 
 #[mod_api::horizon_part]
@@ -434,7 +563,8 @@ impl ItemPart for QuestBook {
     fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
         if let HostSide::Server(host) = host {
             let player = host.player(event.player)?;
-            open_quests(host, player, "main");
+            map::act(host, player, "");
+            map::send(host, player, true);
         }
         Some(InteractionResult::Success)
     }

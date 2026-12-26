@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:obsidian",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherrack"
+    },
+    "title": {
+      "text": "Into the Nether"
+    },
+    "description": {
+      "text": "Soul sand and wither skulls for the last block are there.\nReward: 120 XP, 2 × Golden Apple"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:netherrack"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/nether"
+  }
+}

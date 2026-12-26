@@ -20,7 +20,8 @@ export const named = (id: string) =>
 /** No percent signs: the game can read them as placeholders. */
 const odds = (chance: number) => `1 in ${Math.round(1 / chance)}`;
 
-export function guide(ns: string): Record<string, string> {
+/** Where each item comes from and what it is for, by item. The Quest Map shows it, and JEI too. */
+export function sources(ns: string): Map<string, string[]> {
   const pages = new Map<string, string[]>();
   const say = (id: string, text: string) => pages.set(id, [...(pages.get(id) ?? []), text]);
   const own = (id: string) => `${ns}:${id}`;
@@ -54,12 +55,16 @@ export function guide(ns: string): Record<string, string> {
   for (const i of ISLANDS) {
     say(own(`${i.id}_island`), "Place it away from home and right-click it with an empty hand. It becomes a 9x9 island with its own biome, plants and animals. It fills only air.");
   }
-  say(own("quest_book"), "Use it to see your quests and claim their rewards. G and /quests open it too.");
+  say(own("quest_book"), "Opens the Quest Map with all steps, recipes and rewards. H and /quests open it too.");
   for (const core of CORES) say(own(core.id), `One of the three cores of the ${HEART.name}.`);
   say(own(HEART.id), "The goal of the pack.");
   say(own("end_gate"), "Use an ender eye on it to open a portal to the End. The portal can never be removed.");
 
+  return pages;
+}
+
+export function guide(ns: string): Record<string, string> {
   return Object.fromEntries(
-    [...pages].filter(([id]) => !TAKEN.includes(id)).map(([id, lines]) => [`jei_horizon.info.${id.replace(":", ".")}`, lines.join(" ")]),
+    [...sources(ns)].filter(([id]) => !TAKEN.includes(id)).map(([id, lines]) => [`jei_horizon.info.${id.replace(":", ".")}`, lines.join(" ")]),
   );
 }

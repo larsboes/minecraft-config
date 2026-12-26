@@ -15,7 +15,7 @@ The full path to autocrafting has not been played through yet.
 4. Run `HORIZON_GAME_HOME=<instance folder> skyblock/install.sh`.
 5. Create a new world in that instance.
 
-Trees, quests and their rewards come from [`skyblock/trees.ts`](../skyblock/trees.ts). [`skyblock/steps.ts`](../skyblock/steps.ts) holds the steps, and [`skyblock/quests.ts`](../skyblock/quests.ts) builds the book.
+Trees, quests and their rewards come from [`skyblock/trees.ts`](../skyblock/trees.ts). [`skyblock/steps.ts`](../skyblock/steps.ts) holds the steps. [`skyblock/quests.ts`](../skyblock/quests.ts) builds the functions and the tables that [the Quest Map](../skyblock/mod/src/map.rs) draws.
 The generator stops if a step asks for a tree before the trees it is made of.
 Never rename a quest id: it names the saved progress. Tools, sieve drops, pot speed and storage recipes come from
 [`skyblock/gear.ts`](../skyblock/gear.ts). Machines, soils, islands and the final goal come from [`skyblock/extras.ts`](../skyblock/extras.ts). After a change, close the game and run the installer.
@@ -26,8 +26,9 @@ A world that already exists keeps its old datapack. Add the world's name to the 
 | Piece | What it does |
 | --- | --- |
 | Crook | Rolls a tree's drop a second time, gives more saplings, and string for a backpack |
-| Crouching | Each crouch gives bone meal to some of the saplings and crops nearby (`GROWS` and `REACH` in `skyblock/mod/src/lib.rs`), and a random tick to some pots |
+| Crouching | Each crouch gives bone meal to some of the saplings and crops nearby (`GROWS` and `REACH` in `skyblock/mod/src/lib.rs`), and a random tick to some pots. Sugar cane, cactus and nether wart grow too |
 | Right-click a ripe crop | Harvests it and replants it with one seed (`CROPS` in `lib.rs`). It works with anything in the hand, so bone meal can be held on one plant |
+| Sugar cane, cactus, nether wart | Bone meal grows them, stalks up to `TALL` blocks. A right-click on a taller stalk harvests all but its lowest block |
 | Hammer | Crushes cobblestone to gravel, gravel to sand, and sand to dust |
 | Sieve | Right-click with dirt, gravel, sand or dust for seeds, ores and gems |
 | Tree pot | Grows one tree in one block and stores up to `POT_MAX` drops. A hopper or pipe takes them, or an empty hand |
@@ -41,8 +42,8 @@ A world that already exists keeps its old datapack. Add the world's name to the 
 | Auto hammer, auto sieve | Process what a hopper or pipe puts in and hand the result to the block below. Without room there they keep the input and try again every 2 seconds. With nothing below, the result drops. Other items pass through, so they stack: three hammers and a sieve turn cobblestone into sieved dust. No power |
 | Rich and living soil | Use on a pot: 2 and 4 times the speed. The pot's colour shows the soil. Breaking the pot returns it |
 | Islands | Six blocks. Place one, right-click it with an empty hand, and it becomes a 9x9 island with its own biome, plants and animals. It fills only air |
-| Quest Book | `G`, `/quests` or the Quest Book item. Each quest has steps that tick themselves off and a reward to claim once. The next step stays at the top of the screen. The player can pick another goal or hide it |
-| Achievements | The same quests as a map, with the same texts and rewards. A quest is one achievement, so the two cannot disagree |
+| Quest Map | `H`, `/quests`, the Quest Book item or `G`. Left: all quests by chapter. Right: the steps, reward and goal button of one quest. A click on a step or an ingredient shows its recipe and where it comes from. The next step stays at the top of the screen |
+| Achievements | Each quest is one achievement, so the two cannot disagree. The Quest Map opens in place of the achievements screen. The button in the pause menu still opens the plain one |
 | Heart of the Sky | The final block: three cores of nine different things each, a nether star and dragon's breath |
 
 Reused instead of built again:

@@ -1,6 +1,6 @@
 // Written by skyblock/generate.ts from trees.ts.
 /// Each tree's sapling block and the feature it grows into.
-const TREES: [(&str, &str); 26] = [
+const TREES: [(&str, &str); 34] = [
     ("sky_trees:dirt_sapling", "sky_trees:dirt"),
     ("sky_trees:stone_sapling", "sky_trees:stone"),
     ("sky_trees:sand_sapling", "sky_trees:sand"),
@@ -27,9 +27,17 @@ const TREES: [(&str, &str); 26] = [
     ("sky_trees:obsidian_sapling", "sky_trees:obsidian"),
     ("sky_trees:ender_sapling", "sky_trees:ender"),
     ("sky_trees:blaze_sapling", "sky_trees:blaze"),
+    ("sky_trees:string_sapling", "sky_trees:string"),
+    ("sky_trees:feather_sapling", "sky_trees:feather"),
+    ("sky_trees:glowstone_sapling", "sky_trees:glowstone"),
+    ("sky_trees:amethyst_sapling", "sky_trees:amethyst"),
+    ("sky_trees:prismarine_sapling", "sky_trees:prismarine"),
+    ("sky_trees:emerald_sapling", "sky_trees:emerald"),
+    ("sky_trees:netherite_sapling", "sky_trees:netherite"),
+    ("sky_trees:experience_sapling", "sky_trees:experience"),
 ];
 /// Each pot, what it grows, and the chance out of 10000 that a random tick adds one.
-const POTS: [(&str, &str, i32); 26] = [
+const POTS: [(&str, &str, i32); 34] = [
     ("sky_trees:dirt_pot", "minecraft:dirt", 10500),
     ("sky_trees:stone_pot", "minecraft:cobblestone", 10500),
     ("sky_trees:sand_pot", "minecraft:sand", 9000),
@@ -56,6 +64,14 @@ const POTS: [(&str, &str, i32); 26] = [
     ("sky_trees:obsidian_pot", "minecraft:obsidian", 3000),
     ("sky_trees:ender_pot", "minecraft:ender_pearl", 1500),
     ("sky_trees:blaze_pot", "minecraft:blaze_rod", 1500),
+    ("sky_trees:string_pot", "minecraft:string", 6000),
+    ("sky_trees:feather_pot", "minecraft:feather", 4500),
+    ("sky_trees:glowstone_pot", "minecraft:glowstone_dust", 6000),
+    ("sky_trees:amethyst_pot", "minecraft:amethyst_shard", 4500),
+    ("sky_trees:prismarine_pot", "minecraft:prismarine_shard", 4500),
+    ("sky_trees:emerald_pot", "minecraft:emerald", 1500),
+    ("sky_trees:netherite_pot", "minecraft:netherite_scrap", 300),
+    ("sky_trees:experience_pot", "minecraft:experience_bottle", 1500),
 ];
 const POT_MAX: u32 = 7;
 /// What the sieve takes, and the loot table it rolls.

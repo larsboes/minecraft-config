@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:emerald",
+  "display": {
+    "icon": {
+      "id": "minecraft:experience_bottle"
+    },
+    "title": {
+      "text": "Wisdom grows on trees"
+    },
+    "description": {
+      "text": "Throw the bottles for enchanting levels.\nReward: 100 XP, 8 × Book"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:experience_bottle"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/experience"
+  }
+}
