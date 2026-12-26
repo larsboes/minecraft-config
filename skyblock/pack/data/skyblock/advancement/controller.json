@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:inscriber",
+  "display": {
+    "icon": {
+      "id": "ae2:controller"
+    },
+    "title": {
+      "text": "A network"
+    },
+    "description": {
+      "text": "Craft an ME controller."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "ae2:controller"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+/**
+ * The resource trees, in progression order. This table drives the blocks, textures, recipes, loot
+ * and the mod's Rust list.
+ *
+ * `drop` is what one leaf block gives, with `chance` per leaf.
+ * A sapling is crafted from the `from` sapling ringed by eight `ring` items.
+ */
+export interface Tree {
+  id: string;
+  name: string;
+  drop: string;
+  chance: number;
+  from: string;
+  ring: string;
+  /** Colour of the specks on the leaves and the sapling, RRGGBB. */
+  color: string;
+}
+
+export const TREES: Tree[] = [
+  { id: "dirt", name: "Dirt", drop: "minecraft:dirt", chance: 0.35, from: "minecraft:oak_sapling", ring: "minecraft:dirt", color: "8a5a3a" },
+  { id: "stone", name: "Stone", drop: "minecraft:cobblestone", chance: 0.35, from: "sky_trees:dirt_sapling", ring: "minecraft:dirt", color: "8c8c8c" },
+  { id: "sand", name: "Sand", drop: "minecraft:sand", chance: 0.3, from: "sky_trees:dirt_sapling", ring: "minecraft:cobblestone", color: "e3d6a0" },
+  { id: "clay", name: "Clay", drop: "minecraft:clay_ball", chance: 0.3, from: "sky_trees:dirt_sapling", ring: "minecraft:sand", color: "9fa8b8" },
+  { id: "coal", name: "Coal", drop: "minecraft:coal", chance: 0.2, from: "sky_trees:stone_sapling", ring: "minecraft:charcoal", color: "2b2b2b" },
+  { id: "iron", name: "Iron", drop: "minecraft:raw_iron", chance: 0.15, from: "sky_trees:stone_sapling", ring: "minecraft:cobblestone", color: "d8af93" },
+  { id: "copper", name: "Copper", drop: "minecraft:raw_copper", chance: 0.2, from: "sky_trees:stone_sapling", ring: "minecraft:raw_iron", color: "d9734a" },
+  { id: "redstone", name: "Redstone", drop: "minecraft:redstone", chance: 0.25, from: "sky_trees:iron_sapling", ring: "minecraft:copper_ingot", color: "d01818" },
+  { id: "osmium", name: "Osmium", drop: "mekanism:raw_osmium", chance: 0.12, from: "sky_trees:iron_sapling", ring: "minecraft:iron_ingot", color: "a9c6e8" },
+  { id: "tin", name: "Tin", drop: "mekanism:raw_tin", chance: 0.12, from: "sky_trees:copper_sapling", ring: "minecraft:copper_ingot", color: "dfe3ea" },
+  { id: "gold", name: "Gold", drop: "minecraft:raw_gold", chance: 0.1, from: "sky_trees:copper_sapling", ring: "mekanism:ingot_osmium", color: "f6cf3b" },
+  { id: "lead", name: "Lead", drop: "mekanism:raw_lead", chance: 0.1, from: "sky_trees:osmium_sapling", ring: "mekanism:ingot_tin", color: "565d78" },
+  { id: "lapis", name: "Lapis", drop: "minecraft:lapis_lazuli", chance: 0.2, from: "sky_trees:clay_sapling", ring: "minecraft:redstone", color: "2a52be" },
+  { id: "quartz", name: "Quartz", drop: "minecraft:quartz", chance: 0.15, from: "sky_trees:sand_sapling", ring: "minecraft:gold_ingot", color: "f2ebe2" },
+  { id: "certus", name: "Certus Quartz", drop: "ae2:certus_quartz_crystal", chance: 0.12, from: "sky_trees:quartz_sapling", ring: "minecraft:quartz", color: "9fdcf0" },
+  { id: "sky_stone", name: "Sky Stone", drop: "ae2:sky_stone_block", chance: 0.12, from: "sky_trees:certus_sapling", ring: "minecraft:obsidian", color: "3a3f46" },
+  { id: "diamond", name: "Diamond", drop: "minecraft:diamond", chance: 0.03, from: "sky_trees:gold_sapling", ring: "minecraft:lapis_block", color: "4aedd9" },
+  { id: "fluorite", name: "Fluorite", drop: "mekanism:fluorite_gem", chance: 0.08, from: "sky_trees:lead_sapling", ring: "minecraft:lapis_lazuli", color: "7fe0b0" },
+  { id: "uranium", name: "Uranium", drop: "mekanism:raw_uranium", chance: 0.06, from: "sky_trees:fluorite_sapling", ring: "mekanism:ingot_lead", color: "7fae4a" },
+];
+
+/** One step of the quest tab: done when `item` enters the inventory. */
+export interface Quest {
+  id: string;
+  parent: string;
+  item: string;
+  title: string;
+  how: string;
+  goal?: boolean;
+}
+
+export const QUESTS: Quest[] = [
+  { id: "dirt", parent: "root", item: "minecraft:dirt", title: "More ground", how: "Grow the dirt sapling from the chest. Its leaves drop dirt." },
+  { id: "stone", parent: "dirt", item: "minecraft:cobblestone", title: "Stone from leaves", how: "Ring a dirt sapling with eight dirt to craft a stone sapling." },
+  { id: "iron", parent: "stone", item: "minecraft:raw_iron", title: "Metal fruit", how: "Ring a stone sapling with cobblestone." },
+  { id: "copper", parent: "iron", item: "minecraft:raw_copper", title: "Copper canopy", how: "Ring a stone sapling with raw iron." },
+  { id: "osmium", parent: "iron", item: "mekanism:raw_osmium", title: "Osmium orchard", how: "Ring an iron sapling with iron ingots." },
+  { id: "power", parent: "osmium", item: "mekanismgenerators:heat_generator", title: "First power", how: "Craft a heat generator.", goal: true },
+  { id: "infuser", parent: "power", item: "mekanism:metallurgic_infuser", title: "Infusion", how: "Craft a metallurgic infuser for steel and alloys. It needs redstone." },
+  { id: "steel", parent: "infuser", item: "mekanism:ingot_steel", title: "Steel", how: "Infuse iron with carbon twice, then smelt the dust." },
+  { id: "enrichment", parent: "steel", item: "mekanism:enrichment_chamber", title: "More from every leaf", how: "Craft an enrichment chamber to get more metal from raw ore.", goal: true },
+  { id: "certus", parent: "power", item: "ae2:certus_quartz_crystal", title: "Certus without meteorites", how: "Ring a quartz sapling with quartz." },
+  { id: "cube", parent: "certus", item: "ae2:mysterious_cube", title: "The missing meteorite", how: "Craft a mysterious cube, then break it for the inscriber presses." },
+  { id: "inscriber", parent: "cube", item: "ae2:inscriber", title: "Processors", how: "Craft an inscriber and press your first processor." },
+  { id: "controller", parent: "inscriber", item: "ae2:controller", title: "A network", how: "Craft an ME controller." },
+  { id: "drive", parent: "controller", item: "ae2:drive", title: "One chest for everything", how: "Craft an ME drive and a storage cell." },
+  { id: "autocraft", parent: "drive", item: "ae2:pattern_provider", title: "Autocrafting", how: "Craft a pattern provider, a molecular assembler and a crafting CPU.", goal: true },
+];

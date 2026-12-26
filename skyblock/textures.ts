@@ -1,0 +1,78 @@
+/** Draws the 16x16 leaf and sapling textures. Nothing is copied from the game. */
+import { deflateSync } from "node:zlib";
+
+type Pixel = [number, number, number, number];
+const CLEAR: Pixel = [0, 0, 0, 0];
+const LEAF = "4c7a34";
+const BARK = "6b4f2e";
+
+function crc(bytes: Uint8Array): number {
+  let c = ~0;
+  for (const b of bytes) {
+    c ^= b;
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+  }
+  return ~c >>> 0;
+}
+
+function chunk(type: string, data: Uint8Array): Buffer {
+  const body = Buffer.concat([Buffer.from(type), data]);
+  const out = Buffer.alloc(body.length + 8);
+  out.writeUInt32BE(data.length, 0);
+  body.copy(out, 4);
+  out.writeUInt32BE(crc(body), body.length + 4);
+  return out;
+}
+
+function png(pixel: (x: number, y: number) => Pixel): Buffer {
+  const raw = Buffer.alloc(16 * 65);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) raw.set(pixel(x, y), y * 65 + 1 + x * 4);
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(16, 0);
+  head.writeUInt32BE(16, 4);
+  head.set([8, 6, 0, 0, 0], 8);
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk("IHDR", head),
+    // Stored, not compressed: zlib builds differ, and the gate compares the files byte by byte.
+    chunk("IDAT", deflateSync(raw, { level: 0 })),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+/** A fixed pseudo-random value from 0 to 1, so every run draws the same picture. */
+function noise(x: number, y: number, salt: number): number {
+  let n = Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263) ^ Math.imul(salt + 1, 1442695041);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 2 ** 32;
+}
+
+function shade(hex: string, k: number): Pixel {
+  const [r, g, b] = [0, 2, 4].map((i) => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k)));
+  return [r, g, b, 255];
+}
+
+/** The leaf green, pulled towards the tree's colour so trees differ from far away. */
+function foliage(color: string): string {
+  const part = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return [0, 2, 4].map((i) => Math.round(part(LEAF, i) * 0.55 + part(color, i) * 0.45).toString(16).padStart(2, "0")).join("");
+}
+
+/** Specks are two pixels wide, so they stay visible from a distance. */
+export function leavesTexture(color: string, salt: number): Buffer {
+  return png((x, y) => {
+    if (noise(x >> 1, y >> 1, salt) > 0.55) return shade(color, 0.85 + 0.3 * noise(x, y, salt + 50));
+    if (noise(x, y, salt + 100) < 0.14) return CLEAR;
+    return shade(foliage(color), 0.65 + 0.5 * noise(x, y, salt + 150));
+  });
+}
+
+export function saplingTexture(color: string, salt: number): Buffer {
+  return png((x, y) => {
+    if (y >= 9 && (x === 7 || x === 8)) return shade(BARK, x === 7 ? 1 : 0.8);
+    const far = Math.hypot(x - 7.5, (y - 6) * 1.1);
+    if (far > 5.4 || (far > 4 && noise(x, y, salt) < 0.4)) return CLEAR;
+    if (noise(x >> 1, y >> 1, salt + 7) > 0.55) return shade(color, 1);
+    return shade(LEAF, 0.7 + 0.5 * noise(x, y, salt + 9));
+  });
+}

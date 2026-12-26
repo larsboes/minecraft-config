@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:redstone",
+    "S": "sky_trees:clay_sapling"
+  },
+  "result": {
+    "id": "sky_trees:lapis_sapling"
+  }
+}

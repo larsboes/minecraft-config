@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:stone",
+  "display": {
+    "icon": {
+      "id": "minecraft:raw_iron"
+    },
+    "title": {
+      "text": "Metal fruit"
+    },
+    "description": {
+      "text": "Ring a stone sapling with cobblestone."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:raw_iron"
+          }
+        ]
+      }
+    }
+  }
+}

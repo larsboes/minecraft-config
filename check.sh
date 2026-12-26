@@ -11,6 +11,9 @@ step "Datapacks: deterministic output, JSON, dialog targets"
 bash datapacks/verify.sh
 bash datapacks/test-profile.sh
 
+step "Skyblock: deterministic output"
+bash skyblock/verify.sh
+
 step "Shell scripts"
 git ls-files -z '*.sh' | xargs -0 shellcheck -x
 shellcheck -x forever

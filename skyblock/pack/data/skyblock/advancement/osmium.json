@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:iron",
+  "display": {
+    "icon": {
+      "id": "mekanism:raw_osmium"
+    },
+    "title": {
+      "text": "Osmium orchard"
+    },
+    "description": {
+      "text": "Ring an iron sapling with iron ingots."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mekanism:raw_osmium"
+          }
+        ]
+      }
+    }
+  }
+}

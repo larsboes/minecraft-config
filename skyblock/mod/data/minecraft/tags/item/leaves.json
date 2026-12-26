@@ -1,0 +1,23 @@
+{
+  "values": [
+    "sky_trees:dirt_leaves",
+    "sky_trees:stone_leaves",
+    "sky_trees:sand_leaves",
+    "sky_trees:clay_leaves",
+    "sky_trees:coal_leaves",
+    "sky_trees:iron_leaves",
+    "sky_trees:copper_leaves",
+    "sky_trees:redstone_leaves",
+    "sky_trees:osmium_leaves",
+    "sky_trees:tin_leaves",
+    "sky_trees:gold_leaves",
+    "sky_trees:lead_leaves",
+    "sky_trees:lapis_leaves",
+    "sky_trees:quartz_leaves",
+    "sky_trees:certus_leaves",
+    "sky_trees:sky_stone_leaves",
+    "sky_trees:diamond_leaves",
+    "sky_trees:fluorite_leaves",
+    "sky_trees:uranium_leaves"
+  ]
+}

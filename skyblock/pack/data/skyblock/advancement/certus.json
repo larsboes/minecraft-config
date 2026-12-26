@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:power",
+  "display": {
+    "icon": {
+      "id": "ae2:certus_quartz_crystal"
+    },
+    "title": {
+      "text": "Certus without meteorites"
+    },
+    "description": {
+      "text": "Ring a quartz sapling with quartz."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "ae2:certus_quartz_crystal"
+          }
+        ]
+      }
+    }
+  }
+}

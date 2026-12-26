@@ -1,0 +1,24 @@
+{
+  "display": {
+    "icon": {
+      "id": "sky_trees:dirt_sapling"
+    },
+    "title": {
+      "text": "Skyblock Tech"
+    },
+    "description": {
+      "text": "One island, one tree, and a long way to autocrafting."
+    },
+    "background": "minecraft:gui/advancements/backgrounds/adventure",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "rewards": {
+    "function": "skyblock:arrive"
+  }
+}

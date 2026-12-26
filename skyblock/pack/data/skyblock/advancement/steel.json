@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:infuser",
+  "display": {
+    "icon": {
+      "id": "mekanism:ingot_steel"
+    },
+    "title": {
+      "text": "Steel"
+    },
+    "description": {
+      "text": "Infuse iron with carbon twice, then smelt the dust."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mekanism:ingot_steel"
+          }
+        ]
+      }
+    }
+  }
+}

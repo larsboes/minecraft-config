@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:certus",
+  "display": {
+    "icon": {
+      "id": "ae2:mysterious_cube"
+    },
+    "title": {
+      "text": "The missing meteorite"
+    },
+    "description": {
+      "text": "Craft a mysterious cube, then break it for the inscriber presses."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "ae2:mysterious_cube"
+          }
+        ]
+      }
+    }
+  }
+}

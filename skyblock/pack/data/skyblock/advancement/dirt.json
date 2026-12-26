@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:dirt"
+    },
+    "title": {
+      "text": "More ground"
+    },
+    "description": {
+      "text": "Grow the dirt sapling from the chest. Its leaves drop dirt."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:dirt"
+          }
+        ]
+      }
+    }
+  }
+}

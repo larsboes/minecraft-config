@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:iron",
+  "display": {
+    "icon": {
+      "id": "minecraft:raw_copper"
+    },
+    "title": {
+      "text": "Copper canopy"
+    },
+    "description": {
+      "text": "Ring a stone sapling with raw iron."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:raw_copper"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:osmium",
+  "display": {
+    "icon": {
+      "id": "mekanismgenerators:heat_generator"
+    },
+    "title": {
+      "text": "First power"
+    },
+    "description": {
+      "text": "Craft a heat generator."
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mekanismgenerators:heat_generator"
+          }
+        ]
+      }
+    }
+  }
+}

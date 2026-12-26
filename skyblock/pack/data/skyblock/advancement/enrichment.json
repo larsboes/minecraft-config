@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:steel",
+  "display": {
+    "icon": {
+      "id": "mekanism:enrichment_chamber"
+    },
+    "title": {
+      "text": "More from every leaf"
+    },
+    "description": {
+      "text": "Craft an enrichment chamber to get more metal from raw ore."
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mekanism:enrichment_chamber"
+          }
+        ]
+      }
+    }
+  }
+}

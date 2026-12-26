@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:cube",
+  "display": {
+    "icon": {
+      "id": "ae2:inscriber"
+    },
+    "title": {
+      "text": "Processors"
+    },
+    "description": {
+      "text": "Craft an inscriber and press your first processor."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "ae2:inscriber"
+          }
+        ]
+      }
+    }
+  }
+}

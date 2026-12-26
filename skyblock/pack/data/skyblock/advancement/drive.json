@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:controller",
+  "display": {
+    "icon": {
+      "id": "ae2:drive"
+    },
+    "title": {
+      "text": "One chest for everything"
+    },
+    "description": {
+      "text": "Craft an ME drive and a storage cell."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "ae2:drive"
+          }
+        ]
+      }
+    }
+  }
+}

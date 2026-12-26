@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:drive",
+  "display": {
+    "icon": {
+      "id": "ae2:pattern_provider"
+    },
+    "title": {
+      "text": "Autocrafting"
+    },
+    "description": {
+      "text": "Craft a pattern provider, a molecular assembler and a crafting CPU."
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "ae2:pattern_provider"
+          }
+        ]
+      }
+    }
+  }
+}

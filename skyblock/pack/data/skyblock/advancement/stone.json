@@ -1,0 +1,28 @@
+{
+  "parent": "skyblock:dirt",
+  "display": {
+    "icon": {
+      "id": "minecraft:cobblestone"
+    },
+    "title": {
+      "text": "Stone from leaves"
+    },
+    "description": {
+      "text": "Ring a dirt sapling with eight dirt to craft a stone sapling."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:cobblestone"
+          }
+        ]
+      }
+    }
+  }
+}

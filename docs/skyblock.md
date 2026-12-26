@@ -2,7 +2,20 @@
 
 [Owner note](Minecraft.md) · [Packs](../datapacks/README.md) · [Setup](setup.md)
 
-Status: step 1 is done. The three mods load together. The world, the trees and the quests are not built yet.
+Status: playable from the empty island. The world, 19 resource trees and 15 quests work in game.
+The full path to autocrafting has not been played through yet.
+
+## Install
+
+1. Create a separate Horizon instance on the build in [Findings](#findings).
+2. Install `mekanism_horizon`, `ae2_horizon` and `jei_horizon` from the Horizon registry with `horizon-launcher mods install`.
+   Mekanism is a native mod. Horizon stores the permission for native code for the whole install, not for one instance.
+3. Run `horizon-launcher native-build --instance <name>`.
+4. Run `HORIZON_GAME_HOME=<instance folder> skyblock/install.sh`.
+5. Create a new world in that instance.
+
+Trees, drops, recipes and quests come from [`skyblock/trees.ts`](../skyblock/trees.ts). Run `bun skyblock/generate.ts` after a change.
+A changed tree needs the installer. A world that already exists keeps its old copy of the datapack.
 
 ## Decisions
 
@@ -25,30 +38,30 @@ Checked in the [Horizon registry](https://github.com/horizon-rust/horizon-mods) 
 
 Many other tech ports cover only one or a few machines. Read the "Not yet ported" part of a page before using one.
 
-## Steps
-
-1. Done: load Mekanism, AE2 and JEI together in a disposable world.
-2. Make a void world with a starting island as a datapack.
-3. Make three resource trees: dirt, stone and iron. Play from an empty island to the first powered machine.
-4. Add the remaining metals, then Certus Quartz for AE2, which cannot come from meteorites in a void world.
-5. Add quests that lead from the first tree to autocrafting.
-
 ## Findings
 
 Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on `nightly-2026-12-25-0342a42`.
 
-- All three load in one world, and sample items from Mekanism and AE2 can be given. The machines were not used.
-- Baseline in a normal world: 60 fps at the 60 fps cap, 3,997 MB resident, 143 entities, render distance 6.
-  This is one reading shortly after the start. Compare the void world with it.
+- The mods load in one world with Sky Trees. Mekanism's heat generator heats up beside lava and stores energy. No other machine was tested.
+- All 19 saplings grew their own tree by random ticks. All tree recipes loaded, and every tree dropped its resource.
+- Every quest completed when its item entered the inventory. A stone sapling was crafted by hand.
+- Load in the same instance, a new world each, render distance 6, 60 fps cap, two 8-second CPU samples:
+
+  | World | CPU of one core | Memory footprint | Mobs |
+  | --- | --- | --- | --- |
+  | Normal | 27 to 29 % | 2,536 MB | 108 |
+  | Skyblock | 18 to 20 % | 1,774 MB | 0 |
+
+  Use `footprint <pid>` for memory. The resident size also counts pages that macOS can reclaim.
 - Saplings need a mod. Growth places vanilla's features even when a datapack overrides them
   ([Horizon's note](https://github.com/horizon-rust/horizon/blob/main/docs/world-generation.md#data-packs)).
-  The `block_grow_feature` hook can name another feature, so a WebAssembly mod can do it. This is not tested yet.
+  Sky Trees names another feature in the `block_grow_feature` hook, so it runs only when a tree grows.
 - Keep the void pack out of `datapacks/packs/`. `tools/install-packs.sh` installs every pack there by default,
   which would put the void dimension into an existing world.
-- AE2's inscriber presses come from the mysterious cube of a meteorite. A void world needs a recipe for the cube.
+- AE2's inscriber presses come from the mysterious cube of a meteorite. The pack adds a recipe for the cube.
 - Mekanism's heat generator needs iron, copper, osmium, planks and a furnace. It is the first power target.
 
 ## Open
 
-- [ ] Build the void world, the tree mod and the quests.
+- [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
 - [ ] Find a way to the End. A void world has no stronghold.
