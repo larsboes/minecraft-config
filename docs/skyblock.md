@@ -120,7 +120,7 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 - Keep the void pack out of `datapacks/packs/`. `tools/install-packs.sh` installs every pack there by default,
   which would put the void dimension into an existing world.
 - Horizon's `match_tool` loot condition never matches a list of items. One item or a tag works, so the pack uses tags.
-- A pot keeps its drops in its block state. That write does not roll back, so a refused transfer can waste a drop. It cannot copy one.
+- A pot keeps its drops in its block state. That write does not roll back, so the mod also counts each move in chunk data that does, and returns what a cancelled move took.
 - With both storage mods, Sky Trees 0.1.0 and an empty island: 17 % of one core and about 1,700 MB once settled.
   100 pots on 100 hoppers added about 4 points, still at 60 fps. Two 10-second samples each.
 - The first load after installing new mods used 3,235 MB. The next start did not.
