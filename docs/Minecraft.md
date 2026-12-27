@@ -1,6 +1,6 @@
-# Forever
+# Project notes
 
-[Install](../README.md#install) · [Packs](../datapacks/README.md) · [Setup](setup.md) · [Benchmarks](benchmarks.md) · [History](history.md)
+[Install](../README.md#install) · [Packs](../datapacks/README.md) · [Setup](setup.md) · [Skyblock](skyblock.md) · [Benchmarks](benchmarks.md) · [History](history.md)
 
 ## Decisions
 
@@ -69,9 +69,39 @@ It checks station stock, quest claims, village founding, mixed payments and a li
 The runner closes its own client even on failure. It cannot take a player save as input.
 Set `HORIZON_LAUNCHER_HOME` if the prepared client is outside the default launcher directory.
 
-[`./forever upgrade`](../README.md#try-a-reviewed-upgrade) creates a separate Survival profile under `.local/previews/` by Horizon tag.
+### Try a reviewed upgrade
+
+Prepare the [pinned Horizon version](../release/release.toml) with the launcher first. On macOS or Linux:
+
+```sh
+./forever upgrade 26.4.1
+./forever play
+```
+
+The first command checks the installed jar, runs the gate and tests gameplay.
+It then creates a separate Survival profile under `.local/previews/` by Horizon tag.
+It never converts saves or updates pins. It refuses to overwrite a preview.
+The second command opens only that preview.
 Keep the existing game directory and its saves on their original version.
 To repeat an upgrade, close the preview and move its entire folder out of the checkout first.
+
+### Convert older packs
+
+The [converter](../tools/upgrade-26.3/upgrade.py) takes a folder of 26.2 packs, not a world save.
+Write to a separate directory. Inspect the result before installing it.
+
+```sh
+uv run tools/upgrade-26.3/upgrade.py .local/packs-26.2 .local/packs-26.3
+```
+
+To compare the conversion rules with vanilla data, run these optional checks.
+The first command downloads Mojang's server archives, extracts the data and removes the jars.
+It does not start a server.
+
+```sh
+tools/upgrade-26.3/fetch-vanilla.sh 26.2 26.3
+uv run tools/upgrade-26.3/rosetta.py --vanilla .local/vanilla advancement loot_table recipe enchantment
+```
 
 ## Local checks
 
