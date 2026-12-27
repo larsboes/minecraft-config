@@ -13,6 +13,13 @@ python3 compat/test_backups.py
 rustc --edition 2024 --test compat/ingredients.rs -o "$temp/slots"
 "$temp/slots"
 
+# Mentioning the executable and instance together in a shell must not block a closed instance.
+if command -v lsof >/dev/null; then
+  mkdir "$temp/closed-instance"
+  bash -c 'source ../tools/horizon-paths.sh; horizon_require_closed "$1"' \
+    'horizon-client closed-instance' "$temp/closed-instance"
+fi
+
 # Preserve existing rules, including a final line without a newline. A second install must be inert.
 rules="$temp/config/item_scroller/rules.txt"
 mkdir -p "${rules%/*}"

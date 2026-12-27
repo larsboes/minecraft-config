@@ -24,6 +24,16 @@ Never rename a quest id: it names the saved progress. Tools, sieve drops, pot sp
 For an existing Skyblock world, back it up first with `horizon-launcher worlds backup <world> --instance <instance-id>`.
 Verify the archive. Add the world folder name to the installer command to update its datapacks.
 
+### Check an instance
+
+Close the target instance before installing. The installers use `lsof` to check its log and the client's working directory.
+Check the selected version with `horizon-launcher instance list`. Read the latest game log with `horizon-launcher logs`.
+
+Horizon can copy `options.txt` without copying the selected resource packs.
+Compare the `resourcePacks` line with the instance's own `resourcepacks/` folder.
+For each missing `file/` entry, copy the matching local pack there or deselect it in Options.
+Keep the order of the [nature packs](setup.md#forever-woods-and-forever-nature) if both are selected.
+
 ### Automatic backups
 
 After installation, run `uv run --no-project skyblock/compat/backups.py --enable <instance-id>`.
@@ -148,7 +158,7 @@ Reused instead of built again:
 - A Flux Point fills machines and energy cubes, but not a Powah Energy Cell: by default the cell gives the power straight back. Set the cell's side to Receive.
 - Apothic Spawners has no recipe for a spawner, so the pack adds one. Spawn eggs come from the shop or its Capturing enchantment.
 - Hostile Neural Networks makes monster drops from power. The port has no way yet to get its models, so `MODELS` in [`extras.ts`](../skyblock/extras.ts) lists a recipe for each: eight drops around a framework. A model starts at the lowest tier that works, and training in the chamber improves it.
-- Farmer's Delight points hoglins and piglin trades at loot of an add-on that is not installed. The pack supplies both tables. Without them a hoglin drops nothing and 1 trade in 25 is empty.
+- Farmer's Delight references a missing add-on. The pack supplies pork and leather for hoglins and quartz for the missing barter entry.
 - A hopper fills the first free slot of a Powah furnator or a Simulation Chamber, which is not the slot for fuel or matrices. The quests say so.
 - Powah overlaps with Mekanism's generators on purpose: it adds an optional power chapter with a reactor. The uraninite tree replaces its ore.
 

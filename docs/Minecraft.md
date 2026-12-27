@@ -89,7 +89,7 @@ See [Horizon differences](../datapacks/README.md#horizon-differences) for the up
   Use the [local builds and world pack](skyblock.md#local-builds) together for backpacks, buckets, loot and Capturing.
   [Backpack crafting](skyblock.md#moving-items) keeps every storage slot visible on all tiers.
   [Island safety](skyblock.md#island-safety) and a powered AE2 order passed isolated tests.
-  Enable [automatic backups](skyblock.md#automatic-backups) separately for each Skyblock instance.
+  [Check the instance](skyblock.md#check-an-instance) after copying settings. Enable [automatic backups](skyblock.md#automatic-backups) separately.
 
 ## Village management
 

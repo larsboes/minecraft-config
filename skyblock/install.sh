@@ -9,7 +9,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 home="${HORIZON_GAME_HOME:?Set HORIZON_GAME_HOME to the folder of the skyblock instance (horizon-launcher instance list).}"
 [[ -f "$home/horizon-mods.txt" ]] || { echo "No Horizon instance with mods at $home" >&2; exit 1; }
 for mod in mekanism_horizon ae2_horizon jei_horizon sophisticatedcore toms_storage farmersdelight powah_horizon constructionstick elevatorid carryon fluxnetworks apothic_spawners hostilenetworks; do
-  grep -qx "mod.$mod:true" "$home/horizon-mods.txt" || { echo "Install $mod first (docs/skyblock.md)." >&2; exit 1; }
+  grep -Fxq "mod.$mod:true" "$home/horizon-mods.txt" || { echo "Install $mod first (docs/skyblock.md)." >&2; exit 1; }
 done
 # Packs of this repository that also fit an island.
 extras=(fast_leaf_decay replant waystones)
@@ -34,10 +34,9 @@ install_packs() {
   done
 }
 
-if pgrep -f "horizon-client.*$(basename "$home")" >/dev/null || lsof "$home/logs/latest.log" >/dev/null 2>&1; then
-  echo "Close the game first." >&2
-  exit 1
-fi
+# shellcheck source=tools/horizon-paths.sh
+source ../tools/horizon-paths.sh
+horizon_require_closed "$home"
 if [[ "${1:-}" == */* || "${1:-}" == .* ]]; then echo "Give the name of a world folder in saves." >&2; exit 1; fi
 world="${1:+$home/saves/$1/datapacks}"
 check_packs "$home/new-world-datapacks"

@@ -19,10 +19,7 @@ home=$(jq -er --arg id "$1" '
   echo 'Select a separate Skyblock instance pinned to Horizon 0342a42.' >&2
   exit 1
 }
-if lsof "$home/logs/latest.log" >/dev/null 2>&1; then
-  echo 'Close the game first.' >&2
-  exit 1
-fi
+horizon_require_closed "$home"
 python3 ../tools/mod_scan.py "$home"
 installed=$home/horizon-native-mods
 stage=$(mktemp -d "$home/.skyblock-native.XXXXXX")
