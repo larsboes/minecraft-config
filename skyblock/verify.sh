@@ -9,6 +9,9 @@ cp -R ../datapacks/lib "$temp/datapacks/lib"
 cp ./*.ts "$temp/skyblock/"
 (cd "$temp/skyblock" && bun generate.ts)
 bun balance.ts --check
+python3 compat/test_backups.py
+rustc --edition 2024 --test compat/ingredients.rs -o "$temp/slots"
+"$temp/slots"
 
 # Preserve existing rules, including a final line without a newline. A second install must be inert.
 rules="$temp/config/item_scroller/rules.txt"

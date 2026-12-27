@@ -166,15 +166,35 @@ def native(root):
         name = f"grid_{capacity}"
         (menus / f"{name}.json").write_text(json.dumps({"slots": capacity + 9}))
         register.append(
-            f'r.menu_part("sophisticatedbackpacks:{name}", grid::Grid({capacity}, {columns}));'
+            f'r.menu_part("sophisticatedbackpacks:{name}", grid::Grid({capacity}, {columns}, self.shared.clone()));'
         )
     src = core / "src"
-    shutil.copyfile(HERE / "grid.rs", src / "grid.rs")
+    targets = core / "assets/sophisticatedcore/jei_horizon/transfer_targets.json"
+    targets.parent.mkdir(parents=True, exist_ok=True)
+    targets.write_text(
+        json.dumps(
+            {
+                "targets": [
+                    {
+                        "menu": f"sophisticatedbackpacks:grid_{n}",
+                        "categories": ["minecraft:crafting"],
+                    }
+                    for n in TIERS
+                ]
+            }
+        )
+    )
+    for name in ("grid.rs", "ingredients.rs", "bench.rs", "transfer.rs"):
+        shutil.copyfile(HERE / name, src / name)
     patch(
         src / "lib.rs",
         "8c83d6c4827ee8120d2dfdfa47032f86bfb7ace7bb537eb7aa8d07ebdbceb96a",
         [
-            ("mod menu;", "mod menu;\nmod grid;"),
+            ("mod menu;", "mod menu;\nmod grid;\nmod ingredients;\nmod transfer;"),
+            (
+                "let items = menu::render(host, s, &c);",
+                "menu::render_for(uuid);\n        let items = menu::render(host, s, &c);",
+            ),
             (
                 "let keys = crafting::keys",
                 "\n        ".join(register) + "\n        let keys = crafting::keys",
@@ -200,6 +220,83 @@ def native(root):
     }
     fn cell(&self, cell: usize) -> usize {
         cell / 9 * self.columns.unwrap_or(9) + cell % 9""",
+            ),
+            (
+                "const RESULT: usize = 14;",
+                'const RESULT: usize = 14;\n#[path = "bench.rs"] pub(crate) mod bench;\npub(crate) fn render_for(uuid: u128) { CRAFT_PLAYER.with(|c| c.set(uuid)); }',
+            ),
+            (
+                "Crafting { slot: usize, selected: Option<usize> }",
+                "Crafting { slot: usize, selected: Option<usize>, page: usize }",
+            ),
+            (
+                "View::Crafting { slot, selected } => {",
+                "View::Crafting { slot, selected, page } => {",
+            ),
+            (
+                "View::Crafting { slot, selected } => click_crafting",
+                "View::Crafting { slot, selected, .. } => click_crafting",
+            ),
+            ("slot: j, selected: None", "slot: j, selected: Some(0), page: 0"),
+            ("slot: j, selected: next", "slot: j, selected: next, page"),
+            ("slot: j, selected: Some(k)", "slot: j, selected: Some(k), page"),
+            (
+                "let mut grid = upgrades::grid(&*host, &up);",
+                """let View::Crafting { page, .. } = s.view else { return (Outcome::Nothing, None) };
+    let mut grid = upgrades::grid(&*host, &up);""",
+            ),
+            (
+                "// One of an inventory stack into the selected (or first empty) grid cell.",
+                """if s.loc == Loc::Inv(inv) {
+            return (Outcome::Nothing, Some("Close this backpack before crafting with it"));
+        }""",
+            ),
+            (
+                'button(&*host, "minecraft:paper", &name, &["Click: next page", "Right-click: previous page"])',
+                """button(&*host, "minecraft:paper", &name, &["Click: next page", "Right-click: previous page"])
+            } else if bench::shortcut(&*host, c).is_some() {
+                button(&*host, "minecraft:crafting_table", "Craft from backpack", &["Click to open the 3x3 grid"])""",
+            ),
+            (
+                "let n = s.pages();",
+                """let n = s.pages();
+        if n == 1 && let Some(slot) = bench::shortcut(&*host, &c) {
+            return (Outcome::View(View::Crafting { slot, selected: Some(0), page: 0 }), None);
+        }""",
+            ),
+            (
+                "Click an item in your inventory to put one here",
+                "Click a backpack or inventory item to place one here",
+            ),
+            (
+                "Click to select, then click an item in your inventory",
+                "Select, then click a backpack or inventory item",
+            ),
+            (
+                'out[base + 4] = button(&*host, "minecraft:crafting_table", "Crafting",',
+                """bench::show(&*host, s, c, *page, &mut out);
+            out[base + 4] = button(&*host, "minecraft:crafting_table", "Click a stack to fill the green cell",""",
+            ),
+            (
+                "    (Outcome::Nothing, None)\n}\n\n/// Opens the menu",
+                "    bench::click(s, c, i, up, grid, &*host)\n}\n\n/// Opens the menu",
+            ),
+            # A partial refill can turn leftover iron into a different recipe.
+            (
+                "let before = upgrades::grid(&*host, &up);",
+                """let before = upgrades::grid(&*host, &up);
+            let stock = c.slots.clone();
+            let remainders = grid.clone();""",
+            ),
+            (
+                "            upgrades::set_grid(&*host, &mut up, &grid);\n        }\n        if crafted == 0",
+                """            if grid.iter().zip(&before).any(|(now, old)| now.is_none() && old.is_some()) {
+                c.slots = stock;
+                grid = remainders;
+            }
+            upgrades::set_grid(&*host, &mut up, &grid);
+        }
+        if crafted == 0""",
             ),
             ("out[cell] = match", "out[s.cell(cell)] = match"),
             ("out[12] =", "out[s.cell(12)] ="),

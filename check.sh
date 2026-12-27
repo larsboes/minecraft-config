@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The repository gate. Run before every commit; CI runs the same script.
-# Needs bun, jq, python3 (3.11 or newer), shellcheck, ruff, typos and lychee.
+# Needs bun, jq, rustc (edition 2024), python3 (3.11 or newer), shellcheck, ruff, typos and lychee.
 # CI runs the same checks on a GitHub-hosted runner.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"

@@ -87,6 +87,8 @@ See [Horizon differences](../datapacks/README.md#horizon-differences) for the up
 - [ ] Check [Forever UI](../mods/forever_ui/README.md) on the live server after the sack release. All of it works on a local dedicated server.
 - [ ] Play through the [Skyblock tech pack](skyblock.md) and balance the drops.
   Use the [local builds and world pack](skyblock.md#local-builds) together for backpacks, buckets, loot and Capturing.
+  [Backpack crafting](skyblock.md#moving-items), [island safety](skyblock.md#island-safety) and a powered AE2 order passed isolated tests.
+  Enable [automatic backups](skyblock.md#automatic-backups) separately for each Skyblock instance.
 
 ## Village management
 

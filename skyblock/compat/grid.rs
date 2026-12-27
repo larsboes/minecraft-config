@@ -1,15 +1,34 @@
 //! Blockless menu for one backpack tier. Storage and controls keep their server indices.
 use mod_api::{ClientHost, MenuPart, MenuScreenEvent, Screen};
 
-pub struct Grid(pub usize, pub usize);
+pub(super) struct Grid(pub usize, pub usize, pub std::sync::Arc<crate::Shared>);
 
 #[mod_api::horizon_part]
 impl MenuPart for Grid {
+    fn menu_transfer(
+        &self,
+        host: &mut dyn mod_api::ServerHost,
+        event: &mut mod_api::MenuTransferEvent<'_>,
+    ) -> Option<mod_api::RecipeTransferResult> {
+        let result = crate::transfer::fill(&self.2, host, event);
+        if !event.dry_run {
+            use mod_api::RecipeTransferResult::*;
+            let message = match result {
+                Missing => "Put the missing ingredients in the backpack",
+                NoRoom => "Clear the crafting grid or make room in the backpack",
+                NotIntoMenu => "Install a Crafting Upgrade or place this recipe manually",
+                _ => return Some(result),
+            };
+            crate::places::message(host, event.player, message);
+        }
+        Some(result)
+    }
+
     fn menu_screen(&self, host: &dyn ClientHost, _: &mut MenuScreenEvent<'_>) -> Option<Screen> {
         let scale = host.gui_scale()?.max(1) as f32;
         let [w, h] = host.window_size()?;
         let (w, h) = (w as f32 / scale, h as f32 / scale);
-        let Grid(capacity, columns) = *self;
+        let Grid(capacity, columns, _) = *self;
         // Leave the bottom four rows for the player, with a separate strip for upgrades.
         let rows = capacity.div_ceil(columns);
         let pitch = 18_f32.min(((w - 14.) / columns as f32).floor());

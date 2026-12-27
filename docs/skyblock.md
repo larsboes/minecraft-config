@@ -4,7 +4,7 @@
 
 Status: playable from the empty island. The world, resource trees, hand tools, sieve, tree pots, early storage and quests work in game.
 [Automation, soils, islands, rewards and the final goal](#automation-to-the-end) were tested one by one in a separate instance on 2026-12-26. Nobody has played them through.
-The full path to autocrafting has not been played through yet.
+A powered AE2 network completed an autocrafting order. The full survival path from the starting island remains untested.
 
 ## Install
 
@@ -24,12 +24,37 @@ Never rename a quest id: it names the saved progress. Tools, sieve drops, pot sp
 For an existing Skyblock world, back it up first with `horizon-launcher worlds backup <world> --instance <instance-id>`.
 Verify the archive. Add the world folder name to the installer command to update its datapacks.
 
+### Automatic backups
+
+After installation, run `uv run --no-project skyblock/compat/backups.py --enable <instance-id>`.
+Repeat after updating the backup script. This copies the script into the instance and registers a Horizon pre-launch command.
+It refuses to replace another command. The first launch backs up each existing Skyblock save.
+Later launches skip unchanged saves. The hook compares archive contents with the closed save before rotating automatic copies.
+It keeps the newest three and the first on each of the last seven backup dates.
+Manual backups stay separate. This does not take snapshots during a session.
+
+If verification fails or a region disappears, Play stops. Keep the current save and inspect `backups/skyblock-auto/<world>/`.
+Test a recovery by extracting the archive outside the saves directory. Give the extracted folder a new name before moving it into saves.
+Never overwrite a world. After checking the save, clear the hook with `horizon-launcher instance launch <instance-id> --pre-launch ""` if needed.
+
+### Island safety
+
+- In Overworld Survival, falling below the build limit returns you to the last safe block sampled during this session.
+  The landing needs a loaded, sturdy floor and two air blocks. No safe landing means normal void damage.
+- After two minutes without input in single-player, the pause menu opens. Open inventories and other screens do not trigger it.
+  Press Escape before leaving a menu unattended. The timer does not protect a LAN game.
+- Run `/darkspots` in the Overworld. Sparks mark unlit candidates on the current floor, up to five blocks away.
+  The scan checks zombie spawn surfaces, two air blocks and Mega Torch protection. It ignores daylight to show nighttime risks.
+  It does not predict every spawn rule or mark other floors.
+
 ### Local builds
 
 Keep the native build and the world pack together. Never upload local builds.
 The [adapter](../skyblock/compat/prepare.py) checks the source hashes before changing temporary copies.
 
 - Sophisticated Core 0.5.2 opens a single [storage grid](#moving-items) from iron onward.
+  Its Crafting Upgrade reads stored items. The wide grids also accept JEI transfers.
+- Sky Trees uses the Skyblock client's 0342a42 SDK for the pause menu. This does not change Forever's pin.
 - Flux Networks 0.2.40 used to consume every client block click. Only Flux devices now consume it.
   This lets a bucket collect a fluid source in front of an ordinary block.
 - Farmer's Delight 0.5.6 adds optional loot pools only for installed add-ons.
@@ -196,6 +221,19 @@ The bag keeps its contents and upgrades.
 The basic backpack has one upgrade slot beside the hopper. Click an installed Crafting Upgrade to open its grid.
 Shift-click an installed upgrade to remove it. Backpacks reject other backpacks and shulker boxes.
 
+**Craft from storage:**
+
+1. Open the bag with **J**. Click the crafting table on the control row or the installed Crafting Upgrade.
+2. Select a grid cell, then click a stack in the bag or your inventory. The paper button cycles stored ingredients.
+3. From iron onward, you can instead open a shaped or shapeless recipe in JEI and click **+**.
+   This takes one set from the bag, not your inventory. Existing grid items must fit back in the bag.
+   A failed transfer leaves both unchanged. For special recipes or component-specific ingredients, place items manually.
+4. Click the result once or Shift-click it for a batch. Clear inventory space first. Overflow drops at your feet.
+   Refill takes a complete set or none. The barrier returns grid items to your inventory.
+
+Tom's Crafting Terminal uses a different grid. Right-click a stored item, then click an empty cell.
+Use manual placement there. JEI **+** works on AE2's crafting and pattern encoding terminals.
+
 [Item Scroller](https://playhorizon.dev/mods/item_scroller), [Jade](https://playhorizon.dev/mods/jade_horizon), [Zoom](https://playhorizon.dev/mods/zoom) and [AppleSkin Plus](https://playhorizon.dev/mods/appleskin_plus) are optional client mods from the registry.
 Horizon has no built-in zoom. With the mod, hold `Z` and turn the wheel to change the zoom.
 Item Scroller starts switched off: turn on **Enable gameplay shortcuts** in its config.
@@ -311,10 +349,10 @@ Not in the registry on 2026-12-26:
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
 - [ ] Play the kitchen, building, power and lab chapters. In a test world every recipe a quest asks for was made in a Crafter, and every kind of machine in these chapters ran once.
 - [ ] Play to the Crown of the Sky, and tune the parts of its seals.
-- [ ] Try the crafting terminal in play. [Shift-click](#moving-items) installed a Crafting Upgrade in both basic and iron backpacks.
-  To retest, hold Shift and use `click-at` in a disposable world. `click-slot … shift` bypasses Item Scroller.
+- [x] Tested Tom's crafting and refill from a chest, backpack crafting, Pickup and Stack upgrades, and AE2 recipe transfer.
+  To retest [Shift-click](#moving-items), hold Shift and use `click-at`. `click-slot … shift` bypasses Item Scroller.
 - [ ] Play from the island to the Heart of the Sky, and tune the drop rates and costs.
-- [ ] Measure the load again with the three extra packs and a line of machines.
+- [x] Measured frame and tick costs with the three extra packs and a powered AE2 network.
 
 Left out: [Create for Horizon](https://playhorizon.dev/mods/create_rs) asks for a throwaway world. Bridging Mod's version for this build fails the mod scan, and the sticks do its job.
 [FTB Quests](https://github.com/FTBTeam/FTB-Quests) is All Rights Reserved, so it cannot be ported. [Heracles](https://github.com/terrarium-earth/Heracles) is MIT, but written in Java for 1.21.1. Our own quest book does the job.

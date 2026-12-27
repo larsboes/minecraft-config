@@ -1,5 +1,5 @@
 //! Sky Trees: resource trees, pots that grow them in one block, sieving and hammering, and islands.
-//! Nothing here runs on every tick. Saplings and pots use vanilla's random ticks, blocks act on a
+//! Saplings and pots use vanilla's random ticks, blocks act on a
 //! click, a crouch grows what is near, machines act when an item arrives, and a pot is read only when a hopper or pipe asks.
 use mod_api::{
     ClientHost, ClientTickPostEvent, Host, PotentialSpawnsEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenMouseDraggedPreEvent, ScreenMouseButtonReleasedPreEvent, EntityPlaceEvent,
@@ -17,6 +17,7 @@ use std::sync::{Mutex, OnceLock};
 mod crown;
 mod flux;
 mod map;
+mod safety;
 mod sort;
 mod tools;
 mod torch;
@@ -105,6 +106,7 @@ pub struct Mod {
 #[mod_api::horizon_mod]
 impl Hooks for Mod {
     fn register(&self, registrar: &mut dyn Registrar, _: &RegistrationContext) {
+        let _ = safety::MARKER.set(registrar.particle_key("minecraft:end_rod"));
         let keys = TREES.iter().map(|(sapling, ..)| registrar.block_key(sapling));
         let _ = self.saplings.set(keys.collect());
         let wild_keys = WILD.iter().map(|id| registrar.block_key(id));
@@ -231,6 +233,21 @@ impl Hooks for Mod {
     fn client_tick_post(&self, host: &mut dyn ClientHost, _: &mut ClientTickPostEvent) {
         map::tick(host);
         sort::tick(host);
+        safety::idle(host);
+    }
+
+    fn input_key(&self, _: &mut dyn ClientHost, _: &mut mod_api::InputKeyEvent<'_>) {
+        safety::active();
+    }
+
+    fn mouse_button_post(&self, _: &mut dyn ClientHost, _: &mut mod_api::MouseButtonPostEvent) {
+        safety::active();
+    }
+
+    fn player_tick_post(&self, host: HostSide, event: &mut mod_api::PlayerTickPostEvent) {
+        if let HostSide::Server(host) = host {
+            safety::check(host, event.player);
+        }
     }
 
     /// Before the held item acts, so bone meal grows a crop and the next click harvests it.
@@ -251,11 +268,18 @@ impl Hooks for Mod {
     }
 
     fn register_commands(&self, _: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
+        event.commands.push(Command::new("darkspots"));
         event.commands.push(Command::new("quests"));
         event.commands.push(Command::new("quests <quest:word>"));
     }
 
     fn run_mod_command(&self, host: &mut dyn ServerHost, event: &mut RunModCommandEvent<'_>) -> Flow {
+        if event.command.literals == ["darkspots"] {
+            if let CommandSource::Player { player, .. } = event.source {
+                safety::scan(host, *player);
+            }
+            return Flow::Cancel;
+        }
         if event.command.literals != ["quests"] {
             return Flow::Continue;
         }
@@ -285,6 +309,7 @@ impl Hooks for Mod {
         flux::forget();
         TRIED.lock().unwrap().clear();
         torch::forget();
+        safety::reset();
     }
 
     /// No monsters near a Mega Torch.

@@ -49,6 +49,10 @@ fn aim(host: &dyn ClientHost) -> Option<(MenuRef, Vec<usize>)> {
             });
             match button {
                 Some(button) => Some((menu, vec![button])),
+                // The crafting view has no Sort button. Never rearrange its cells as a chest.
+                None if menu.kind(host).flatten().is_some_and(|id| id.starts_with("sophisticatedbackpacks:"))
+                    || slots.last().is_some_and(|i| menu.slot(host, *i).flatten().is_some_and(|s|
+                        s.item().id(host) == "minecraft:barrier" && host.hover_name(&s) == "Clear grid")) => None,
                 None => stores(host).then_some((menu, slots)),
             }
         }
