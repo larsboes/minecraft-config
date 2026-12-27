@@ -1,0 +1,12 @@
+{
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "sophisticatedbackpacks:filter_upgrade"
+    ]
+  }
+}

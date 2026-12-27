@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:knife",
+  "display": {
+    "icon": {
+      "id": "farmersdelight:cutting_board"
+    },
+    "title": {
+      "text": "Chop chop"
+    },
+    "description": {
+      "text": "It cuts meat and vegetables into more pieces.\nReward: 30 XP, 2 coins, 4 × Beef"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:cutting_board"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/board"
+  }
+}

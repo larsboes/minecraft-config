@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:enrichment",
+  "display": {
+    "icon": {
+      "id": "mekanismgenerators:bio_generator"
+    },
+    "title": {
+      "text": "Green power"
+    },
+    "description": {
+      "text": "It burns bio fuel, and that grows on trees.\nReward: 90 XP, 5 coins, 32 × Bio Fuel"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanismgenerators:bio_generator"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/bio"
+  }
+}

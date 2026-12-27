@@ -1,0 +1,14 @@
+id = "sky_trees"
+name = "Sky Trees"
+version = "0.1.0"
+description = "Saplings whose leaves drop resources, for a skyblock world."
+authors = []
+license = "MIT"
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm`.
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "e1e6c4b31647a2fbf5e762fdaee63c2443dc86dfe53643ab4e44cdfbc2c8d1dbc568d6601db4d647c923ba502d8fc993fbf72e2d4e1ee336946bd8fb21b4cb8a"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

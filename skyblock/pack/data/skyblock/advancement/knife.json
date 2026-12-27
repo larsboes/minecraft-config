@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:sieve",
+  "display": {
+    "icon": {
+      "id": "farmersdelight:flint_knife"
+    },
+    "title": {
+      "text": "Sharp ideas"
+    },
+    "description": {
+      "text": "The first tool of a cook. It gets straw from ripe wheat and grass.\nReward: 30 XP, 2 coins, 4 × Apple"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:flint_knife"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/knife"
+  }
+}

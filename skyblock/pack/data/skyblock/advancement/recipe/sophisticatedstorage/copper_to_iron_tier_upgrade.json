@@ -1,0 +1,12 @@
+{
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "sophisticatedstorage:copper_to_iron_tier_upgrade"
+    ]
+  }
+}

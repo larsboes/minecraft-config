@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:gold_ingot",
+    "S": "sky_trees:redstone_sapling"
+  },
+  "result": {
+    "id": "sky_trees:glowstone_sapling"
+  },
+  "show_notification": false
+}

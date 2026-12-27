@@ -1,0 +1,10 @@
+advancement grant @s only skyblock:had/hostilenetworks/sim_chamber
+advancement grant @s only skyblock:had/hostilenetworks/loot_fabricator
+advancement grant @s only skyblock:had/apothic_spawners/spawner
+advancement grant @s only skyblock:had/minecraft/totem_of_undying
+advancement grant @s only skyblock:had/minecraft/creeper_head
+advancement grant @s only skyblock:had/minecraft/skeleton_skull
+advancement grant @s only skyblock:had/minecraft/wither_skeleton_skull
+advancement grant @s only skyblock:had/minecraft/dragon_breath
+advancement grant @s only skyblock:had/minecraft/shulker_shell
+advancement grant @s only skyblock:had/sky_trees/hunter_seal

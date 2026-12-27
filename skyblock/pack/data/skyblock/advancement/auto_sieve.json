@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:auto_hammer",
+  "display": {
+    "icon": {
+      "id": "sky_trees:auto_sieve"
+    },
+    "title": {
+      "text": "Rubble in, ore out"
+    },
+    "description": {
+      "text": "Stack auto hammers and an auto sieve above a chest, and feed cobblestone at the top.\nReward: 60 XP, 3 coins, 4 × Hopper or 32 × Redstone or 64 × Bone Meal"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:auto_sieve"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/auto_sieve"
+  }
+}

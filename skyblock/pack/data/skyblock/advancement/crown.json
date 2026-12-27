@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:machine_seal",
+  "display": {
+    "icon": {
+      "id": "sky_trees:sky_crown"
+    },
+    "title": {
+      "text": "Crown of the Sky"
+    },
+    "description": {
+      "text": "All of it in one thing. Right-click it, and the sky is yours.\nReward: 1000 XP, 50 coins, 8 × Enchanted Golden Apple, 64 × Firework Rocket"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:sky_crown"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/crown"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": "hostilenetworks:sim_chamber",
+    "B": "hostilenetworks:loot_fabricator",
+    "C": "apothic_spawners:spawner",
+    "D": "minecraft:totem_of_undying",
+    "E": "minecraft:creeper_head",
+    "F": "minecraft:skeleton_skull",
+    "G": "minecraft:wither_skeleton_skull",
+    "H": "minecraft:dragon_breath",
+    "I": "minecraft:shulker_shell"
+  },
+  "result": {
+    "id": "sky_trees:hunter_seal"
+  },
+  "show_notification": false
+}

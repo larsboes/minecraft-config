@@ -1,0 +1,93 @@
+{
+  "parent": "skyblock:island",
+  "display": {
+    "icon": {
+      "id": "sky_trees:cherry_island"
+    },
+    "title": {
+      "text": "Around the world"
+    },
+    "description": {
+      "text": "One island of every kind.\nReward: 120 XP, 6 coins, 4 × Name Tag or 2 × Saddle or 2 × Bee Spawn Egg"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "sky_trees_meadow_island": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:meadow_island"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_cherry_island": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:cherry_island"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_desert_island": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:desert_island"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_jungle_island": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:jungle_island"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_swamp_island": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:swamp_island"
+            ]
+          }
+        ]
+      }
+    },
+    "sky_trees_mushroom_island": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:mushroom_island"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/islands"
+  }
+}

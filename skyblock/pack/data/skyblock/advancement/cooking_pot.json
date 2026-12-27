@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:stove",
+  "display": {
+    "icon": {
+      "id": "farmersdelight:cooking_pot"
+    },
+    "title": {
+      "text": "Something is cooking"
+    },
+    "description": {
+      "text": "It turns simple crops into real meals.\nReward: 40 XP, 2 coins, 16 × Bowl"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:cooking_pot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/cooking_pot"
+  }
+}

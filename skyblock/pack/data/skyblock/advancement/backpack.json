@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:crook",
+  "display": {
+    "icon": {
+      "id": "sophisticatedbackpacks:backpack"
+    },
+    "title": {
+      "text": "Room to carry"
+    },
+    "description": {
+      "text": "Press J to open your backpack. Click a stack in your inventory to store it. Click a stored stack to take it out.\nReward: 20 XP, 1 coin, 8 × Cooked Beef"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sophisticatedbackpacks:backpack"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/backpack"
+  }
+}

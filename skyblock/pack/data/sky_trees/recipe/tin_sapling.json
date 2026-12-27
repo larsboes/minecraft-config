@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:copper_ingot",
+    "S": "sky_trees:copper_sapling"
+  },
+  "result": {
+    "id": "sky_trees:tin_sapling"
+  },
+  "show_notification": false
+}

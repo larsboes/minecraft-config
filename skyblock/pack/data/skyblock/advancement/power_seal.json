@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:orchard_seal",
+  "display": {
+    "icon": {
+      "id": "sky_trees:power_seal"
+    },
+    "title": {
+      "text": "Seal of Power"
+    },
+    "description": {
+      "text": "From starlight to flux.\nReward: 300 XP, 15 coins, 32 × Experience Bottle or 4 × Golden Apple or 8 × Diamond"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:power_seal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/power_seal"
+  }
+}

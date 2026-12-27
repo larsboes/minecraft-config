@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:bread",
+  "display": {
+    "icon": {
+      "id": "minecraft:leather"
+    },
+    "title": {
+      "text": "No cows harmed"
+    },
+    "description": {
+      "text": "Leather grows on trees too.\nReward: 40 XP, 2 coins, 8 × Golden Carrot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:leather"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/leather"
+  }
+}

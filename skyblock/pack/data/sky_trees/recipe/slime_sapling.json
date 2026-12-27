@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:sugar_cane",
+    "S": "sky_trees:clay_sapling"
+  },
+  "result": {
+    "id": "sky_trees:slime_sapling"
+  },
+  "show_notification": false
+}

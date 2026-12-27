@@ -1,0 +1,10 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:enchanted_item"
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/goal"
+  }
+}

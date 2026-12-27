@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": "mekanism:block_osmium",
+    "B": "mekanism:block_tin",
+    "C": "mekanism:block_lead",
+    "D": "mekanism:block_uranium",
+    "E": "mekanism:ultimate_control_circuit",
+    "F": "mekanism:block_fluorite",
+    "G": "mekanism:block_steel",
+    "H": "ae2:fluix_block",
+    "I": "ae2:64k_crafting_storage"
+  },
+  "result": {
+    "id": "sky_trees:machine_core"
+  },
+  "show_notification": false
+}

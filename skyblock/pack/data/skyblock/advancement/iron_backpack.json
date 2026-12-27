@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:pickup",
+  "display": {
+    "icon": {
+      "id": "sophisticatedbackpacks:iron_backpack"
+    },
+    "title": {
+      "text": "A bigger bag"
+    },
+    "description": {
+      "text": "More rows, and more room for upgrades.\nReward: 60 XP, 3 coins, 8 × Golden Carrot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sophisticatedbackpacks:iron_backpack"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/iron_backpack"
+  }
+}

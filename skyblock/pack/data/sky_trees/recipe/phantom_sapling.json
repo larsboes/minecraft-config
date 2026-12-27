@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:leather",
+    "S": "sky_trees:feather_sapling"
+  },
+  "result": {
+    "id": "sky_trees:phantom_sapling"
+  },
+  "show_notification": false
+}

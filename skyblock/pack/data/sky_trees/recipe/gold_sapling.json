@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "mekanism:ingot_osmium",
+    "S": "sky_trees:copper_sapling"
+  },
+  "result": {
+    "id": "sky_trees:gold_sapling"
+  },
+  "show_notification": false
+}

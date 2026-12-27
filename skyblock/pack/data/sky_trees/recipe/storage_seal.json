@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": "sophisticatedstorage:diamond_to_netherite_tier_upgrade",
+    "B": "sophisticatedbackpacks:stack_upgrade_tier_3",
+    "C": "sophisticatedbackpacks:advanced_magnet_upgrade",
+    "D": "sophisticatedbackpacks:advanced_feeding_upgrade",
+    "E": "sophisticatedbackpacks:advanced_void_upgrade",
+    "F": "sophisticatedstorage:controller",
+    "G": "toms_storage:ts.crafting_terminal",
+    "H": "toms_storage:ts.adv_wireless_terminal",
+    "I": "minecraft:ender_chest"
+  },
+  "result": {
+    "id": "sky_trees:storage_seal"
+  },
+  "show_notification": false
+}

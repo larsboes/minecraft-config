@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:cooking_pot",
+  "display": {
+    "icon": {
+      "id": "farmersdelight:vegetable_soup"
+    },
+    "title": {
+      "text": "Five a day"
+    },
+    "description": {
+      "text": "Nothing in it but your own garden.\nReward: 40 XP, 2 coins, 8 × Golden Carrot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:vegetable_soup"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/soup"
+  }
+}

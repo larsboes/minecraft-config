@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:heart",
+  "display": {
+    "icon": {
+      "id": "sky_trees:orchard_seal"
+    },
+    "title": {
+      "text": "Seal of the Orchard"
+    },
+    "description": {
+      "text": "The best your trees give.\nReward: 300 XP, 15 coins, 32 × Experience Bottle or 4 × Golden Apple or 8 × Diamond"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:orchard_seal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/orchard_seal"
+  }
+}

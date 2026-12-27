@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The repository gate. Run before every commit; CI runs the same script.
-# Needs bun, jq, python3 (3.11 or newer), shellcheck, ruff, typos and lychee.
+# Needs bun, jq, rustc (edition 2024), python3 (3.11 or newer), shellcheck, ruff, typos and lychee.
 # CI runs the same checks on a GitHub-hosted runner.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -11,12 +11,15 @@ step "Datapacks: deterministic output, JSON, dialog targets"
 bash datapacks/verify.sh
 bash datapacks/test-profile.sh
 
+step "Skyblock: deterministic output"
+bash skyblock/verify.sh
+
 step "Shell scripts"
 git ls-files -z '*.sh' | xargs -0 shellcheck -x
 shellcheck -x forever
 
 step "Python"
-if command -v ruff >/dev/null; then ruff check tools client-packs; else uvx ruff check tools client-packs; fi
+if command -v ruff >/dev/null; then ruff check tools client-packs skyblock/compat; else uvx ruff check tools client-packs skyblock/compat; fi
 python3 client-packs/test_forever_nature.py
 python3 tools/test_release.py
 python3 tools/test_forever.py

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IRI",
+    "WTW",
+    "IRI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "W": "minecraft:crafting_table",
+    "T": "toms_storage:ts.storage_terminal"
+  },
+  "result": {
+    "id": "toms_storage:ts.crafting_terminal"
+  },
+  "show_notification": false
+}

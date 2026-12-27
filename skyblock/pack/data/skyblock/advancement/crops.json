@@ -1,0 +1,69 @@
+{
+  "parent": "skyblock:knife",
+  "display": {
+    "icon": {
+      "id": "farmersdelight:onion"
+    },
+    "title": {
+      "text": "Strange seeds"
+    },
+    "description": {
+      "text": "New vegetables hide in plain dirt.\nReward: 40 XP, 2 coins, 16 × Bone Meal"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "farmersdelight_cabbage_seeds": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:cabbage_seeds"
+            ]
+          }
+        ]
+      }
+    },
+    "farmersdelight_tomato_seeds": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:tomato_seeds"
+            ]
+          }
+        ]
+      }
+    },
+    "farmersdelight_rice": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:rice"
+            ]
+          }
+        ]
+      }
+    },
+    "farmersdelight_onion": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:onion"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/crops"
+  }
+}

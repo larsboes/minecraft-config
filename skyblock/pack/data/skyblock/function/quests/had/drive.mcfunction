@@ -1,0 +1,9 @@
+advancement grant @s only skyblock:had/ae2/quartz_glass
+advancement grant @s only skyblock:had/ae2/energy_acceptor
+advancement grant @s only skyblock:had/ae2/fluix_glass_cable
+advancement grant @s only skyblock:had/ae2/drive
+advancement grant @s only skyblock:had/ae2/cell_component_1k
+advancement grant @s only skyblock:had/ae2/item_storage_cell_1k
+advancement grant @s only skyblock:had/ae2/formation_core
+advancement grant @s only skyblock:had/ae2/annihilation_core
+advancement grant @s only skyblock:had/ae2/terminal

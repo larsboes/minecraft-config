@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "ROR",
+    "RRR"
+  ],
+  "key": {
+    "R": "minecraft:redstone",
+    "O": "minecraft:obsidian"
+  },
+  "result": {
+    "id": "fluxnetworks:flux_dust",
+    "count": 8
+  },
+  "show_notification": false
+}

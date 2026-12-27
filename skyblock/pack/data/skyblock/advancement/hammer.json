@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:stone",
+  "display": {
+    "icon": {
+      "id": "sky_trees:stone_hammer"
+    },
+    "title": {
+      "text": "Hammer time"
+    },
+    "description": {
+      "text": "It crushes cobblestone to gravel, sand and dust.\nReward: 20 XP, 1 coin, 1 × Lava Bucket"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:stone_hammer"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/hammer"
+  }
+}

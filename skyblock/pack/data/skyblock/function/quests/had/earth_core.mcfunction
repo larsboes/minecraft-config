@@ -1,0 +1,10 @@
+advancement grant @s only skyblock:had/minecraft/coal_block
+advancement grant @s only skyblock:had/minecraft/iron_block
+advancement grant @s only skyblock:had/minecraft/copper_block
+advancement grant @s only skyblock:had/minecraft/gold_block
+advancement grant @s only skyblock:had/minecraft/diamond_block
+advancement grant @s only skyblock:had/minecraft/redstone_block
+advancement grant @s only skyblock:had/minecraft/lapis_block
+advancement grant @s only skyblock:had/minecraft/quartz_block
+advancement grant @s only skyblock:had/minecraft/bricks
+advancement grant @s only skyblock:had/sky_trees/earth_core

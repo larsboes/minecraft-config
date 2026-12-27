@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:dirt",
+    "S": "minecraft:oak_sapling"
+  },
+  "result": {
+    "id": "sky_trees:dirt_sapling"
+  },
+  "show_notification": false
+}

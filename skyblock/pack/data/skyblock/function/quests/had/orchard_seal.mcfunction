@@ -1,0 +1,10 @@
+advancement grant @s only skyblock:had/minecraft/netherite_ingot
+advancement grant @s only skyblock:had/minecraft/echo_shard
+advancement grant @s only skyblock:had/minecraft/sponge
+advancement grant @s only skyblock:had/minecraft/phantom_membrane
+advancement grant @s only skyblock:had/minecraft/emerald_block
+advancement grant @s only skyblock:had/minecraft/amethyst_block
+advancement grant @s only skyblock:had/minecraft/honeycomb_block
+advancement grant @s only skyblock:had/minecraft/blue_ice
+advancement grant @s only skyblock:had/minecraft/prismarine_bricks
+advancement grant @s only skyblock:had/sky_trees/orchard_seal

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:island",
+  "display": {
+    "icon": {
+      "id": "sky_trees:rich_soil"
+    },
+    "title": {
+      "text": "Good dirt"
+    },
+    "description": {
+      "text": "Use it on a pot. The tree grows twice as fast.\nReward: 40 XP, 2 coins, 4 × Bone Block"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:rich_soil"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/soil"
+  }
+}

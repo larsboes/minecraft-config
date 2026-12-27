@@ -1,0 +1,51 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "condition": {
+                "type": "minecraft:match_tool",
+                "predicate": {
+                  "items": "#sky_trees:hammers"
+                }
+              },
+              "name": "minecraft:sand"
+            },
+            {
+              "type": "minecraft:item",
+              "condition": "minecraft:tool/can_silk_touch",
+              "name": "minecraft:gravel"
+            },
+            {
+              "type": "minecraft:item",
+              "condition": {
+                "type": "minecraft:table_bonus",
+                "chances": [
+                  0.1,
+                  0.1429,
+                  0.25,
+                  1
+                ],
+                "enchantment": "minecraft:fortune"
+              },
+              "name": "minecraft:flint"
+            },
+            {
+              "type": "minecraft:item",
+              "condition": {
+                "type": "minecraft:survives_explosion"
+              },
+              "name": "minecraft:gravel"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

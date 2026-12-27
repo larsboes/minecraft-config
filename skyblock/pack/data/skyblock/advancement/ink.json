@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:prismarine",
+  "display": {
+    "icon": {
+      "id": "minecraft:ink_sac"
+    },
+    "title": {
+      "text": "Black drops"
+    },
+    "description": {
+      "text": "Dye, and books you can write in.\nReward: 100 XP, 5 coins, 1 × Writable Book"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:ink_sac"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/ink"
+  }
+}

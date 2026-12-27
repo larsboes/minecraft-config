@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:controller",
+  "display": {
+    "icon": {
+      "id": "ae2:drive"
+    },
+    "title": {
+      "text": "One chest for everything"
+    },
+    "description": {
+      "text": "All items in one place, with one screen to search them.\nReward: 90 XP, 5 coins, 2 × Diamond or 32 × Certus Quartz Crystal or 64 × Redstone"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ae2:terminal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/drive"
+  }
+}

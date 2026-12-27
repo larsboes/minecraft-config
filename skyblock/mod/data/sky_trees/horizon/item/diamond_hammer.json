@@ -1,0 +1,23 @@
+{
+  "template": "minecraft:diamond_pickaxe",
+  "components": {
+    "minecraft:tool": {
+      "rules": [
+        {
+          "blocks": "#minecraft:incorrect_for_diamond_tool",
+          "correct_for_drops": false
+        },
+        {
+          "blocks": "#minecraft:mineable/pickaxe",
+          "speed": 9,
+          "correct_for_drops": true
+        },
+        {
+          "blocks": "#minecraft:mineable/shovel",
+          "speed": 9,
+          "correct_for_drops": true
+        }
+      ]
+    }
+  }
+}

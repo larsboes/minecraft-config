@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:iron",
+  "display": {
+    "icon": {
+      "id": "mekanism:raw_osmium"
+    },
+    "title": {
+      "text": "Osmium orchard"
+    },
+    "description": {
+      "text": "Mekanism's metal, for every machine.\nReward: 40 XP, 2 coins, 8 × Iron Ingot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:raw_osmium"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/osmium"
+  }
+}

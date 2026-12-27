@@ -1,0 +1,12 @@
+{
+  "criteria": {
+    "joined": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "sophisticatedstorage:gold_to_diamond_tier_upgrade"
+    ]
+  }
+}

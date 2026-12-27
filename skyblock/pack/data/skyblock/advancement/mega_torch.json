@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:stick",
+  "display": {
+    "icon": {
+      "id": "sky_trees:mega_torch"
+    },
+    "title": {
+      "text": "No more visitors"
+    },
+    "description": {
+      "text": "No monsters appear near it.\nReward: 60 XP, 3 coins, 64 × Torch"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:mega_torch"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/mega_torch"
+  }
+}

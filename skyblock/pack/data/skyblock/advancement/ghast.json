@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:soul",
+  "display": {
+    "icon": {
+      "id": "minecraft:ghast_tear"
+    },
+    "title": {
+      "text": "Tears of joy"
+    },
+    "description": {
+      "text": "For regeneration and end crystals.\nReward: 120 XP, 6 coins, 8 × Glass Bottle"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:ghast_tear"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/ghast"
+  }
+}

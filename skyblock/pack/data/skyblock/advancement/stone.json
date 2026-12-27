@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:dirt",
+  "display": {
+    "icon": {
+      "id": "minecraft:cobblestone"
+    },
+    "title": {
+      "text": "Stone from leaves"
+    },
+    "description": {
+      "text": "Every new sapling is an old one with eight things around it.\nReward: 20 XP, 1 coin, 8 × Bread"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:cobblestone"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/stone"
+  }
+}

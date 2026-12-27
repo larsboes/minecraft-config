@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "ae2:silicon",
+    "S": "sky_trees:certus_sapling"
+  },
+  "result": {
+    "id": "sky_trees:silicon_sapling"
+  },
+  "show_notification": false
+}

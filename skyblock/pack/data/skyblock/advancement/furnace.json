@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:stone",
+  "display": {
+    "icon": {
+      "id": "minecraft:furnace"
+    },
+    "title": {
+      "text": "Heat"
+    },
+    "description": {
+      "text": "It smelts ore, sand and food.\nReward: 20 XP, 1 coin, 8 × Charcoal"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:furnace"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/furnace"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OBO",
+    "BEB",
+    "OBO"
+  ],
+  "key": {
+    "O": "minecraft:obsidian",
+    "B": "minecraft:iron_bars",
+    "E": "minecraft:ender_eye"
+  },
+  "result": {
+    "id": "apothic_spawners:spawner"
+  },
+  "show_notification": false
+}

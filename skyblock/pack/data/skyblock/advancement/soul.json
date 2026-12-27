@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:nether",
+  "display": {
+    "icon": {
+      "id": "minecraft:soul_sand"
+    },
+    "title": {
+      "text": "Lost souls"
+    },
+    "description": {
+      "text": "Nether wart grows on it, and the Wither needs it.\nReward: 120 XP, 6 coins, 8 × Nether Wart"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:soul_sand"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/soul"
+  }
+}

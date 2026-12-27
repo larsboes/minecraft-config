@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:board",
+  "display": {
+    "icon": {
+      "id": "farmersdelight:stove"
+    },
+    "title": {
+      "text": "The heart of the kitchen"
+    },
+    "description": {
+      "text": "It fries food on top and heats a pot.\nReward: 40 XP, 2 coins, 16 × Coal"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:stove"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/stove"
+  }
+}

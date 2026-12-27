@@ -36,6 +36,21 @@ horizon_game_home() {
   return 1
 }
 
+# Check this instance during startup and play. A shell command can mention both
+# horizon-client and the instance name without running the client.
+horizon_require_closed() {
+  local home=$1
+  if ! command -v lsof >/dev/null; then
+    echo "Cannot check whether Horizon is running without lsof." >&2
+    return 1
+  fi
+  if lsof -a -c horizon-client -t "$home/logs/latest.log" >/dev/null 2>&1 ||
+    lsof -a -c horizon-client -d cwd -t "$home" >/dev/null 2>&1; then
+    echo "Close the game in this instance first." >&2
+    return 1
+  fi
+}
+
 # horizon-ctl ships with each installed game version. Prints the newest one, or nothing.
 horizon_ctl() {
   local ctls

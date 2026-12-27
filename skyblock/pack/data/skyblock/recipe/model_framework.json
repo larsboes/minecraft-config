@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SRS",
+    "RGR",
+    "SRS"
+  ],
+  "key": {
+    "S": "minecraft:smooth_stone",
+    "R": "minecraft:redstone",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "hostilenetworks:blank_data_model"
+  },
+  "show_notification": false
+}

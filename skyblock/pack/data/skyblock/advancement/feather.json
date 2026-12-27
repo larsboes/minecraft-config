@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:leather",
+  "display": {
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": {
+      "text": "Birds of a branch"
+    },
+    "description": {
+      "text": "Feathers make arrows.\nReward: 40 XP, 2 coins, 16 × Arrow"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:feather"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/feather"
+  }
+}

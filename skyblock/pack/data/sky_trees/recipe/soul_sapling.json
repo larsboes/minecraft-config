@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:netherrack",
+    "S": "sky_trees:sand_sapling"
+  },
+  "result": {
+    "id": "sky_trees:soul_sapling"
+  },
+  "show_notification": false
+}

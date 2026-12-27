@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:ender",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "text": "It blinks"
+    },
+    "description": {
+      "text": "You need five for the way to the End.\nReward: 120 XP, 6 coins, 2 × Golden Apple"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:ender_eye"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/eye"
+  }
+}

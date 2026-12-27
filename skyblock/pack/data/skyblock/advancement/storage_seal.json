@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:builder_seal",
+  "display": {
+    "icon": {
+      "id": "sky_trees:storage_seal"
+    },
+    "title": {
+      "text": "Seal of the Vault"
+    },
+    "description": {
+      "text": "The best of every chest and backpack.\nReward: 300 XP, 15 coins, 32 × Experience Bottle or 4 × Golden Apple or 8 × Diamond"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:storage_seal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/storage_seal"
+  }
+}

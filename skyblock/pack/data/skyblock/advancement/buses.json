@@ -1,0 +1,69 @@
+{
+  "parent": "skyblock:drive",
+  "display": {
+    "icon": {
+      "id": "ae2:storage_bus"
+    },
+    "title": {
+      "text": "In and out"
+    },
+    "description": {
+      "text": "The network fetches and delivers by itself.\nReward: 90 XP, 5 coins, 4 × Hopper"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "ae2_import_bus": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ae2:import_bus"
+            ]
+          }
+        ]
+      }
+    },
+    "ae2_export_bus": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ae2:export_bus"
+            ]
+          }
+        ]
+      }
+    },
+    "ae2_interface": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ae2:interface"
+            ]
+          }
+        ]
+      }
+    },
+    "ae2_storage_bus": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ae2:storage_bus"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/buses"
+  }
+}

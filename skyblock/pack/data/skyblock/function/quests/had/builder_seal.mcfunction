@@ -1,0 +1,10 @@
+advancement grant @s only skyblock:had/constructionstick/netherite_stick
+advancement grant @s only skyblock:had/constructionstick/template_angel
+advancement grant @s only skyblock:had/elevatorid/elevator_white
+advancement grant @s only skyblock:had/sky_trees/mega_torch
+advancement grant @s only skyblock:had/minecraft/lodestone
+advancement grant @s only skyblock:had/minecraft/crafter
+advancement grant @s only skyblock:had/sky_trees/diamond_hammer
+advancement grant @s only skyblock:had/sky_trees/jungle_island
+advancement grant @s only skyblock:had/sky_trees/mushroom_island
+advancement grant @s only skyblock:had/sky_trees/builder_seal

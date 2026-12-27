@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": "farmersdelight:roast_chicken_block",
+    "B": "farmersdelight:stuffed_pumpkin_block",
+    "C": "farmersdelight:shepherds_pie_block",
+    "D": "farmersdelight:honey_glazed_ham_block",
+    "E": "farmersdelight:apple_pie",
+    "F": "farmersdelight:hamburger",
+    "G": "farmersdelight:beef_stew",
+    "H": "farmersdelight:ratatouille",
+    "I": "farmersdelight:diamond_knife"
+  },
+  "result": {
+    "id": "sky_trees:kitchen_seal"
+  },
+  "show_notification": false
+}

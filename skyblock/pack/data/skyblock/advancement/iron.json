@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:stone",
+  "display": {
+    "icon": {
+      "id": "minecraft:raw_iron"
+    },
+    "title": {
+      "text": "Metal fruit"
+    },
+    "description": {
+      "text": "The next tree gives your first metal.\nReward: 20 XP, 1 coin, 16 × Torch"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:raw_iron"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/iron"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:certus",
+  "display": {
+    "icon": {
+      "id": "ae2:mysterious_cube"
+    },
+    "title": {
+      "text": "The missing meteorite"
+    },
+    "description": {
+      "text": "It holds the four presses that make processors.\nReward: 90 XP, 5 coins, 8 × Experience Bottle"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ae2:logic_processor_press"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/cube"
+  }
+}

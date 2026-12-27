@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:machine_core",
+  "display": {
+    "icon": {
+      "id": "sky_trees:heart_of_the_sky"
+    },
+    "title": {
+      "text": "Heart of the Sky"
+    },
+    "description": {
+      "text": "It took a whole factory. It is also the middle of something bigger: the Crown.\nReward: 300 XP, 15 coins, 4 × Enchanted Golden Apple, 64 × Firework Rocket"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:heart_of_the_sky"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/heart"
+  }
+}
