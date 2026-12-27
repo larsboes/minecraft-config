@@ -12,7 +12,7 @@ The full path to autocrafting has not been played through yet.
 2. Install `mekanism_horizon`, `ae2_horizon`, `jei_horizon`, `sophisticatedcore`, `toms_storage`, `farmersdelight`, `powah_horizon`, `constructionstick`, `elevatorid`, `carryon`, `fluxnetworks`, `apothic_spawners` and `hostilenetworks`
    with `horizon-launcher mods install <id> --source horizon --instance <name>`. All but AE2 and JEI are native mods. Run `tools/mod_scan.py` before you allow them. Horizon stores the permission for native code for the whole install, not for one instance.
    For [equipment and maps](#equipment-and-maps), also install `trinkets` and `chunkmap` before the scan.
-3. Close the game. Run `skyblock/native-build.sh <instance-id>` for the [Capturing fix](#capturing-on-horizon-0342a42). Check the exit code.
+3. Close the game. Run `skyblock/native-build.sh <instance-id>` for the [native fixes](#local-builds). Check the exit code.
 4. Run `HORIZON_GAME_HOME=<instance folder> skyblock/install.sh`.
 5. Create a new world in that instance.
 
@@ -21,7 +21,28 @@ The generator stops if a step asks for a tree before the trees it is made of, al
 `bun skyblock/balance.ts` prints what each tree gives and what its sapling costs ([Balance](#balance)).
 Never rename a quest id: it names the saved progress. Tools, sieve drops, pot speed and storage recipes come from
 [`skyblock/gear.ts`](../skyblock/gear.ts). Machines, soils, islands, monster models, seals and the crown come from [`skyblock/extras.ts`](../skyblock/extras.ts). After a change, close the game and run the installer.
-A world that already exists keeps its old datapack. Add the world's name to the installer command to update it. Its blocks and items stay.
+For an existing Skyblock world, back it up first with `horizon-launcher worlds backup <world> --instance <instance-id>`.
+Verify the archive. Add the world folder name to the installer command to update its datapacks.
+
+### Local builds
+
+Keep the native build and the world pack together. Never upload local builds.
+The [adapter](../skyblock/compat/prepare.py) checks the source hashes before changing temporary copies.
+
+- Sophisticated Core 0.5.2 opens a single [storage grid](#moving-items) from iron onward.
+- Flux Networks 0.2.40 used to consume every client block click. Only Flux devices now consume it.
+  This lets a bucket collect a fluid source in front of an ordinary block.
+- Farmer's Delight 0.5.6 adds optional loot pools only for installed add-ons.
+  The world pack still supplies the hoglin and barter tables.
+- Apothic Spawners needs the [Capturing fix](#capturing-on-horizon-0342a42).
+
+Run `skyblock/native-build.sh <instance-id>` again after changing native mods. A normal launcher rebuild loses these fixes.
+The script compares the built sources with the staged mods. If one is missing, it requests the previous version.
+Check the selected version and `native/build.log` before opening a world after a failure.
+
+The installer also rebuilds JEI 0.5.0 from the registry package for [backpack recipes](#moving-items).
+The build path is fixed [for reproducibility](releases.md#reproducible-mod-builds). If the build hash is unknown, installation continues with registry JEI and no extra backpack display.
+Review a new platform build before adding its hash to `tools/mod-scan.toml`.
 
 ### Capturing on Horizon 0342a42
 
@@ -30,11 +51,7 @@ The [server preload](https://github.com/horizon-rust/horizon/blob/0342a42bd8279d
 Apothic Spawners 0.2.18 adds Capturing to `minecraft:non_treasure` before the enchantment itself is available.
 The missing member invalidates that tag and five others during preload.
 
-Use the local native build and the matching Skyblock pack together. Update each Skyblock world before opening it.
-The build scans the packages and unpacks enabled native mods into a temporary folder.
-It omits only the matching Apothic tag file. The world pack supplies the required entry when the enchantment exists.
-The registry archives stay unchanged. A normal launcher rebuild restores the early tag.
-Run `skyblock/native-build.sh <instance-id>` again after changing native mods. Never upload this build.
+The native build omits the matching Apothic tag file. The world pack supplies the required entry when the enchantment exists.
 
 Check a disposable world after a restart. Look for `Couldn't load tag` in `logs/latest.log`.
 Hold an unenchanted diamond sword. These commands must apply Capturing III and print `CapturingTagOK`:
@@ -161,7 +178,14 @@ These optional mods run on the build in [Findings](#findings). Apply the [key bi
 
 ### Moving items
 
-Press **J** to open a backpack. Click the stack you want to move, not an empty slot.
+Press **J** to open a backpack. Iron through netherite show all slots at once.
+Click the stack you want to move, not an empty slot.
+
+**Upgrade a backpack:** Take it off with **N** first. Hover over it in your inventory and press **U** for uses.
+Click a higher tier in JEI to see its recipe. Place the ingredients manually. Horizon cannot autofill these custom recipes.
+Surround the basic backpack with eight iron or copper ingots. Copper takes four iron ingots in a cross to reach iron.
+Surround iron with gold ingots, then gold with diamonds. Use the smithing table for netherite.
+The bag keeps its contents and upgrades.
 
 | Click | In your inventory | In the backpack |
 | --- | --- | --- |
@@ -177,16 +201,9 @@ Horizon has no built-in zoom. With the mod, hold `Z` and turn the wheel to chang
 Item Scroller starts switched off: turn on **Enable gameplay shortcuts** in its config.
 
 Item Scroller can send a Shift-clicked upgrade back to the hotbar instead of installing it.
-The installer excludes four- and six-row menus in `config/item_scroller/rules.txt` when Item Scroller is enabled.
-Close and reopen the menu after changing these rules:
-
-```text
-menu minecraft:generic_9x4
-menu minecraft:generic_9x6
-```
-
-The basic backpack uses four rows. Larger backpacks share the six-row menu with double chests.
-Both menu sizes keep normal Shift-click but lose the Item Scroller shortcuts below.
+When Item Scroller is enabled, the installer adds exclusions to `config/item_scroller/rules.txt`.
+These cover the single-grid menus and the four- and six-row menus for basic and copper backpacks.
+Double chests share the six-row menu. They keep normal Shift-click but lose the Item Scroller shortcuts below.
 
 | Over a slot | Moves |
 | --- | --- |

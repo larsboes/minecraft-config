@@ -8,7 +8,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 # No default: the selected instance can be one with normal worlds.
 home="${HORIZON_GAME_HOME:?Set HORIZON_GAME_HOME to the folder of the skyblock instance (horizon-launcher instance list).}"
 [[ -f "$home/horizon-mods.txt" ]] || { echo "No Horizon instance with mods at $home" >&2; exit 1; }
-for mod in mekanism_horizon ae2_horizon sophisticatedcore toms_storage farmersdelight powah_horizon constructionstick elevatorid carryon fluxnetworks apothic_spawners hostilenetworks; do
+for mod in mekanism_horizon ae2_horizon jei_horizon sophisticatedcore toms_storage farmersdelight powah_horizon constructionstick elevatorid carryon fluxnetworks apothic_spawners hostilenetworks; do
   grep -qx "mod.$mod:true" "$home/horizon-mods.txt" || { echo "Install $mod first (docs/skyblock.md)." >&2; exit 1; }
 done
 # Packs of this repository that also fit an island.
@@ -47,6 +47,7 @@ if [[ -n "$world" ]]; then
   check_packs "$world"
 fi
 
+uv run --no-project compat/prepare.py jei "$home"
 bun generate.ts
 (cd mod && cargo horizon-mod build --wasm)
 cp mod/target/horizon-mod/sky_trees.hmod "$home/horizon-mods/"
@@ -54,16 +55,7 @@ mods="$(grep -v '^mod.sky_trees:' "$home/horizon-mods.txt")"
 printf '%s\nmod.sky_trees:true\n' "$mods" >"$home/horizon-mods.txt"
 # Item Scroller's simulated pickup sequence undoes the backpack's own Shift-click.
 if grep -Fxq 'mod.item_scroller:true' "$home/horizon-mods.txt"; then
-  rules="$home/config/item_scroller/rules.txt"
-  mkdir -p "${rules%/*}"
-  for rows in 4 6; do
-    rule="menu minecraft:generic_9x$rows"
-    if [[ -s "$rules" ]]; then
-      grep -Fxq "$rule" "$rules" && continue
-      [[ -z $(tail -c 1 "$rules") ]] || echo >>"$rules"
-    fi
-    echo "$rule" >>"$rules"
-  done
+  uv run --no-project compat/prepare.py rules "$home"
 fi
 install_packs "$home/new-world-datapacks"
 if [[ -n "$world" ]]; then

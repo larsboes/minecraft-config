@@ -86,8 +86,7 @@ See [Horizon differences](../datapacks/README.md#horizon-differences) for the up
 - [ ] Release the sack changes to the server: auto-store switch, survival pick, menu trigger. The Sack UI build must match on both ends.
 - [ ] Check [Forever UI](../mods/forever_ui/README.md) on the live server after the sack release. All of it works on a local dedicated server.
 - [ ] Play through the [Skyblock tech pack](skyblock.md) and balance the drops.
-  Use the [local build and matching world pack](skyblock.md#capturing-on-horizon-0342a42) together for Apothic Spawners.
-  The [Item Scroller rules](skyblock.md#moving-items) let backpacks handle Shift-clicks and upgrades.
+  Use the [local builds and world pack](skyblock.md#local-builds) together for backpacks, buckets, loot and Capturing.
 
 ## Village management
 

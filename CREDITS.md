@@ -76,7 +76,7 @@ Get them from their authors. The six optional chest tables stay local, because t
 | [Towns and Towers](https://modrinth.com/mod/towns-and-towers) | see page | CC-BY-NC-SA-4.0 | Modrinth | Structure datapack |
 | [Dungeons and Taverns](https://modrinth.com/mod/dungeons-and-taverns) | see page | All rights reserved | Modrinth | Structure datapack. Never commit or rehost it. |
 | [Structory](https://modrinth.com/mod/structory) | Stardust Labs | [Stardust Labs License](https://github.com/Stardust-Labs-MC/license/blob/main/license.txt) | [Stardust-Labs-MC/Structory](https://github.com/Stardust-Labs-MC/Structory) | Structure datapack |
-| [Mekanism: Horizon Edition](https://playhorizon.dev/mods/mekanism_horizon) | Aidan C. Brady, Mekanism contributors, thomasxd24 | MIT. Checked 2026-12-26 | [thomasxd24/horizon-mekanism](https://github.com/thomasxd24/horizon-mekanism) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Mekanism: Horizon Edition](https://playhorizon.dev/mods/mekanism_horizon) | Aidan C. Brady, Mekanism contributors, thomasxd24 | MIT. Checked 0.6.1 on 2026-12-27 | [thomasxd24/horizon-mekanism](https://github.com/thomasxd24/horizon-mekanism) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
 | [Applied Energistics 2](https://playhorizon.dev/mods/ae2_horizon) | TeamAppliedEnergistics, AlgorithmX2 et al., Joeypc6 | Code LGPL-3.0-or-later, art CC-BY-NC-SA-3.0, text CC0. Checked 2026-12-26 | [gtlux34/ae2-horizon](https://github.com/gtlux34/ae2-horizon) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
 | [JEI](https://playhorizon.dev/mods/jei_horizon) | mezz, Dinorap4009, Hark | MIT. Checked 2026-12-26 | [redere1234/jei-horizon](https://github.com/redere1234/jei-horizon) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
 | [Sophisticated Backpacks and Storage](https://playhorizon.dev/mods/sophisticatedcore) | lavoide, P3pp3rF1y, Ridanisaurus, Salandora | The port and the Fabric 1.20.1 branches it builds on say GPL-3.0-only. The original projects changed to All Rights Reserved on 2025-02-10. Whether later code from them is in those branches is unverified. Never bundle it. Checked 2026-12-26 | [lavoide/horizon-ports](https://github.com/lavoide/horizon-ports) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
@@ -89,6 +89,9 @@ Get them from their authors. The six optional chest tables stay local, because t
 | [Flux Networks](https://playhorizon.dev/mods/fluxnetworks) | Sonar Sonic, BloCamLimb, AdLf0208 | MIT. Checked 2026-12-26 | [AdLf0208/flux_networks](https://github.com/AdLf0208/flux_networks) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
 | [Apothic Spawners](https://playhorizon.dev/mods/apothic_spawners) | Shadows_of_Fire, AdLf0208 | MIT. Checked 2026-12-26 | [AdLf0208/apothic_spawners](https://github.com/AdLf0208/apothic_spawners) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
 | [Hostile Neural Networks](https://playhorizon.dev/mods/hostilenetworks) | Shadows_of_Fire, AdLf0208 | MIT. Checked 2026-12-27 | [AdLf0208/hostile_neural_networks](https://github.com/AdLf0208/hostile_neural_networks) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+
+[Skyblock local builds](docs/skyblock.md#local-builds) adapt the installed JEI, Sophisticated Core, Flux Networks, Farmer's Delight and Apothic Spawners packages.
+Keep the upstream licences with local copies. Do not distribute those builds.
 
 ## Ideas taken from other work
 

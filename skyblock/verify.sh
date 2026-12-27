@@ -9,6 +9,20 @@ cp -R ../datapacks/lib "$temp/datapacks/lib"
 cp ./*.ts "$temp/skyblock/"
 (cd "$temp/skyblock" && bun generate.ts)
 bun balance.ts --check
+
+# Preserve existing rules, including a final line without a newline. A second install must be inert.
+rules="$temp/config/item_scroller/rules.txt"
+mkdir -p "${rules%/*}"
+printf 'menu example:custom' >"$rules"
+python3 compat/prepare.py rules "$temp"
+cp "$rules" "$temp/first"
+python3 compat/prepare.py rules "$temp"
+cmp "$rules" "$temp/first"
+grep -Fxq 'menu example:custom' "$rules"
+for size in 54 81 108 120; do
+  grep -Fxq "menu sophisticatedbackpacks:grid_$size" "$rules"
+done
+
 # The local native build omits this contribution. Keep it required without replacing other enchantments.
 jq -e '. == {"values": ["apothic_spawners:capturing"]}' pack/data/minecraft/tags/enchantment/non_treasure.json >/dev/null
 for path in pack mod/assets mod/data mod/src/trees.generated.rs mod/src/quests.generated.rs; do

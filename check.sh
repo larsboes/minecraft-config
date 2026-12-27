@@ -19,7 +19,7 @@ git ls-files -z '*.sh' | xargs -0 shellcheck -x
 shellcheck -x forever
 
 step "Python"
-if command -v ruff >/dev/null; then ruff check tools client-packs; else uvx ruff check tools client-packs; fi
+if command -v ruff >/dev/null; then ruff check tools client-packs skyblock/compat; else uvx ruff check tools client-packs skyblock/compat; fi
 python3 client-packs/test_forever_nature.py
 python3 tools/test_release.py
 python3 tools/test_forever.py

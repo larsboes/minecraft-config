@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
-# Build the instance's enabled native mods without the premature Capturing tag.
+# Adapt the enabled Skyblock mods in a temporary build tree.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 if [[ $# != 1 || -z $1 ]]; then
   echo 'Usage: skyblock/native-build.sh INSTANCE_ID' >&2
   exit 2
 fi
-home=$(horizon-launcher --json instance list | jq -er --arg id "$1" '
-  .[] | select(.id == $id and .kind == "own") |
+# shellcheck source=tools/horizon-paths.sh
+source ../tools/horizon-paths.sh
+instance() {
+  "$launcher" --json instance list | jq -e --arg id "$1" '.[] | select(.id == $id)'
+}
+before=$(instance "$1")
+home=$(jq -er --arg id "$1" '
+  select(.id == $id and .kind == "own") |
   select(.version == "nightly-2026-12-25-0342a42" or ((.version // "") | startswith("native-0342a42-"))) | .home
-') || {
+' <<<"$before") || {
   echo 'Select a separate Skyblock instance pinned to Horizon 0342a42.' >&2
   exit 1
 }
@@ -35,4 +41,16 @@ if ! jq -e --slurpfile pack "pack/$tag" '
   exit 1
 fi
 rm "$mod/$tag"
-horizon-launcher native-build "$stage" --instance "$1"
+uv run --no-project compat/prepare.py native "$stage"
+# A successful launcher exit can still mean a mod failed to compile.
+"$launcher" native-build "$stage" --instance "$1"
+version=$(instance "$1" | jq -er '.version')
+built="$launcher_home/versions/$version/horizon-native-mods"
+for source in "$stage"/*; do
+  id=${source##*/}
+  if [[ $version != native-0342a42-* ]] || ! cmp -s "$source/src/lib.rs" "$built/$id/src/lib.rs"; then
+    echo "Incomplete native build ($id). Check native/build.log before opening a world." >&2
+    "$launcher" instance version "$1" "$(jq -er '.version' <<<"$before")"
+    exit 1
+  fi
+done
