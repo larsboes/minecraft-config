@@ -12,7 +12,7 @@ The full path to autocrafting has not been played through yet.
 2. Install `mekanism_horizon`, `ae2_horizon`, `jei_horizon`, `sophisticatedcore`, `toms_storage`, `farmersdelight`, `powah_horizon`, `constructionstick`, `elevatorid`, `carryon`, `fluxnetworks`, `apothic_spawners` and `hostilenetworks`
    with `horizon-launcher mods install <id> --source horizon --instance <name>`. All but AE2 and JEI are native mods. Run `tools/mod_scan.py` before you allow them. Horizon stores the permission for native code for the whole install, not for one instance.
    For [equipment and maps](#equipment-and-maps), also install `trinkets` and `chunkmap` before the scan.
-3. Run `horizon-launcher native-build --instance <name>`. It stops until you allow new native mods. Check its exit code, or read its last line.
+3. Close the game. Run `skyblock/native-build.sh <instance-id>` for the [Capturing fix](#capturing-on-horizon-0342a42). Check the exit code.
 4. Run `HORIZON_GAME_HOME=<instance folder> skyblock/install.sh`.
 5. Create a new world in that instance.
 
@@ -22,6 +22,27 @@ The generator stops if a step asks for a tree before the trees it is made of, al
 Never rename a quest id: it names the saved progress. Tools, sieve drops, pot speed and storage recipes come from
 [`skyblock/gear.ts`](../skyblock/gear.ts). Machines, soils, islands, monster models, seals and the crown come from [`skyblock/extras.ts`](../skyblock/extras.ts). After a change, close the game and run the installer.
 A world that already exists keeps its old datapack. Add the world's name to the installer command to update it. Its blocks and items stay.
+
+### Capturing on Horizon 0342a42
+
+Horizon preloads mod tags [before the world pack](https://github.com/horizon-rust/horizon/blob/0342a42bd8279d6d5ba4b06ef6f3271b797f5667/crates/horizon-client/src/game/world/world_loading.rs#L812-L821).
+The [server preload](https://github.com/horizon-rust/horizon/blob/0342a42bd8279d6d5ba4b06ef6f3271b797f5667/crates/horizon-client/src/game/network/lan/sync.rs#L405-L415) does the same.
+Apothic Spawners 0.2.18 adds Capturing to `minecraft:non_treasure` before the enchantment itself is available.
+The missing member invalidates that tag and five others during preload.
+
+Use the local native build and the matching Skyblock pack together. Update each Skyblock world before opening it.
+The build scans the packages and unpacks enabled native mods into a temporary folder.
+It omits only the matching Apothic tag file. The world pack supplies the required entry when the enchantment exists.
+The registry archives stay unchanged. A normal launcher rebuild restores the early tag.
+Run `skyblock/native-build.sh <instance-id>` again after changing native mods. Never upload this build.
+
+Check a disposable world after a restart. Look for `Couldn't load tag` in `logs/latest.log`.
+Hold an unenchanted diamond sword. These commands must apply Capturing III and print `CapturingTagOK`:
+
+```text
+/enchant @s apothic_spawners:capturing 3
+/execute if items entity @s weapon.mainhand diamond_sword[enchantments~[{enchantments:"#minecraft:in_enchanting_table",levels:3}]] run say CapturingTagOK
+```
 
 ## Early game
 
@@ -120,7 +141,7 @@ Checked in the [Horizon registry](https://github.com/horizon-rust/horizon-mods) 
 | [Elevators](https://playhorizon.dev/mods/elevatorid) | Moves the player between floors | Built for 26.4.1. Native mod |
 | [Carry On](https://playhorizon.dev/mods/carryon) | Carries full chests and animals | Built for 26.4.1. Native mod |
 | [Flux Networks](https://playhorizon.dev/mods/fluxnetworks) | Power without cables | Built for 26.4.1. Native mod. Partial port: no settings screen |
-| [Apothic Spawners](https://playhorizon.dev/mods/apothic_spawners) | Spawners to move and tune | Built for 26.4.1. Native mod. It logs `Couldn't load tag` for enchantments at the start. An enchanting table and treasure loot still worked in a test world |
+| [Apothic Spawners](https://playhorizon.dev/mods/apothic_spawners) | Spawners to move and tune | Native mod. Use the [Capturing fix](#capturing-on-horizon-0342a42) |
 | [Hostile Neural Networks](https://playhorizon.dev/mods/hostilenetworks) | Monster drops from power | Built for 26.4.1. Native mod. Partial port: both machines work, without the Deep Learner |
 | [Tinkers' Construct](https://playhorizon.dev/mods/tconstruct) | Tools and smeltery | Left out: the listed build is for 26.3, and its ore generation is inactive |
 
@@ -147,11 +168,25 @@ Press **J** to open a backpack. Click the stack you want to move, not an empty s
 | Left | Store the stack | Take the stack |
 | Right | Store one item | Take half the stack |
 
-Shift-click an upgrade to install it. Backpacks reject other backpacks and shulker boxes.
+**Install an upgrade:** Open the backpack. Shift-click the upgrade in your inventory, not the empty slot.
+The basic backpack has one upgrade slot beside the hopper. Click an installed Crafting Upgrade to open its grid.
+Shift-click an installed upgrade to remove it. Backpacks reject other backpacks and shulker boxes.
 
 [Item Scroller](https://playhorizon.dev/mods/item_scroller), [Jade](https://playhorizon.dev/mods/jade_horizon), [Zoom](https://playhorizon.dev/mods/zoom) and [AppleSkin Plus](https://playhorizon.dev/mods/appleskin_plus) are optional client mods from the registry.
 Horizon has no built-in zoom. With the mod, hold `Z` and turn the wheel to change the zoom.
 Item Scroller starts switched off: turn on **Enable gameplay shortcuts** in its config.
+
+Item Scroller can send a Shift-clicked upgrade back to the hotbar instead of installing it.
+The installer excludes four- and six-row menus in `config/item_scroller/rules.txt` when Item Scroller is enabled.
+Close and reopen the menu after changing these rules:
+
+```text
+menu minecraft:generic_9x4
+menu minecraft:generic_9x6
+```
+
+The basic backpack uses four rows. Larger backpacks share the six-row menu with double chests.
+Both menu sizes keep normal Shift-click but lose the Item Scroller shortcuts below.
 
 | Over a slot | Moves |
 | --- | --- |
@@ -242,7 +277,7 @@ These registry ports by AdLf0208 are first parts of large mods. Changes go to th
 | Order | Port | What is missing for this pack | Why this place |
 | --- | --- | --- | --- |
 | 1 | [Flux Networks](https://github.com/AdLf0208/flux_networks) | A screen to choose the network | We use it, and it would replace `flux.rs` |
-| 2 | [Apothic Spawners](https://github.com/AdLf0208/apothic_spawners) | The `Couldn't load tag` errors at the start | We use it. A report with the log is a small start |
+| 2 | [Apothic Spawners](https://github.com/AdLf0208/apothic_spawners) | Load the Capturing tag with its enchantment | An upstream fix would replace the [local build](#capturing-on-horizon-0342a42) |
 | 3 | [Hostile Neural Networks](https://github.com/AdLf0208/hostile_neural_networks) | Models from kills, and the Deep Learner | Our recipes for the models would go |
 | 4 | [Mystical Agriculture](https://github.com/AdLf0208/mystical_agriculture) | Every crop above inferium | Large, and the trees do this job |
 
@@ -259,8 +294,8 @@ Not in the registry on 2026-12-26:
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
 - [ ] Play the kitchen, building, power and lab chapters. In a test world every recipe a quest asks for was made in a Crafter, and every kind of machine in these chapters ran once.
 - [ ] Play to the Crown of the Sky, and tune the parts of its seals.
-- [ ] Try backpack upgrades and the crafting terminal in play. [Direct transfers](#moving-items) worked in a fresh world with Sophisticated Core 0.5.2.
-  The reported deposit failure remains unconfirmed. If it recurs, record the backpack tier, item, source slot and click.
+- [ ] Try the crafting terminal in play. [Shift-click](#moving-items) installed a Crafting Upgrade in both basic and iron backpacks.
+  To retest, hold Shift and use `click-at` in a disposable world. `click-slot … shift` bypasses Item Scroller.
 - [ ] Play from the island to the Heart of the Sky, and tune the drop rates and costs.
 - [ ] Measure the load again with the three extra packs and a line of machines.
 

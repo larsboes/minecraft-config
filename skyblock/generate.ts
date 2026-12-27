@@ -365,7 +365,8 @@ for (const tree of TREES) {
     result: { id: sapling },
   });
 }
-// The oak on the island, so the crook helps from the first minute.
+// Horizon preloads mod tags before mod enchantments. The local native build leaves this entry to the world pack.
+await emit("minecraft/tags/enchantment/non_treasure.json", { values: ["apothic_spawners:capturing"] });
 // Farmer's Delight points the hoglin at a table of an add-on that is not installed, so a hoglin would drop nothing.
 await emit("nethersdelight/loot_table/replace/entities/hoglin.json", {
   type: "minecraft:entity",
@@ -379,6 +380,7 @@ await emit("nethersdelight/loot_table/inject/gameplay/piglin_bartering.json", {
   type: "minecraft:barter",
   pools: [{ rolls: 1, entries: [{ type: "minecraft:item", name: "minecraft:quartz", modifier: { type: "minecraft:set_count", count: { type: "minecraft:uniform", min: 5, max: 12 } } }] }],
 });
+// The oak on the island, so the crook helps from the first minute.
 await emit("minecraft/loot_table/blocks/oak_leaves.json", {
   type: "minecraft:block",
   pools: [
