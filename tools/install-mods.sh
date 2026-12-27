@@ -14,3 +14,5 @@ for mod in "${mods[@]}"; do
   "$launcher" mods install "$mod" --source horizon
 done
 echo "Installed ${#mods[@]} mods. Restart the game to load them."
+instance="$(horizon_game_home)"
+python3 "$root/tools/mod_scan.py" "$instance"

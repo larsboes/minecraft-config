@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlsplit
 from anvil import checked_level
 from game import CATALOG, Game
 from surface import surface
-from world import dimension, make_copy, scan, selection
+from world import DIMENSIONS, dimension, make_copy, protect_import, scan, selection
 
 HERE = Path(__file__).parent
 
@@ -29,7 +29,7 @@ class Atlas:
         self.game = Game(ctl, world)
         self.dimensions = [
             name
-            for name in ("overworld", "the_nether", "the_end")
+            for name in DIMENSIONS
             if any((dimension(world, name) / "region").glob("r.*.*.mca"))
         ]
         if not self.dimensions or not (world / "level.dat").is_file():
@@ -226,7 +226,18 @@ if __name__ == "__main__":
     parser.add_argument("world", type=Path)
     parser.add_argument("--ctl", help="Path to horizon-ctl for local village actions")
     parser.add_argument("--port", type=int, default=8734)
+    parser.add_argument(
+        "--protect-import",
+        action="store_true",
+        help="Protect all existing terrain in this closed save once, then exit.",
+    )
     args = parser.parse_args()
+    if args.protect_import:
+        try:
+            print("Protected imported chunks:", protect_import(args.world.absolute()))
+        except (ValueError, OSError, EOFError) as exc:
+            parser.error(str(exc))
+        raise SystemExit(0)
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         server.atlas = Atlas(args.world.absolute(), args.ctl)
         print(f"Forever Atlas: http://localhost:{server.server_port}", flush=True)

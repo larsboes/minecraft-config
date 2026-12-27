@@ -16,6 +16,10 @@ id = "forever_ui"
 source = "mods/forever_ui"
 packs = ["stations", "forever_guide", "sacks"]
 
+[[client.mods]]
+id = "steady_scroll"
+source = "mods/steady_scroll"
+
 # The guest ZIP: the both-side mods a player needs to join the server, and their notices.
 # Horizon's join check compares versions, not binaries, so ship the exact files the server runs.
 # Review the whole archive and its terms (CREDITS.md) before you change a pin, and update the
