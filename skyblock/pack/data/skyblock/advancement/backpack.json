@@ -8,7 +8,7 @@
       "text": "Room to carry"
     },
     "description": {
-      "text": "More room for all those drops.\nReward: 20 XP, 1 coin, 8 × Cooked Beef"
+      "text": "Press J to open your backpack. Click a stack in your inventory to store it. Click a stored stack to take it out.\nReward: 20 XP, 1 coin, 8 × Cooked Beef"
     },
     "frame": "task",
     "announce_to_chat": false

@@ -127,6 +127,15 @@ Many other tech ports cover only one or a few machines. Read the "Not yet ported
 
 ### Moving items
 
+Press **J** to open a backpack. Click the stack you want to move, not an empty slot.
+
+| Click | In your inventory | In the backpack |
+| --- | --- | --- |
+| Left | Store the stack | Take the stack |
+| Right | Store one item | Take half the stack |
+
+Shift-click an upgrade to install it. Backpacks reject other backpacks and shulker boxes.
+
 [Item Scroller](https://playhorizon.dev/mods/item_scroller), [Jade](https://playhorizon.dev/mods/jade_horizon), [Zoom](https://playhorizon.dev/mods/zoom) and [AppleSkin Plus](https://playhorizon.dev/mods/appleskin_plus) are optional client mods from the registry.
 Horizon has no built-in zoom. With the mod, hold `Z` and turn the wheel to change the zoom.
 Item Scroller starts switched off: turn on **Enable gameplay shortcuts** in its config.
@@ -228,7 +237,8 @@ Not in the registry on 2026-12-26:
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
 - [ ] Play the kitchen, building, power and lab chapters. In a test world every recipe a quest asks for was made in a Crafter, and every kind of machine in these chapters ran once.
 - [ ] Play to the Crown of the Sky, and tune the parts of its seals.
-- [ ] Try backpack upgrades and the crafting terminal in play. Reported issue: putting items inside a Sophisticated Backpack does not work yet (third-party native mod `sophisticatedcore`; `sort.rs` only intercepts middle-click). Check `logs/latest.log` and the upstream port.
+- [ ] Try backpack upgrades and the crafting terminal in play. [Direct transfers](#moving-items) worked in a fresh world with Sophisticated Core 0.5.2.
+  The reported deposit failure remains unconfirmed. If it recurs, record the backpack tier, item, source slot and click.
 - [ ] Play from the island to the Heart of the Sky, and tune the drop rates and costs.
 - [ ] Measure the load again with the three extra packs and a line of machines.
 
