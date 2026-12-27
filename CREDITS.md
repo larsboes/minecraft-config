@@ -19,7 +19,7 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 Minecraft is a trademark of Mojang Synergies AB. Its code and assets belong to Mojang and
 Microsoft under the [Minecraft EULA](https://www.minecraft.net/en-us/eula) and
 [Minecraft Usage Guidelines](https://www.minecraft.net/en-us/usage-guidelines) allow original Java mods, not redistribution of the game or substantial portions of its content.
-The two screenshots show the custom dialogs in Horizon. Game imagery belongs to its respective owners.
+The screenshots show our dialogs, the Skyblock island and mod screens in Horizon. Game and mod imagery belongs to its respective owners.
 The boundary for individual data overrides is not explicit. The MIT licence covers only original work.
 
 ## Vanilla game data in this repository

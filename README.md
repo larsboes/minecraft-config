@@ -41,7 +41,7 @@ Never open an existing world in a newer version. Use a separate game folder and 
    Without Bash, copy `pack.mcmeta` and `data/` of each [pack](datapacks/packs/) into `saves/<world>/datapacks/<pack>/`.
 4. Open the world and press **G**. The quick menu shows the sack, the cookbook, the settings and the Quest Book.
 
-The [releases](https://github.com/larsboes/minecraft-config/releases) hold ready-made files. Check the Minecraft version in the release notes first: v2026.12.23.3 is for 26.3.
+The [releases](https://github.com/larsboes/minecraft-config/releases) hold ready-made files for Forever. The notes of each release name its Minecraft version.
 
 ### Optional extras
 
@@ -62,7 +62,13 @@ To play with others, see [Play together](docs/setup.md#play-together).
 ## Skyblock
 
 Grow trees that give resources, sieve for more, then build up to machines, storage networks and a final goal.
-A Quest Map leads the way. Backpacks and Tom's storage terminals work like chests, with crafting on the same screen.
+A Quest Map leads the way.
+
+| The start | Quest Map | Crafting from a backpack |
+| --- | --- | --- |
+| ![A small island with one tree and a chest in an empty sky](docs/images/skyblock-island.jpg) | ![Quest chapters on the left and the first steps as a tree](docs/images/skyblock-quest-map.jpg) | ![A backpack with its storage, upgrades and crafting grid on one screen](docs/images/skyblock-backpack.jpg) |
+
+Backpacks and Tom's storage terminals work like chests, with crafting on the same screen.
 
 The [Skyblock guide](docs/skyblock.md#install) covers the install, [automatic backups](docs/skyblock.md#automatic-backups), [keys](docs/skyblock.md#keys) and [open work](docs/skyblock.md#open).
 Use its own instance. It runs on another Horizon build than Forever.

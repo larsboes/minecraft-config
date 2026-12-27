@@ -1,4 +1,4 @@
-Minecraft Java 26.3 on the Horizon build named in `manifest.json`. A newer build cannot open the world again.
+Minecraft Java 26.4.1 on the Horizon build named in `manifest.json`. Use a fresh world. Do not open a 26.3 save.
 
 | File | Use |
 | --- | --- |
