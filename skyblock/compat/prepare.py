@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).parent
-TIERS = {54: 9, 81: 12, 108: 14, 120: 15}
+TIERS = {27: 9, 45: 15, 54: 14, 81: 14, 108: 16, 120: 15}
 
 
 def patch(path, digest, edits):
@@ -164,7 +164,7 @@ def native(root):
     register = []
     for capacity, columns in TIERS.items():
         name = f"grid_{capacity}"
-        (menus / f"{name}.json").write_text(json.dumps({"slots": capacity + 9}))
+        (menus / f"{name}.json").write_text(json.dumps({"slots": capacity + 9 + 12}))
         register.append(
             f'r.menu_part("sophisticatedbackpacks:{name}", grid::Grid({capacity}, {columns}, self.shared.clone()));'
         )
@@ -207,43 +207,31 @@ def native(root):
         src / "menu.rs",
         "cf308b47d9b0ceec764744bab8b9243faea1857253f691c55e70607fce135b1f",
         [
-            ("pub rows: u8,", "pub rows: u8,\n    columns: Option<usize>,"),
-            ("page: 0 }, rows };", "page: 0 }, rows, columns: None };"),
-            ("page: 0 }, rows: 4 };", "page: 0 }, rows: 4, columns: None };"),
+            ("pub rows: u8,", "pub rows: u8,\n    wide: bool,"),
+            ("page: 0 }, rows };", "page: 0 }, rows, wide: false };"),
+            ("page: 0 }, rows: 4 };", "page: 0 }, rows: 4, wide: false };"),
             (
                 "self.page_rows() * 9",
-                "if self.columns.is_some() { self.slots } else { self.page_rows() * 9 }",
+                "if self.wide { self.slots } else { self.page_rows() * 9 }",
             ),
             (
                 "self.rows as usize * 9",
-                """self.page_size() + 9
+                """self.page_size() + crate::ingredients::CONTROLS + if self.wide { crate::ingredients::BENCH } else { 0 }
     }
     fn cell(&self, cell: usize) -> usize {
-        cell / 9 * self.columns.unwrap_or(9) + cell % 9""",
+        if self.wide { crate::ingredients::cell(self.slots, cell) } else { cell }""",
             ),
             (
                 "const RESULT: usize = 14;",
                 'const RESULT: usize = 14;\n#[path = "bench.rs"] pub(crate) mod bench;\npub(crate) fn render_for(uuid: u128) { CRAFT_PLAYER.with(|c| c.set(uuid)); }',
             ),
+            ("slot: j, selected: None", "slot: j, selected: Some(0)"),
             (
-                "Crafting { slot: usize, selected: Option<usize> }",
-                "Crafting { slot: usize, selected: Option<usize>, page: usize }",
-            ),
-            (
-                "View::Crafting { slot, selected } => {",
-                "View::Crafting { slot, selected, page } => {",
-            ),
-            (
-                "View::Crafting { slot, selected } => click_crafting",
-                "View::Crafting { slot, selected, .. } => click_crafting",
-            ),
-            ("slot: j, selected: None", "slot: j, selected: Some(0), page: 0"),
-            ("slot: j, selected: next", "slot: j, selected: next, page"),
-            ("slot: j, selected: Some(k)", "slot: j, selected: Some(k), page"),
-            (
-                "let mut grid = upgrades::grid(&*host, &up);",
-                """let View::Crafting { page, .. } = s.view else { return (Outcome::Nothing, None) };
-    let mut grid = upgrades::grid(&*host, &up);""",
+                "let fill = filler(&*host);",
+                """let fill = filler(&*host);
+    if s.wide {
+        out[s.control() + crate::ingredients::CONTROLS..].fill(fill.clone());
+    }""",
             ),
             (
                 "// One of an inventory stack into the selected (or first empty) grid cell.",
@@ -261,7 +249,7 @@ def native(root):
                 "let n = s.pages();",
                 """let n = s.pages();
         if n == 1 && let Some(slot) = bench::shortcut(&*host, &c) {
-            return (Outcome::View(View::Crafting { slot, selected: Some(0), page: 0 }), None);
+            return (Outcome::View(View::Crafting { slot, selected: Some(0) }), None);
         }""",
             ),
             (
@@ -274,7 +262,7 @@ def native(root):
             ),
             (
                 'out[base + 4] = button(&*host, "minecraft:crafting_table", "Crafting",',
-                """bench::show(&*host, s, c, *page, &mut out);
+                """bench::show(&*host, s, c, &mut out);
             out[base + 4] = button(&*host, "minecraft:crafting_table", "Click a stack to fill the green cell",""",
             ),
             (
@@ -307,9 +295,6 @@ def native(root):
             (
                 "let items = render(host, &s, &c);",
                 """if kind.family == Family::Backpack
-        && let Some(columns) = match slots { """
-                + " ".join(f"{n} => Some({w})," for n, w in TIERS.items())
-                + """ _ => None }
         && let Some(key) = host.menu_keys().into_iter()
             .find(|key| key.id(&*host) == format!("sophisticatedbackpacks:grid_{slots}"))
     {
@@ -317,7 +302,7 @@ def native(root):
         let player = host.player(uuid)?;
         if let Ok(window) = player.open_mod_menu(host, key, Text::literal(title), Vec::new(), None, replace) {
             s.window = window?;
-            s.columns = Some(columns);
+            s.wide = true;
             let items = render(host, &s, &c);
             if host.menu_set_items(uuid, s.window, items).is_err() {
                 host.close_menu(uuid);
@@ -332,7 +317,61 @@ def native(root):
     )
 
 
+def native_pins():
+    pins = tomllib.loads((HERE.parents[1] / "tools/mod-scan.toml").read_text())
+    return {p["id"]: p for p in pins["reviewed"] if "upstream" in p}
+
+
+def unpack(home, root):
+    originals = home / "config/skyblock/upstream"
+    originals.mkdir(parents=True, exist_ok=True)
+    enabled = (home / "horizon-mods.txt").read_text().splitlines()
+    for mod, pin in native_pins().items():
+        if f"mod.{mod}:true" not in enabled:
+            raise SystemExit(f"Enable {mod} before building Skyblock.")
+        package = home / "horizon-native-mods" / f"{mod}.hmod"
+        original = originals / package.name
+        digest = hashlib.sha256(package.read_bytes()).hexdigest()
+        if digest == pin["upstream"]:
+            if not original.exists():
+                shutil.copyfile(package, original)
+        elif digest != pin["sha256"]:
+            raise SystemExit(f"Unexpected {mod} package. Review it before rebuilding.")
+        if (
+            not original.is_file()
+            or hashlib.sha256(original.read_bytes()).hexdigest() != pin["upstream"]
+        ):
+            raise SystemExit(
+                f"Restore the pinned registry package for {mod} before rebuilding."
+            )
+        with zipfile.ZipFile(original) as archive:
+            archive.extractall(root / mod)
+
+
+def pack(root, output):
+    # Stable bytes across builds and zlib versions. Keep licences and compatibility metadata.
+    output.mkdir()
+    for mod, pin in native_pins().items():
+        source = root / mod
+        package = output / f"{mod}.hmod"
+        with zipfile.ZipFile(package, "w") as archive:
+            for file in sorted(source.rglob("*")):
+                if file.is_file():
+                    info = zipfile.ZipInfo(file.relative_to(source).as_posix())
+                    info.create_system = 3
+                    archive.writestr(info, file.read_bytes())
+        digest = hashlib.sha256(package.read_bytes()).hexdigest()
+        if digest != pin["sha256"]:
+            raise SystemExit(
+                f"Review the new {mod} package before installing: {digest}"
+            )
+
+
 if __name__ == "__main__":
-    {"native": native, "jei": install_jei, "rules": rules}[sys.argv[1]](
-        Path(sys.argv[2])
-    )
+    {
+        "native": native,
+        "jei": install_jei,
+        "rules": rules,
+        "unpack": unpack,
+        "pack": pack,
+    }[sys.argv[1]](*map(Path, sys.argv[2:]))

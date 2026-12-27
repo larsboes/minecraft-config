@@ -8,38 +8,11 @@ pub(crate) fn shortcut(host: &dyn Host, c: &Contents) -> Option<usize> {
     })
 }
 
-fn layout(s: &Session) -> crate::ingredients::Ingredients {
-    crate::ingredients::Ingredients {
-        columns: s.columns.unwrap_or(9),
-        cells: s.control(),
-    }
-}
-
-pub(super) fn show(
-    host: &dyn Host,
-    s: &Session,
-    c: &Contents,
-    page: usize,
-    out: &mut [Option<ItemStack>],
-) {
-    let layout = layout(s);
-    for (cell, entry) in out.iter_mut().enumerate() {
-        if let Some(index) = layout.index(cell, page) {
-            *entry = c
-                .slots
-                .get(index)
-                .and_then(Option::as_ref)
-                .and_then(|st| shown(host, st));
+pub(super) fn show(host: &dyn Host, s: &Session, c: &Contents, out: &mut [Option<ItemStack>]) {
+    if s.wide {
+        for (entry, stack) in out[..s.slots].iter_mut().zip(&c.slots) {
+            *entry = stack.as_ref().and_then(|st| shown(host, st));
         }
-    }
-    let pages = layout.pages(c.slots.len());
-    if pages > 1 {
-        out[s.control() + 6] = button(
-            host,
-            "minecraft:paper",
-            &format!("Ingredients {} / {pages}", page + 1),
-            &["Click for more stored items"],
-        );
     }
 }
 
@@ -51,30 +24,13 @@ pub(super) fn click(
     mut grid: Vec<Option<ItemStack>>,
     host: &dyn Host,
 ) -> (Outcome, Option<&'static str>) {
-    let View::Crafting {
-        slot,
-        selected,
-        page,
-    } = s.view
-    else {
+    let View::Crafting { slot, selected } = s.view else {
         return (Outcome::Nothing, None);
     };
-    let layout = layout(s);
-    if cell == s.control() + 6 {
-        let page = (page + 1) % layout.pages(c.slots.len());
-        return (
-            Outcome::View(View::Crafting {
-                slot,
-                selected,
-                page,
-            }),
-            None,
-        );
+    if !s.wide || cell >= s.slots {
+        return (Outcome::Nothing, None);
     }
-    let Some(index) = layout.index(cell, page) else {
-        return (Outcome::Nothing, None);
-    };
-    let Some(stack) = c.slots.get(index).cloned().flatten() else {
+    let Some(stack) = c.slots.get(cell).cloned().flatten() else {
         return (Outcome::Nothing, None);
     };
     if contents::is_unknown(&stack) {
@@ -90,19 +46,12 @@ pub(super) fn click(
         return (Outcome::Nothing, None);
     };
     grid[k] = Some(one);
-    c.slots[index] = stack.shrink(1);
+    c.slots[cell] = stack.shrink(1);
     upgrades::set_grid(host, &mut up, &grid);
     c.upgrades[slot] = Some(up);
     let selected = grid.iter().position(Option::is_none);
     (
-        Outcome::ChangedView(
-            c,
-            View::Crafting {
-                slot,
-                selected,
-                page,
-            },
-        ),
+        Outcome::ChangedView(c, View::Crafting { slot, selected }),
         None,
     )
 }

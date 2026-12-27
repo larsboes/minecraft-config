@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Adapt the enabled Skyblock mods in a temporary build tree.
+# Build the installed Skyblock sources so the launcher's Build button uses the same fixes.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
-if [[ $# != 1 || -z $1 ]]; then
-  echo 'Usage: skyblock/native-build.sh INSTANCE_ID' >&2
+if [[ $# -lt 1 || $# -gt 2 || -z $1 || (${2:-} != '' && $2 != --trust-native-code) ]]; then
+  echo 'Usage: skyblock/native-build.sh INSTANCE_ID [--trust-native-code]' >&2
   exit 2
 fi
 # shellcheck source=tools/horizon-paths.sh
@@ -24,16 +24,23 @@ if lsof "$home/logs/latest.log" >/dev/null 2>&1; then
   exit 1
 fi
 python3 ../tools/mod_scan.py "$home"
-stage=$(mktemp -d)
-trap 'rm -rf "$stage"' EXIT
-for file in "$home"/horizon-native-mods/*.hmod; do
-  id=$(basename "$file" .hmod)
-  grep -Fxq "mod.$id:true" "$home/horizon-mods.txt" || continue
-  unzip -q "$file" -d "$stage/$id"
-done
+installed=$home/horizon-native-mods
+stage=$(mktemp -d "$home/.skyblock-native.XXXXXX")
+rollback=false
+cleanup() {
+  if [[ $rollback == true ]]; then
+    echo 'Build failed. Restoring the previous packages and version.' >&2
+    mv -f "$stage/previous/"*.hmod "$installed/"
+    "$launcher" instance version "$1" "$(jq -er '.version' <<<"$before")"
+  fi
+  rm -rf "$stage"
+}
+trap 'cleanup "$1"' EXIT
+src=$stage/src
+uv run --no-project compat/prepare.py unpack "$home" "$src"
 # Keep the mod's definition. Only the world pack should add it to non_treasure.
 tag=data/minecraft/tags/enchantment/non_treasure.json
-mod=$stage/apothic_spawners
+mod=$src/apothic_spawners
 if ! jq -e --slurpfile pack "pack/$tag" '
   . == ($pack[0] + {replace:false}) and .values == ["apothic_spawners:capturing"]
 ' "$mod/$tag" >/dev/null || [[ ! -f $mod/data/apothic_spawners/enchantment/capturing.json ]]; then
@@ -41,16 +48,25 @@ if ! jq -e --slurpfile pack "pack/$tag" '
   exit 1
 fi
 rm "$mod/$tag"
-uv run --no-project compat/prepare.py native "$stage"
-# A successful launcher exit can still mean a mod failed to compile.
-"$launcher" native-build "$stage" --instance "$1"
+uv run --no-project compat/prepare.py native "$src"
+uv run --no-project compat/prepare.py pack "$src" "$stage/packages"
+mkdir "$stage/previous"
+for file in "$stage/packages/"*.hmod; do
+  cp "$installed/${file##*/}" "$stage/previous/"
+done
+rollback=true
+mv -f "$stage/packages/"*.hmod "$installed/"
+"$launcher" native-build --instance "$1" "${@:2}"
 version=$(instance "$1" | jq -er '.version')
 built="$launcher_home/versions/$version/horizon-native-mods"
-for source in "$stage"/*; do
-  id=${source##*/}
-  if [[ $version != native-0342a42-* ]] || ! cmp -s "$source/src/lib.rs" "$built/$id/src/lib.rs"; then
+# A successful launcher exit can still mean a mod failed to compile.
+for file in "$installed/"*.hmod; do
+  id=$(basename "$file" .hmod)
+  grep -Fxq "mod.$id:true" "$home/horizon-mods.txt" || continue
+  if [[ $version != native-0342a42-* ]] || ! unzip -p "$file" src/lib.rs | cmp -s - "$built/$id/src/lib.rs"; then
     echo "Incomplete native build ($id). Check native/build.log before opening a world." >&2
-    "$launcher" instance version "$1" "$(jq -er '.version' <<<"$before")"
     exit 1
   fi
 done
+diff -qr "$src/sophisticatedcore/src" "$built/sophisticatedcore/src"
+rollback=false

@@ -12,6 +12,35 @@ version = "0.6.1"
 sha256 = "f5c43801730fdc2a4b4aaeee1ed665a92844263be5a12025035b457698b7857b"
 note = "same runtime reads as 0.6.0. The two new file reads check source files in a test."
 
+# Local Skyblock sources. Rebuild only from the matching upstream archive.
+[[reviewed]]
+id = "apothic_spawners"
+version = "0.2.18"
+upstream = "a54b3cfb34325654f03c794baa32a233a406def6044357da11c692082d69080c"
+sha256 = "1a3a29488b595208fb02206de1879ce9aea8df4a527c64262b3c77fcadb78e2d"
+note = "Skyblock supplies the Capturing tag after preload."
+
+[[reviewed]]
+id = "farmersdelight"
+version = "0.5.6"
+upstream = "27d9a267efa44b9d8126bba89efcf259d22f9ffcd6f997148f911cc2bde7d35f"
+sha256 = "54bceb36f41e75e792d19d01572e25ed5e2a9dcaab1a1058fe197a4e2f23eb3f"
+note = "Skip absent add-ons in loot references."
+
+[[reviewed]]
+id = "fluxnetworks"
+version = "0.2.40"
+upstream = "05196517312bb0576fb80c76d75542835b2cf8ee8c664be6626578066411f99c"
+sha256 = "9311f9bb4832eb79610d5fead18444e3bbee07b7b09cb9b9e443dc2dc015cd21"
+note = "Limit block interaction to Flux devices."
+
+[[reviewed]]
+id = "sophisticatedcore"
+version = "0.5.2"
+upstream = "830830d78bdcc8ac89863469aca8c2f3be2f04637aa3c4b7e0b3b7243d9a5b78"
+sha256 = "b84eba965a3de989bd73ef3fecb81641cec070a465738f222d663dc18d055f6d"
+note = "One storage grid with a separate crafting panel and validated JEI transfer."
+
 [[reviewed]]
 id = "jei_horizon"
 version = "0.5.0"

@@ -50,10 +50,12 @@ Never overwrite a world. After checking the save, clear the hook with `horizon-l
 ### Local builds
 
 Keep the native build and the world pack together. Never upload local builds.
-The [adapter](../skyblock/compat/prepare.py) checks the source hashes before changing temporary copies.
+The [adapter](../skyblock/compat/prepare.py) saves the original packages under `config/skyblock/upstream/`.
+It verifies the [registry and local package hashes](../tools/mod-scan.toml) and installs the adapted sources in this instance.
+Horizon compares enabled packages with compiled sources. A build from a temporary folder alone leaves them out of sync.
+The launcher's Build button now compiles the same fixes.
 
-- Sophisticated Core 0.5.2 opens a single [storage grid](#moving-items) from iron onward.
-  Its Crafting Upgrade reads stored items. The wide grids also accept JEI transfers.
+- Sophisticated Core 0.5.2 keeps the [whole backpack](#moving-items) visible while crafting. All tiers accept JEI transfers.
 - Sky Trees uses the Skyblock client's 0342a42 SDK for the pause menu. This does not change Forever's pin.
 - Flux Networks 0.2.40 used to consume every client block click. Only Flux devices now consume it.
   This lets a bucket collect a fluid source in front of an ordinary block.
@@ -61,8 +63,10 @@ The [adapter](../skyblock/compat/prepare.py) checks the source hashes before cha
   The world pack still supplies the hoglin and barter tables.
 - Apothic Spawners needs the [Capturing fix](#capturing-on-horizon-0342a42).
 
-Run `skyblock/native-build.sh <instance-id>` again after changing native mods. A normal launcher rebuild loses these fixes.
-The script compares the built sources with the staged mods. If one is missing, it requests the previous version.
+Run `skyblock/native-build.sh <instance-id>` again after reinstalling registry packages. Close the game first.
+If Horizon requires approval for changed packages, review every enabled native mod before appending `--trust-native-code`.
+This authorizes the enabled code to run with your account's rights. Horizon remembers approval across instances.
+A failed build restores the previous packages and requests the previous version.
 Check the selected version and `native/build.log` before opening a world after a failure.
 
 The installer also rebuilds JEI 0.5.0 from the registry package for [backpack recipes](#moving-items).
@@ -203,7 +207,8 @@ These optional mods run on the build in [Findings](#findings). Apply the [key bi
 
 ### Moving items
 
-Press **J** to open a backpack. Iron through netherite show all slots at once.
+Press **J** to open a backpack. All tiers show every storage slot above your inventory, including while crafting.
+The page counter at the top right belongs to JEI, not the bag.
 Click the stack you want to move, not an empty slot.
 
 **Upgrade a backpack:** Take it off with **N** first. Hover over it in your inventory and press **U** for uses.
@@ -223,9 +228,9 @@ Shift-click an installed upgrade to remove it. Backpacks reject other backpacks 
 
 **Craft from storage:**
 
-1. Open the bag with **J**. Click the crafting table on the control row or the installed Crafting Upgrade.
-2. Select a grid cell, then click a stack in the bag or your inventory. The paper button cycles stored ingredients.
-3. From iron onward, you can instead open a shaped or shapeless recipe in JEI and click **+**.
+1. Open the bag with **J**. Click the crafting table or the installed Crafting Upgrade on the left.
+2. Select a cell in the grid on the right. Click a stack in the bag or your inventory.
+3. Alternatively, open a shaped or shapeless recipe in JEI and click **+**.
    This takes one set from the bag, not your inventory. Existing grid items must fit back in the bag.
    A failed transfer leaves both unchanged. For special recipes or component-specific ingredients, place items manually.
 4. Click the result once or Shift-click it for a batch. Clear inventory space first. Overflow drops at your feet.
@@ -240,7 +245,7 @@ Item Scroller starts switched off: turn on **Enable gameplay shortcuts** in its 
 
 Item Scroller can send a Shift-clicked upgrade back to the hotbar instead of installing it.
 When Item Scroller is enabled, the installer adds exclusions to `config/item_scroller/rules.txt`.
-These cover the single-grid menus and the four- and six-row menus for basic and copper backpacks.
+These cover all six backpack menus and the four- and six-row fallback menus.
 Double chests share the six-row menu. They keep normal Shift-click but lose the Item Scroller shortcuts below.
 
 | Over a slot | Moves |

@@ -116,7 +116,6 @@ pub(super) fn fill(
         session.view = menu::View::Crafting {
             slot,
             selected: None,
-            page: 0,
         };
         if shared.refresh(host, ev.player, &mut session) {
             lock(&shared.sessions).insert(ev.player, session);

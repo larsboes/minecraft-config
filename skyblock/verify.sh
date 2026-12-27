@@ -22,7 +22,7 @@ cp "$rules" "$temp/first"
 python3 compat/prepare.py rules "$temp"
 cmp "$rules" "$temp/first"
 grep -Fxq 'menu example:custom' "$rules"
-for size in 54 81 108 120; do
+for size in 27 45 54 81 108 120; do
   grep -Fxq "menu sophisticatedbackpacks:grid_$size" "$rules"
 done
 
