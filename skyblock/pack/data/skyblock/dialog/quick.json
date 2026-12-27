@@ -1,0 +1,103 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "Skyblock",
+    "color": "gold"
+  },
+  "columns": 1,
+  "pause": false,
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "width": 300,
+      "contents": [
+        "",
+        {
+          "text": "H",
+          "color": "yellow"
+        },
+        {
+          "text": ": Quest Map with all steps, recipes, rewards and the shop\n",
+          "color": "gray"
+        },
+        {
+          "text": "Hold C",
+          "color": "yellow"
+        },
+        {
+          "text": ": mine all connected blocks, with a crook all leaves\n",
+          "color": "gray"
+        },
+        {
+          "text": "Hold Z",
+          "color": "yellow"
+        },
+        {
+          "text": ": zoom\n",
+          "color": "gray"
+        },
+        {
+          "text": "Crouch again and again",
+          "color": "yellow"
+        },
+        {
+          "text": ": grow plants nearby\n",
+          "color": "gray"
+        },
+        {
+          "text": "Right-click a ripe crop or tall cane",
+          "color": "yellow"
+        },
+        {
+          "text": ": harvest it, also with bone meal\n",
+          "color": "gray"
+        },
+        {
+          "text": "Middle-click in a chest or your inventory",
+          "color": "yellow"
+        },
+        {
+          "text": ": sort it\n",
+          "color": "gray"
+        },
+        {
+          "text": "Sneak + right-click with empty hands",
+          "color": "yellow"
+        },
+        {
+          "text": ": carry a chest or an animal\n",
+          "color": "gray"
+        },
+        {
+          "text": "R and U over an item",
+          "color": "yellow"
+        },
+        {
+          "text": ": recipes and uses\n",
+          "color": "gray"
+        },
+        {
+          "text": "Option + click in a chest",
+          "color": "yellow"
+        },
+        {
+          "text": ": move all stacks of an item\n",
+          "color": "gray"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "label": {
+        "text": "Quest Map",
+        "color": "green"
+      },
+      "width": 300,
+      "action": {
+        "type": "minecraft:run_command",
+        "command": "/quests"
+      }
+    }
+  ]
+}

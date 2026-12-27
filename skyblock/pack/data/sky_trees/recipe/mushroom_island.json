@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DBD",
+    "BCB",
+    "DBD"
+  ],
+  "key": {
+    "D": "minecraft:dirt",
+    "B": "minecraft:bone_block",
+    "C": "minecraft:red_mushroom"
+  },
+  "result": {
+    "id": "sky_trees:mushroom_island"
+  },
+  "group": "sky_trees:island",
+  "show_notification": false
+}

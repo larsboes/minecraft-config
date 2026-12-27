@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:eye",
+  "display": {
+    "icon": {
+      "id": "sky_trees:living_soil"
+    },
+    "title": {
+      "text": "It moves"
+    },
+    "description": {
+      "text": "Use it on a pot. The tree grows four times as fast.\nReward: 40 XP, 2 coins, 8 × Slime Ball"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:living_soil"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/living_soil"
+  }
+}

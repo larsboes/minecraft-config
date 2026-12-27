@@ -1,0 +1,24 @@
+{
+  "parent": "skyblock:experience",
+  "display": {
+    "icon": {
+      "id": "minecraft:enchanting_table"
+    },
+    "title": {
+      "text": "A little magic"
+    },
+    "description": {
+      "text": "Enchant any tool or armour.\nReward: 150 XP, 8 coins, 32 × Lapis Lazuli"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:enchanted_item"
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/enchant"
+  }
+}

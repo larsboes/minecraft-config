@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IHI",
+    "RTR",
+    "IPI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "H": "minecraft:hopper",
+    "R": "minecraft:redstone",
+    "T": "sky_trees:iron_hammer",
+    "P": "minecraft:piston"
+  },
+  "result": {
+    "id": "sky_trees:auto_hammer"
+  },
+  "show_notification": false
+}

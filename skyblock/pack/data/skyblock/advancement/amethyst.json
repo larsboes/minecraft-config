@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:glow",
+  "display": {
+    "icon": {
+      "id": "minecraft:amethyst_shard"
+    },
+    "title": {
+      "text": "Purple rain"
+    },
+    "description": {
+      "text": "For spyglasses, tinted glass and decoration.\nReward: 100 XP, 5 coins, 8 × Tinted Glass"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:amethyst_shard"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/amethyst"
+  }
+}

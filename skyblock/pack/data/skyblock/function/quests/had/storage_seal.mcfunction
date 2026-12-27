@@ -1,0 +1,10 @@
+advancement grant @s only skyblock:had/sophisticatedstorage/diamond_to_netherite_tier_upgrade
+advancement grant @s only skyblock:had/sophisticatedbackpacks/stack_upgrade_tier_3
+advancement grant @s only skyblock:had/sophisticatedbackpacks/advanced_magnet_upgrade
+advancement grant @s only skyblock:had/sophisticatedbackpacks/advanced_feeding_upgrade
+advancement grant @s only skyblock:had/sophisticatedbackpacks/advanced_void_upgrade
+advancement grant @s only skyblock:had/sophisticatedstorage/controller
+advancement grant @s only skyblock:had/toms_storage/ts.crafting_terminal
+advancement grant @s only skyblock:had/toms_storage/ts.adv_wireless_terminal
+advancement grant @s only skyblock:had/minecraft/ender_chest
+advancement grant @s only skyblock:had/sky_trees/storage_seal

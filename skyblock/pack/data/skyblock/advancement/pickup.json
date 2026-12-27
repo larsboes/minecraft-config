@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:backpack",
+  "display": {
+    "icon": {
+      "id": "sophisticatedbackpacks:pickup_upgrade"
+    },
+    "title": {
+      "text": "Hands free"
+    },
+    "description": {
+      "text": "Your backpack picks up what you break.\nReward: 60 XP, 3 coins, 8 × Slime Ball"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sophisticatedbackpacks:pickup_upgrade"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/pickup"
+  }
+}

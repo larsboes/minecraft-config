@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:amethyst",
+  "display": {
+    "icon": {
+      "id": "minecraft:echo_shard"
+    },
+    "title": {
+      "text": "Whispers"
+    },
+    "description": {
+      "text": "For a compass that shows where you died.\nReward: 100 XP, 5 coins, 8 × Sculk"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:echo_shard"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/echo"
+  }
+}

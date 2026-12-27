@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "RFR",
+    "RRR"
+  ],
+  "key": {
+    "R": "minecraft:prismarine_shard",
+    "F": "hostilenetworks:blank_data_model"
+  },
+  "result": {
+    "id": "hostilenetworks:data_model",
+    "components": {
+      "hostilenetworks:data_model": "hostilenetworks:guardian",
+      "hostilenetworks:data": 6,
+      "minecraft:item_name": "Guardian Model"
+    }
+  }
+}

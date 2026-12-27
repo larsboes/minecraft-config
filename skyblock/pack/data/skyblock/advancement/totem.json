@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:fabricator",
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "text": "Second chance"
+    },
+    "description": {
+      "text": "Hold it, and it saves you from death once.\nReward: 250 XP, 13 coins, 4 × Golden Apple"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:totem_of_undying"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/totem"
+  }
+}

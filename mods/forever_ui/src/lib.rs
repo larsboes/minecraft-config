@@ -8,6 +8,8 @@ use mod_api::{
 };
 use std::sync::Mutex;
 
+mod sort;
+
 const ITEM_SIZE: f64 = 60.0;
 const ARM_SIZE: f64 = 75.0;
 /// The point a hand shrinks towards, in blocks from the eye for the right hand: past the lower
@@ -44,7 +46,7 @@ struct Mod {
     step: Mutex<Step>,
 }
 
-fn settings() -> [SettingSpec; 3] {
+fn settings() -> [SettingSpec; 4] {
     [
         SettingSpec::range("item_size", "forever_ui.setting.item_size", 30.0, 100.0, 5.0, ITEM_SIZE)
             .tooltip("forever_ui.setting.item_size.tooltip"),
@@ -52,6 +54,8 @@ fn settings() -> [SettingSpec; 3] {
             .tooltip("forever_ui.setting.arm_size.tooltip"),
         SettingSpec::toggle("buttons", "forever_ui.setting.buttons", true)
             .tooltip("forever_ui.setting.buttons.tooltip"),
+        SettingSpec::toggle("sort", "forever_ui.setting.sort", true)
+            .tooltip("forever_ui.setting.sort.tooltip"),
     ]
 }
 
@@ -157,12 +161,18 @@ impl Hooks for Mod {
         event: &mut ScreenMouseButtonPressedPreEvent<'_>,
     ) -> Flow {
         let hit = shown(host, &event.screen).and_then(|boxes| hovered(&boxes, event.screen.mouse));
-        let (0, Some(hit)) = (event.button, hit) else { return Flow::Continue };
+        let (0, Some(hit)) = (event.button, hit) else {
+            if host.setting_bool("sort").unwrap_or(true) {
+                return sort::click(host, event);
+            }
+            return Flow::Continue;
+        };
         *self.step.lock().unwrap() = Step::Close(BUTTONS[hit].command);
         Flow::Cancel
     }
 
     fn client_tick_pre(&self, host: &mut dyn ClientHost, _: &mut ClientTickPreEvent) {
+        sort::tick(host);
         // The lock is never held over a host call, which can call the mod again.
         let step = std::mem::take(&mut *self.step.lock().unwrap());
         match step {

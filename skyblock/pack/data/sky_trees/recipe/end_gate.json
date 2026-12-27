@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "PDP",
+    "SPS"
+  ],
+  "key": {
+    "S": "ae2:sky_stone_block",
+    "P": "minecraft:ender_eye",
+    "D": "minecraft:diamond_block"
+  },
+  "result": {
+    "id": "sky_trees:end_gate"
+  },
+  "show_notification": false
+}

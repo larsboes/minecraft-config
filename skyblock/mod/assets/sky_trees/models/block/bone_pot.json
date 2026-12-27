@@ -1,0 +1,6 @@
+{
+  "parent": "sky_trees:block/pot_growing",
+  "textures": {
+    "plant": "sky_trees:block/bone_sapling"
+  }
+}

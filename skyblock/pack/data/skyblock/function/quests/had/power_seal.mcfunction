@@ -1,0 +1,10 @@
+advancement grant @s only skyblock:had/powah/crystal_nitro
+advancement grant @s only skyblock:had/powah/energy_cell_spirited
+advancement grant @s only skyblock:had/powah/solar_panel_spirited
+advancement grant @s only skyblock:had/powah/battery_spirited
+advancement grant @s only skyblock:had/powah/reactor_spirited
+advancement grant @s only skyblock:had/powah/blazing_crystal_block
+advancement grant @s only skyblock:had/powah/uraninite_block
+advancement grant @s only skyblock:had/fluxnetworks/herculean_flux_storage
+advancement grant @s only skyblock:had/fluxnetworks/flux_controller
+advancement grant @s only skyblock:had/sky_trees/power_seal

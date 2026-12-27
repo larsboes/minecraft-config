@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RPR",
+    "GDG",
+    "RBR"
+  ],
+  "key": {
+    "R": "sky_trees:rich_soil",
+    "P": "minecraft:ender_pearl",
+    "G": "minecraft:glowstone",
+    "D": "minecraft:diamond",
+    "B": "minecraft:blaze_rod"
+  },
+  "result": {
+    "id": "sky_trees:living_soil",
+    "count": 2
+  },
+  "show_notification": false
+}

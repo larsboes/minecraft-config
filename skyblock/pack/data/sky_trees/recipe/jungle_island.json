@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DBD",
+    "BCB",
+    "DBD"
+  ],
+  "key": {
+    "D": "minecraft:dirt",
+    "B": "minecraft:bone_block",
+    "C": "minecraft:melon"
+  },
+  "result": {
+    "id": "sky_trees:jungle_island"
+  },
+  "group": "sky_trees:island",
+  "show_notification": false
+}

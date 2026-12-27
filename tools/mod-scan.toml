@@ -1,0 +1,90 @@
+# Decisions for tools/mod_scan.py. A new version of a mod has a new checksum and is checked again.
+
+[[reviewed]]
+id = "mekanism_horizon"
+version = "0.6.0"
+sha256 = "e5f1ea3a5665b05c56d8fc778581e70f0d2999a5c8624387a4332cd982a964a1"
+note = "reads its own settings, the world's hardcore flag and the high contrast option; the rest are tests"
+
+[[reviewed]]
+id = "mekanism_horizon"
+version = "0.6.1"
+sha256 = "f5c43801730fdc2a4b4aaeee1ed665a92844263be5a12025035b457698b7857b"
+note = "same runtime reads as 0.6.0. The two new file reads check source files in a test."
+
+# Local Skyblock sources. Rebuild only from the matching upstream archive.
+[[reviewed]]
+id = "apothic_spawners"
+version = "0.2.18"
+upstream = "a54b3cfb34325654f03c794baa32a233a406def6044357da11c692082d69080c"
+sha256 = "1a3a29488b595208fb02206de1879ce9aea8df4a527c64262b3c77fcadb78e2d"
+note = "Skyblock supplies the Capturing tag after preload."
+
+[[reviewed]]
+id = "farmersdelight"
+version = "0.5.6"
+upstream = "27d9a267efa44b9d8126bba89efcf259d22f9ffcd6f997148f911cc2bde7d35f"
+sha256 = "54bceb36f41e75e792d19d01572e25ed5e2a9dcaab1a1058fe197a4e2f23eb3f"
+note = "Skip absent add-ons in loot references."
+
+[[reviewed]]
+id = "fluxnetworks"
+version = "0.2.40"
+upstream = "05196517312bb0576fb80c76d75542835b2cf8ee8c664be6626578066411f99c"
+sha256 = "9311f9bb4832eb79610d5fead18444e3bbee07b7b09cb9b9e443dc2dc015cd21"
+note = "Limit block interaction to Flux devices."
+
+[[reviewed]]
+id = "sophisticatedcore"
+version = "0.5.2"
+upstream = "830830d78bdcc8ac89863469aca8c2f3be2f04637aa3c4b7e0b3b7243d9a5b78"
+sha256 = "94cf82bb09f1b920ea0a80ae6178ffe49648f260e63c0812e51c3f9537c7307b"
+note = "Backpacks use the cursor as a chest does, with the crafting grid beside the inventory and validated JEI transfer."
+
+[[reviewed]]
+id = "toms_storage"
+version = "0.4.1"
+upstream = "2a5148225425270d07f54cbc5d242d4996ea41328081695bc96efdc6f3b2bad6"
+sha256 = "6dd55035365bcff900b1497c5652a9e965da16ec8a95ed80f4c3501e6f4be2d0"
+note = "Terminals use the cursor as a chest does. Same capabilities."
+
+[[reviewed]]
+id = "jei_horizon"
+version = "0.5.0"
+sha256 = "57fb19290f9917d2dde19b4d8cb82da6982338c0b8e0c24b5f1cfc955cfa3147"
+note = "Skyblock JEI rebuild with the backpack recipe display. Same import modules and capabilities."
+
+# Local rebuilds for another Horizon build. Every source file equals the registry package of that version.
+[[reviewed]]
+id = "appleskin_plus"
+version = "1.1.0"
+sha256 = "b555e42d93a0bfaa2d159f51c0bc99c0c2a2eed70d21a6cc54e704a429e9b032"
+note = "local rebuild, same source as the registry"
+
+[[reviewed]]
+id = "item_scroller"
+version = "0.5.1"
+sha256 = "cab6be1c977aa0f8ffaf41fc064fe526e69fbd11930ee7adfd564efd8c607745"
+note = "local rebuild, same source as the registry"
+
+[[reviewed]]
+id = "world_atlas"
+version = "0.4.1"
+sha256 = "bf7422e0ed8182ed53d03bd0adfac7eaaaeab33d3097ecf40a07747d3ed5233d"
+note = "local rebuild, same source as the registry"
+
+[[reviewed]]
+id = "zoom"
+version = "3.0.3"
+sha256 = "1a11a66b77b2dbdb6f6411c6678c1f93323649d7c293a070dcce47a1d63bd403"
+note = "local rebuild, same source as the registry"
+
+# serde_json before 1.0.157. All three need crafted JSON. In single player the mods read JSON from installed packs.
+[[accepted]]
+id = "RUSTSEC-2026-0649"
+
+[[accepted]]
+id = "RUSTSEC-2026-0650"
+
+[[accepted]]
+id = "RUSTSEC-2026-0659"

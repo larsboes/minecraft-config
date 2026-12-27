@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:drive",
+  "display": {
+    "icon": {
+      "id": "ae2:pattern_provider"
+    },
+    "title": {
+      "text": "Autocrafting"
+    },
+    "description": {
+      "text": "The network crafts for you.\nReward: 90 XP, 5 coins, 8 × Glowstone or 2 × Cell Component 4k or 4 × Diamond"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ae2:blank_pattern"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/autocraft"
+  }
+}

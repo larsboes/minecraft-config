@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:slime_ball",
+    "S": "sky_trees:blaze_sapling"
+  },
+  "result": {
+    "id": "sky_trees:magma_sapling"
+  },
+  "show_notification": false
+}

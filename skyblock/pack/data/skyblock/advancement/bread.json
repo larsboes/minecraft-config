@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:sieve",
+  "display": {
+    "icon": {
+      "id": "minecraft:bread"
+    },
+    "title": {
+      "text": "Daily bread"
+    },
+    "description": {
+      "text": "Hold right-click with bone meal on a crop: it grows and gets harvested.\nReward: 20 XP, 1 coin, 32 × Bone Meal"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:bread"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/bread"
+  }
+}

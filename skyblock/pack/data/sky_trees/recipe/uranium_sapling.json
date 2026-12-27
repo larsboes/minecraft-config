@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "mekanism:ingot_lead",
+    "S": "sky_trees:fluorite_sapling"
+  },
+  "result": {
+    "id": "sky_trees:uranium_sapling"
+  },
+  "show_notification": false
+}

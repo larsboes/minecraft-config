@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:soup",
+  "display": {
+    "icon": {
+      "id": "farmersdelight:hamburger"
+    },
+    "title": {
+      "text": "Worth the work"
+    },
+    "description": {
+      "text": "Bread, meat, cabbage, tomato and onion.\nReward: 60 XP, 3 coins, 4 × Hamburger"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "farmersdelight:hamburger"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/burger"
+  }
+}

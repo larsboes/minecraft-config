@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:bone_meal",
+    "S": "sky_trees:stone_sapling"
+  },
+  "result": {
+    "id": "sky_trees:bone_sapling"
+  },
+  "show_notification": false
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:inscriber",
+  "display": {
+    "icon": {
+      "id": "ae2:controller"
+    },
+    "title": {
+      "text": "A network"
+    },
+    "description": {
+      "text": "The heart of a storage network.\nReward: 90 XP, 5 coins, 32 × Glowstone Dust"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ae2:controller"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/controller"
+  }
+}

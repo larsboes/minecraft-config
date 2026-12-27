@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:sieve",
+  "display": {
+    "icon": {
+      "id": "sky_trees:auto_hammer"
+    },
+    "title": {
+      "text": "Hands off"
+    },
+    "description": {
+      "text": "A hopper on top feeds it, and the result goes into the container below.\nReward: 60 XP, 3 coins, 64 × Cobblestone"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:auto_hammer"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/auto_hammer"
+  }
+}

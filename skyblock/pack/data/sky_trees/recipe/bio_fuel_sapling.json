@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:hay_block",
+    "S": "sky_trees:slime_sapling"
+  },
+  "result": {
+    "id": "sky_trees:bio_fuel_sapling"
+  },
+  "show_notification": false
+}

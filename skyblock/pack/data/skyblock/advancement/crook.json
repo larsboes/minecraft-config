@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:root",
+  "display": {
+    "icon": {
+      "id": "sky_trees:crook"
+    },
+    "title": {
+      "text": "By hook or by crook"
+    },
+    "description": {
+      "text": "It gives more from every leaf, and string. Hold C to clear up to 64 leaves at once.\nReward: 20 XP, 1 coin, 16 × Bone Meal"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:crook"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/crook"
+  }
+}

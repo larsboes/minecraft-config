@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": "minecraft:netherite_ingot",
+    "B": "minecraft:echo_shard",
+    "C": "minecraft:sponge",
+    "D": "minecraft:phantom_membrane",
+    "E": "minecraft:emerald_block",
+    "F": "minecraft:amethyst_block",
+    "G": "minecraft:honeycomb_block",
+    "H": "minecraft:blue_ice",
+    "I": "minecraft:prismarine_bricks"
+  },
+  "result": {
+    "id": "sky_trees:orchard_seal"
+  },
+  "show_notification": false
+}

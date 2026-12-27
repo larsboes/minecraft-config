@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:kitchen_seal",
+  "display": {
+    "icon": {
+      "id": "sky_trees:builder_seal"
+    },
+    "title": {
+      "text": "Seal of the Builder"
+    },
+    "description": {
+      "text": "Everything that shaped your islands.\nReward: 300 XP, 15 coins, 32 × Experience Bottle or 4 × Golden Apple or 8 × Diamond"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:builder_seal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/builder_seal"
+  }
+}

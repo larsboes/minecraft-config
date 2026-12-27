@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:obsidian",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "text": "Pearls on branches"
+    },
+    "description": {
+      "text": "No Endermen needed.\nReward: 120 XP, 6 coins, 32 × Arrow"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:ender_pearl"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/ender"
+  }
+}

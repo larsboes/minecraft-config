@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:zombie_spawn_egg",
+              "minecraft:skeleton_spawn_egg",
+              "minecraft:creeper_spawn_egg",
+              "minecraft:blaze_spawn_egg",
+              "minecraft:enderman_spawn_egg",
+              "minecraft:spider_spawn_egg",
+              "minecraft:slime_spawn_egg",
+              "minecraft:witch_spawn_egg",
+              "minecraft:cow_spawn_egg",
+              "minecraft:sheep_spawn_egg",
+              "minecraft:chicken_spawn_egg",
+              "minecraft:pig_spawn_egg"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/goal"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:infuser",
+  "display": {
+    "icon": {
+      "id": "mekanism:ingot_steel"
+    },
+    "title": {
+      "text": "Steel"
+    },
+    "description": {
+      "text": "Two rounds in the infuser, then the furnace.\nReward: 60 XP, 3 coins, 32 × Coal"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:ingot_steel"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/steel"
+  }
+}

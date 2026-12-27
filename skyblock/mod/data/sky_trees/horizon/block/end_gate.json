@@ -1,0 +1,20 @@
+{
+  "template": "minecraft:glass",
+  "item": true,
+  "properties": {
+    "hardness": 3,
+    "sounds": "minecraft:end_stone"
+  },
+  "shapes": {
+    "default": [
+      [
+        0,
+        0,
+        0,
+        1,
+        0.8125,
+        1
+      ]
+    ]
+  }
+}

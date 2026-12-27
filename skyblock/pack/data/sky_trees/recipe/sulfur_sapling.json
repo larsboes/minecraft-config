@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:gunpowder",
+    "S": "sky_trees:gunpowder_sapling"
+  },
+  "result": {
+    "id": "sky_trees:sulfur_sapling"
+  },
+  "show_notification": false
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:battery",
+  "display": {
+    "icon": {
+      "id": "mekanism:alloy_atomic"
+    },
+    "title": {
+      "text": "Alloys of the future"
+    },
+    "description": {
+      "text": "The best machines and tools need them.\nReward: 120 XP, 6 coins, 8 × Alloy Reinforced"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:alloy_atomic"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/atomic"
+  }
+}

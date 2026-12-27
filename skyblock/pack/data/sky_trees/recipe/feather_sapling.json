@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:wheat_seeds",
+    "S": "sky_trees:leather_sapling"
+  },
+  "result": {
+    "id": "sky_trees:feather_sapling"
+  },
+  "show_notification": false
+}

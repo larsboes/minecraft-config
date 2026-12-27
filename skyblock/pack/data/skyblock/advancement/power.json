@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:osmium",
+  "display": {
+    "icon": {
+      "id": "mekanismgenerators:heat_generator"
+    },
+    "title": {
+      "text": "First power"
+    },
+    "description": {
+      "text": "Machines need power, and this makes your first.\nReward: 60 XP, 3 coins, 8 × Bone Block"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanismgenerators:heat_generator"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/power"
+  }
+}

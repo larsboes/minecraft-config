@@ -1,0 +1,10 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:bred_animals"
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/goal"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:lapis_lazuli",
+    "S": "sky_trees:clay_sapling"
+  },
+  "result": {
+    "id": "sky_trees:prismarine_sapling"
+  },
+  "show_notification": false
+}

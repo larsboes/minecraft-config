@@ -1,0 +1,6 @@
+{
+  "parent": "sky_trees:block/pot_item",
+  "textures": {
+    "leaves": "sky_trees:block/shulker_leaves"
+  }
+}

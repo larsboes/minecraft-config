@@ -21,6 +21,7 @@ Open Options → Mods → Forever UI → Config. The defaults are in [lib.rs](sr
 - **Held item size** applies to both hands. 100 is vanilla.
 - **Empty hand size** applies to the bare main hand.
 - **Inventory buttons** shows or hides the three buttons.
+- **Middle-click sort** sorts vanilla containers (`chest`, `barrel`, `shulker_box`, `hopper`, `dispenser`, `dropper`) and the main inventory when you middle-click a slot. The hotbar stays as it is. It clicks the Sort button in Sophisticated containers when present.
 
 A held map keeps its size. With the main hand set to left, the hands shrink towards the wrong corners.
 

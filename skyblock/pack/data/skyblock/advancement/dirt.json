@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:crook",
+  "display": {
+    "icon": {
+      "id": "minecraft:dirt"
+    },
+    "title": {
+      "text": "More ground"
+    },
+    "description": {
+      "text": "Leaves drop resources here. Your first tree gives dirt.\nReward: 20 XP, 1 coin, 8 × Bone Meal"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:dirt"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/dirt"
+  }
+}

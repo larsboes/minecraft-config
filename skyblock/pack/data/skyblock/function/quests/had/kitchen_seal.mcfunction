@@ -1,0 +1,10 @@
+advancement grant @s only skyblock:had/farmersdelight/roast_chicken_block
+advancement grant @s only skyblock:had/farmersdelight/stuffed_pumpkin_block
+advancement grant @s only skyblock:had/farmersdelight/shepherds_pie_block
+advancement grant @s only skyblock:had/farmersdelight/honey_glazed_ham_block
+advancement grant @s only skyblock:had/farmersdelight/apple_pie
+advancement grant @s only skyblock:had/farmersdelight/hamburger
+advancement grant @s only skyblock:had/farmersdelight/beef_stew
+advancement grant @s only skyblock:had/farmersdelight/ratatouille
+advancement grant @s only skyblock:had/farmersdelight/diamond_knife
+advancement grant @s only skyblock:had/sky_trees/kitchen_seal

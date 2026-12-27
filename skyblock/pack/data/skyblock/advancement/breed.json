@@ -1,0 +1,24 @@
+{
+  "parent": "skyblock:island",
+  "display": {
+    "icon": {
+      "id": "minecraft:wheat"
+    },
+    "title": {
+      "text": "Baby steps"
+    },
+    "description": {
+      "text": "Two animals and some food make a third one.\nReward: 40 XP, 2 coins, 8 × Egg"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:bred_animals"
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/breed"
+  }
+}

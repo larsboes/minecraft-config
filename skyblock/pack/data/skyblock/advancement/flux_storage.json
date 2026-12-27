@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:flux",
+  "display": {
+    "icon": {
+      "id": "fluxnetworks:basic_flux_storage"
+    },
+    "title": {
+      "text": "A lake of power"
+    },
+    "description": {
+      "text": "It holds 2 million FE for the whole flux network.\nReward: 150 XP, 8 coins, 2 × Flux Block"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "fluxnetworks:basic_flux_storage"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/flux_storage"
+  }
+}

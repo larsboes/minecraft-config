@@ -1,0 +1,10 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:brewed_potion"
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/goal"
+  }
+}

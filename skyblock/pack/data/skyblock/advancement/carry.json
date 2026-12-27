@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:bigger_chest",
+  "display": {
+    "icon": {
+      "id": "minecraft:barrel"
+    },
+    "title": {
+      "text": "Heavy lifting"
+    },
+    "description": {
+      "text": "You can carry a full chest.\nReward: 40 XP, 2 coins, 8 × Chest"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:barrel"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/carry"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:battery",
+  "display": {
+    "icon": {
+      "id": "mekanism:jetpack"
+    },
+    "title": {
+      "text": "Up, up and away"
+    },
+    "description": {
+      "text": "Falling off the island is over.\nReward: 120 XP, 6 coins, 32 × Feather"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:jetpack"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/jetpack"
+  }
+}

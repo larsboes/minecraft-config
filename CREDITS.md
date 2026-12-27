@@ -32,6 +32,8 @@ committed. The six optional [chest overrides](datapacks/README.md#forever_loot) 
 | [`datapacks/lib/items.generated.ts`](datapacks/lib/items.generated.ts) | Item ids, English names, sprite paths and item tags | [`tools/item-table.ts`](tools/item-table.ts) from the 26.4.1 client jar |
 | `datapacks/packs/*/mod-table.generated.rs` | Item ids and names for the two UI mods | The pack generators |
 | `datapacks/packs/*/data/minecraft/` | Overrides of vanilla loot tables, recipes and tags; most start from the vanilla file | The pack generators |
+| `skyblock/mod/data/sky_trees/worldgen/` | Tree shapes modelled on the vanilla oak | [`skyblock/generate.ts`](skyblock/generate.ts) |
+| `skyblock/pack/data/minecraft/loot_table/`, `skyblock/pack/data/sky_trees/loot_table/blocks/*_leaves.json` | Tables that follow the vanilla oak leaf and gravel tables, with their sapling, stick and Fortune chances. The resource chances are our own | [`skyblock/generate.ts`](skyblock/generate.ts) |
 | [Forever Nature](client-packs/forever_nature.py) | Block models that point at vanilla textures; no texture is copied | The build script |
 
 ## Releases
@@ -65,12 +67,32 @@ Get them from their authors. The six optional chest tables stay local, because t
 | [Item Scroller](https://playhorizon.dev/mods/item_scroller) | caskh | LGPL-3.0-only | [sakura-ryoko/itemscroller](https://github.com/sakura-ryoko/itemscroller) | Registry mod |
 | [AppleSkin +](https://playhorizon.dev/mods/appleskin_plus) | squeek502, Xileon-exe | Unlicense | [Xileon-exe/appleskin_horizon](https://github.com/Xileon-exe/appleskin_horizon) | Registry mod |
 | [Jade for Horizon](https://playhorizon.dev/mods/jade_horizon) | Pierddev | CC-BY-NC-SA-4.0 | registry only | Registry mod |
+| [Chunk Map](https://playhorizon.dev/mods/chunkmap) | HerculeWu | CC-BY-NC-SA-4.0 | [GearBox-MC/chunkmap](https://github.com/GearBox-MC/chunkmap) | Optional registry mod for Skyblock. Install separately. |
+| [Trinkets](https://playhorizon.dev/mods/trinkets) | lavoide, Emi, C4 | MIT | [lavoide/horizon-ports](https://github.com/lavoide/horizon-ports/tree/main/trinkets) | Optional native registry mod for Skyblock. Install separately. |
+| [Vein Miner](https://playhorizon.dev/mods/gearbox_veinminer) | HerculeWu | CC-BY-NC-SA-4.0 | [GearBox-MC/veinminer](https://github.com/GearBox-MC/veinminer) | Registry mod in the skyblock instance |
 | [Zoom](https://playhorizon.dev/mods/zoom) | Horizon | MIT | [horizon-mods/native/zoom](https://github.com/horizon-rust/horizon-mods/tree/main/native/zoom) | Registry mod |
 | [Motschen's Better Leaves](https://modrinth.com/resourcepack/better-leaves) | TeamMidnightDust | MIT | [BetterLeavesLite](https://github.com/TeamMidnightDust/BetterLeavesLite) | Client resource pack |
 | [Tectonic](https://modrinth.com/datapack/tectonic) | Apollo | MIT | [Apollounknowndev/tectonic](https://github.com/Apollounknowndev/tectonic) | World-generation datapack on the server |
 | [Towns and Towers](https://modrinth.com/mod/towns-and-towers) | see page | CC-BY-NC-SA-4.0 | Modrinth | Structure datapack |
 | [Dungeons and Taverns](https://modrinth.com/mod/dungeons-and-taverns) | see page | All rights reserved | Modrinth | Structure datapack. Never commit or rehost it. |
 | [Structory](https://modrinth.com/mod/structory) | Stardust Labs | [Stardust Labs License](https://github.com/Stardust-Labs-MC/license/blob/main/license.txt) | [Stardust-Labs-MC/Structory](https://github.com/Stardust-Labs-MC/Structory) | Structure datapack |
+| [Mekanism: Horizon Edition](https://playhorizon.dev/mods/mekanism_horizon) | Aidan C. Brady, Mekanism contributors, thomasxd24 | MIT. Checked 0.6.1 on 2026-12-27 | [thomasxd24/horizon-mekanism](https://github.com/thomasxd24/horizon-mekanism) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Applied Energistics 2](https://playhorizon.dev/mods/ae2_horizon) | TeamAppliedEnergistics, AlgorithmX2 et al., Joeypc6 | Code LGPL-3.0-or-later, art CC-BY-NC-SA-3.0, text CC0. Checked 2026-12-26 | [gtlux34/ae2-horizon](https://github.com/gtlux34/ae2-horizon) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [JEI](https://playhorizon.dev/mods/jei_horizon) | mezz, Dinorap4009, Hark | MIT. Checked 2026-12-26 | [redere1234/jei-horizon](https://github.com/redere1234/jei-horizon) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Sophisticated Backpacks and Storage](https://playhorizon.dev/mods/sophisticatedcore) | lavoide, P3pp3rF1y, Ridanisaurus, Salandora | The port and the Fabric 1.20.1 branches it builds on say GPL-3.0-only. The original projects changed to All Rights Reserved on 2025-02-10. Whether later code from them is in those branches is unverified. Never bundle it. Checked 2026-12-26 | [lavoide/horizon-ports](https://github.com/lavoide/horizon-ports) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Tom's Storage](https://playhorizon.dev/mods/toms_storage) | lavoide, tom5454 | MIT. Checked 2026-12-26 | [lavoide/horizon-ports](https://github.com/lavoide/horizon-ports) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Farmer's Delight](https://playhorizon.dev/mods/farmersdelight) | vectorwing, MehVahdJukaar, MerchantPug | MIT. Checked 2026-12-26 | [MehVahdJukaar/FarmersDelight](https://github.com/MehVahdJukaar/FarmersDelight) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Powah! Horizon](https://playhorizon.dev/mods/powah_horizon) | owmii, Technici4n, shartte, SmileZ115 | LGPL-3.0-only. Checked 2026-12-26 | [SmileZ115/powah_horizon](https://github.com/SmileZ115/powah_horizon) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Construction Sticks](https://playhorizon.dev/mods/constructionstick) | Mrbysco, AdLf0208 | MIT. Checked 2026-12-26 | [Mrbysco/ConstructionSticks](https://github.com/Mrbysco/ConstructionSticks) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Elevators](https://playhorizon.dev/mods/elevatorid) | Vasco (VsnGamer), Horizon native mod contributors | MIT. Checked 2026-12-26 | [VsnGamer/ElevatorMod](https://github.com/VsnGamer/ElevatorMod) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Carry On](https://playhorizon.dev/mods/carryon) | Tschipp, Purplicious_Cow, cy4n | LGPL-3.0-only. Checked 2026-12-26 | [Tschipp/CarryOn](https://github.com/Tschipp/CarryOn) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Flux Networks](https://playhorizon.dev/mods/fluxnetworks) | Sonar Sonic, BloCamLimb, AdLf0208 | MIT. Checked 2026-12-26 | [AdLf0208/flux_networks](https://github.com/AdLf0208/flux_networks) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Apothic Spawners](https://playhorizon.dev/mods/apothic_spawners) | Shadows_of_Fire, AdLf0208 | MIT. Checked 2026-12-26 | [AdLf0208/apothic_spawners](https://github.com/AdLf0208/apothic_spawners) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+| [Hostile Neural Networks](https://playhorizon.dev/mods/hostilenetworks) | Shadows_of_Fire, AdLf0208 | MIT. Checked 2026-12-27 | [AdLf0208/hostile_neural_networks](https://github.com/AdLf0208/hostile_neural_networks) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
+
+[Skyblock local builds](docs/skyblock.md#local-builds) adapt the installed JEI, Sophisticated Core, Tom's Storage, Flux Networks, Farmer's Delight and Apothic Spawners packages.
+The backpack menu in `skyblock/compat/bag.rs` is adapted from Sophisticated Core and stays under GPL-3.0-only.
+Keep the upstream licences with local copies. Do not distribute those builds.
 
 ## Ideas taken from other work
 
@@ -85,6 +107,11 @@ says so.
 | [Geophilic](https://modrinth.com/mod/geophilic) | All rights reserved | The stump and mossy-boulder idea in [`forever_wilds`](datapacks/README.md#forever_wilds). Its files are not used. |
 | [Plume 0.8.1](https://playhorizon.dev/mods/plume_shader) by coke | All rights reserved | The look of clear, refracting water in Forever Woods. No Plume code is copied. |
 | [Clumps](https://modrinth.com/mod/clumps) | MIT | Considered and rejected; nothing used |
+| [FTB Quests](https://github.com/FTBTeam/FTB-Quests) by the FTB Team | All rights reserved. Checked 2026-12-26 | The arrangement of the [skyblock quest map](docs/skyblock.md): chapters at the side, quests as a tree, a window with tasks and rewards, and a reward to choose. Seen in screenshots. Code, drawings and texts are our own. |
+| [All the Mods 10](https://github.com/AllTheMods/ATM-10) by the ATM Team | No licence stated. Checked 2026-12-26 | One last item that needs every mod: the Crown of the [skyblock pack](docs/skyblock.md). Its name, parts, picture and effect are our own. |
+| [Avaritia](https://github.com/Morpheus1101/Avaritia) | No licence stated. Checked 2026-12-26 | The same idea of an item beyond the end of a pack. |
+| Project Infinity, a modpack | Unverified: only two screenshots were seen | Coins as a quest reward and a shop chapter in the [skyblock pack](docs/skyblock.md). The offers and prices are our own. |
+| SkyFactory 4 and Ex Nihilo-style sifting | Not checked: no file was used | The resource trees, crook, hammer, sieve and tree pots in the [skyblock pack](docs/skyblock.md). Written from general knowledge of the packs. Names, textures and code are our own, and so are the numbers outside the [vanilla data](#vanilla-game-data-in-this-repository). |
 
 The other datapacks (`timber`, `silk_spawners`, `mob_heads`, `stonecutter` and similar) are our
 own implementations of common vanilla-plus ideas. No source is recorded for them: the earlier private

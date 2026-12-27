@@ -3,9 +3,11 @@
 import collections
 import concurrent.futures
 import fcntl
+import gzip
 import hashlib
 import json
 import math
+import os
 import shutil
 import stat
 import struct
@@ -13,11 +15,15 @@ import sys
 import tempfile
 import uuid
 import zlib
+from contextlib import contextmanager
 from pathlib import Path
 
 from anvil import DATA_VERSION, checked_level, chunk, compact, metadata, records
 from economy import forecast
 
+DIMENSIONS = ("overworld", "the_nether", "the_end")
+IMPORT_FILE = Path(".forever-atlas/imported-v1.json.gz")
+IMPORT_LIMIT = 32 << 20  # Uncompressed coordinate data.
 FOLDERS = ("region", "entities", "poi")
 CACHES = ("data/horizon_far_summaries", "data/horizon_far_terrain", "horizon_lod")
 BUILT = (
@@ -73,10 +79,64 @@ def dimension(world, name):
     return world / "dimensions" / "minecraft" / name
 
 
+def imported(world, name):
+    path = world / IMPORT_FILE
+    if path.parent.is_symlink() or path.is_symlink():
+        raise ValueError("Linked Atlas protection files are not supported.")
+    if not path.parent.exists():
+        return set()
+    # Read through the gzip trailer so truncation or a bad checksum stops the scan.
+    with gzip.open(path, "rb") as file:
+        raw = file.read(IMPORT_LIMIT + 1)
+    if len(raw) > IMPORT_LIMIT:
+        raise ValueError("Atlas import protection exceeds the supported size.")
+    data = json.loads(raw)
+    if not isinstance(data, dict) or set(data) != set(DIMENSIONS):
+        raise ValueError("Invalid Atlas import protection. Restore the original file.")
+    pairs = data[name]
+    if not isinstance(pairs, list) or not all(valid_pair(pair) for pair in pairs):
+        raise ValueError("Invalid protected coordinates. Restore the original file.")
+    return set(map(tuple, pairs))
+
+
+def protect_import(world):
+    """Record the imported footprint once, before exploring new terrain."""
+    checked_level(world)
+    with closed_world(world, create_lock=True):
+        target = world / IMPORT_FILE
+        if target.parent.exists() or target.parent.is_symlink():
+            raise ValueError("Atlas protection already exists. Refusing to replace it.")
+        before = dict(inventory(world))
+        data = {}
+        for name in DIMENSIONS:
+            region_dir = dimension(world, name) / "region"
+            data[name] = [
+                coord
+                for path in sorted(before)
+                if path.parent == region_dir and path.match("r.*.*.mca")
+                for coord in records(path)
+            ]
+        if not any(data.values()):
+            raise ValueError("No terrain chunks to protect.")
+        raw = json.dumps(data, separators=(",", ":")).encode()
+        if len(raw) > IMPORT_LIMIT:
+            raise ValueError("Too many chunks for Atlas import protection.")
+        if dict(inventory(world)) != before:
+            raise ValueError("Save changed while recording the import.")
+        with tempfile.TemporaryDirectory(dir=world.parent.parent) as tmp:
+            stage = Path(tmp) / "snapshot"
+            stage.mkdir(mode=0o700)
+            with gzip.open(stage / target.name, "wb") as file:
+                file.write(raw)
+            stage.rename(target.parent)
+        return {key: len(rows) for key, rows in data.items()}
+
+
 def fingerprint(world, name):
     base = dimension(world, name)
     files = [
         world / "level.dat",
+        world / IMPORT_FILE,
         world / "data/minecraft/scoreboard.dat",
         world / "data/minecraft/world_clocks.dat",
         *(world / "players/data").glob("*.dat"),
@@ -129,7 +189,8 @@ def block_name(block):
 
 
 def terrain(nbt, key, reasons):
-    if (nbt.get("xPos"), nbt.get("zPos")) != key or nbt.get("DataVersion") != DATA_VERSION:
+    pos = nbt.get("xPos"), nbt.get("zPos")
+    if pos != key or nbt.get("DataVersion") != DATA_VERSION:
         reasons.add("Unverified chunk format")
     ticks = nbt.get("InhabitedTime", -1)
     if not isinstance(ticks, int) or ticks < 0:
@@ -137,7 +198,13 @@ def terrain(nbt, key, reasons):
         ticks = 0
     if ticks >= 6000:
         reasons.add("At least five inhabited minutes")
-    if nbt.get("Status") != "minecraft:full" or not nbt.get("sections"):
+    status = nbt.get("status", nbt.get("Status"))
+    if not nbt.get("sections") or nbt.get("Status", status) != status:
+        reasons.add("Incomplete chunk metadata")
+    elif "retrogen" in nbt:
+        # A target of full is not a completed chunk. Horizon still has work to do.
+        reasons.add("Pending terrain update")
+    elif status != "minecraft:full":
         reasons.add("Incomplete chunk metadata")
     if nbt.get("entities") or nbt.get("Entities"):
         reasons.add("Stored entities")
@@ -148,7 +215,8 @@ def terrain(nbt, key, reasons):
     biomes = collections.Counter()
     for section in nbt["sections"]:
         if section["Y"] >= 0:
-            biomes.update(section.get("biomes", {}).get("palette", []))
+            source = section.get("biomes") or section.get("noise_biomes", {})
+            biomes.update(source.get("palette", []))
         palette = section.get("block_states", {}).get("palette")
         if not palette:
             reasons.add("Missing block palette")
@@ -281,6 +349,7 @@ def region(path):
 
 def scan(world, name, catalog, pool, progress, cache):
     revision = fingerprint(world, name)
+    protected = imported(world, name)
     places = list(landmarks(world, name))
     board = world / "data/minecraft/scoreboard.dat"
     clock = world / "data/minecraft/world_clocks.dat"
@@ -343,7 +412,10 @@ def scan(world, name, catalog, pool, progress, cache):
                 if row := rows.get((a, b)):
                     row[2] = "keep"
                     row[6] = sorted(set(row[6]) | {"Near " + item["kind"]})
-    for row in rows.values():
+    for key, row in rows.items():
+        if key in protected:
+            row[2] = "keep"
+            row[6] = ["Imported terrain", *row[6]]
         if not row[6]:
             row[6] = [
                 "Brief activity. Check for builds before resetting."
@@ -351,6 +423,12 @@ def scan(world, name, catalog, pool, progress, cache):
                 else "No recorded activity or detected build signals"
             ]
     return {"revision": revision, "chunks": list(rows.values()), "places": places}
+
+
+def valid_pair(pair):
+    return (
+        isinstance(pair, list) and len(pair) == 2 and all(type(v) is int for v in pair)
+    )
 
 
 def selection(view, revision, chunks):
@@ -361,12 +439,7 @@ def selection(view, revision, chunks):
     if (
         not isinstance(chunks, list)
         or not chunks
-        or any(
-            not isinstance(pair, list)
-            or len(pair) != 2
-            or not all(type(v) is int for v in pair)
-            for pair in chunks
-        )
+        or not all(valid_pair(pair) for pair in chunks)
     ):
         raise ValueError("Select at least one valid chunk.")
     chosen = set(map(tuple, chunks))
@@ -393,24 +466,33 @@ def inventory(folder):
             raise ValueError("Unexpected file in save.")
 
 
-def make_copy(world, name, revision, chosen):
-    """Lock the source, stage outside saves, then publish a new folder in one rename."""
-    base = dimension(world, name)
+@contextmanager
+def closed_world(world, *, create_lock=False):
     if world.is_symlink() or (world / "session.lock").is_symlink():
         raise ValueError("Linked files are not supported. Use an ordinary save.")
-    with (world / "session.lock").open("r+b") as lock:
+    flags = os.O_RDWR | os.O_NOFOLLOW
+    if create_lock:
+        flags |= os.O_CREAT
+    with os.fdopen(os.open(world / "session.lock", flags, 0o600), "r+b") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             # Match Horizon's SessionLock. Only Linux has independent flock and POSIX locks.
             if sys.platform.startswith("linux"):
                 fcntl.lockf(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise ValueError(
-                "Close the world and rescan before creating the copy."
-            ) from exc
+            raise ValueError("Close the world and rescan before continuing.") from exc
+        yield
+
+
+def make_copy(world, name, revision, chosen):
+    """Lock the source, stage outside saves, then publish a new folder in one rename."""
+    base = dimension(world, name)
+    with closed_world(world):
         files = dict(inventory(world))
         if revision != fingerprint(world, name):
             raise ValueError("The save changed. Rescan and review the selection.")
+        if not imported(world, name).isdisjoint(chosen):
+            raise ValueError("The selection contains protected imported terrain.")
         targets = {f"r.{x // 32}.{z // 32}.mca" for x, z in chosen}
         if any(
             (base / f / f"c.{x}.{z}.mcc").exists() for f in FOLDERS for x, z in chosen

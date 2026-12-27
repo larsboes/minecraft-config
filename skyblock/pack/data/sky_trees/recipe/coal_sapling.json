@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:charcoal",
+    "S": "sky_trees:stone_sapling"
+  },
+  "result": {
+    "id": "sky_trees:coal_sapling"
+  },
+  "show_notification": false
+}

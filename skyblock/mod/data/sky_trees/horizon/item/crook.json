@@ -1,0 +1,18 @@
+{
+  "template": "minecraft:stone_hoe",
+  "components": {
+    "minecraft:tool": {
+      "rules": [
+        {
+          "blocks": "#minecraft:incorrect_for_stone_tool",
+          "correct_for_drops": false
+        },
+        {
+          "blocks": "#minecraft:mineable/hoe",
+          "speed": 6,
+          "correct_for_drops": true
+        }
+      ]
+    }
+  }
+}

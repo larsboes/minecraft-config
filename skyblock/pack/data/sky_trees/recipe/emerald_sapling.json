@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:gold_ingot",
+    "S": "sky_trees:diamond_sapling"
+  },
+  "result": {
+    "id": "sky_trees:emerald_sapling"
+  },
+  "show_notification": false
+}

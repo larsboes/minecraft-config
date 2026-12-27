@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:eye",
+  "display": {
+    "icon": {
+      "id": "sky_trees:life_core"
+    },
+    "title": {
+      "text": "Core of Life"
+    },
+    "description": {
+      "text": "The core of living things.\nReward: 300 XP, 15 coins, 16 × Experience Bottle or 4 × Ghast Tear or 4 × Golden Apple"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:life_core"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/life_core"
+  }
+}

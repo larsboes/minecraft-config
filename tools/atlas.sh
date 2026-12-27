@@ -11,7 +11,7 @@ if [[ -z "$world" && -n "$ctl" ]]; then
   world=$("$ctl" state 2>/dev/null | jq -r '.world // empty' || true)
 fi
 if [[ -z "$world" || "$world" == */* || "$world" == . || "$world" == .. || ! -d "$game_home/saves/$world" ]]; then
-  echo 'Usage: tools/atlas.sh "World folder" [--port 8734]' >&2
+  echo 'Usage: tools/atlas.sh "World folder" [--port 8734 | --protect-import]' >&2
   exit 2
 fi
 if (($#)); then shift; fi

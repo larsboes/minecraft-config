@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:orb",
+  "display": {
+    "icon": {
+      "id": "powah:capacitor_hardened"
+    },
+    "title": {
+      "text": "Second gear"
+    },
+    "description": {
+      "text": "Energized steel opens the next tiers.\nReward: 90 XP, 5 coins, 8 × Steel Energized"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "powah:capacitor_hardened"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/hardened"
+  }
+}

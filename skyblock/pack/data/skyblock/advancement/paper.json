@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:soil",
+  "display": {
+    "icon": {
+      "id": "minecraft:book"
+    },
+    "title": {
+      "text": "Paper trail"
+    },
+    "description": {
+      "text": "Sugar cane grows when you crouch beside it or use bone meal on it.\nReward: 40 XP, 2 coins, 8 × Lapis Lazuli"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:book"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/paper"
+  }
+}

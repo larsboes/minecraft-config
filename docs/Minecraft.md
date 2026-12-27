@@ -26,6 +26,8 @@ With a local world open and Horizon Agent Control enabled, you can omit the fold
 
 - **Inspect** shows the last saved chunks, not live terrain. Drag to pan and scroll to zoom.
   Zoom in with **Surface** on for individual blocks. **Fit** returns to the overview.
+  If a saved surface heightmap is missing, Atlas finds the highest non-air block in each column.
+  It draws the result in memory without writing terrain. Chunks awaiting terrain updates stay protected.
   **Places** lists saved villages, proposals, stations, spawn points and other landmarks.
 - **Village** compares saved villages by population, estimated daily output, work waiting and shortages.
   Older villages need a panel refresh and save before their worker counts appear.
@@ -35,6 +37,14 @@ With a local world open and Horizon Agent Control enabled, you can omit the fold
   Choose a building and preview an automatic plot or click a centre block with **Choose on the map**.
   Horizon checks the ground, entrance, clearance and village boundary. **Confirm plot** starts construction immediately.
   Actions use the pack's normal level, resource and proposal rules. They affect the running world, not a copy.
+- **Imported terrain** protects a fixed set of chunk coordinates, even after Horizon updates them.
+  Close the game before exploring a newly imported 26.4.1 save.
+  Run `tools/atlas.sh "World folder" --protect-import` once. Then start Atlas normally.
+  The command records every existing terrain chunk in all three standard dimensions.
+  It does not convert worlds or distinguish earlier imports from later exploration.
+  Keep the save's hidden `.forever-atlas/` folder with its backups. Edited copies inherit it.
+  If the file is damaged, restore that folder from a matching backup. Do not delete it to bypass the error.
+  Atlas evaluates newly generated coordinates normally.
 - **Plan** shows the chunk overlay. Drag **Select box** or **Remove box** to edit the selection.
   **Keep** excludes chunks with detected builds, persistent entities, significant activity or uncertain data.
   Atlas also protects areas around landmarks. **Review** means brief activity. **Cold** means no recorded activity
@@ -85,6 +95,11 @@ See [Horizon differences](../datapacks/README.md#horizon-differences) for the up
 
 - [ ] Release the sack changes to the server: auto-store switch, survival pick, menu trigger. The Sack UI build must match on both ends.
 - [ ] Check [Forever UI](../mods/forever_ui/README.md) on the live server after the sack release. All of it works on a local dedicated server.
+- [ ] Play through the [Skyblock tech pack](skyblock.md) and balance the drops.
+  Use the [local builds and world pack](skyblock.md#local-builds) together for backpacks, buckets, loot and Capturing.
+  [Backpack crafting](skyblock.md#moving-items) keeps every storage slot visible on all tiers.
+  [Island safety](skyblock.md#island-safety) and a powered AE2 order passed isolated tests.
+  [Check the instance](skyblock.md#check-an-instance) after copying settings. Enable [automatic backups](skyblock.md#automatic-backups) separately.
 
 ## Village management
 

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:iron",
+  "display": {
+    "icon": {
+      "id": "minecraft:obsidian"
+    },
+    "title": {
+      "text": "Black bark"
+    },
+    "description": {
+      "text": "Three trees lead to it. Ten obsidian and a flint and steel open the Nether.\nReward: 40 XP, 2 coins, 1 × Flint And Steel"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:obsidian"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/obsidian"
+  }
+}

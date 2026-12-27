@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OKB",
+    "SHP",
+    "UNM"
+  ],
+  "key": {
+    "O": "sky_trees:orchard_seal",
+    "K": "sky_trees:kitchen_seal",
+    "B": "sky_trees:builder_seal",
+    "S": "sky_trees:storage_seal",
+    "H": "sky_trees:heart_of_the_sky",
+    "P": "sky_trees:power_seal",
+    "U": "sky_trees:hunter_seal",
+    "N": "sky_trees:network_seal",
+    "M": "sky_trees:machine_seal"
+  },
+  "result": {
+    "id": "sky_trees:sky_crown"
+  },
+  "show_notification": false
+}

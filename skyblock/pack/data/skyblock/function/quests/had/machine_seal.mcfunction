@@ -1,0 +1,10 @@
+advancement grant @s only skyblock:had/mekanism/atomic_disassembler
+advancement grant @s only skyblock:had/mekanism/ultimate_energy_cube
+advancement grant @s only skyblock:had/mekanism/ultimate_smelting_factory
+advancement grant @s only skyblock:had/mekanism/quantum_entangloporter
+advancement grant @s only skyblock:had/mekanism/digital_miner
+advancement grant @s only skyblock:had/mekanism/robit
+advancement grant @s only skyblock:had/mekanismgenerators/advanced_solar_generator
+advancement grant @s only skyblock:had/mekanism/ingot_refined_glowstone
+advancement grant @s only skyblock:had/mekanism/ingot_refined_obsidian
+advancement grant @s only skyblock:had/sky_trees/machine_seal

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " N ",
+    "EML",
+    " D "
+  ],
+  "key": {
+    "N": "minecraft:nether_star",
+    "E": "sky_trees:earth_core",
+    "M": "sky_trees:machine_core",
+    "L": "sky_trees:life_core",
+    "D": "minecraft:dragon_breath"
+  },
+  "result": {
+    "id": "sky_trees:heart_of_the_sky"
+  },
+  "show_notification": false
+}

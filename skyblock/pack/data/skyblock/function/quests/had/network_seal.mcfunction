@@ -1,0 +1,10 @@
+advancement grant @s only skyblock:had/ae2/controller
+advancement grant @s only skyblock:had/ae2/quantum_ring
+advancement grant @s only skyblock:had/ae2/quantum_link
+advancement grant @s only skyblock:had/ae2/wireless_crafting_terminal
+advancement grant @s only skyblock:had/ae2/item_storage_cell_64k
+advancement grant @s only skyblock:had/ae2/molecular_assembler
+advancement grant @s only skyblock:had/ae2/pattern_provider
+advancement grant @s only skyblock:had/ae2/spatial_pylon
+advancement grant @s only skyblock:had/ae2/dense_energy_cell
+advancement grant @s only skyblock:had/sky_trees/network_seal

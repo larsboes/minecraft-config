@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:ender",
+  "display": {
+    "icon": {
+      "id": "sophisticatedbackpacks:magnet_upgrade"
+    },
+    "title": {
+      "text": "Magnetic"
+    },
+    "description": {
+      "text": "It pulls items on the ground into your backpack.\nReward: 120 XP, 6 coins, 4 × Ender Pearl"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sophisticatedbackpacks:magnet_upgrade"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/magnet"
+  }
+}

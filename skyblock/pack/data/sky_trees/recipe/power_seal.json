@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": "powah:crystal_nitro",
+    "B": "powah:energy_cell_spirited",
+    "C": "powah:solar_panel_spirited",
+    "D": "powah:battery_spirited",
+    "E": "powah:reactor_spirited",
+    "F": "powah:blazing_crystal_block",
+    "G": "powah:uraninite_block",
+    "H": "fluxnetworks:herculean_flux_storage",
+    "I": "fluxnetworks:flux_controller"
+  },
+  "result": {
+    "id": "sky_trees:power_seal"
+  },
+  "show_notification": false
+}

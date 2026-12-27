@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:end_stone",
+  "display": {
+    "icon": {
+      "id": "minecraft:popped_chorus_fruit"
+    },
+    "title": {
+      "text": "Pop"
+    },
+    "description": {
+      "text": "Eat one and you land somewhere else. Smelt it for purple blocks.\nReward: 120 XP, 6 coins, 32 × Purpur Block"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:popped_chorus_fruit"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/chorus"
+  }
+}

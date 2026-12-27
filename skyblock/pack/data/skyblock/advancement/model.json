@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:eye",
+  "display": {
+    "icon": {
+      "id": "hostilenetworks:data_model"
+    },
+    "title": {
+      "text": "Know your enemy"
+    },
+    "description": {
+      "text": "A model of a monster. Machines learn from it what the monster drops.\nReward: 120 XP, 6 coins, 8 × Gold Ingot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "hostilenetworks:data_model"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/model"
+  }
+}

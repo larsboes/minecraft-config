@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:terminal",
+  "display": {
+    "icon": {
+      "id": "toms_storage:ts.crafting_terminal"
+    },
+    "title": {
+      "text": "Craft from every chest"
+    },
+    "description": {
+      "text": "It crafts with all items in your chests.\nReward: 60 XP, 3 coins, 8 × Chest"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "toms_storage:ts.crafting_terminal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/crafting_terminal"
+  }
+}

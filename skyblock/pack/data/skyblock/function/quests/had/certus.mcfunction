@@ -1,0 +1,9 @@
+advancement grant @s only skyblock:had/sky_trees/sand_sapling
+advancement grant @s only skyblock:had/minecraft/sand
+advancement grant @s only skyblock:had/sky_trees/gold_sapling
+advancement grant @s only skyblock:had/minecraft/raw_gold
+advancement grant @s only skyblock:had/minecraft/gold_ingot
+advancement grant @s only skyblock:had/sky_trees/quartz_sapling
+advancement grant @s only skyblock:had/minecraft/quartz
+advancement grant @s only skyblock:had/sky_trees/certus_sapling
+advancement grant @s only skyblock:had/ae2/certus_quartz_crystal

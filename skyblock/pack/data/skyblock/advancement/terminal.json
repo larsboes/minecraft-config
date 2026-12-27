@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:iron",
+  "display": {
+    "icon": {
+      "id": "toms_storage:ts.storage_terminal"
+    },
+    "title": {
+      "text": "One screen for all chests"
+    },
+    "description": {
+      "text": "See and take everything in your chests from one screen.\nReward: 60 XP, 3 coins, 16 × Inventory Cable or 16 × Chest or 32 × Copper Ingot"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "toms_storage:ts.storage_terminal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/terminal"
+  }
+}

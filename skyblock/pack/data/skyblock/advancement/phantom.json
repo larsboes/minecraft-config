@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:amethyst",
+  "display": {
+    "icon": {
+      "id": "minecraft:phantom_membrane"
+    },
+    "title": {
+      "text": "Sleepless leaves"
+    },
+    "description": {
+      "text": "It repairs an elytra, and makes potions of slow falling.\nReward: 100 XP, 5 coins, 16 × Feather"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:phantom_membrane"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/phantom"
+  }
+}

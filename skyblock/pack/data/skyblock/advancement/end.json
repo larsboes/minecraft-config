@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:end_gate",
+  "display": {
+    "icon": {
+      "id": "minecraft:end_stone"
+    },
+    "title": {
+      "text": "The End"
+    },
+    "description": {
+      "text": "Step through the gate.\nReward: 120 XP, 6 coins, 8 × Diamond or 16 × Ender Pearl or 2 × Shulker Shell"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:end_stone"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/end"
+  }
+}

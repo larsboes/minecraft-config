@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Skyblock tech: void world, resource trees and quests",
+    "max_format": 129,
+    "min_format": [
+      129,
+      0
+    ]
+  }
+}

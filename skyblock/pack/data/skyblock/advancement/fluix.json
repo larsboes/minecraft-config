@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:controller",
+  "display": {
+    "icon": {
+      "id": "ae2:fluix_crystal"
+    },
+    "title": {
+      "text": "Purple harvest"
+    },
+    "description": {
+      "text": "No more throwing crystals into water.\nReward: 90 XP, 5 coins, 8 × Fluix Crystal"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ae2:fluix_crystal"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/fluix"
+  }
+}

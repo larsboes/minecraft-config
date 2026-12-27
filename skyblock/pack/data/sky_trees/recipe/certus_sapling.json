@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#S#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:quartz",
+    "S": "sky_trees:quartz_sapling"
+  },
+  "result": {
+    "id": "sky_trees:certus_sapling"
+  },
+  "show_notification": false
+}

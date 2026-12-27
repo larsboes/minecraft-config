@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": "ae2:controller",
+    "B": "ae2:quantum_ring",
+    "C": "ae2:quantum_link",
+    "D": "ae2:wireless_crafting_terminal",
+    "E": "ae2:item_storage_cell_64k",
+    "F": "ae2:molecular_assembler",
+    "G": "ae2:pattern_provider",
+    "H": "ae2:spatial_pylon",
+    "I": "ae2:dense_energy_cell"
+  },
+  "result": {
+    "id": "sky_trees:network_seal"
+  },
+  "show_notification": false
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:drive",
+  "display": {
+    "icon": {
+      "id": "ae2:item_storage_cell_4k"
+    },
+    "title": {
+      "text": "More space"
+    },
+    "description": {
+      "text": "Four times the room of the first cell.\nReward: 90 XP, 5 coins, 32 × Quartz"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ae2:item_storage_cell_4k"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/cell_4k"
+  }
+}
