@@ -67,7 +67,7 @@ The launcher's Build button now compiles the same fixes.
 
 - Sophisticated Core 0.5.2 gets [chest-like clicks](#moving-items) and one screen for storage and crafting. All tiers accept JEI transfers.
 - Tom's Storage 0.4.1 gets the same clicks. Both use [`clicks.rs`](../skyblock/compat/clicks.rs).
-- Sky Trees uses the Skyblock client's 0342a42 SDK for the pause menu. This does not change Forever's pin.
+- Sky Trees builds with the 0342a42 SDK, which has the pause menu call it uses.
 - Flux Networks 0.2.40 used to consume every client block click. Only Flux devices now consume it.
   This lets a bucket collect a fluid source in front of an ordinary block.
 - Farmer's Delight 0.5.6 adds optional loot pools only for installed add-ons.

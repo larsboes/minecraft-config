@@ -4,11 +4,11 @@
 # [package.metadata.horizon] sdk. Never open the world in a newer build.
 [horizon]
 minecraft = "26.4.1"
-tag = "nightly-2026-12-23-fe2aeab"
-commit = "fe2aeab55844548807f4d4569ef6d4eae54906b1"
+tag = "nightly-2026-12-25-0342a42"
+commit = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
 # The cargo-horizon-mod commit that builds our mods. It sets the compiler flags, so a change
 # gives new builds. tools/release.py refuses another installed commit.
-tool = "fe2aeab55844548807f4d4569ef6d4eae54906b1"
+tool = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
 
 # Local development only. These mods never enter the guest archive.
 [[client.mods]]
