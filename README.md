@@ -71,7 +71,7 @@ A Quest Map leads the way.
 Backpacks and Tom's storage terminals work like chests, with crafting on the same screen.
 
 The [Skyblock guide](docs/skyblock.md#install) covers the install, [automatic backups](docs/skyblock.md#automatic-backups), [keys](docs/skyblock.md#keys) and [open work](docs/skyblock.md#open).
-Use its own instance. It runs on another Horizon build than Forever.
+Use its own instance, with the native mods built for it.
 
 ## Develop
 
