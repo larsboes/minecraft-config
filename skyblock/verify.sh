@@ -10,8 +10,10 @@ cp ./*.ts "$temp/skyblock/"
 (cd "$temp/skyblock" && bun generate.ts)
 bun balance.ts --check
 python3 compat/test_backups.py
-rustc --edition 2024 --test compat/ingredients.rs -o "$temp/slots"
-"$temp/slots"
+for tests in ingredients clicks; do
+  rustc --edition 2024 --test "compat/$tests.rs" -o "$temp/$tests"
+  "$temp/$tests"
+done
 
 # Mentioning the executable and instance together in a shell must not block a closed instance.
 if command -v lsof >/dev/null; then

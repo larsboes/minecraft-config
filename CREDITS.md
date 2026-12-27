@@ -90,7 +90,8 @@ Get them from their authors. The six optional chest tables stay local, because t
 | [Apothic Spawners](https://playhorizon.dev/mods/apothic_spawners) | Shadows_of_Fire, AdLf0208 | MIT. Checked 2026-12-26 | [AdLf0208/apothic_spawners](https://github.com/AdLf0208/apothic_spawners) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
 | [Hostile Neural Networks](https://playhorizon.dev/mods/hostilenetworks) | Shadows_of_Fire, AdLf0208 | MIT. Checked 2026-12-27 | [AdLf0208/hostile_neural_networks](https://github.com/AdLf0208/hostile_neural_networks) | Registry mod for the [skyblock pack](docs/skyblock.md#mods) |
 
-[Skyblock local builds](docs/skyblock.md#local-builds) adapt the installed JEI, Sophisticated Core, Flux Networks, Farmer's Delight and Apothic Spawners packages.
+[Skyblock local builds](docs/skyblock.md#local-builds) adapt the installed JEI, Sophisticated Core, Tom's Storage, Flux Networks, Farmer's Delight and Apothic Spawners packages.
+The backpack menu in `skyblock/compat/bag.rs` is adapted from Sophisticated Core and stays under GPL-3.0-only.
 Keep the upstream licences with local copies. Do not distribute those builds.
 
 ## Ideas taken from other work

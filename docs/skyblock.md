@@ -65,7 +65,8 @@ It verifies the [registry and local package hashes](../tools/mod-scan.toml) and 
 Horizon compares enabled packages with compiled sources. A build from a temporary folder alone leaves them out of sync.
 The launcher's Build button now compiles the same fixes.
 
-- Sophisticated Core 0.5.2 keeps the [whole backpack](#moving-items) visible while crafting. All tiers accept JEI transfers.
+- Sophisticated Core 0.5.2 gets [chest-like clicks](#moving-items) and one screen for storage and crafting. All tiers accept JEI transfers.
+- Tom's Storage 0.4.1 gets the same clicks. Both use [`clicks.rs`](../skyblock/compat/clicks.rs).
 - Sky Trees uses the Skyblock client's 0342a42 SDK for the pause menu. This does not change Forever's pin.
 - Flux Networks 0.2.40 used to consume every client block click. Only Flux devices now consume it.
   This lets a bucket collect a fluid source in front of an ordinary block.
@@ -217,9 +218,10 @@ These optional mods run on the build in [Findings](#findings). Apply the [key bi
 
 ### Moving items
 
-Press **J** to open a backpack. All tiers show every storage slot above your inventory, including while crafting.
+Press **J** to open a backpack. All tiers show every storage slot, the upgrades and the crafting grid on one screen.
 The page counter at the top right belongs to JEI, not the bag.
-Click the stack you want to move, not an empty slot.
+Every slot works as in a chest: left or right click, drag, double click, number keys and **Q** use the cursor.
+Only a Shift-click moves a stack straight across.
 
 **Upgrade a backpack:** Take it off with **N** first. Hover over it in your inventory and press **U** for uses.
 Click a higher tier in JEI to see its recipe. Place the ingredients manually. Horizon cannot autofill these custom recipes.
@@ -227,27 +229,31 @@ Surround the basic backpack with eight iron or copper ingots. Copper takes four 
 Surround iron with gold ingots, then gold with diamonds. Use the smithing table for netherite.
 The bag keeps its contents and upgrades.
 
-| Click | In your inventory | In the backpack |
-| --- | --- | --- |
-| Left | Store the stack | Take the stack |
-| Right | Store one item | Take half the stack |
+| Shift-click on | Goes to |
+| --- | --- |
+| An inventory stack | the storage. An upgrade goes to a free upgrade slot first |
+| A stored stack or an upgrade | your inventory, one normal stack for each click |
+| A cell of the crafting grid | the storage, then your inventory |
+| The crafting result | your inventory, as a batch |
 
-**Install an upgrade:** Open the backpack. Shift-click the upgrade in your inventory, not the empty slot.
-The basic backpack has one upgrade slot beside the hopper. Click an installed Crafting Upgrade to open its grid.
-Shift-click an installed upgrade to remove it. Backpacks reject other backpacks and shulker boxes.
+**Install an upgrade:** Put it in a slot at the lower left, or Shift-click it. Right-click an installed upgrade for its settings.
+In the settings, click a filter slot with an item. The slot copies the item and does not use it up.
+Backpacks reject other backpacks and shulker boxes.
 
 **Craft from storage:**
 
-1. Open the bag with **J**. Click the crafting table or the installed Crafting Upgrade on the left.
-2. Select a cell in the grid on the right. Click a stack in the bag or your inventory.
-3. Alternatively, open a shaped or shapeless recipe in JEI and click **+**.
-   This takes one set from the bag, not your inventory. Existing grid items must fit back in the bag.
-   A failed transfer leaves both unchanged. For special recipes or component-specific ingredients, place items manually.
-4. Click the result once or Shift-click it for a batch. Clear inventory space first. Overflow drops at your feet.
-   Refill takes a complete set or none. The barrier returns grid items to your inventory.
+1. Install a Crafting Upgrade. Without one the grid at the lower right stays grey.
+2. Put ingredients in the grid, or open a recipe in JEI and click **+**. Shift and **+** fills in as many sets as it can.
+   This takes from the bag first, then from your inventory. A failed transfer changes nothing.
+   For special recipes or component-specific ingredients, place items by hand.
+3. Click the result for one craft on the cursor, or Shift-click it for a batch. A batch stops when your inventory is full.
+   The bag refills the grid with a complete set or not at all. The barrier empties the grid into the bag.
 
-Tom's Crafting Terminal uses a different grid. Right-click a stored item, then click an empty cell.
-Use manual placement there. JEI **+** works on AE2's crafting and pattern encoding terminals.
+Sophisticated chests and barrels use the same clicks. Their grid is a separate view behind the crafting table button.
+
+Tom's terminals use the same clicks. With an empty cursor, the list gives a stack, or half with a right click.
+With a full cursor, a click on the list stores it. In the Crafting Terminal, place items from the cursor in the grid.
+JEI **+** does not work there. It works on AE2's crafting and pattern encoding terminals.
 
 [Item Scroller](https://playhorizon.dev/mods/item_scroller), [Jade](https://playhorizon.dev/mods/jade_horizon), [Zoom](https://playhorizon.dev/mods/zoom) and [AppleSkin Plus](https://playhorizon.dev/mods/appleskin_plus) are optional client mods from the registry.
 Horizon has no built-in zoom. With the mod, hold `Z` and turn the wheel to change the zoom.
@@ -265,7 +271,7 @@ Double chests share the six-row menu. They keep normal Shift-click but lose the 
 | Shift + drag | each stack you pass |
 
 A middle click over a chest, a backpack or the inventory sorts it ([`sort.rs`](../skyblock/mod/src/sort.rs)). The hotbar stays as it is.
-Sorting a chest needs a vanilla container under the crosshair, because the screen of Tom's terminal looks the same and a click there takes items out.
+Sorting a chest needs a vanilla container under the crosshair, because the screen of Tom's terminal looks the same.
 In backpacks and Sophisticated chests it presses their own sort button. Item Scroller also sorts with a key.
 Its sort key `R` is also JEI's recipe key. Set it to `G` in `horizon-mod-data/item_scroller/keybinds.txt`: `sort`, a tab, `g`, a tab, `0`.
 

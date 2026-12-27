@@ -11,10 +11,19 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).parent
-TIERS = {27: 9, 45: 15, 54: 14, 81: 14, 108: 16, 120: 15}
+# Slots: columns on screen, upgrade slots.
+TIERS = {
+    27: (9, 1),
+    45: (15, 1),
+    54: (14, 2),
+    81: (14, 3),
+    108: (16, 5),
+    120: (15, 7),
+}
 
 
-def patch(path, digest, edits):
+def patch(path, digest, edits, cuts=()):
+    """Apply each edit once. A cut drops everything from its first text up to its second."""
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         raise SystemExit(
             f"Review the changed {path.parent.parent.name}/{path.name} before building."
@@ -24,6 +33,10 @@ def patch(path, digest, edits):
         if text.count(before) != 1:
             raise SystemExit(f"Expected one occurrence of {before!r} in {path.name}.")
         text = text.replace(before, after)
+    for start, end in cuts:
+        if text.count(start) != 1 or text.count(end) != 1:
+            raise SystemExit(f"Expected one {start!r} and one {end!r} in {path.name}.")
+        text = text[: text.index(start)] + text[text.index(end) :]
     path.write_text(text)
 
 
@@ -108,6 +121,7 @@ def rules(home):
 
 
 def native(root):
+    terminal(root)
     # Client-side success suppresses UseItem, even for an unrelated block behind water.
     patch(
         root / "fluxnetworks/src/lib.rs",
@@ -162,11 +176,14 @@ def native(root):
     menus = core / "data/sophisticatedbackpacks/horizon/menu"
     menus.mkdir(parents=True, exist_ok=True)
     register = []
-    for capacity, columns in TIERS.items():
+    for capacity, (columns, upgrades) in TIERS.items():
         name = f"grid_{capacity}"
         (menus / f"{name}.json").write_text(json.dumps({"slots": capacity + 9 + 12}))
         register.append(
-            f'r.menu_part("sophisticatedbackpacks:{name}", grid::Grid({capacity}, {columns}, self.shared.clone()));'
+            f'r.menu_part("sophisticatedbackpacks:{name}", grid::Grid {{ slots: {capacity}, columns: {columns}, upgrades: {upgrades}, shared: self.shared.clone() }});'
+        )
+        register.append(
+            f'r.menu_screen_extras("sophisticatedbackpacks:{name}", (1..={upgrades}).fold(mod_api::ScreenExtras::new(), |x, i| x.slot_icon({capacity} + i, "sophisticatedcore:container/slot/upgrade")));'
         )
     src = core / "src"
     targets = core / "assets/sophisticatedcore/jei_horizon/transfer_targets.json"
@@ -184,16 +201,35 @@ def native(root):
             }
         )
     )
-    for name in ("grid.rs", "ingredients.rs", "bench.rs", "transfer.rs"):
+    for name in ("bag.rs", "clicks.rs", "grid.rs", "ingredients.rs", "transfer.rs"):
         shutil.copyfile(HERE / name, src / name)
     patch(
         src / "lib.rs",
         "8c83d6c4827ee8120d2dfdfa47032f86bfb7ace7bb537eb7aa8d07ebdbceb96a",
         [
-            ("mod menu;", "mod menu;\nmod grid;\nmod ingredients;\nmod transfer;"),
+            (
+                "mod menu;",
+                "mod menu;\nmod clicks;\nmod grid;\nmod ingredients;\nmod transfer;",
+            ),
             (
                 "let items = menu::render(host, s, &c);",
                 "menu::render_for(uuid);\n        let items = menu::render(host, s, &c);",
+            ),
+            (
+                "menu::click(host, uuid, &s, &c, ev);",
+                "menu::click(host, uuid, &mut s, &c, ev);",
+            ),
+            # A drag sends one click for each slot. Only its end changes anything.
+            (
+                "            Outcome::Nothing => None,\n        };",
+                """            Outcome::Nothing => None,
+            Outcome::Wait => {
+                if let Some(cur) = lock(&self.sessions).get_mut(&uuid) {
+                    cur.drag = s.drag;
+                }
+                return;
+            }
+        };""",
             ),
             (
                 "let keys = crafting::keys",
@@ -201,100 +237,52 @@ def native(root):
             ),
         ],
     )
-    # The existing click handlers use page_size and own_slots for every inventory offset.
-    # Their crafting view uses nine-column coordinates, including its result slot.
+    icon = core / "assets/sophisticatedcore/textures"
+    sprite = icon / "gui/sprites/container/slot/upgrade.png"
+    sprite.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(icon / "item/empty_upgrade_slot.png", sprite)
+    # The port has no cursor: each click moves a stack at once. `bag.rs` replaces its view and clicks.
     patch(
         src / "menu.rs",
         "cf308b47d9b0ceec764744bab8b9243faea1857253f691c55e70607fce135b1f",
         [
-            ("pub rows: u8,", "pub rows: u8,\n    wide: bool,"),
-            ("page: 0 }, rows };", "page: 0 }, rows, wide: false };"),
-            ("page: 0 }, rows: 4 };", "page: 0 }, rows: 4, wide: false };"),
+            ("MenuReplace, PlayerRef, RecipeInput", "MenuReplace, RecipeInput"),
+            (
+                "Crafting { slot: usize, selected: Option<usize> },",
+                "Crafting { slot: usize },",
+            ),
+            (
+                "pub rows: u8,",
+                "pub rows: u8,\n    pub wide: bool,\n    pub drag: Option<(i32, Vec<i32>)>,",
+            ),
+            ("page: 0 }, rows };", "page: 0 }, rows, wide: false, drag: None };"),
+            ("page: 0 }, rows: 4 };", "page: 0 }, rows: 4, wide: false, drag: None };"),
             (
                 "self.page_rows() * 9",
                 "if self.wide { self.slots } else { self.page_rows() * 9 }",
             ),
             (
                 "self.rows as usize * 9",
-                """self.page_size() + crate::ingredients::CONTROLS + if self.wide { crate::ingredients::BENCH } else { 0 }
-    }
-    fn cell(&self, cell: usize) -> usize {
-        if self.wide { crate::ingredients::cell(self.slots, cell) } else { cell }""",
+                "self.page_size() + crate::ingredients::CONTROLS + if self.wide { crate::ingredients::BENCH } else { 0 }",
             ),
             (
                 "const RESULT: usize = 14;",
-                'const RESULT: usize = 14;\n#[path = "bench.rs"] pub(crate) mod bench;\npub(crate) fn render_for(uuid: u128) { CRAFT_PLAYER.with(|c| c.set(uuid)); }',
-            ),
-            ("slot: j, selected: None", "slot: j, selected: Some(0)"),
-            (
-                "let fill = filler(&*host);",
-                """let fill = filler(&*host);
-    if s.wide {
-        out[s.control() + crate::ingredients::CONTROLS..].fill(fill.clone());
-    }""",
+                """const RESULT: usize = 14;
+#[path = "bag.rs"]
+pub(crate) mod bag;
+pub use bag::{click, render};
+pub(crate) fn render_for(uuid: u128) {
+    CRAFT_PLAYER.with(|c| c.set(uuid));
+}""",
             ),
             (
-                "// One of an inventory stack into the selected (or first empty) grid cell.",
-                """if s.loc == Loc::Inv(inv) {
-            return (Outcome::Nothing, Some("Close this backpack before crafting with it"));
-        }""",
+                "    View(View),\n    Close,",
+                "    View(View),\n    /// A step of a drag. Nothing to show yet.\n    Wait,\n    Close,",
             ),
-            (
-                'button(&*host, "minecraft:paper", &name, &["Click: next page", "Right-click: previous page"])',
-                """button(&*host, "minecraft:paper", &name, &["Click: next page", "Right-click: previous page"])
-            } else if bench::shortcut(&*host, c).is_some() {
-                button(&*host, "minecraft:crafting_table", "Craft from backpack", &["Click to open the 3x3 grid"])""",
-            ),
-            (
-                "let n = s.pages();",
-                """let n = s.pages();
-        if n == 1 && let Some(slot) = bench::shortcut(&*host, &c) {
-            return (Outcome::View(View::Crafting { slot, selected: Some(0) }), None);
-        }""",
-            ),
-            (
-                "Click an item in your inventory to put one here",
-                "Click a backpack or inventory item to place one here",
-            ),
-            (
-                "Click to select, then click an item in your inventory",
-                "Select, then click a backpack or inventory item",
-            ),
-            (
-                'out[base + 4] = button(&*host, "minecraft:crafting_table", "Crafting",',
-                """bench::show(&*host, s, c, &mut out);
-            out[base + 4] = button(&*host, "minecraft:crafting_table", "Click a stack to fill the green cell",""",
-            ),
-            (
-                "    (Outcome::Nothing, None)\n}\n\n/// Opens the menu",
-                "    bench::click(s, c, i, up, grid, &*host)\n}\n\n/// Opens the menu",
-            ),
-            # A partial refill can turn leftover iron into a different recipe.
-            (
-                "let before = upgrades::grid(&*host, &up);",
-                """let before = upgrades::grid(&*host, &up);
-            let stock = c.slots.clone();
-            let remainders = grid.clone();""",
-            ),
-            (
-                "            upgrades::set_grid(&*host, &mut up, &grid);\n        }\n        if crafted == 0",
-                """            if grid.iter().zip(&before).any(|(now, old)| now.is_none() && old.is_some()) {
-                c.slots = stock;
-                grid = remainders;
-            }
-            upgrades::set_grid(&*host, &mut up, &grid);
-        }
-        if crafted == 0""",
-            ),
-            ("out[cell] = match", "out[s.cell(cell)] = match"),
-            ("out[12] =", "out[s.cell(12)] ="),
-            ("out[13] =", "out[s.cell(13)] ="),
-            ("out[RESULT] =", "out[s.cell(RESULT)] ="),
-            ("position(|&g| g == i)", "position(|&g| s.cell(g) == i)"),
-            ("if i == RESULT {", "if i == s.cell(RESULT) {"),
             (
                 "let items = render(host, &s, &c);",
-                """if kind.family == Family::Backpack
+                """render_for(uuid);
+    if kind.family == Family::Backpack
         && let Some(key) = host.menu_keys().into_iter()
             .find(|key| key.id(&*host) == format!("sophisticatedbackpacks:grid_{slots}"))
     {
@@ -312,6 +300,72 @@ def native(root):
         }
     }
     let items = render(host, &s, &c);""",
+            ),
+        ],
+        cuts=[
+            ("/// A stored stack as the menu shows it:", "fn player_level("),
+            ("/// A click in the session's menu", "/// Opens the menu for a storage"),
+        ],
+    )
+
+
+def terminal(root):
+    """Tom's terminals get the same clicks as the backpacks."""
+    src = root / "toms_storage/src"
+    for name in ("clicks.rs", "terminal.rs"):
+        shutil.copyfile(Path(__file__).with_name(name), src / name)
+    patch(
+        src / "lib.rs",
+        "815b212788b67e840e63fb9b732eb5c1a8fadb940477a48ff7c8f2a721d2470d",
+        [
+            ("mod layers;", "mod layers;\nmod clicks;\nmod terminal;"),
+            (
+                """    /// The crafting terminal's picked item: a click on an empty grid slot puts one of it there.
+    pick: Option<ItemStack>,""",
+                "    /// The slots of the current drag.\n    drag: Option<(i32, Vec<i32>)>,",
+            ),
+            ("pick: None };", "drag: None };"),
+            (
+                "let shown = e.total.min(u64::from(max_stack(reader, &st))) as u32;",
+                "let shown = e.total.min(9999) as u32;",
+            ),
+            (
+                """            let lore = vec![format!("Stored: {}", group(e.total))];
+            let mut patch = Compound::new();
+            patch.insert("minecraft:lore".into(), Tag::List(lore.iter().map(|x| Tag::String(x.as_str().into())).collect()));
+            let _ = st.apply_components(&patch);
+""",
+                """            if e.total > 9999 {
+                let mut patch = Compound::new();
+                let line = format!("Stored: {}", group(e.total));
+                patch.insert("minecraft:lore".into(), Tag::List(vec![Tag::String(line.as_str().into())]));
+                let _ = st.apply_components(&patch);
+            }
+""",
+            ),
+            (
+                "self.craft_result(host, level, s).map(|m| m.output)",
+                "terminal::made(host, level, &s.grid).map(|m| m.output)",
+            ),
+            # A new title opens the menu again, and that takes the stack off the cursor.
+            (
+                "        let mut sessions = lock(&self.sessions);\n        let Some(s) = sessions.get_mut(&uuid) else { return };\n        let Some((level, invs))",
+                "        let retitle = retitle && !terminal::holding(host, uuid);\n        let mut sessions = lock(&self.sessions);\n        let Some(s) = sessions.get_mut(&uuid) else { return };\n        let Some((level, invs))",
+            ),
+        ],
+        cuts=[
+            (
+                "            out[40] = match &s.pick {",
+                "            out[RESULT] = None;",
+            ),
+            (
+                "/// Puts a stack in a player's inventory (`Inventory.add`",
+                "/// Puts up to `n` of a stack into the network",
+            ),
+            ("    fn craft_result(", "    fn open(&self"),
+            (
+                "    /// StorageTerminalMenu's clicks, without a cursor",
+                "    /// WirelessTerminalItem.use",
             ),
         ],
     )
