@@ -11,6 +11,7 @@ The full path to autocrafting has not been played through yet.
 1. Create a separate Horizon instance on the build in [Findings](#findings).
 2. Install `mekanism_horizon`, `ae2_horizon`, `jei_horizon`, `sophisticatedcore`, `toms_storage`, `farmersdelight`, `powah_horizon`, `constructionstick`, `elevatorid`, `carryon`, `fluxnetworks`, `apothic_spawners` and `hostilenetworks`
    with `horizon-launcher mods install <id> --source horizon --instance <name>`. All but AE2 and JEI are native mods. Run `tools/mod_scan.py` before you allow them. Horizon stores the permission for native code for the whole install, not for one instance.
+   For [equipment and maps](#equipment-and-maps), also install `trinkets` and `chunkmap` before the scan.
 3. Run `horizon-launcher native-build --instance <name>`. It stops until you allow new native mods. Check its exit code, or read its last line.
 4. Run `HORIZON_GAME_HOME=<instance folder> skyblock/install.sh`.
 5. Create a new world in that instance.
@@ -125,6 +126,18 @@ Checked in the [Horizon registry](https://github.com/horizon-rust/horizon-mods) 
 
 Many other tech ports cover only one or a few machines. Read the "Not yet ported" part of a page before using one.
 
+### Equipment and maps
+
+These optional mods run on the build in [Findings](#findings). Apply the [key bindings](#keys) before playing.
+
+- [Trinkets](https://playhorizon.dev/mods/trinkets) 0.4.4 adds equipment slots in a separate menu. It requires a native build.
+  Press **N** and click a backpack in your inventory to put it in **Back**. Click the worn backpack to take it off.
+  Take it off before removing Trinkets. **J** opens the worn backpack first.
+- [Chunk Map](https://playhorizon.dev/mods/chunkmap) 0.3.0 adds a minimap and a full map on **M**.
+  Press **Ctrl+M** to toggle the minimap. Press **Y** to mark your position.
+  Use **W** on the map for waypoints. **Explore area** generates terrain in the save.
+  Force-loaded chunks keep ticking while you are away. Neither feature is needed for navigation.
+
 ### Moving items
 
 Press **J** to open a backpack. Click the stack you want to move, not an empty slot.
@@ -164,12 +177,21 @@ Mods ship with keys that clash. Close the game and put these lines into the inst
 key.gearbox_veinminer.activate:key.keyboard.c
 key.gearbox_veinminer.cycle_shape:key.keyboard.unknown
 key.mekanism_horizon.chest_mode:key.keyboard.k
-key.mekanism_horizon.key_hud:key.keyboard.m
+key.mekanism_horizon.key_hud:key.keyboard.right
+key.mekanism_horizon.head_mode:key.keyboard.up
+key.mekanism_horizon.legs_mode:key.keyboard.left
+key.mekanism_horizon.feet_mode:key.keyboard.down
+key.trinkets.open:key.keyboard.n
+key.mekanism_horizon.mode:key.keyboard.period
+key.chunkmap.add_waypoint:key.keyboard.y
 key.jade_horizon.toggle:key.keyboard.unknown
 ```
 
 - `C`: Vein Miner's own key, the grave accent, is hard to reach on a German keyboard. Unbind the creative-only **Save Hotbar Activator**, which uses `C`.
-- `K` and `M`: Mekanism's chest mode and HUD keys were `G` (quick actions) and `H` (advancements, which hold the quests).
+- `N` opens Trinkets instead of sharing `G` with quick actions. Mekanism's mode key moves to `.`.
+- `Y` adds a waypoint. Horizon opens the emote wheel on `B`.
+- Mekanism uses `K` for chest mode. The arrows control head mode (up), leg mode (left), feet mode (down) and HUD (right).
+  This leaves `V` for cave mode, `J` for the backpack, `M` for the map and `H` for quests.
 - Jade's toggle needs a number pad.
 
 ## Findings

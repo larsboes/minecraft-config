@@ -67,6 +67,8 @@ Get them from their authors. The six optional chest tables stay local, because t
 | [Item Scroller](https://playhorizon.dev/mods/item_scroller) | caskh | LGPL-3.0-only | [sakura-ryoko/itemscroller](https://github.com/sakura-ryoko/itemscroller) | Registry mod |
 | [AppleSkin +](https://playhorizon.dev/mods/appleskin_plus) | squeek502, Xileon-exe | Unlicense | [Xileon-exe/appleskin_horizon](https://github.com/Xileon-exe/appleskin_horizon) | Registry mod |
 | [Jade for Horizon](https://playhorizon.dev/mods/jade_horizon) | Pierddev | CC-BY-NC-SA-4.0 | registry only | Registry mod |
+| [Chunk Map](https://playhorizon.dev/mods/chunkmap) | HerculeWu | CC-BY-NC-SA-4.0 | [GearBox-MC/chunkmap](https://github.com/GearBox-MC/chunkmap) | Optional registry mod for Skyblock. Install separately. |
+| [Trinkets](https://playhorizon.dev/mods/trinkets) | lavoide, Emi, C4 | MIT | [lavoide/horizon-ports](https://github.com/lavoide/horizon-ports/tree/main/trinkets) | Optional native registry mod for Skyblock. Install separately. |
 | [Vein Miner](https://playhorizon.dev/mods/gearbox_veinminer) | HerculeWu | CC-BY-NC-SA-4.0 | [GearBox-MC/veinminer](https://github.com/GearBox-MC/veinminer) | Registry mod in the skyblock instance |
 | [Zoom](https://playhorizon.dev/mods/zoom) | Horizon | MIT | [horizon-mods/native/zoom](https://github.com/horizon-rust/horizon-mods/tree/main/native/zoom) | Registry mod |
 | [Motschen's Better Leaves](https://modrinth.com/resourcepack/better-leaves) | TeamMidnightDust | MIT | [BetterLeavesLite](https://github.com/TeamMidnightDust/BetterLeavesLite) | Client resource pack |
