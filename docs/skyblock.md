@@ -216,6 +216,15 @@ These optional mods run on the build in [Findings](#findings). Apply the [key bi
   Use **W** on the map for waypoints. **Explore area** generates terrain in the save.
   Force-loaded chunks keep ticking while you are away. Neither feature is needed for navigation.
 
+### Building blocks
+
+These optional Mod API 0.2 packs contain no native code. Install them from the Horizon registry in the Skyblock instance.
+
+- [Factory Blocks](https://playhorizon.dev/mods/factory_blocks) 1.4.2 adds 49 industrial blocks, including fans, grates and hazard stripes.
+- [Xtones Reworked](https://playhorizon.dev/mods/xtonesreworked) 1.1.1-1.21.1 adds 34 families of 16 decorative blocks each, plus the xtone tile and flat lamp.
+- [Simply Light](https://playhorizon.dev/mods/simplylight) 0.2.3 adds 160 lighting blocks in 16 colours. The port does not support redstone switching.
+- [Additional Lights](https://playhorizon.dev/mods/additional_lights) 3.1.5 adds 24 lamps, 28 floor torches and 28 wall torches.
+
 ### Moving items
 
 Press **J** to open a backpack. All tiers show every storage slot, the upgrades and the crafting grid on one screen.
@@ -301,7 +310,9 @@ key.jade_horizon.toggle:key.keyboard.unknown
 - `C`: Vein Miner's own key, the grave accent, is hard to reach on a German keyboard. Unbind the creative-only **Save Hotbar Activator**, which uses `C`.
 - `N` opens Trinkets instead of sharing `G` with quick actions. Mekanism's mode key moves to `.`.
 - `Y` adds a waypoint. Horizon opens the emote wheel on `B`.
-- Mekanism uses `K` for chest mode. The arrows control head mode (up), leg mode (left), feet mode (down) and HUD (right).
+- Mekanism uses `K` for chest mode. Horizon also uses `K` to toggle shaders.
+  To keep both controls, set `shaderPackKey:key.keyboard.f8` in `horizon-extras.txt` with the game closed.
+- The arrows control head mode (up), leg mode (left), feet mode (down) and HUD (right).
   This leaves `V` for cave mode, `J` for the backpack, `M` for the map and `H` for quests.
 - Jade's toggle needs a number pad.
 
