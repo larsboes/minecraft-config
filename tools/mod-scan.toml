@@ -38,14 +38,14 @@ note = "Limit block interaction to Flux devices."
 id = "sophisticatedcore"
 version = "0.5.2"
 upstream = "830830d78bdcc8ac89863469aca8c2f3be2f04637aa3c4b7e0b3b7243d9a5b78"
-sha256 = "adf706bc5fde439c0e2315c87ceefcc057e7510e48c47324ccf0e1febfa5b772"
+sha256 = "94cf82bb09f1b920ea0a80ae6178ffe49648f260e63c0812e51c3f9537c7307b"
 note = "Backpacks use the cursor as a chest does, with the crafting grid beside the inventory and validated JEI transfer."
 
 [[reviewed]]
 id = "toms_storage"
 version = "0.4.1"
 upstream = "2a5148225425270d07f54cbc5d242d4996ea41328081695bc96efdc6f3b2bad6"
-sha256 = "5b5de1301fcedf389f0f26a53794e4c707d2a744ffea5b10cdb737222bdcf322"
+sha256 = "6dd55035365bcff900b1497c5652a9e965da16ec8a95ed80f4c3501e6f4be2d0"
 note = "Terminals use the cursor as a chest does. Same capabilities."
 
 [[reviewed]]

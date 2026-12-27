@@ -5,6 +5,8 @@ pub const BENCH: usize = 12;
 pub const CLEAR: usize = 9;
 pub const MARK: usize = 10;
 pub const OUT: usize = 11;
+/// The game rejects a screen that leaves a slot without a place.
+const HIDDEN: [f32; 2] = [-10_000., -10_000.];
 
 pub struct Layout {
     pub width: f32,
@@ -25,8 +27,8 @@ pub fn layout(capacity: usize, columns: usize, upgrades: usize, height: f32) -> 
         slots.push(Some([start + (i % columns) as f32 * 18., 18. + (i / columns) as f32 * pitch]));
     }
     let third = |x: f32, i: usize| Some([x + (i % 3) as f32 * 18., inventory_y + if i < 9 { (i / 3) as f32 * 18. } else { 58. }]);
-    slots.extend((0..CONTROLS).map(|i| third(8., i).filter(|_| i <= upgrades)));
-    slots.extend((0..BENCH).map(|i| third(width - 60., i).filter(|_| i != MARK)));
+    slots.extend((0..CONTROLS).map(|i| if i <= upgrades { third(8., i) } else { Some(HIDDEN) }));
+    slots.extend((0..BENCH).map(|i| if i != MARK { third(width - 60., i) } else { Some(HIDDEN) }));
     Layout { width, height: inventory_y + 80., inventory_x: (width - 162.) / 2. + 1., inventory_y, slots }
 }
 
@@ -41,8 +43,9 @@ mod tests {
                 let screen = layout(capacity, columns, upgrades, height);
                 assert!(screen.height <= height && screen.width <= 320.);
                 assert_eq!(screen.slots.len(), capacity + CONTROLS + BENCH);
-                assert!(screen.slots[capacity + CONTROLS + MARK].is_none());
-                let mut boxes: Vec<_> = screen.slots.into_iter().flatten().collect();
+                assert!(screen.slots.iter().all(Option::is_some));
+                assert_eq!(screen.slots[capacity + CONTROLS + MARK], Some(HIDDEN));
+                let mut boxes: Vec<_> = screen.slots.into_iter().flatten().filter(|at| *at != HIDDEN).collect();
                 assert_eq!(boxes.len(), capacity + 1 + upgrades + BENCH - 1);
                 for row in [0., 18., 36., 58.] {
                     for col in 0..9 {

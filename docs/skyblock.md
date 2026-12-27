@@ -252,7 +252,7 @@ Backpacks reject other backpacks and shulker boxes.
 Sophisticated chests and barrels use the same clicks. Their grid is a separate view behind the crafting table button.
 
 Tom's terminals use the same clicks. With an empty cursor, the list gives a stack, or half with a right click.
-With a full cursor, a click on the list stores it. In the Crafting Terminal, place items from the cursor in the grid.
+With a full cursor, a click on the list stores it. The list keeps its order until you search, sort or reopen it. In the Crafting Terminal, place items from the cursor in the grid.
 JEI **+** does not work there. It works on AE2's crafting and pattern encoding terminals.
 
 [Item Scroller](https://playhorizon.dev/mods/item_scroller), [Jade](https://playhorizon.dev/mods/jade_horizon), [Zoom](https://playhorizon.dev/mods/zoom) and [AppleSkin Plus](https://playhorizon.dev/mods/appleskin_plus) are optional client mods from the registry.

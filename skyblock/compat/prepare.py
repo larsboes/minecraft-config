@@ -255,6 +255,15 @@ def native(root):
                 "pub rows: u8,",
                 "pub rows: u8,\n    pub wide: bool,\n    pub drag: Option<(i32, Vec<i32>)>,",
             ),
+            # The panes that fill unused places would show an empty box.
+            (
+                """button(host, "minecraft:black_stained_glass_pane", " ", &[])""",
+                """let mut pane = item(host, "minecraft:black_stained_glass_pane")?;
+    let mut patch = Compound::new();
+    patch.insert("minecraft:tooltip_display".into(), Tag::compound([("hide_tooltip", Tag::Byte(1))]));
+    let _ = pane.apply_components(&patch);
+    Some(pane)""",
+            ),
             ("page: 0 }, rows };", "page: 0 }, rows, wide: false, drag: None };"),
             ("page: 0 }, rows: 4 };", "page: 0 }, rows: 4, wide: false, drag: None };"),
             (
@@ -322,9 +331,31 @@ def terminal(root):
             (
                 """    /// The crafting terminal's picked item: a click on an empty grid slot puts one of it there.
     pick: Option<ItemStack>,""",
-                "    /// The slots of the current drag.\n    drag: Option<(i32, Vec<i32>)>,",
+                """    /// The slots of the current drag.
+    drag: Option<(i32, Vec<i32>)>,
+    /// The search and sort that the list was last ordered by.
+    ordered: (String, usize),""",
             ),
-            ("pick: None };", "drag: None };"),
+            ("pick: None };", "drag: None, ordered: Default::default() };"),
+            # Sorting by amount after each click would put another item under the mouse.
+            (
+                "        s.view = filter_sort(raw, &s.search, s.sort);",
+                """        let was = std::mem::replace(&mut s.view, filter_sort(raw, &s.search, s.sort));
+        let by = (s.search.clone(), s.sort);
+        if s.ordered == by {
+            s.view.sort_by_key(|e| was.iter().position(|w| w.key == e.key).unwrap_or(usize::MAX));
+        }
+        s.ordered = by;""",
+            ),
+            (
+                """item(reader, "minecraft:gray_stained_glass_pane").map(|p| named(p, " ", &[]));""",
+                """item(reader, "minecraft:gray_stained_glass_pane").map(|mut p| {
+            let mut patch = Compound::new();
+            patch.insert("minecraft:tooltip_display".into(), Tag::compound([("hide_tooltip", Tag::Byte(1))]));
+            let _ = p.apply_components(&patch);
+            p
+        });""",
+            ),
             (
                 "let shown = e.total.min(u64::from(max_stack(reader, &st))) as u32;",
                 "let shown = e.total.min(9999) as u32;",
