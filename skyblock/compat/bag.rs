@@ -535,14 +535,33 @@ fn shown(st: &ItemStack) -> Option<ItemStack> {
 /// An installed upgrade, with a hint when it has settings.
 fn upgrade_shown(host: &dyn Host, s: &Session, up: &ItemStack) -> ItemStack {
     let mut up = up.clone();
-    let hint = match upgrades::of(host, &up) {
-        Some(u) if u.filters > 0 => "Right-click for settings",
-        Some(u) if u.kind == Kind::Crafting && !s.wide => "Right-click for the crafting grid",
-        _ => return up,
+    let mut lines: Vec<Tag> = Vec::new();
+    let push_line = |lines: &mut Vec<Tag>, text: String, color: &str| {
+        lines.push(Tag::compound([
+            ("text", Tag::String(text.as_str().into())),
+            ("color", Tag::String(color.into())),
+            ("italic", Tag::Byte(0)),
+        ]));
     };
-    let line = Tag::compound([("text", Tag::String(hint.into())), ("color", Tag::String("gray".into())), ("italic", Tag::Byte(0))]);
+    match upgrades::of(host, &up) {
+        Some(u) if matches!(u.kind, Kind::Smelting(..)) => {
+            if matches!(s.loc, Loc::Placed { .. }) {
+                push_line(&mut lines, "Only cooks in a carried backpack".into(), "yellow");
+            }
+            let burn = crate::smelting::counter(&up, "sky_burn_left");
+            if burn > 0 {
+                push_line(&mut lines, format!("Fuel left: {burn} ticks"), "gold");
+            } else {
+                push_line(&mut lines, "Uses stored fuel, including rods and wood".into(), "yellow");
+            }
+            push_line(&mut lines, "Right-click to choose cooking inputs".into(), "gray");
+        }
+        Some(u) if u.filters > 0 => push_line(&mut lines, "Right-click for settings".into(), "gray"),
+        Some(u) if u.kind == Kind::Crafting && !s.wide => push_line(&mut lines, "Right-click for the crafting grid".into(), "gray"),
+        _ => return up,
+    }
     let mut patch = Compound::new();
-    patch.insert("minecraft:lore".into(), Tag::List(vec![line]));
+    patch.insert("minecraft:lore".into(), Tag::List(lines));
     let _ = up.apply_components(&patch);
     up
 }

@@ -52,7 +52,7 @@ bun generate.ts
 cp mod/target/horizon-mod/sky_trees.hmod "$home/horizon-mods/"
 mods="$(grep -v '^mod.sky_trees:' "$home/horizon-mods.txt")"
 printf '%s\nmod.sky_trees:true\n' "$mods" >"$home/horizon-mods.txt"
-# Item Scroller's simulated pickup sequence undoes the backpack's own Shift-click.
+# Leave backpack controls and crafting slots to the menu's own click handler.
 if grep -Fxq 'mod.item_scroller:true' "$home/horizon-mods.txt"; then
   uv run --no-project compat/prepare.py rules "$home"
 fi

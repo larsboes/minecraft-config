@@ -10,5 +10,5 @@ side = "both"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "e1e6c4b31647a2fbf5e762fdaee63c2443dc86dfe53643ab4e44cdfbc2c8d1dbc568d6601db4d647c923ba502d8fc993fbf72e2d4e1ee336946bd8fb21b4cb8a"
+sha512 = "2b3741dcaa720a0f6301e3725daa8499ca32e1a87faf82777fc6af4e80e2a8cd1fb813399d78abb357d5bd1135fb7a3150502702d85ff6bafabba60d7f3c0eee"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

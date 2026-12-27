@@ -10,7 +10,7 @@ cp ./*.ts "$temp/skyblock/"
 (cd "$temp/skyblock" && bun generate.ts)
 bun balance.ts --check
 python3 compat/test_backups.py
-for tests in ingredients clicks; do
+for tests in ingredients clicks fuel; do
   rustc --edition 2024 --test "compat/$tests.rs" -o "$temp/$tests"
   "$temp/$tests"
 done
@@ -25,14 +25,20 @@ fi
 # Preserve existing rules, including a final line without a newline. A second install must be inert.
 rules="$temp/config/item_scroller/rules.txt"
 mkdir -p "${rules%/*}"
-printf 'menu example:custom' >"$rules"
+printf 'menu sophisticatedbackpacks:grid_27\nmenu example:custom' >"$rules"
 python3 compat/prepare.py rules "$temp"
 cp "$rules" "$temp/first"
 python3 compat/prepare.py rules "$temp"
 cmp "$rules" "$temp/first"
 grep -Fxq 'menu example:custom' "$rules"
 for size in 27 45 54 81 108 120; do
-  grep -Fxq "menu sophisticatedbackpacks:grid_$size" "$rules"
+  menu="sophisticatedbackpacks:grid_$size"
+  if grep -Fxq "menu $menu" "$rules"; then exit 1; fi
+  for ((slot = size; slot < size + 21; slot++)); do
+    echo "slot $menu $slot"
+  done >"$temp/expected"
+  grep -F "slot $menu " "$rules" >"$temp/actual"
+  cmp "$temp/expected" "$temp/actual"
 done
 
 # The local native build omits this contribution. Keep it required without replacing other enchantments.

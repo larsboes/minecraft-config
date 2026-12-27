@@ -38,8 +38,9 @@ note = "Limit block interaction to Flux devices."
 id = "sophisticatedcore"
 version = "0.5.2"
 upstream = "830830d78bdcc8ac89863469aca8c2f3be2f04637aa3c4b7e0b3b7243d9a5b78"
-sha256 = "94cf82bb09f1b920ea0a80ae6178ffe49648f260e63c0812e51c3f9537c7307b"
-note = "Backpacks use the cursor as a chest does, with the crafting grid beside the inventory and validated JEI transfer."
+previous = ["94cf82bb09f1b920ea0a80ae6178ffe49648f260e63c0812e51c3f9537c7307b"]
+sha256 = "951065bf90ad312db28837fedb2fcf21c574b0ad86f1f13ef05b9104d7c51b87"
+note = "Backpack clicks, crafting, JEI transfer and filtered cooking from stored fuel. No new capabilities."
 
 [[reviewed]]
 id = "toms_storage"
