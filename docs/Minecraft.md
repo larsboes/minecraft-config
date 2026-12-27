@@ -4,7 +4,8 @@
 
 ## Decisions
 
-- Target Minecraft Java 26.4.1 on the [pinned Horizon build](../release/release.toml). Do not upgrade existing worlds for a test.
+- Forever and Skyblock target Minecraft Java 26.4.1 on the [same Horizon build](../release/release.toml).
+  Keep [Skyblock’s native mods](skyblock.md#local-builds) in a separate instance. Do not upgrade existing worlds for a test.
 - Run [Linux mod verification](releases.md#reproducible-mod-builds) manually. Only missing packages need a worker.
   A new package must match a second clean build. Keep the candidate artifact for the pin check.
   The [Linux package pins](../release/release.toml) cover the embedded README as well as code and generated tables.
