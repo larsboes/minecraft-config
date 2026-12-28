@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:mega_torch",
+  "display": {
+    "icon": {
+      "id": "simplylight:illuminant_block"
+    },
+    "title": {
+      "text": "Clean lighting"
+    },
+    "description": {
+      "text": "Optional: modern light-emitting blocks and panels in every colour.\nReward: 40 XP, 2 coins, 8 × Illuminant Block"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "simplylight:illuminant_block"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/simply_light"
+  }
+}

@@ -46,6 +46,10 @@ execute if score @s sq.mega_torch matches 2 run scoreboard players add @s sq.coi
 execute if score @s sq.islands matches 2 run scoreboard players add @s sq.coins 6
 execute if score @s sq.diamond_stick matches 2 run scoreboard players add @s sq.coins 5
 execute if score @s sq.elevator matches 2 run scoreboard players add @s sq.coins 5
+execute if score @s sq.factory_style matches 2 run scoreboard players add @s sq.coins 2
+execute if score @s sq.xtone_style matches 2 run scoreboard players add @s sq.coins 2
+execute if score @s sq.simply_light matches 2 run scoreboard players add @s sq.coins 2
+execute if score @s sq.extra_lights matches 2 run scoreboard players add @s sq.coins 2
 execute if score @s sq.auto_hammer matches 2 run scoreboard players add @s sq.coins 3
 execute if score @s sq.auto_sieve matches 2 run scoreboard players add @s sq.coins 3
 execute if score @s sq.power matches 2 run scoreboard players add @s sq.coins 3

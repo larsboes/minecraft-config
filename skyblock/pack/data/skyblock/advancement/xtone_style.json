@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:stick",
+  "display": {
+    "icon": {
+      "id": "xtonesreworked:xtone_tile"
+    },
+    "title": {
+      "text": "Sci-fi panels"
+    },
+    "description": {
+      "text": "Optional: 34 modern tone families of 16 decorative blocks.\nReward: 40 XP, 2 coins, 16 × Xtone Tile"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "xtonesreworked:xtone_tile"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/xtone_style"
+  }
+}

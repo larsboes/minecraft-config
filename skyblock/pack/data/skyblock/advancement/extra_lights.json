@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:mega_torch",
+  "display": {
+    "icon": {
+      "id": "additional_lights:al_lamp_iron_block"
+    },
+    "title": {
+      "text": "Accent lamps"
+    },
+    "description": {
+      "text": "Optional: decorative lamps, floor torches and wall torches.\nReward: 40 XP, 2 coins, 4 × Al Lamp Iron Block"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "additional_lights:al_lamp_iron_block"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/extra_lights"
+  }
+}

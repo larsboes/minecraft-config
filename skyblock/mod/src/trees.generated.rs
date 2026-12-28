@@ -75,7 +75,7 @@ const POTS: [(&str, &str, i32); 55] = [
     ("sky_trees:quartz_pot", "minecraft:quartz", 5460),
     ("sky_trees:certus_pot", "ae2:certus_quartz_crystal", 4200),
     ("sky_trees:sky_stone_pot", "ae2:sky_stone_block", 4200),
-    ("sky_trees:diamond_pot", "minecraft:diamond", 945),
+    ("sky_trees:diamond_pot", "minecraft:diamond", 1080),
     ("sky_trees:fluorite_pot", "mekanism:fluorite_gem", 2700),
     ("sky_trees:uranium_pot", "mekanism:raw_uranium", 2700),
     ("sky_trees:leather_pot", "minecraft:leather", 4200),
@@ -113,7 +113,7 @@ const POTS: [(&str, &str, i32); 55] = [
     ("sky_trees:end_stone_pot", "minecraft:end_stone", 10500),
     ("sky_trees:chorus_pot", "minecraft:chorus_fruit", 4200),
     ("sky_trees:shulker_pot", "minecraft:shulker_shell", 1350),
-    ("sky_trees:star_pot", "minecraft:nether_star", 108),
+    ("sky_trees:star_pot", "minecraft:nether_star", 288),
 ];
 const POT_MAX: u32 = 7;
 /// What the sieve takes, and the loot table it rolls.
