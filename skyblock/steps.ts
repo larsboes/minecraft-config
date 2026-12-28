@@ -70,7 +70,7 @@ export const STEPS: Record<string, Step[]> = {
     step(M + "sand", "Get 8 Sand", "Hammer Cobblestone to Gravel, then Gravel to Sand"),
     ...grow("clay"),
     step(M + "brick", "Smelt 5 Brick", "From Clay Balls"),
-    { items: TREES.map((t) => `sky_trees:${t.id}_pot`), does: "Craft any Tree Pot", tip: "5 Brick, 1 Dirt and a sapling of your choice. Put a hopper and a chest below it" },
+    { items: TREES.map((t) => `sky_trees:${t.id}_pot`), does: "Craft any Tree Pot", tip: "5 Brick, 1 Dirt and a sapling of your choice. Put it on a chest and use a hopper on it" },
   ],
   bread: [step(M + "wheat_seeds", "Get Wheat Seeds", "Sieve Dirt"), step(M + "wheat", "Harvest 8 Wheat", "Use a hoe on dirt near water. Hold right-click with bone meal to grow and harvest"), step(M + "bread", "Craft Bread", "3 Wheat")],
   leather: [step(M + "wheat", "Harvest 8 Wheat", "Hold right-click with bone meal on the crop"), ...grow("leather")],

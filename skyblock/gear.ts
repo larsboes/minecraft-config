@@ -81,9 +81,10 @@ export const SIEVE: Record<string, [item: string, chance: number][]> = {
   ],
 };
 
-/** A pot stores up to this many drops, and gains one on a random tick with the tree's `chance` times POT_LUCK and its soil's speed. */
-export const POT_MAX = 7;
-export const POT_LUCK = 3;
+/** A pot holds up to this many drops, or one stack if that is less. A random tick adds the tree's `chance` times its tier's `pot` and the soil's speed. */
+export const POT_MAX = 64;
+/** Older worlds hold up to this many drops in the pot's `stored` state. Now it only says whether the pot is empty. */
+export const POT_OLD_MAX = 7;
 
 /** Cheaper ways to the storage mods' first blocks. Their own recipes need leather, pearls and diamonds. */
 export const STORAGE_RECIPES: { id: string; pattern: string[]; key: Record<string, string>; result: string; count?: number }[] = [

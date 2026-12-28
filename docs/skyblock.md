@@ -114,13 +114,13 @@ Hold an unenchanted diamond sword. These commands must apply Capturing III and p
 | Sugar cane, cactus, nether wart | Bone meal grows them, stalks up to `TALL` blocks. A right-click on a taller stalk harvests all but its lowest block |
 | Hammer | Crushes cobblestone to gravel, gravel to sand, and sand to dust |
 | Sieve | Right-click with dirt, gravel, sand or dust for seeds, ores and gems |
-| Tree pot | Grows one tree in one block and stores up to `POT_MAX` drops. A hopper or pipe takes them, or an empty hand |
+| Tree pot | Grows one tree in one block, about once a minute, and holds up to `POT_MAX` drops. A right-click takes them. Right-click it with a hopper to build that in: the pot then fills the container below by itself. A separate hopper or pipe works too. Breaking the pot returns everything |
 | Backpack, chests, barrels | Sophisticated Backpacks and Storage |
 | Terminal and cables | Tom's Storage. Put the terminal on an inventory connector, a cable connector or a chest, not on a plain cable |
 
 ## Balance
 
-Each tree has a tier in [`trees.ts`](../skyblock/trees.ts). `TIERS` sets the chance per leaf and how slowly a crouch grows the sapling. `bulk` corrects single resources.
+Each tree has a tier in [`trees.ts`](../skyblock/trees.ts). `TIERS` sets the chance per leaf, how slowly a crouch grows the sapling, and how many leaves' worth a pot grows at a time. `bulk` corrects single resources.
 [`balance.ts`](../skyblock/balance.ts) turns the tables into drops per tree, drops per pot and hour, and the trees that one sapling costs.
 The check fails when a sapling costs too much or, for the two rarest tiers, too little.
 
@@ -378,7 +378,7 @@ Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on 
 - Keep the void pack out of `datapacks/packs/`. `tools/install-packs.sh` installs every pack there by default,
   which would put the void dimension into an existing world.
 - Horizon's `match_tool` loot condition never matches a list of items. One item or a tag works, so the pack uses tags.
-- A pot keeps its drops in its block state. That write does not roll back, so the mod also counts each move in chunk data that does, and returns what a cancelled move took.
+- A random tick cannot reach a block's slots, so [`pots.rs`](../skyblock/mod/src/pots.rs) notes what grew and stores it at the next server tick. Pots from before the slot kept up to `POT_OLD_MAX` drops in their block state. Their first use moves those over.
 - With both storage mods, Sky Trees 0.1.0 and an empty island: 17 % of one core and about 1,700 MB once settled.
 - With the five mods for food, building and power, 55 trees and 128 quests, in a new world on 2026-12-26: 19 to 20 % of one core and 2,243 MB, 20 seconds after the start.
   100 pots on 100 hoppers added about 4 points, still at 60 fps. Two 10-second samples each.

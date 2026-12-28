@@ -9,7 +9,7 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createEmitter, createPackMeta } from "../datapacks/lib/datapack.ts";
-import { CROOK_SAPLING, CROOK_STRING, CRUSH, PATTERNS, POT_LUCK, POT_MAX, SIEVE, STORAGE_RECIPES, TOOLS, UNLOCKS } from "./gear.ts";
+import { CROOK_SAPLING, CROOK_STRING, CRUSH, PATTERNS, POT_MAX, POT_OLD_MAX, SIEVE, STORAGE_RECIPES, TOOLS, UNLOCKS } from "./gear.ts";
 import { modExtras, packExtras } from "./emit-extras.ts";
 import { HEART, ISLANDS, MACHINES, MEGA_TORCH, SOILS } from "./extras.ts";
 import { guide } from "./guide.ts";
@@ -104,8 +104,8 @@ const box = ([x1, y1, z1, x2, y2, z2]: Box, texture: string) => ({
 const blockItem = (id: string, model = id) =>
   put(`assets/${NS}/items/${id}.json`, { model: { type: "minecraft:model", model: `${NS}:block/${model}` } });
 
-// The pots: one block per tree, so what grows needs no saved data. `stored` counts the ripe drops.
-// The pot's colour shows its soil.
+// The pots: one block per tree, so what grows needs no saved data. The drops are in its block entity.
+// `stored` shows a ripe crown from 1. The pot's colour shows its soil, and a skirt the built-in hopper.
 const POT = box([2, 0, 2, 14, 7, 14], "#pot");
 const POT_TEXTURES = ["minecraft:block/terracotta", ...SOILS.map((soil) => soil.pot)];
 for (const [soil, texture] of POT_TEXTURES.entries()) {
@@ -115,6 +115,10 @@ for (const [soil, texture] of POT_TEXTURES.entries()) {
     elements: [POT],
   });
 }
+await put(`assets/${NS}/models/block/pot_hopper.json`, {
+  textures: { hopper: "minecraft:block/hopper_outside", particle: "minecraft:block/hopper_outside" },
+  elements: [box([1, 0, 1, 15, 3, 15], "#hopper")],
+});
 await put(`assets/${NS}/models/block/pot_growing.json`, {
   textures: { particle: "minecraft:block/terracotta" },
   elements: [45, -45].map((angle) => ({
@@ -135,21 +139,23 @@ await put(`assets/${NS}/models/block/pot_item.json`, {
 for (const tree of TREES) {
   const pot = `${tree.id}_pot`;
   lang[`block.${NS}.${pot}`] = `Potted ${tree.name} Tree`;
-  const stored = Array.from({ length: POT_MAX + 1 }, (_, n) => String(n));
+  const stored = Array.from({ length: POT_OLD_MAX + 1 }, (_, n) => String(n));
   await put(`data/${NS}/horizon/block/${pot}.json`, {
     template: "minecraft:glass",
     item: true,
-    properties: { hardness: 0.6, sounds: "minecraft:terracotta", random_ticks: { property: "stored", values: stored.slice(0, -1) } },
+    properties: { hardness: 0.6, sounds: "minecraft:terracotta", random_ticks: { property: "stored", values: stored } },
     state_properties: {
       soil: { type: "enum", values: POT_TEXTURES.map((_, n) => String(n)) },
       stored: { type: "enum", values: stored },
+      hopper: { type: "enum", values: ["no", "yes"] },
     },
-    default_state: { soil: "0", stored: "0" },
+    default_state: { soil: "0", stored: "0", hopper: "no" },
     shapes: { default: [[0.125, 0, 0.125, 0.875, 1, 0.875]] },
   });
   await put(`assets/${NS}/blockstates/${pot}.json`, {
     multipart: [
       ...POT_TEXTURES.map((_, soil) => ({ when: { soil: String(soil) }, apply: { model: `${NS}:block/pot_${soil}` } })),
+      { when: { hopper: "yes" }, apply: { model: `${NS}:block/pot_hopper` } },
       { when: { stored: "0" }, apply: { model: `${NS}:block/${pot}` } },
       { when: { stored: stored.slice(1).join("|") }, apply: { model: `${NS}:block/${pot}_ripe` } },
     ],
@@ -243,9 +249,9 @@ await put(
     `const TREES: [(&str, &str, i32); ${TREES.length}] = [`,
     ...TREES.map((t) => `    ("${NS}:${t.id}_sapling", "${NS}:${t.id}", ${TIERS[t.tier].patience}),`),
     "];",
-    "/// Each pot, what it grows, and the chance out of 10000 that a random tick adds one.",
+    "/// Each pot, what it grows, and how many a random tick adds on average, times 10000.",
     `const POTS: [(&str, &str, i32); ${TREES.length}] = [`,
-    ...TREES.map((t) => `    ("${NS}:${t.id}_pot", "${t.drop}", ${Math.round(t.chance * POT_LUCK * 10000)}),`),
+    ...TREES.map((t) => `    ("${NS}:${t.id}_pot", "${t.drop}", ${Math.round(t.chance * TIERS[t.tier].pot * 10000)}),`),
     "];",
     `const POT_MAX: u32 = ${POT_MAX};`,
     "/// What the sieve takes, and the loot table it rolls.",
@@ -323,11 +329,11 @@ for (const tree of TREES) {
         condition: { type: "minecraft:match_block", blocks: pot, state: { soil: String(n + 1) } },
         entries: [{ type: "minecraft:item", name: `${NS}:${soil.id}` }],
       })),
-      ...Array.from({ length: POT_MAX }, (_, n) => ({
+      {
         rolls: 1,
-        condition: { type: "minecraft:match_block", blocks: pot, state: { stored: String(n + 1) } },
-        entries: [{ type: "minecraft:item", name: tree.drop, ...(n ? { modifier: { type: "minecraft:set_count", count: n + 1 } } : {}) }],
-      })),
+        condition: { type: "minecraft:match_block", blocks: pot, state: { hopper: "yes" } },
+        entries: [{ type: "minecraft:item", name: "minecraft:hopper" }],
+      },
     ],
   });
   await emit(`${NS}/recipe/${tree.id}_pot.json`, {
