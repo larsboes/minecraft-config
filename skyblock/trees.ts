@@ -45,7 +45,7 @@ const LIST: (Omit<Tree, "chance"> & { bulk?: number })[] = [
   { id: "quartz", name: "Quartz", drop: "minecraft:quartz", tier: 3, bulk: 1.3, from: "sky_trees:sand_sapling", ring: "minecraft:gold_ingot", color: "f2ebe2" },
   { id: "certus", name: "Certus Quartz", drop: "ae2:certus_quartz_crystal", tier: 3, from: "sky_trees:quartz_sapling", ring: "minecraft:quartz", color: "9fdcf0" },
   { id: "sky_stone", name: "Sky Stone", drop: "ae2:sky_stone_block", tier: 3, from: "sky_trees:certus_sapling", ring: "minecraft:obsidian", color: "3a3f46" },
-  { id: "diamond", name: "Diamond", drop: "minecraft:diamond", tier: 5, bulk: 0.7, from: "sky_trees:gold_sapling", ring: "minecraft:lapis_block", color: "4aedd9" },
+  { id: "diamond", name: "Diamond", drop: "minecraft:diamond", tier: 5, bulk: 0.8, from: "sky_trees:gold_sapling", ring: "minecraft:lapis_block", color: "4aedd9" },
   { id: "fluorite", name: "Fluorite", drop: "mekanism:fluorite_gem", tier: 4, from: "sky_trees:lead_sapling", ring: "minecraft:lapis_lazuli", color: "7fe0b0" },
   { id: "uranium", name: "Uranium", drop: "mekanism:raw_uranium", tier: 4, from: "sky_trees:fluorite_sapling", ring: "mekanism:ingot_lead", color: "7fae4a" },
   // Mob drops and the way to the other dimensions. New trees go last: the position seeds the texture.
@@ -84,7 +84,7 @@ const LIST: (Omit<Tree, "chance"> & { bulk?: number })[] = [
   { id: "end_stone", name: "End Stone", drop: "minecraft:end_stone", tier: 1, from: "sky_trees:stone_sapling", ring: "minecraft:end_stone", color: "e4e3a6" },
   { id: "chorus", name: "Chorus", drop: "minecraft:chorus_fruit", tier: 3, from: "sky_trees:end_stone_sapling", ring: "minecraft:end_stone", color: "9a6b9a" },
   { id: "shulker", name: "Shulker", drop: "minecraft:shulker_shell", tier: 5, from: "sky_trees:chorus_sapling", ring: "minecraft:popped_chorus_fruit", color: "a878a8" },
-  { id: "star", name: "Star", drop: "minecraft:nether_star", tier: 6, bulk: 0.3, from: "sky_trees:skull_sapling", ring: "minecraft:netherite_ingot", color: "fffbd0" },
+  { id: "star", name: "Star", drop: "minecraft:nether_star", tier: 6, bulk: 0.8, from: "sky_trees:skull_sapling", ring: "minecraft:netherite_scrap", color: "fffbd0" },
 ];
 export const TREES: Tree[] = LIST.map((t) => ({ ...t, chance: Number((TIERS[t.tier].chance * (t.bulk ?? 1)).toFixed(4)) }));
 
@@ -180,6 +180,10 @@ export const QUESTS: Quest[] = [
   { id: "islands", chapter: "building", parent: "island", item: "sky_trees:cherry_island", title: "Around the world", how: "One island of every kind.", all: true, learn: ["Each island has its own biome, plants and animals.", "Keep at least 9 blocks of free space between two of them."], xp: 120, choose: true, reward: [["minecraft:name_tag", 4], ["minecraft:saddle", 2], ["minecraft:bee_spawn_egg", 2]] },
   { id: "diamond_stick", chapter: "building", parent: "stick", item: "constructionstick:diamond_stick", title: "Master builder", how: "Up to 128 blocks with one click.", xp: 90, reward: [["minecraft:quartz_block", 32]] },
   { id: "elevator", chapter: "building", parent: "wool", item: "elevatorid:elevator_white", title: "Going up", how: "Floors without stairs.", learn: ["Place two of the same colour above each other.", "Stand on one: jump to go up, sneak to go down."], xp: 90, reward: [["elevatorid:elevator_white", 2]] },
+  { id: "factory_style", chapter: "building", parent: "stick", item: "factory_blocks:factory", title: "Industrial base", how: "Optional: 49 factory panels, grates, vents and hazard stripes.", side: true, xp: 40, reward: [["factory_blocks:factory", 16]] },
+  { id: "xtone_style", chapter: "building", parent: "stick", item: "xtonesreworked:xtone_tile", title: "Sci-fi panels", how: "Optional: 34 modern tone families of 16 decorative blocks.", side: true, xp: 40, reward: [["xtonesreworked:xtone_tile", 16]] },
+  { id: "simply_light", chapter: "building", parent: "mega_torch", item: "simplylight:illuminant_block", title: "Clean lighting", how: "Optional: modern light-emitting blocks and panels in every colour.", side: true, xp: 40, reward: [["simplylight:illuminant_block", 8]] },
+  { id: "extra_lights", chapter: "building", parent: "mega_torch", item: "additional_lights:al_lamp_iron_block", title: "Accent lamps", how: "Optional: decorative lamps, floor torches and wall torches.", side: true, xp: 40, reward: [["additional_lights:al_lamp_iron_block", 4]] },
   { id: "auto_hammer", chapter: "machines", parent: "sieve", item: "sky_trees:auto_hammer", title: "Hands off", how: "A hopper on top feeds it, and the result goes into the container below.", learn: ["A hopper or pipe feeds it from above. The result goes into the block below. It needs no power.", "Stack three: cobblestone becomes gravel, then sand, then dust."], xp: 60, reward: [["minecraft:cobblestone", 64]] },
   { id: "auto_sieve", chapter: "machines", parent: "auto_hammer", item: "sky_trees:auto_sieve", title: "Rubble in, ore out", how: "Stack auto hammers and an auto sieve above a chest, and feed cobblestone at the top.", goal: true, xp: 60, paidBefore: true, choose: true, reward: [["minecraft:hopper", 4], ["minecraft:redstone", 32], ["minecraft:bone_meal", 64]] },
   { id: "power", chapter: "machines", parent: "osmium", item: "mekanismgenerators:heat_generator", title: "First power", how: "Machines need power, and this makes your first.", goal: true, learn: ["The Heat Generator burns fuel, and lava beside it heats it too.", "It gives power only through its front. Put the machine or the cable there."], xp: 60, paidBefore: true, reward: [["minecraft:bone_block", 8]] },

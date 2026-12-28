@@ -41,6 +41,10 @@ function skyblock:quests/claim/carry
 function skyblock:quests/claim/mega_torch
 function skyblock:quests/claim/diamond_stick
 function skyblock:quests/claim/elevator
+function skyblock:quests/claim/factory_style
+function skyblock:quests/claim/xtone_style
+function skyblock:quests/claim/simply_light
+function skyblock:quests/claim/extra_lights
 function skyblock:quests/claim/auto_hammer
 function skyblock:quests/claim/power
 function skyblock:quests/claim/infuser

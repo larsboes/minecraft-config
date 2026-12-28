@@ -51,6 +51,10 @@ scoreboard objectives add sq.mega_torch dummy
 scoreboard objectives add sq.islands dummy
 scoreboard objectives add sq.diamond_stick dummy
 scoreboard objectives add sq.elevator dummy
+scoreboard objectives add sq.factory_style dummy
+scoreboard objectives add sq.xtone_style dummy
+scoreboard objectives add sq.simply_light dummy
+scoreboard objectives add sq.extra_lights dummy
 scoreboard objectives add sq.auto_hammer dummy
 scoreboard objectives add sq.auto_sieve dummy
 scoreboard objectives add sq.power dummy

@@ -46,6 +46,10 @@ execute if entity @s[advancements={skyblock:mega_torch=true}] unless score @s sq
 execute if entity @s[advancements={skyblock:islands=true}] unless score @s sq.islands matches 1.. run scoreboard players set @s sq.islands 1
 execute if entity @s[advancements={skyblock:diamond_stick=true}] unless score @s sq.diamond_stick matches 1.. run scoreboard players set @s sq.diamond_stick 1
 execute if entity @s[advancements={skyblock:elevator=true}] unless score @s sq.elevator matches 1.. run scoreboard players set @s sq.elevator 1
+execute if entity @s[advancements={skyblock:factory_style=true}] unless score @s sq.factory_style matches 1.. run scoreboard players set @s sq.factory_style 1
+execute if entity @s[advancements={skyblock:xtone_style=true}] unless score @s sq.xtone_style matches 1.. run scoreboard players set @s sq.xtone_style 1
+execute if entity @s[advancements={skyblock:simply_light=true}] unless score @s sq.simply_light matches 1.. run scoreboard players set @s sq.simply_light 1
+execute if entity @s[advancements={skyblock:extra_lights=true}] unless score @s sq.extra_lights matches 1.. run scoreboard players set @s sq.extra_lights 1
 execute if entity @s[advancements={skyblock:auto_hammer=true}] unless score @s sq.auto_hammer matches 1.. run scoreboard players set @s sq.auto_hammer 1
 execute if entity @s[advancements={skyblock:auto_sieve=true}] unless score @s sq.auto_sieve matches 1.. run scoreboard players set @s sq.auto_sieve 2
 execute if entity @s[advancements={skyblock:power=true}] unless score @s sq.power matches 1.. run scoreboard players set @s sq.power 2

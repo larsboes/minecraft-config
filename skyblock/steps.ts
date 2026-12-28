@@ -235,6 +235,10 @@ export const STEPS: Record<string, Step[]> = {
     step(M + "ender_pearl", "Get 1 Ender Pearl", "From the Ender Tree, or from an Enderman"),
     step("elevatorid:elevator_white", "Craft White Elevator", "8 White Wool, 1 Ender Pearl. Make two"),
   ],
+  factory_style: [step("factory_blocks:factory", "Craft Factory Block", "From the optional Factory Blocks mod")],
+  xtone_style: [step("xtonesreworked:xtone_tile", "Craft Xtone Tile", "From the optional Xtones Reworked mod")],
+  simply_light: [step("simplylight:illuminant_block", "Craft Illuminant Block", "From the optional Simply Light mod")],
+  extra_lights: [step("additional_lights:al_lamp_iron_block", "Craft Iron Lamp", "From the optional Additional Lights mod")],
 
   smelter: [step("mekanism:energized_smelter", "Craft Energized Smelter", "4 Infused Alloy, 2 Basic Control Circuit, 2 Glass, 1 Steel Casing")],
   factory: [step("mekanism:basic_smelting_factory", "Craft Basic Smelting Factory", "4 Infused Alloy, 2 Basic Control Circuit, 2 Iron Ingot, 1 Energized Smelter")],

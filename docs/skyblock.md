@@ -64,6 +64,8 @@ The [adapter](../skyblock/compat/prepare.py) saves the original packages under `
 It verifies the [registry and local package hashes](../tools/mod-scan.toml) and installs the adapted sources in this instance.
 Horizon compares enabled packages with compiled sources. A build from a temporary folder alone leaves them out of sync.
 The launcher's Build button now compiles the same fixes.
+If Build reports that the releases list does not pin the source, keep the selected native version.
+It stays playable while its compiled sources match the installed packages. Do not reinstall native packages until the source is pinned again.
 
 - Sophisticated Core 0.5.2 gets [chest-like clicks](#moving-items) and one screen for storage and crafting. All tiers accept JEI transfers.
 - Tom's Storage 0.4.1 gets the same clicks. Both use [`clicks.rs`](../skyblock/compat/clicks.rs).
@@ -219,6 +221,7 @@ These optional mods run on the build in [Findings](#findings). Apply the [key bi
 ### Building blocks
 
 These optional Mod API 0.2 packs contain no native code. Install them from the Horizon registry in the Skyblock instance.
+Each has one optional quest in the building chapter. Without the mod, that quest cannot be completed.
 
 - [Factory Blocks](https://playhorizon.dev/mods/factory_blocks) 1.4.2 adds 49 industrial blocks, including fans, grates and hazard stripes.
 - [Xtones Reworked](https://playhorizon.dev/mods/xtonesreworked) 1.1.1-1.21.1 adds 34 families of 16 decorative blocks each, plus the xtone tile and flat lamp.

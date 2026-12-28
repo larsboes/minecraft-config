@@ -46,6 +46,10 @@ execute if score @s sq.mega_torch matches 1.. run function skyblock:quests/had/m
 execute if score @s sq.islands matches 1.. run function skyblock:quests/had/islands
 execute if score @s sq.diamond_stick matches 1.. run function skyblock:quests/had/diamond_stick
 execute if score @s sq.elevator matches 1.. run function skyblock:quests/had/elevator
+execute if score @s sq.factory_style matches 1.. run function skyblock:quests/had/factory_style
+execute if score @s sq.xtone_style matches 1.. run function skyblock:quests/had/xtone_style
+execute if score @s sq.simply_light matches 1.. run function skyblock:quests/had/simply_light
+execute if score @s sq.extra_lights matches 1.. run function skyblock:quests/had/extra_lights
 execute if score @s sq.auto_hammer matches 1.. run function skyblock:quests/had/auto_hammer
 execute if score @s sq.auto_sieve matches 1.. run function skyblock:quests/had/auto_sieve
 execute if score @s sq.power matches 1.. run function skyblock:quests/had/power
@@ -311,6 +315,10 @@ execute if items entity @s container.* sky_trees:mushroom_island run advancement
 execute if items entity @s container.* constructionstick:diamond_stick run advancement grant @s only skyblock:had/constructionstick/diamond_stick
 execute if items entity @s container.* minecraft:ender_pearl run advancement grant @s only skyblock:had/minecraft/ender_pearl
 execute if items entity @s container.* elevatorid:elevator_white run advancement grant @s only skyblock:had/elevatorid/elevator_white
+execute if items entity @s container.* factory_blocks:factory run advancement grant @s only skyblock:had/factory_blocks/factory
+execute if items entity @s container.* xtonesreworked:xtone_tile run advancement grant @s only skyblock:had/xtonesreworked/xtone_tile
+execute if items entity @s container.* simplylight:illuminant_block run advancement grant @s only skyblock:had/simplylight/illuminant_block
+execute if items entity @s container.* additional_lights:al_lamp_iron_block run advancement grant @s only skyblock:had/additional_lights/al_lamp_iron_block
 execute if items entity @s container.* sky_trees:iron_hammer run advancement grant @s only skyblock:had/sky_trees/iron_hammer
 execute if items entity @s container.* minecraft:hopper run advancement grant @s only skyblock:had/minecraft/hopper
 execute if items entity @s container.* minecraft:piston run advancement grant @s only skyblock:had/minecraft/piston

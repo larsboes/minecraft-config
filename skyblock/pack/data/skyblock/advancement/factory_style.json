@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:stick",
+  "display": {
+    "icon": {
+      "id": "factory_blocks:factory"
+    },
+    "title": {
+      "text": "Industrial base"
+    },
+    "description": {
+      "text": "Optional: 49 factory panels, grates, vents and hazard stripes.\nReward: 40 XP, 2 coins, 16 × Factory"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "factory_blocks:factory"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/factory_style"
+  }
+}
