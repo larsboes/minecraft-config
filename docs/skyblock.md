@@ -418,6 +418,14 @@ The instance now runs the `target` in [`native-build.sh`](../skyblock/native-bui
 - A random tick cannot reach a block's slots, so [`pots.rs`](../skyblock/mod/src/pots.rs) notes what grew and stores it at the next server tick.
   Older worlds have one pot block for each tree. Each becomes a Tree Pot with its contents when it grows, is used or is placed. Their blocks and items stay registered for that.
   `set_item_slot` answers false when a slot stays the same. `random()` is a copy, so draw with `with_random`.
+- A block's `insert_any` puts items into one stack at a time, so a pour repeats until it answers 0.
+- The API's bucket helper serves containers of other mods, but refuses the game's own buckets to a wasm mod.
+  [`crucible.rs`](../skyblock/mod/src/crucible.rs) swaps those itself. A bucket click that does nothing must still answer, or the lava lands beside the block.
+- Numbers for a block's screen need `data_slots` in the menu file. Without it the screen gets none, and there is no error.
+- A pot set by command needs its `Items` in the order of their slots, or it does not grow. The game saves them in that order.
+- Measured on 2026-12-28 in a copy of a played world, 20 pots for each soil over the same ticks: 215 raw gold with dirt, 484 with rich soil and 924 with living soil.
+  Pots with four trees gave what [`balance.ts`](../skyblock/balance.ts) calculates: 23.1 raw gold for each harvest of two gold trees at 8 times the speed.
+- `horizon-ctl screenshot` fails while another window covers the game. The other commands still work.
 - With both storage mods, Sky Trees 0.1.0 and an empty island: 17 % of one core and about 1,700 MB once settled.
 - With the five mods for food, building and power, 55 trees and 128 quests, in a new world on 2026-12-26: 19 to 20 % of one core and 2,243 MB, 20 seconds after the start.
   100 pots on 100 hoppers added about 4 points, still at 60 fps. Two 10-second samples each.
@@ -467,6 +475,9 @@ Not in the registry on 2026-12-26:
 - [ ] Test the upgrade page with a full bag and on a placed backpack. An empty list cooks raw ores and food, stops without coal and leaves wood alone.
 - [x] Tested Tom's crafting and refill from a chest, backpack crafting, Pickup and Stack upgrades, and AE2 recipe transfer.
   To retest [Shift-click](#moving-items), hold Shift and use `click-at`. `click-slot … shift` bypasses Item Scroller.
+- [ ] Look at the Crucible's JEI page: press U over a Crucible. The page builds, but nobody has seen it on screen.
+- [ ] Cook with the Gold and Diamond Furnace Upgrades, and open Energized Power's JEI tabs. They were not tested in game.
+- [ ] Play with pot levels and fertilizer. The yields are measured, but the pace of ten hours to level 10 is a guess.
 - [ ] Play from the island to the Heart of the Sky, and tune the drop rates and costs.
 - [x] Measured frame and tick costs with the three extra packs and a powered AE2 network.
 
