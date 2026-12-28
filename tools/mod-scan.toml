@@ -55,6 +55,13 @@ version = "0.5.0"
 sha256 = "57fb19290f9917d2dde19b4d8cb82da6982338c0b8e0c24b5f1cfc955cfa3147"
 note = "Skyblock JEI rebuild with the backpack recipe display. Same import modules and capabilities."
 
+# From the author's GitHub release for Horizon 0342a42. Its source equals the v2.4.3 tag.
+[[reviewed]]
+id = "refined_storage_horizon"
+version = "2.4.3"
+sha256 = "160c0096f88e2462f6eb9c9fa4f17e9c7b15a77386b6ac8a163d7f9c5362a803"
+note = "Author's build for 0342a42. Sandboxed, no unsafe code."
+
 # Local rebuilds for another Horizon build. Every source file equals the registry package of that version.
 [[reviewed]]
 id = "appleskin_plus"
