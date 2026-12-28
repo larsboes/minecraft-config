@@ -3,12 +3,13 @@
 - Read [the owner note](docs/Minecraft.md). Keep it current with code changes.
 - This is a public repository. Keep player identities, host settings, destinations and personal paths out of every commit.
 - Target Minecraft Java 26.4.1 and the Horizon build in [release.toml](release/release.toml).
-  Never open an existing world in a newer version.
+  Existing worlds may open in newer versions. If the update could break something, make and verify a backup first.
+  Never open a world in an older version than the one that last saved it.
 - Generate packs with `datapacks/generate.sh`. Never edit generated data by hand.
   Clear local input variables before staging. Check the generated diff.
 - Never commit game jars, saves, extracted game content, third-party packs or compiled mods.
   Document dependencies, ideas and licences in [CREDITS.md](CREDITS.md).
-- Run `./check.sh`. Test changed packs in an approved world with `HORIZON_WORLD="My World" tools/install-packs.sh <pack>`.
+- Run `./check.sh`. Test changed packs in any local world, also the played one, with `HORIZON_WORLD="My World" tools/install-packs.sh <pack>`.
   Leave the player where they were. Do not start a dedicated server or accept the EULA for anyone.
 - Use Python with uv, TypeScript with Bun and shell scripts checked by ShellCheck.
 - Use only GitHub-hosted CI. Only the [release workflow](docs/releases.md#publish-a-release) publishes builds.

@@ -26,6 +26,11 @@ fn ticks(id: &str) -> u32 {
     }
 }
 
+/// Fuel that is no building material. An upgrade without a list burns nothing else.
+pub fn lasting(id: &str) -> bool {
+    ticks(id) >= 1600
+}
+
 /// How long all of the fuel burns, in ticks.
 pub fn total(stacks: impl Iterator<Item = (String, u32)>) -> u64 {
     stacks.map(|(id, count)| u64::from(ticks(&id)) * u64::from(count)).sum()
@@ -121,6 +126,8 @@ mod tests {
         assert_eq!(name("minecraft:raw_iron"), "Raw Iron");
         let bag = [("minecraft:coal".into(), 2), ("minecraft:dirt".into(), 9)];
         assert_eq!(total(bag.into_iter()), 3200);
+        assert!(["minecraft:coal", "minecraft:charcoal", "minecraft:blaze_rod"].into_iter().all(lasting));
+        assert!(!["minecraft:oak_log", "minecraft:oak_planks", "minecraft:stick"].into_iter().any(lasting));
     }
 
     #[test]

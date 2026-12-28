@@ -8,15 +8,17 @@ if [[ $# -lt 1 || $# -gt 2 || -z $1 || (${2:-} != '' && $2 != --trust-native-cod
 fi
 # shellcheck source=tools/horizon-paths.sh
 source ../tools/horizon-paths.sh
+# The sources in compat/ are adapted to this build. It also upgrades an older instance.
+target=nightly-2026-12-28-0ee5716
 instance() {
   "$launcher" --json instance list | jq -e --arg id "$1" '.[] | select(.id == $id)'
 }
 before=$(instance "$1")
 home=$(jq -er --arg id "$1" '
   select(.id == $id and .kind == "own") |
-  select(.version == "nightly-2026-12-25-0342a42" or ((.version // "") | startswith("native-0342a42-"))) | .home
+  select((.version // "") | test("^(nightly-[0-9-]+|native)-(0342a42|0ee5716)(-|$)")) | .home
 ' <<<"$before") || {
-  echo 'Select a separate Skyblock instance pinned to Horizon 0342a42.' >&2
+  echo 'Select a separate Skyblock instance on Horizon 0342a42 or 0ee5716.' >&2
   exit 1
 }
 horizon_require_closed "$home"
@@ -53,14 +55,14 @@ for file in "$stage/packages/"*.hmod; do
 done
 rollback=true
 mv -f "$stage/packages/"*.hmod "$installed/"
-"$launcher" native-build --instance "$1" "${@:2}"
+"$launcher" native-build --instance "$1" --version "$target" "${@:2}"
 version=$(instance "$1" | jq -er '.version')
 built="$launcher_home/versions/$version/horizon-native-mods"
 # A successful launcher exit can still mean a mod failed to compile.
 for file in "$installed/"*.hmod; do
   id=$(basename "$file" .hmod)
   grep -Fxq "mod.$id:true" "$home/horizon-mods.txt" || continue
-  if [[ $version != native-0342a42-* ]] || ! unzip -p "$file" src/lib.rs | cmp -s - "$built/$id/src/lib.rs"; then
+  if [[ $version != native-${target##*-}-* ]] || ! unzip -p "$file" src/lib.rs | cmp -s - "$built/$id/src/lib.rs"; then
     echo "Incomplete native build ($id). Check native/build.log before opening a world." >&2
     exit 1
   fi

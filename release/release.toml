@@ -1,7 +1,7 @@
 # What a release ships. tools/release.py reads this file. docs/releases.md explains the process.
 
 # The game build every asset targets. Each mod's Cargo.toml must pin this commit as
-# [package.metadata.horizon] sdk. Never open the world in a newer build.
+# [package.metadata.horizon] sdk. Back the world up before a newer build opens it.
 [horizon]
 minecraft = "26.4.1"
 tag = "nightly-2026-12-25-0342a42"
