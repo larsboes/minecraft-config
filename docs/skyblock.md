@@ -286,8 +286,7 @@ Right-click the upgrade to choose items instead. Its page names the item it cook
 If it stops, the page gives the reason, such as missing fuel or no room.
 Both regular and automatic upgrades work automatically. A blocklist can let them melt equipment into nuggets.
 The standard recipe takes 200 ticks to smelt or 100 to smoke or blast.
-The filter controls inputs, not fuel. The bag uses coal or charcoal first, then coal blocks, dried kelp blocks or blaze rods.
-With items on its list, it can also burn logs, wood, planks, sticks and bamboo.
+The filter controls inputs, not fuel. The bag burns only coal and charcoal.
 The upgrade keeps unused burn time. It spends nothing unless the result fits.
 Its tooltip shows the same status as the page. Sky tools show their level, experience and bonuses after earning XP.
 
@@ -427,8 +426,8 @@ Not in the registry on 2026-12-26:
 - [ ] Play the kitchen, building, power and lab chapters. In a test world every recipe a quest asks for was made in a Crafter, and every kind of machine in these chapters ran once.
 - [ ] Play to the Crown of the Sky, and tune the parts of its seals.
 - [x] Tested all six cooking upgrades on carried backpacks in a disposable world.
-  Retest with four bamboo and one raw iron on the allowlist. Expect one ingot.
-  With three bamboo or no room for the result, input and fuel must stay untouched.
+  Retest with one coal and nine raw iron on the allowlist. Expect eight ingots.
+  With only bamboo or without room for the result, input and fuel must stay untouched.
   An empty list must leave an iron pickaxe intact even with coal in the bag.
 - [ ] Test the upgrade page with a full bag and on a placed backpack. An empty list cooks raw ores and food, stops without coal and leaves wood alone.
 - [x] Tested Tom's crafting and refill from a chest, backpack crafting, Pickup and Stack upgrades, and AE2 recipe transfer.

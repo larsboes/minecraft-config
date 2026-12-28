@@ -69,8 +69,6 @@ pub fn report(host: &dyn Host, up: &ItemStack, c: &Contents, carried: bool) -> (
         "Nothing to cook in the backpack".into()
     };
     let stored = c.slots.iter().flatten().map(|stack| (contents::item_id(host, stack), stack.count()));
-    let alone = upgrades::of(host, up).is_some_and(|k| picks_itself(host, up, &k));
-    let stored = stored.filter(|(id, _)| !alone || fuel::lasting(id));
     let left = (fuel::total(stored) + u64::from(counter(up, "sky_burn_left"))) / 200;
     let mut lines = vec![now];
     if note != Note::NoFuel as u32 {
@@ -152,8 +150,7 @@ pub fn tick(host: &dyn ServerHost, uuid: u128, c: &mut Carried) -> bool {
                 let stack = stack.as_ref()?;
                 Some((i, contents::item_id(host, stack), stack.count()))
             });
-            let fuels = fuels.filter(|(_, id, _)| !alone || fuel::lasting(id));
-            let Some(charge) = fuel::plan(burn, cost, slot, fuels) else {
+            let Some(charge) = fuel::plan(burn, cost, fuels) else {
                 note = Note::NoFuel;
                 continue;
             };
