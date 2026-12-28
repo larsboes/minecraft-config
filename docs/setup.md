@@ -89,6 +89,9 @@ tools/mod_scan.py "<instance folder>"   # horizon-launcher instance list shows t
 - is native and ships programs, encoded data, invisible characters or code in another file type
 - locks a crate with a known vulnerability (needs `osv-scanner`, which sends crate names to osv.dev)
 
+Registry content packs need no Rust source when they contain only data or assets and declare no code.
+The scan still checks their archive contents and permissions. A native declaration always requires source.
+
 Read each finding, then record the package in [`tools/mod-scan.toml`](../tools/mod-scan.toml). A new version is checked again.
 The source check is a text search. It can miss code that is hidden well, and it cannot prove that `mod.wasm` came from the source beside it.
 

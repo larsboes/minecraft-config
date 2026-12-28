@@ -11,6 +11,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).parent
+EXTRA_SLOTS = 9 + 12  # Controls and crafting slots in ingredients.rs.
 # Slots: columns on screen, upgrade slots.
 TIERS = {
     27: (9, 1),
@@ -109,15 +110,17 @@ def install_jei(home):
 def rules(home):
     path = home / "config/item_scroller/rules.txt"
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = path.read_text() if path.exists() else ""
-    menus = ["minecraft:generic_9x4", "minecraft:generic_9x6"]
-    menus.extend(f"sophisticatedbackpacks:grid_{size}" for size in TIERS)
-    missing = [f"menu {m}" for m in menus if f"menu {m}" not in text.splitlines()]
-    if missing:
-        with path.open("a") as out:
-            if text and not text.endswith("\n"):
-                out.write("\n")
-            out.writelines(f"{rule}\n" for rule in missing)
+    original = path.read_text().splitlines() if path.exists() else []
+    blocked = {f"menu sophisticatedbackpacks:grid_{size}" for size in TIERS}
+    lines = [line for line in original if line.strip() not in blocked]
+    existing = set(lines)
+    wanted = ["menu minecraft:generic_9x4", "menu minecraft:generic_9x6"]
+    for size in TIERS:
+        menu = f"sophisticatedbackpacks:grid_{size}"
+        wanted.extend(f"slot {menu} {slot}" for slot in range(size, size + EXTRA_SLOTS))
+    lines.extend(rule for rule in wanted if rule not in existing)
+    if lines != original:
+        path.write_text("\n".join(lines) + "\n")
 
 
 def native(root):
@@ -178,7 +181,7 @@ def native(root):
     register = []
     for capacity, (columns, upgrades) in TIERS.items():
         name = f"grid_{capacity}"
-        (menus / f"{name}.json").write_text(json.dumps({"slots": capacity + 9 + 12}))
+        (menus / f"{name}.json").write_text(json.dumps({"slots": capacity + EXTRA_SLOTS}))
         register.append(
             f'r.menu_part("sophisticatedbackpacks:{name}", grid::Grid {{ slots: {capacity}, columns: {columns}, upgrades: {upgrades}, shared: self.shared.clone() }});'
         )
@@ -201,15 +204,43 @@ def native(root):
             }
         )
     )
-    for name in ("bag.rs", "clicks.rs", "grid.rs", "ingredients.rs", "transfer.rs"):
+    for name in ("bag.rs", "clicks.rs", "grid.rs", "ingredients.rs", "transfer.rs", "fuel.rs", "smelting.rs"):
         shutil.copyfile(HERE / name, src / name)
+    patch(
+        src / "upgrades.rs",
+        "7d140cfd43103e763ba86de64ca598efef9df3cc4fdc7cc76cafe4d2b6311fbe",
+        [
+            ("    Hopper,", "    Hopper,\n    Smelting(&'static str, u32),"),
+            (
+                "    match base {",
+                """    if let Some((ty, speed)) = crate::fuel::recipe(base) {
+        // An empty allow list must not cook stored equipment.
+        return u(Kind::Smelting(ty, speed), f, true);
+    }
+    match base {""",
+            ),
+        ],
+    )
+    patch(
+        src / "ticking.rs",
+        "db6ead87fe7fea7050249e15a7216b0b35ac788294ad2077ddad7916fd7537a1",
+        [
+            (
+                "            if c.has(&*host, Kind::Compacting) && compact(host, uuid, c) {",
+                """            if crate::smelting::tick(&*host, uuid, c) {
+                c.contents_changed = true;
+            }
+            if c.has(&*host, Kind::Compacting) && compact(host, uuid, c) {""",
+            ),
+        ],
+    )
     patch(
         src / "lib.rs",
         "8c83d6c4827ee8120d2dfdfa47032f86bfb7ace7bb537eb7aa8d07ebdbceb96a",
         [
             (
                 "mod menu;",
-                "mod menu;\nmod clicks;\nmod grid;\nmod ingredients;\nmod transfer;",
+                "mod menu;\nmod clicks;\nmod grid;\nmod ingredients;\nmod transfer;\nmod fuel;\nmod smelting;",
             ),
             (
                 "let items = menu::render(host, s, &c);",
@@ -420,7 +451,7 @@ def unpack(home, root):
         if digest == pin["upstream"]:
             if not original.exists():
                 shutil.copyfile(package, original)
-        elif digest != pin["sha256"]:
+        elif digest != pin["sha256"] and digest not in pin.get("previous", []):
             raise SystemExit(f"Unexpected {mod} package. Review it before rebuilding.")
         if (
             not original.is_file()

@@ -9,6 +9,7 @@ use mod_api::{
 use std::sync::OnceLock;
 
 const MAX_LEVEL: u32 = 10;
+const SPEED_PCT_PER_LEVEL: u32 = 12;
 const AUTO_REPAIR_EVERY_BREAKS: u32 = 8;
 
 /// Each tool's repair material(s). Wood crook accepts planks or sticks.
@@ -66,9 +67,8 @@ pub fn level_for_xp(xp: u32) -> u32 {
     level
 }
 
-/// +12% break speed per tool level.
 pub fn speed_multiplier(level: u32) -> f32 {
-    1.0 + (level.min(MAX_LEVEL) as f32) * 0.12
+    1.0 + (level.min(MAX_LEVEL) * SPEED_PCT_PER_LEVEL) as f32 / 100.0
 }
 
 /// Durability save chance in percent: 6% per level, up to 60% at level 10.
@@ -96,6 +96,26 @@ fn read_xp(stack: &ItemStack) -> u32 {
     }
 }
 
+fn lore_line(xp: u32) -> String {
+    let level = level_for_xp(xp);
+    let speed = level * SPEED_PCT_PER_LEVEL;
+    let save = save_chance_pct(level);
+    if level >= MAX_LEVEL {
+        format!("Level {level} (MAX) · {xp} XP · +{speed}% speed · {save}% unbreaking")
+    } else {
+        let next = xp_for_level(level + 1);
+        format!("Level {level} · {xp}/{next} XP · +{speed}% speed · {save}% unbreaking")
+    }
+}
+
+fn xp_lore(xp: u32) -> Tag {
+    Tag::compound([
+        ("text", Tag::String(lore_line(xp).as_str().into())),
+        ("color", Tag::String("aqua".into())),
+        ("italic", Tag::Byte(0)),
+    ])
+}
+
 fn with_xp(stack: &ItemStack, xp: u32) -> ItemStack {
     let mut next = stack.clone();
     let mut data = stack
@@ -106,8 +126,17 @@ fn with_xp(stack: &ItemStack, xp: u32) -> ItemStack {
         })
         .unwrap_or_default();
     data.insert("sky_xp".into(), Tag::Int(xp as i32));
+    let mut lore = match stack.components().and_then(|c| c.as_nbt().get(&"minecraft:lore".into())) {
+        Some(Tag::List(lines)) => lines.clone(),
+        _ => Vec::new(),
+    };
+    if lore.last() == Some(&xp_lore(read_xp(stack))) {
+        lore.pop();
+    }
+    lore.push(xp_lore(xp));
     let mut patch = Compound::new();
     patch.insert("minecraft:custom_data".into(), Tag::Compound(data));
+    patch.insert("minecraft:lore".into(), Tag::List(lore));
     let _ = next.apply_components(&patch);
     next
 }
@@ -180,7 +209,7 @@ pub fn reward_break(host: &mut dyn ServerHost, player: PlayerRef) {
     if new_level > old_level {
         let msg = format!(
             "Tool reached level {new_level}! (+{}% speed, {}% unbreaking)",
-            new_level * 12,
+            new_level * SPEED_PCT_PER_LEVEL,
             save_chance_pct(new_level)
         );
         let _ = player.action_bar(host, Text::literal(&msg));
@@ -262,5 +291,7 @@ mod tests {
         assert_eq!(auto_repair_points(0), 1);
         assert_eq!(auto_repair_points(9), 4);
         assert_eq!(repair_amount(250), 88);
+        assert_eq!(lore_line(0), "Level 0 · 0/50 XP · +0% speed · 0% unbreaking");
+        assert_eq!(lore_line(999_999), "Level 10 (MAX) · 999999 XP · +120% speed · 60% unbreaking");
     }
 }

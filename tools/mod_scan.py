@@ -163,16 +163,27 @@ def scan(data, index, reviewed, own=(), accepted=(), known=vulnerabilities):
     extra = [c for c in manifest.get("capabilities", []) if c != "registries"]
     if extra:
         problems.append(f"asks for {', '.join(extra)}")
-    native = "mod.wasm" not in names
-    if native:
+    if "mod.wasm" not in names:
         found = risks(package)
-        if not any(name.endswith(".rs") for name in names):
+        source = any(name.endswith(".rs") for name in names)
+        # Horizon's content packages declare neither a native entry nor a WASM module.
+        content = (
+            origin == "registry" and project.get("kind") == "mod"
+            and not source and "native" not in manifest and "wasm" not in manifest
+            and "Cargo.toml" not in names
+            and any(name.startswith(("data/", "assets/")) for name in names)
+        )
+        kind = "content only" if content else "native, full access"
+        if not content and not source:
             problems.append("native without source")
         if found and reviewed.get(digest) is None:
             problems += found
         elif found and origin == "registry":
             notes.append(f"{len(found)} findings reviewed: {reviewed[digest]}")
     else:
+        kind = "sandboxed"
+        if "native" in manifest:
+            problems.append("declares both native code and WebAssembly")
         for module in sorted(wasm_imports(package.read("mod.wasm"))):
             if module.startswith("wasi"):
                 problems.append(f"imports system functions from {module}")
@@ -182,7 +193,6 @@ def scan(data, index, reviewed, own=(), accepted=(), known=vulnerabilities):
             notes.append("known vulnerabilities not checked")
         else:
             problems += [v for v in vulnerable if v.split()[0] not in accepted]
-    kind = "native, full access" if native else "sandboxed"
     return mod, f"{manifest.get('version', '?')}, {kind}, {origin}", problems, notes
 
 
@@ -198,7 +208,10 @@ def main():
     decisions = tomllib.loads(REVIEWED.read_text())
     pins = tomllib.loads(RELEASE.read_text())["guest"]["mods"]
     reviewed = {m["sha256"]: "pinned in release.toml" for m in pins}
-    reviewed |= {m["sha256"]: m["note"] for m in decisions.get("reviewed", [])}
+    for mod in decisions.get("reviewed", []):
+        reviewed[mod["sha256"]] = mod["note"]
+        for digest in mod.get("previous", []):
+            reviewed[digest] = "Previous local build. Rebuild from the pinned registry archive."
     accepted = {a["id"] for a in decisions.get("accepted", [])}
     own = {p.parent.name for p in ROOT.glob("mods/*/Cargo.toml")} | {"sky_trees"}
     files = [f for folder in FOLDERS for f in sorted((args.instance / folder).glob("*.hmod"))]

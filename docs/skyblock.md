@@ -189,7 +189,7 @@ Checked in the [Horizon registry](https://github.com/horizon-rust/horizon-mods) 
 | --- | --- | --- |
 | [Mekanism: Horizon Edition](https://playhorizon.dev/mods/mekanism_horizon) | Power, ore processing, logistics | Built for 26.4.1. Its page asks for testers. Native mod: runs with the player's rights |
 | [Applied Energistics 2](https://playhorizon.dev/mods/ae2_horizon) | Storage and autocrafting | Preview for 26.4.1, tested by its author on `nightly-2026-12-25-0342a42` |
-| [Sophisticated Backpacks and Storage](https://playhorizon.dev/mods/sophisticatedcore) | Backpacks, tiered chests and barrels | Built for 26.4.1. Native mod. Some upgrades do nothing yet, such as smelting and tanks |
+| [Sophisticated Backpacks and Storage](https://playhorizon.dev/mods/sophisticatedcore) | Backpacks, tiered chests and barrels | Built for 26.4.1. Native mod. The [local build](#local-builds) adds cooking to carried storage. Tanks remain inactive |
 | [Tom's Storage](https://playhorizon.dev/mods/toms_storage) | Cables and one searchable terminal before AE2 | Built for 26.4.1. Native mod. Filters, level emitter and its hopper do nothing yet |
 | [JEI](https://playhorizon.dev/mods/jei_horizon) | Recipe lookup | Built for 26.4.1 |
 | [Farmer's Delight](https://playhorizon.dev/mods/farmersdelight) | Cooking | Built for 26.4.1. Native mod. Nearly complete |
@@ -249,6 +249,15 @@ The bag keeps its contents and upgrades.
 In the settings, click a filter slot with an item. The slot copies the item and does not use it up.
 Backpacks reject other backpacks and shulker boxes.
 
+**Cook from storage:** Carry the backpack with a smelting, smoking or blasting upgrade installed.
+Right-click the upgrade and add inputs to the allowlist. An empty allowlist cooks nothing.
+Both regular and automatic upgrades work automatically. A blocklist can let them melt equipment into nuggets.
+The standard recipe takes 200 ticks to smelt or 100 to smoke or blast.
+The filter controls inputs, not fuel. The bag uses coal or charcoal first, then coal blocks, dried kelp blocks or blaze rods.
+It can also burn logs, wood, planks, sticks and bamboo.
+The upgrade keeps unused burn time. It spends nothing unless the result fits.
+Its tooltip shows remaining fuel in ticks. Sky tools show their level, experience and bonuses after earning XP.
+
 **Craft from storage:**
 
 1. Install a Crafting Upgrade. Without one the grid at the lower right stays grey.
@@ -268,9 +277,9 @@ JEI **+** does not work there. It works on AE2's crafting and pattern encoding t
 Horizon has no built-in zoom. With the mod, hold `Z` and turn the wheel to change the zoom.
 Item Scroller starts switched off: turn on **Enable gameplay shortcuts** in its config.
 
-Item Scroller can send a Shift-clicked upgrade back to the hotbar instead of installing it.
-When Item Scroller is enabled, the installer adds exclusions to `config/item_scroller/rules.txt`.
-These cover all six backpack menus and the four- and six-row fallback menus.
+The installer replaces whole-backpack exclusions in `config/item_scroller/rules.txt` with slot rules.
+Scroll and drag over storage and player slots. The backpack handles controls, upgrades and crafting slots.
+The four- and six-row fallback menus still have whole-menu exclusions.
 Double chests share the six-row menu. They keep normal Shift-click but lose the Item Scroller shortcuts below.
 
 | Over a slot | Moves |
@@ -381,6 +390,10 @@ Not in the registry on 2026-12-26:
 - [ ] Play from the island to the first generator, then to autocrafting. Adjust the drop chances in `trees.ts`.
 - [ ] Play the kitchen, building, power and lab chapters. In a test world every recipe a quest asks for was made in a Crafter, and every kind of machine in these chapters ran once.
 - [ ] Play to the Crown of the Sky, and tune the parts of its seals.
+- [x] Tested all six cooking upgrades on carried backpacks in a disposable world.
+  Retest with four bamboo and one raw iron on the allowlist. Expect one ingot.
+  With three bamboo or no room for the result, input and fuel must stay untouched.
+  An empty allowlist must leave an iron pickaxe intact even with coal in the bag.
 - [x] Tested Tom's crafting and refill from a chest, backpack crafting, Pickup and Stack upgrades, and AE2 recipe transfer.
   To retest [Shift-click](#moving-items), hold Shift and use `click-at`. `click-slot … shift` bypasses Item Scroller.
 - [ ] Play from the island to the Heart of the Sky, and tune the drop rates and costs.

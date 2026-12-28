@@ -38,6 +38,20 @@ class ModScanTests(unittest.TestCase):
         self.assertEqual(problems(package({"mod.wasm": wasm("game")})), [])
         self.assertEqual(problems(package({"src/lib.rs": "// std::fs in a comment\nfn main() {}"})), [])
 
+    def test_registry_content(self):
+        for suffix, expected in (("", []), ("\n[native]", ["native without source"]), ("\n[wasm]", ["native without source"])):
+            data = package({"data/thing/blocks/lamp.json": "{}"}, '["registries"]' + suffix)
+            index = registry(data)
+            index["projects"][0]["kind"] = "mod"
+            self.assertEqual(problems(data, index), expected)
+            index["projects"][0]["kind"] = "native-mod"
+            self.assertIn("native without source", problems(data, index))
+        for files in ({"assets/test.png": b"\x7fELF"}, {"data/test.json": "{}", "Cargo.toml": ""}, {}):
+            data = package(files)
+            index = registry(data)
+            index["projects"][0]["kind"] = "mod"
+            self.assertTrue(problems(data, index))
+
     def test_changed_and_unknown_packages(self):
         good, changed = package({"mod.wasm": wasm("game")}), package({"mod.wasm": wasm("other")})
         self.assertEqual(problems(changed, registry(good)), ["differs from every registry build"])
