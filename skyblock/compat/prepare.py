@@ -125,6 +125,18 @@ def rules(home):
 
 def native(root):
     terminal(root)
+    # Trinkets hooks three game functions, so it names one exact Horizon build. In 0ee5716 both totem
+    # functions are unchanged, and drop_inventory only gained a parameter the hook does not read.
+    patch(
+        root / "trinkets/horizon-mod.toml",
+        "462d100ead0293810116123567a482d6b93b47b36a5d126ec542625e61d21bde",
+        [
+            (
+                'horizon = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"',
+                'horizon = "0ee5716f88bfaa425dfff7755b64244b5e99f17d"',
+            )
+        ],
+    )
     # Client-side success suppresses UseItem, even for an unrelated block behind water.
     patch(
         root / "fluxnetworks/src/lib.rs",
@@ -214,7 +226,7 @@ def native(root):
             (
                 "    match base {",
                 """    if let Some((ty, speed)) = crate::fuel::recipe(base) {
-        // An empty allow list must not cook stored equipment.
+        // Without a list it cooks raw ores and food (smelting.rs), never stored equipment.
         return u(Kind::Smelting(ty, speed), f, true);
     }
     match base {""",

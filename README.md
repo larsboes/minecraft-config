@@ -25,7 +25,7 @@ Store resources in a sack, grow villages through building projects and trade, or
 ### Install
 
 You need your own copy of [Minecraft Java Edition](https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc).
-Never open an existing world in a newer version. Use a separate game folder and a fresh world.
+Back up an existing world before you open it in a newer version. Do not open it in an older one afterwards.
 
 1. Launch 26.4.1 once in the official launcher.
 2. Install [Horizon](https://playhorizon.dev/docs/install). Create a [separate instance](docs/setup.md#game-instances) pinned to the [tested build](release/release.toml).

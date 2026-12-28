@@ -1,10 +1,11 @@
 //! Cooking upgrades on carried storage. The existing carried-item loop calls this once a second.
 use crate::{
-    contents, fuel,
+    contents::{self, Contents},
+    fuel,
     ticking::Carried,
     upgrades::{self, Kind},
 };
-use mod_api::{Identifier, ItemStack, RecipeInput, ServerHost, Tag};
+use mod_api::{Host, Identifier, ItemStack, LevelRef, RecipeInput, ServerHost, Tag};
 
 pub fn counter(up: &ItemStack, key: &str) -> u32 {
     contents::get_int(&contents::custom_data(up), key)
@@ -12,8 +13,77 @@ pub fn counter(up: &ItemStack, key: &str) -> u32 {
         .max(0) as u32
 }
 
-fn progress(up: &mut ItemStack, recipe: &str, elapsed: u32, burn: u32) {
+/// Why the upgrade cooks or not, as the last tick found it. The menu puts it into words.
+#[derive(Clone, Copy, PartialEq)]
+enum Note {
+    Idle,
+    Cooking,
+    NoFuel,
+    Full,
+}
+
+const NOTE: &str = "sky_note";
+
+fn set_number(up: &mut ItemStack, key: &str, value: u32) {
     let mut data = contents::custom_data(up);
+    contents::put(&mut data, key, Tag::Int(value as i32));
+    contents::set_custom_data(up, data);
+}
+
+/// Without a list, the upgrade cooks raw ores and food, so stored tools and blocks stay as they are.
+pub fn picks_itself(host: &dyn Host, up: &ItemStack, k: &upgrades::Upgrade) -> bool {
+    upgrades::allow_list(up, k) && upgrades::filters(host, up, k.filters).iter().all(Option::is_none)
+}
+
+fn ore_or_food(host: &dyn ServerHost, level: LevelRef, stack: &ItemStack) -> bool {
+    if contents::is_unknown(stack) {
+        return false;
+    }
+    if fuel::raw(&contents::item_id(host, stack)) {
+        return true;
+    }
+    // Smokers take only food.
+    let (Some(one), Ok(smoking)) = (contents::with_count(stack, 1), Identifier::parse("minecraft:smoking")) else {
+        return false;
+    };
+    matches!(level.recipe_for(host, &smoking, &RecipeInput::Single(one)), Ok(Some(_)))
+}
+
+/// What happens now, how much fuel is left, and how far the current item is, in percent.
+/// A line that starts with `!` needs the player.
+pub fn report(host: &dyn Host, up: &ItemStack, c: &Contents, carried: bool) -> (Vec<String>, Option<u32>) {
+    if !carried {
+        return (vec!["!Wear or carry the backpack to cook".into()], None);
+    }
+    let data = contents::custom_data(up);
+    let note = counter(up, NOTE);
+    let mut bar = None;
+    let now = if note == Note::Cooking as u32 {
+        bar = Some((counter(up, "sky_elapsed") * 100 / counter(up, "sky_total").max(1)).min(100));
+        format!("Cooking {}", fuel::name(&contents::get_str(&data, "sky_input").unwrap_or_default()))
+    } else if note == Note::NoFuel as u32 {
+        "!No fuel. Put in coal or charcoal".into()
+    } else if note == Note::Full as u32 {
+        "!No room for the result".into()
+    } else {
+        "Nothing to cook in the backpack".into()
+    };
+    let stored = c.slots.iter().flatten().map(|stack| (contents::item_id(host, stack), stack.count()));
+    let alone = upgrades::of(host, up).is_some_and(|k| picks_itself(host, up, &k));
+    let stored = stored.filter(|(id, _)| !alone || fuel::lasting(id));
+    let left = (fuel::total(stored) + u64::from(counter(up, "sky_burn_left"))) / 200;
+    let mut lines = vec![now];
+    if note != Note::NoFuel as u32 {
+        lines.push(format!("Fuel for {left} more items"));
+    }
+    (lines, bar)
+}
+
+fn progress(up: &mut ItemStack, input: &str, total: u32, recipe: &str, elapsed: u32, burn: u32) {
+    let mut data = contents::custom_data(up);
+    contents::put(&mut data, NOTE, Tag::Int(Note::Cooking as i32));
+    contents::put(&mut data, "sky_input", Tag::String(input.into()));
+    contents::put(&mut data, "sky_total", Tag::Int(total as i32));
     contents::put(&mut data, "sky_recipe", Tag::String(recipe.into()));
     contents::put(&mut data, "sky_elapsed", Tag::Int(elapsed as i32));
     contents::put(&mut data, "sky_burn_left", Tag::Int(burn as i32));
@@ -48,13 +118,8 @@ pub fn tick(host: &dyn ServerHost, uuid: u128, c: &mut Carried) -> bool {
         let Kind::Smelting(ty, speed) = k.kind else {
             continue;
         };
-        if upgrades::allow_list(up, &k)
-            && upgrades::filters(host, up, k.filters)
-                .iter()
-                .all(Option::is_none)
-        {
-            continue;
-        }
+        let alone = picks_itself(host, up, &k);
+        let mut note = Note::Idle;
         let Ok(ty) = Identifier::parse(ty) else {
             continue;
         };
@@ -62,9 +127,10 @@ pub fn tick(host: &dyn ServerHost, uuid: u128, c: &mut Carried) -> bool {
         let slots = &mut c.contents.slots;
         for slot in 0..slots.len() {
             let Some(st) = &slots[slot] else { continue };
-            if !upgrades::matches(host, up, &k, st) {
+            if !(if alone { ore_or_food(host, level, st) } else { upgrades::matches(host, up, &k, st) }) {
                 continue;
             }
+            let input = contents::item_id(host, st);
             let Some(one) = contents::with_count(st, 1) else {
                 continue;
             };
@@ -86,7 +152,9 @@ pub fn tick(host: &dyn ServerHost, uuid: u128, c: &mut Carried) -> bool {
                 let stack = stack.as_ref()?;
                 Some((i, contents::item_id(host, stack), stack.count()))
             });
+            let fuels = fuels.filter(|(_, id, _)| !alone || fuel::lasting(id));
             let Some(charge) = fuel::plan(burn, cost, slot, fuels) else {
+                note = Note::NoFuel;
                 continue;
             };
             for (i, count) in charge.take {
@@ -97,6 +165,7 @@ pub fn tick(host: &dyn ServerHost, uuid: u128, c: &mut Carried) -> bool {
                 let limit = upgrades::limit(host, stack, mult);
                 contents::insert(&mut trial, stack, stack.count(), limit) == stack.count()
             }) {
+                note = Note::Full;
                 continue;
             }
 
@@ -110,12 +179,17 @@ pub fn tick(host: &dyn ServerHost, uuid: u128, c: &mut Carried) -> bool {
             };
             if elapsed >= cook_ticks {
                 *slots = trial;
-                progress(up, "", 0, charge.left);
+                progress(up, &input, cook_ticks, "", 0, charge.left);
             } else {
-                progress(up, &recipe, elapsed, burn);
+                progress(up, &input, cook_ticks, &recipe, elapsed, burn);
             }
             changed = true;
+            note = Note::Cooking;
             break;
+        }
+        if counter(up, NOTE) != note as u32 {
+            set_number(up, NOTE, note as u32);
+            changed = true;
         }
     }
     changed

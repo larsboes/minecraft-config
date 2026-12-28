@@ -5,7 +5,7 @@
 ## Decisions
 
 - Forever and Skyblock target Minecraft Java 26.4.1 on the [same Horizon build](../release/release.toml).
-  Keep [Skyblock’s native mods](skyblock.md#local-builds) in a separate instance. Do not upgrade existing worlds for a test.
+  Keep [Skyblock’s native mods](skyblock.md#local-builds) in a separate instance. Back up a world before an upgrade that could break it.
 - Run [Linux mod verification](releases.md#reproducible-mod-builds) manually. Only missing packages need a worker.
   A new package must match a second clean build. Keep the candidate artifact for the pin check.
   The [Linux package pins](../release/release.toml) cover the embedded README as well as code and generated tables.
@@ -83,7 +83,7 @@ The first command checks the installed jar, runs the gate and tests gameplay.
 It then creates a separate Survival profile under `.local/previews/` by Horizon tag.
 It never converts saves or updates pins. It refuses to overwrite a preview.
 The second command opens only that preview.
-Keep the existing game directory and its saves on their original version.
+Back up existing saves before you move them to a newer version.
 To repeat an upgrade, close the preview and move its entire folder out of the checkout first.
 
 ### Convert older packs

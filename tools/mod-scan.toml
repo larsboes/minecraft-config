@@ -12,6 +12,12 @@ version = "0.6.1"
 sha256 = "f5c43801730fdc2a4b4aaeee1ed665a92844263be5a12025035b457698b7857b"
 note = "same runtime reads as 0.6.0. The two new file reads check source files in a test."
 
+[[reviewed]]
+id = "mekanism_horizon"
+version = "0.7.0"
+sha256 = "81e009141fabfeb00d50cab23b9160eb4b79eeef61416e47c6c837a640a11867"
+note = "same findings as 0.6.1. Needs a Horizon Nightly from 2026-12-27 or later."
+
 # Local Skyblock sources. Rebuild only from the matching upstream archive.
 [[reviewed]]
 id = "apothic_spawners"
@@ -38,9 +44,16 @@ note = "Limit block interaction to Flux devices."
 id = "sophisticatedcore"
 version = "0.5.2"
 upstream = "830830d78bdcc8ac89863469aca8c2f3be2f04637aa3c4b7e0b3b7243d9a5b78"
-previous = ["94cf82bb09f1b920ea0a80ae6178ffe49648f260e63c0812e51c3f9537c7307b"]
-sha256 = "951065bf90ad312db28837fedb2fcf21c574b0ad86f1f13ef05b9104d7c51b87"
-note = "Backpack clicks, crafting, JEI transfer and filtered cooking from stored fuel. No new capabilities."
+previous = ["94cf82bb09f1b920ea0a80ae6178ffe49648f260e63c0812e51c3f9537c7307b", "951065bf90ad312db28837fedb2fcf21c574b0ad86f1f13ef05b9104d7c51b87", "2fa4938bbd6967500df2b511a1896f7c3fa4d678b0dd6485dd3fa3ccef894e3d"]
+sha256 = "bdcc877f78342aeeb15147ce88a65be62ee67f045ffd251137f09fc1d895d736"
+note = "Backpack clicks, crafting, JEI transfer and cooking from stored fuel, and upgrade pages that explain themselves. No new capabilities."
+
+[[reviewed]]
+id = "trinkets"
+version = "0.4.4"
+upstream = "4370de9b00d277011568a7e4fc1a28fee40a286a83655f2af0bc0dd4c9fcc0b2"
+sha256 = "395641963458b1c0f17e372b193781186dd1184f7a5e79e750629657f3b6c2b2"
+note = "Same source, pinned to Horizon 0ee5716. The hooked game functions still fit."
 
 [[reviewed]]
 id = "toms_storage"

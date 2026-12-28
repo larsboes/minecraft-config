@@ -26,6 +26,32 @@ fn ticks(id: &str) -> u32 {
     }
 }
 
+/// Fuel that is no building material. An upgrade without a list burns nothing else.
+pub fn lasting(id: &str) -> bool {
+    ticks(id) >= 1600
+}
+
+/// How long all of the fuel burns, in ticks.
+pub fn total(stacks: impl Iterator<Item = (String, u32)>) -> u64 {
+    stacks.map(|(id, count)| u64::from(ticks(&id)) * u64::from(count)).sum()
+}
+
+/// What an upgrade without a list cooks besides food: ores as they are mined. Tools stay whole.
+pub fn raw(id: &str) -> bool {
+    let path = id.split_once(':').map_or(id, |(_, path)| path);
+    path.starts_with("raw_") || path.ends_with("_raw") || path.ends_with("_ore")
+}
+
+/// `minecraft:raw_iron` as "Raw Iron".
+pub fn name(id: &str) -> String {
+    let path = id.split_once(':').map_or(id, |(_, path)| path);
+    let words = path.split('_').map(|word| {
+        let mut letters = word.chars();
+        letters.next().map_or(String::new(), |first| first.to_uppercase().chain(letters).collect())
+    });
+    words.collect::<Vec<_>>().join(" ")
+}
+
 #[derive(Debug, PartialEq)]
 pub struct Charge {
     pub left: u32,
@@ -91,6 +117,17 @@ mod tests {
                 take: vec![(1, 2), (2, 1)]
             }
         );
+    }
+
+    #[test]
+    fn cooks_ores_but_no_tools_without_a_list() {
+        assert!(["minecraft:raw_iron", "powah:uraninite_raw", "minecraft:deepslate_gold_ore"].into_iter().all(raw));
+        assert!(!["minecraft:iron_pickaxe", "minecraft:cobblestone", "minecraft:oak_log"].into_iter().any(raw));
+        assert_eq!(name("minecraft:raw_iron"), "Raw Iron");
+        let bag = [("minecraft:coal".into(), 2), ("minecraft:dirt".into(), 9)];
+        assert_eq!(total(bag.into_iter()), 3200);
+        assert!(["minecraft:coal", "minecraft:charcoal", "minecraft:blaze_rod"].into_iter().all(lasting));
+        assert!(!["minecraft:oak_log", "minecraft:oak_planks", "minecraft:stick"].into_iter().any(lasting));
     }
 
     #[test]

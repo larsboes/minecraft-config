@@ -8,7 +8,7 @@ A powered AE2 network completed an autocrafting order. The full survival path fr
 
 ## Install
 
-1. Create a separate Horizon instance on the build in [Findings](#findings).
+1. Create a separate Horizon instance on the build that [`native-build.sh`](../skyblock/native-build.sh) names as `target`.
 2. Install `mekanism_horizon`, `ae2_horizon`, `jei_horizon`, `sophisticatedcore`, `toms_storage`, `farmersdelight`, `powah_horizon`, `constructionstick`, `elevatorid`, `carryon`, `fluxnetworks`, `apothic_spawners` and `hostilenetworks`
    with `horizon-launcher mods install <id> --source horizon --instance <name>`. All but AE2 and JEI are native mods. Run `tools/mod_scan.py` before you allow them. Horizon stores the permission for native code for the whole install, not for one instance.
    For [equipment and maps](#equipment-and-maps), also install `trinkets` and `chunkmap` before the scan.
@@ -68,6 +68,8 @@ If Build reports that the releases list does not pin the source, keep the select
 It stays playable while its compiled sources match the installed packages. Do not reinstall native packages until the source is pinned again.
 
 - Sophisticated Core 0.5.2 gets [chest-like clicks](#moving-items) and one screen for storage and crafting. All tiers accept JEI transfers.
+- Trinkets 0.4.4 names one exact Horizon build because it hooks game functions. The adapter moves that pin to the build in `native-build.sh`.
+  Before you move it again, compare the hooked functions in both SDKs (`functions.json`). Never build without Trinkets while a backpack is worn.
 - Tom's Storage 0.4.1 gets the same clicks. Both use [`clicks.rs`](../skyblock/compat/clicks.rs).
 - Sky Trees builds with the 0342a42 SDK, which has the pause menu call it uses.
 - Flux Networks 0.2.40 used to consume every client block click. Only Flux devices now consume it.
@@ -76,7 +78,7 @@ It stays playable while its compiled sources match the installed packages. Do no
   The world pack still supplies the hoglin and barter tables.
 - Apothic Spawners needs the [Capturing fix](#capturing-on-horizon-0342a42).
 
-Run `skyblock/native-build.sh <instance-id>` again after reinstalling registry packages. Close the game first.
+`skyblock/native-build.sh <instance-id>` builds for the Horizon version it names as `target`. Run it again after reinstalling registry packages. Close the game first.
 If Horizon requires approval for changed packages, review every enabled native mod before appending `--trust-native-code`.
 This authorizes the enabled code to run with your account's rights. Horizon remembers approval across instances.
 A failed build restores the previous packages and requests the previous version.
@@ -182,7 +184,7 @@ Reused instead of built again:
 - Keep it light. Nothing may run on every tick. Growth uses vanilla's random ticks, quests are advancements, and a machine works when an item arrives.
 - One mod per job. Tom's Storage joins chests, Mekanism moves items between machines, and AE2 autocrafts later.
 - The pack adds cheap recipes for the first storage blocks. The mods' own need leather, ender pearls, diamonds or glowstone.
-- Use a separate Horizon instance. Never open an existing world with this mod set.
+- Use a separate Horizon instance. Back up a world before you open it with a new mod set or a newer Horizon.
 
 ## Mods
 
@@ -209,7 +211,7 @@ Many other tech ports cover only one or a few machines. Read the "Not yet ported
 
 ### Equipment and maps
 
-These optional mods run on the build in [Findings](#findings). Apply the [key bindings](#keys) before playing.
+These optional mods run on the current build. Apply the [key bindings](#keys) before playing.
 
 - [Trinkets](https://playhorizon.dev/mods/trinkets) 0.4.4 adds equipment slots in a separate menu. It requires a native build.
   Press **N** and click a backpack in your inventory to put it in **Back**. Click the worn backpack to take it off.
@@ -279,13 +281,15 @@ In the settings, click a filter slot with an item. The slot copies the item and 
 Backpacks reject other backpacks and shulker boxes.
 
 **Cook from storage:** Carry the backpack with a smelting, smoking or blasting upgrade installed.
-Right-click the upgrade and add inputs to the allowlist. An empty allowlist cooks nothing.
+While its list is empty, the upgrade cooks raw ores and food. It leaves equipment, logs and cobblestone alone.
+Right-click the upgrade to choose items instead. Its page names the item it cooks, the progress and the fuel left.
+If it stops, the page gives the reason, such as missing fuel or no room.
 Both regular and automatic upgrades work automatically. A blocklist can let them melt equipment into nuggets.
 The standard recipe takes 200 ticks to smelt or 100 to smoke or blast.
 The filter controls inputs, not fuel. The bag uses coal or charcoal first, then coal blocks, dried kelp blocks or blaze rods.
-It can also burn logs, wood, planks, sticks and bamboo.
+With items on its list, it can also burn logs, wood, planks, sticks and bamboo.
 The upgrade keeps unused burn time. It spends nothing unless the result fits.
-Its tooltip shows remaining fuel in ticks. Sky tools show their level, experience and bonuses after earning XP.
+Its tooltip shows the same status as the page. Sky tools show their level, experience and bonuses after earning XP.
 
 **Craft from storage:**
 
@@ -358,7 +362,8 @@ key.refined_storage_horizon.abrir_panel_inalambrico:key.keyboard.i
 
 ## Findings
 
-Checked 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on `nightly-2026-12-25-0342a42`.
+Measured 2026-12-26 with Mekanism 0.6.0, AE2 0.8.7-preview.12.1 and JEI 0.5.0 on `nightly-2026-12-25-0342a42`.
+The instance now runs the `target` in [`native-build.sh`](../skyblock/native-build.sh) with Mekanism 0.7.0. The figures were not measured again.
 
 - The mods load in one world with Sky Trees. Mekanism's heat generator heats up beside lava and stores energy. No other machine was tested.
 - All saplings grew their own tree by random ticks. All tree recipes loaded, and every tree dropped its resource.
@@ -424,7 +429,8 @@ Not in the registry on 2026-12-26:
 - [x] Tested all six cooking upgrades on carried backpacks in a disposable world.
   Retest with four bamboo and one raw iron on the allowlist. Expect one ingot.
   With three bamboo or no room for the result, input and fuel must stay untouched.
-  An empty allowlist must leave an iron pickaxe intact even with coal in the bag.
+  An empty list must leave an iron pickaxe intact even with coal in the bag.
+- [ ] Test the upgrade page with a full bag and on a placed backpack. An empty list cooks raw ores and food, stops without coal and leaves wood alone.
 - [x] Tested Tom's crafting and refill from a chest, backpack crafting, Pickup and Stack upgrades, and AE2 recipe transfer.
   To retest [Shift-click](#moving-items), hold Shift and use `click-at`. `click-slot … shift` bypasses Item Scroller.
 - [ ] Play from the island to the Heart of the Sky, and tune the drop rates and costs.
