@@ -383,6 +383,7 @@ The instance now runs the `target` in [`native-build.sh`](../skyblock/native-bui
   which would put the void dimension into an existing world.
 - Horizon's `match_tool` loot condition never matches a list of items. One item or a tag works, so the pack uses tags.
 - A random tick cannot reach a block's slots, so [`pots.rs`](../skyblock/mod/src/pots.rs) notes what grew and stores it at the next server tick. Pots from before the slot kept up to `POT_OLD_MAX` drops in their block state. Their first use moves those over.
+  `set_item_slot` answers false when a slot stays the same. `random()` is a copy, so draw with `with_random`.
 - With both storage mods, Sky Trees 0.1.0 and an empty island: 17 % of one core and about 1,700 MB once settled.
 - With the five mods for food, building and power, 55 trees and 128 quests, in a new world on 2026-12-26: 19 to 20 % of one core and 2,243 MB, 20 seconds after the start.
   100 pots on 100 hoppers added about 4 points, still at 60 fps. Two 10-second samples each.

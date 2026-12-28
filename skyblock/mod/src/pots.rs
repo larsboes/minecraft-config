@@ -103,10 +103,14 @@ impl Held {
         std::array::from_fn(|slot| self.entity.item_slot(host, slot as u32).ok().flatten().map_or(0, |stack| stack.count()))
     }
 
-    /// Writes all slots or none.
+    /// Writes all slots or none. The game answers false for a slot that stays the same, so those are left out.
     fn set(&self, host: &mut dyn ServerHost, counts: Counts) -> bool {
+        let have = self.counts(&*host);
         let done = host.transaction(|host, tx| {
             for (slot, (item, count)) in (0..).zip(self.drops.into_iter().zip(counts)) {
+                if have[slot as usize] == count {
+                    continue;
+                }
                 if !matches!(self.entity.set_item_slot(host, tx, slot, ItemStack::new(item, count)), Ok(true)) {
                     return Err(());
                 }
@@ -267,10 +271,8 @@ impl BlockPart for Pot {
     fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow {
         let soil = count(event.state.property(&level.block_states(), SOIL).ok().flatten());
         let grown = self.yields.map(|yields| {
-            let roll = level
-                .random()
-                .and_then(|mut random| random.next_int_bound(10_000).ok())
-                .unwrap_or(10_000);
+            // Not `random()`: that is a copy, so every item would get the same roll.
+            let roll = level.with_random(|random| random.next_int_bound(10_000).ok()).flatten().unwrap_or(10_000);
             let yields = yields * soil_speed(soil);
             // The whole part is sure, the rest is a chance for one more.
             u32::try_from(yields / 10_000).unwrap_or(0) + u32::from(roll < yields % 10_000)

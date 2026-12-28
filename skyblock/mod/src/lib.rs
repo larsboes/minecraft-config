@@ -84,7 +84,7 @@ fn encourage(
                 let patience = saplings
                     .and_then(|keys| keys.iter().position(|k| *k == block))
                     .map_or(if pot { POT_GROWS } else { GROWS }, |i| TREES[i].2);
-                if level.random(host)?.next_int_bound(patience).ok()? != 0 {
+                if level.with_random(host, |random| random.next_int_bound(patience).ok()).flatten()? != 0 {
                     continue;
                 }
                 if pot {
