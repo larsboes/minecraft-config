@@ -1,7 +1,59 @@
 //! JEI supplies an id, never a trusted stack. Plan against a copy, then save the
 //! grid and its sources together. A dry run and any failure leave everything alone.
 use crate::{Shared, contents, lock, menu, places, upgrades};
-use mod_api::{HostTransaction, ItemStack, MenuTransferEvent, RecipeInput, RecipeTransferResult as Result, ServerHost};
+use mod_api::serde_json::Value;
+use mod_api::{HostTransaction, Identifier, ItemStack, MenuTransferEvent, Recipe, RecipeInput, RecipeTransferResult as Result, ServerHost};
+use std::collections::HashSet;
+
+/// The items that an ingredient of a recipe file takes: an id, a `#tag`, or a list of them.
+fn items(host: &dyn ServerHost, value: &Value, out: &mut HashSet<String>) {
+    match value {
+        Value::String(id) => match id.strip_prefix('#') {
+            Some(tag) => {
+                let tags = host.tags();
+                let found = Identifier::parse(tag).ok().and_then(|id| tags.key(&id)).and_then(|tag| tags.items(tag));
+                out.extend(found.unwrap_or_default().into_iter().map(|item| item.id(host).to_string()));
+            }
+            None => {
+                out.insert(id.clone());
+            }
+        },
+        Value::Array(any) => any.iter().for_each(|value| items(host, value, out)),
+        _ => {}
+    }
+}
+
+/// Each cell of the grid that the recipe fills, and what fits there. A mod's own kind of recipe
+/// (backpack tiers, most of Mekanism) gives Horizon no ingredients, so its file has to.
+fn wanted(host: &dyn ServerHost, recipe: &Recipe) -> Option<Vec<(usize, HashSet<String>)>> {
+    let known: Vec<_> = recipe.ingredients.iter().map(|i| i.items.clone()).collect();
+    if recipe.json["type"] == "minecraft:crafting_shapeless" {
+        return (known.len() <= 9).then(|| known.into_iter().enumerate().collect());
+    }
+    let mut cells = Vec::new();
+    for (row, line) in recipe.json["pattern"].as_array()?.iter().enumerate() {
+        for (column, symbol) in line.as_str()?.chars().enumerate() {
+            if row >= 3 || column >= 3 {
+                return None;
+            }
+            if symbol != ' ' {
+                cells.push((row * 3 + column, symbol));
+            }
+        }
+    }
+    if known.len() == cells.len() {
+        return Some(cells.into_iter().map(|(cell, _)| cell).zip(known).collect());
+    }
+    if !known.is_empty() {
+        return None;
+    }
+    let listed = cells.into_iter().map(|(cell, symbol)| {
+        let mut any = HashSet::new();
+        items(host, &recipe.json["key"][symbol.to_string()], &mut any);
+        (!any.is_empty()).then_some((cell, any))
+    });
+    listed.collect()
+}
 
 pub(super) fn fill(
     shared: &Shared,
@@ -57,48 +109,19 @@ pub(super) fn fill(
     let Some(recipe) = recipes.iter().find(|r| r.id == ev.recipe) else {
         return Result::NotIntoMenu;
     };
-    let count = recipe.ingredients.len();
-    if !(1..=9).contains(&count) {
+    let Some(mut picks) = wanted(host, recipe).filter(|picks| !picks.is_empty()) else {
         return Result::NotIntoMenu;
-    }
-    let cells: Vec<usize> = match recipe.json["type"].as_str().unwrap_or_default() {
-        "minecraft:crafting_shapeless" => (0..count).collect(),
-        "minecraft:crafting_shaped" => {
-            let Some(rows) = recipe.json["pattern"].as_array() else {
-                return Result::NotIntoMenu;
-            };
-            let mut cells = Vec::new();
-            for (row, line) in rows.iter().enumerate() {
-                let Some(line) = line.as_str() else {
-                    return Result::NotIntoMenu;
-                };
-                if row >= 3 || line.chars().count() > 3 {
-                    return Result::NotIntoMenu;
-                }
-                for (column, ch) in line.chars().enumerate() {
-                    if ch != ' ' {
-                        cells.push(row * 3 + column);
-                    }
-                }
-            }
-            cells
-        }
-        _ => return Result::NotIntoMenu,
     };
-    if cells.len() != count {
-        return Result::NotIntoMenu;
-    }
     // Reserve exact items before broad tags. The upgrade refills one set at a time.
-    let mut picks: Vec<_> = cells.into_iter().zip(&recipe.ingredients).collect();
-    picks.sort_by_key(|(_, ingredient)| ingredient.items.len());
+    picks.sort_by_key(|(_, any)| any.len());
     let sets = if ev.max { 64 } else { 1 };
     for n in 0..sets {
         let was = (c.slots.clone(), own.clone(), grid.clone());
-        let complete = picks.iter().all(|(cell, ingredient)| {
+        let complete = picks.iter().all(|(cell, any)| {
             let fits = |st: &ItemStack| {
                 !contents::is_unknown(st)
                     && match &grid[*cell] {
-                        None => ingredient.items.contains(&contents::item_id(host, st)),
+                        None => any.contains(&contents::item_id(host, st)),
                         Some(placed) => {
                             contents::same(placed, st)
                                 && placed.count() < host.max_stack_size(st.item()).unwrap_or(64)

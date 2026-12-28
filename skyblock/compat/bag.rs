@@ -177,7 +177,8 @@ impl Desk<'_> {
         craft_result(self.host, self.s, &self.cells).map(|m| m.output)
     }
 
-    /// Uses one of each ingredient and refills the emptied cells from the storage: a complete set or nothing.
+    /// Uses one of each ingredient and refills the emptied cells from the storage, then from the inventory:
+    /// a complete set or nothing.
     /// A partial refill can turn leftover iron into a different recipe.
     fn craft(&mut self) {
         let Some(found) = craft_result(self.host, self.s, &self.cells) else { return };
@@ -192,16 +193,21 @@ impl Desk<'_> {
                 }
             }
         }
-        let (stock, left) = (self.c.slots.clone(), self.cells.clone());
+        let (stock, own, left) = (self.c.slots.clone(), self.inv.clone(), self.cells.clone());
+        // The main rows and the hotbar. The open backpack itself is never an ingredient.
+        let bag = if let Loc::Inv(i) = self.s.loc { self.inv.get_mut(i as usize).and_then(Option::take) } else { None };
         for (cell, was) in self.cells.iter_mut().zip(&before) {
             if let (None, Some(was)) = (&cell, was)
-                && contents::extract(&mut self.c.slots, was, 1) == 1
+                && (contents::extract(&mut self.c.slots, was, 1) == 1 || contents::extract(&mut self.inv[..36], was, 1) == 1)
             {
                 *cell = contents::with_count(was, 1);
             }
         }
+        if let (Loc::Inv(i), Some(bag)) = (&self.s.loc, bag) {
+            self.inv[*i as usize] = Some(bag);
+        }
         if self.cells.iter().zip(&before).any(|(now, was)| now.is_none() && was.is_some()) {
-            (self.c.slots, self.cells) = (stock, left);
+            (self.c.slots, self.inv, self.cells) = (stock, own, left);
         }
     }
 

@@ -44,9 +44,9 @@ note = "Limit block interaction to Flux devices."
 id = "sophisticatedcore"
 version = "0.5.2"
 upstream = "830830d78bdcc8ac89863469aca8c2f3be2f04637aa3c4b7e0b3b7243d9a5b78"
-previous = ["94cf82bb09f1b920ea0a80ae6178ffe49648f260e63c0812e51c3f9537c7307b", "951065bf90ad312db28837fedb2fcf21c574b0ad86f1f13ef05b9104d7c51b87", "2fa4938bbd6967500df2b511a1896f7c3fa4d678b0dd6485dd3fa3ccef894e3d", "bdcc877f78342aeeb15147ce88a65be62ee67f045ffd251137f09fc1d895d736"]
-sha256 = "4c154c1f9b04b9218728c081d8ad5dcf693b5a054aa44bcc37b22e4eed841acf"
-note = "Backpack clicks, crafting, JEI transfer and cooking from stored fuel, and upgrade pages that explain themselves. No new capabilities."
+previous = ["4c154c1f9b04b9218728c081d8ad5dcf693b5a054aa44bcc37b22e4eed841acf", "94cf82bb09f1b920ea0a80ae6178ffe49648f260e63c0812e51c3f9537c7307b", "951065bf90ad312db28837fedb2fcf21c574b0ad86f1f13ef05b9104d7c51b87", "2fa4938bbd6967500df2b511a1896f7c3fa4d678b0dd6485dd3fa3ccef894e3d", "bdcc877f78342aeeb15147ce88a65be62ee67f045ffd251137f09fc1d895d736"]
+sha256 = "85b01496cd55fc075404d321a4001d8583695c7661095983df5ac0b1b676ed72"
+note = "Backpack clicks, crafting, JEI transfer and cooking from stored fuel with four faster furnaces, and upgrade pages that explain themselves. No new capabilities."
 
 [[reviewed]]
 id = "trinkets"
@@ -65,8 +65,9 @@ note = "Terminals use the cursor as a chest does. Same capabilities."
 [[reviewed]]
 id = "jei_horizon"
 version = "0.5.0"
-sha256 = "57fb19290f9917d2dde19b4d8cb82da6982338c0b8e0c24b5f1cfc955cfa3147"
-note = "Skyblock JEI rebuild with the backpack recipe display. Same import modules and capabilities."
+previous = ["57fb19290f9917d2dde19b4d8cb82da6982338c0b8e0c24b5f1cfc955cfa3147"]
+sha256 = "8e31bfc42c0cd698206d73410c47212192e83bead47c95bc323209aea7fa6eb9"
+note = "Skyblock JEI rebuild with the recipes of mods' own kinds, pages for trees and machines, and a search key that clears the field. Same import modules and capabilities."
 
 [[reviewed]]
 id = "item_scroller"

@@ -35,6 +35,7 @@ scoreboard objectives add sq.crafting_terminal dummy
 scoreboard objectives add sq.pickup dummy
 scoreboard objectives add sq.stack_upgrade dummy
 scoreboard objectives add sq.iron_backpack dummy
+scoreboard objectives add sq.bag_furnace dummy
 scoreboard objectives add sq.knife dummy
 scoreboard objectives add sq.straw dummy
 scoreboard objectives add sq.crops dummy
@@ -67,6 +68,9 @@ scoreboard objectives add sq.smelter dummy
 scoreboard objectives add sq.factory dummy
 scoreboard objectives add sq.bio dummy
 scoreboard objectives add sq.battery dummy
+scoreboard objectives add sq.wind dummy
+scoreboard objectives add sq.sunlight dummy
+scoreboard objectives add sq.gas_power dummy
 scoreboard objectives add sq.jetpack dummy
 scoreboard objectives add sq.atomic dummy
 scoreboard objectives add sq.disassembler dummy

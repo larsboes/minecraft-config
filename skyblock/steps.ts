@@ -4,7 +4,7 @@
  */
 import { CORES, CROWN, HEART, ISLANDS, MACHINES, MEGA_TORCH, SEALS, SOILS } from "./extras.ts";
 import { named } from "./guide.ts";
-import { PATTERNS, STORAGE_RECIPES, TOOLS } from "./gear.ts";
+import { FURNACES, PATTERNS, STORAGE_RECIPES, TOOLS } from "./gear.ts";
 import { TIERS, TREES } from "./trees.ts";
 
 export interface Step {
@@ -46,6 +46,10 @@ const ours = (list: { id: string; pattern: string[]; key: Record<string, string>
   const r = list.find((x) => x.id === id)!;
   return recipe(`sky_trees:${id}`, r.pattern, r.key);
 };
+const furnace = (id: string) => {
+  const f = FURNACES.find((x) => x.id === id)!;
+  return recipe(`sky_trees:${id}`, f.pattern, { ...f.parts, U: f.from[0] });
+};
 const storage = (id: string) => {
   const r = STORAGE_RECIPES.find((x) => x.id === id)!;
   return recipe(r.result, r.pattern, r.key);
@@ -70,7 +74,7 @@ export const STEPS: Record<string, Step[]> = {
     step(M + "sand", "Get 8 Sand", "Hammer Cobblestone to Gravel, then Gravel to Sand"),
     ...grow("clay"),
     step(M + "brick", "Smelt 5 Brick", "From Clay Balls"),
-    { items: TREES.map((t) => `sky_trees:${t.id}_pot`), does: "Craft any Tree Pot", tip: "5 Brick, 1 Dirt and a sapling of your choice. Put it on a chest and use a hopper on it" },
+    step("sky_trees:tree_pot", "Craft Tree Pot", "5 Brick. Put it on a chest and right-click it with dirt, a sapling and a hopper"),
   ],
   bread: [step(M + "wheat_seeds", "Get Wheat Seeds", "Sieve Dirt"), step(M + "wheat", "Harvest 8 Wheat", "Use a hoe on dirt near water. Hold right-click with bone meal to grow and harvest"), step(M + "bread", "Craft Bread", "3 Wheat")],
   leather: [step(M + "wheat", "Harvest 8 Wheat", "Hold right-click with bone meal on the crop"), ...grow("leather")],
@@ -119,6 +123,19 @@ export const STEPS: Record<string, Step[]> = {
   cable: [step("mekanism:basic_universal_cable", "Craft Basic Universal Cable")],
   crusher: [step("mekanism:crusher", "Craft Crusher")],
   battery: [step("mekanism:basic_energy_cube", "Craft Basic Energy Cube")],
+  wind: [
+    step("mekanism:energy_tablet", "Craft 2 Energy Tablet", "4 Redstone, 3 Gold Ingot, 2 Infused Alloy each"),
+    step("mekanismgenerators:wind_generator", "Craft Wind Generator", "3 Osmium Ingot, 1 Infused Alloy, 2 Energy Tablet, 1 Basic Control Circuit"),
+  ],
+  sunlight: [
+    step("mekanismgenerators:solar_panel", "Craft 3 Solar Panel", "3 Glass Pane, 2 Redstone, 1 Infused Alloy, 3 Osmium Ingot each"),
+    step("mekanismgenerators:solar_generator", "Craft Solar Generator", "3 Solar Panel, 2 Infused Alloy, 1 Iron Ingot, 2 Osmium Ingot, 1 Energy Tablet"),
+  ],
+  gas_power: [
+    step("mekanism:electrolytic_core", "Craft Electrolytic Core", "5 Infused Alloy, 2 Osmium Dust, 1 Iron Dust, 1 Gold Dust"),
+    step("mekanism:steel_casing", "Craft 2 Steel Casing", "4 Steel Ingot, 4 Glass, 1 Osmium Ingot each"),
+    step("mekanismgenerators:gas_burning_generator", "Craft Gas-Burning Generator", "4 Osmium Ingot, 2 Infused Alloy, 2 Steel Casing, 1 Electrolytic Core"),
+  ],
   steel: [
     step("mekanism:enriched_iron", "Make Enriched Iron", "In the infuser: 1 Iron Ingot and 1 Coal"),
     step("mekanism:dust_steel", "Make Steel Dust", "In the infuser: 1 Enriched Iron and 1 Coal"),
@@ -187,6 +204,11 @@ export const STEPS: Record<string, Step[]> = {
     step(M + "copper_block", "Craft 8 Copper Block", "9 Copper Ingot each"),
     step("sophisticatedbackpacks:upgrade_base", "Craft Upgrade Base", "4 String, 4 Iron Ingot, 1 Leather"),
     step("sophisticatedbackpacks:stack_upgrade_starter_tier", "Craft Stack Upgrade Starter Tier", "8 Copper Block, 1 Upgrade Base"),
+  ],
+  bag_furnace: [
+    step("sophisticatedbackpacks:upgrade_base", "Craft Upgrade Base", "4 String, 4 Iron Ingot, 1 Leather"),
+    step("sophisticatedbackpacks:smelting_upgrade", "Craft Smelting Upgrade", "4 Redstone, 3 Iron Ingot, 1 Furnace, 1 Upgrade Base"),
+    furnace("iron_furnace_upgrade"),
   ],
   iron_backpack: [step("sophisticatedbackpacks:iron_backpack", "Craft Iron Backpack", "8 Iron Ingot around the backpack")],
 

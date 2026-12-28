@@ -2,7 +2,7 @@
   "parent": "skyblock:hammer",
   "display": {
     "icon": {
-      "id": "sky_trees:dirt_pot"
+      "id": "sky_trees:tree_pot"
     },
     "title": {
       "text": "Trees in pots"
@@ -20,61 +20,7 @@
         "items": [
           {
             "items": [
-              "sky_trees:dirt_pot",
-              "sky_trees:stone_pot",
-              "sky_trees:sand_pot",
-              "sky_trees:clay_pot",
-              "sky_trees:coal_pot",
-              "sky_trees:iron_pot",
-              "sky_trees:copper_pot",
-              "sky_trees:redstone_pot",
-              "sky_trees:osmium_pot",
-              "sky_trees:tin_pot",
-              "sky_trees:gold_pot",
-              "sky_trees:lead_pot",
-              "sky_trees:lapis_pot",
-              "sky_trees:quartz_pot",
-              "sky_trees:certus_pot",
-              "sky_trees:sky_stone_pot",
-              "sky_trees:diamond_pot",
-              "sky_trees:fluorite_pot",
-              "sky_trees:uranium_pot",
-              "sky_trees:leather_pot",
-              "sky_trees:bone_pot",
-              "sky_trees:slime_pot",
-              "sky_trees:gunpowder_pot",
-              "sky_trees:obsidian_pot",
-              "sky_trees:ender_pot",
-              "sky_trees:blaze_pot",
-              "sky_trees:string_pot",
-              "sky_trees:feather_pot",
-              "sky_trees:glowstone_pot",
-              "sky_trees:amethyst_pot",
-              "sky_trees:prismarine_pot",
-              "sky_trees:emerald_pot",
-              "sky_trees:netherite_pot",
-              "sky_trees:experience_pot",
-              "sky_trees:wool_pot",
-              "sky_trees:ink_pot",
-              "sky_trees:ice_pot",
-              "sky_trees:honey_pot",
-              "sky_trees:bio_fuel_pot",
-              "sky_trees:sulfur_pot",
-              "sky_trees:silicon_pot",
-              "sky_trees:fluix_pot",
-              "sky_trees:uraninite_pot",
-              "sky_trees:phantom_pot",
-              "sky_trees:echo_pot",
-              "sky_trees:sponge_pot",
-              "sky_trees:soul_pot",
-              "sky_trees:magma_pot",
-              "sky_trees:ghast_pot",
-              "sky_trees:skull_pot",
-              "sky_trees:breeze_pot",
-              "sky_trees:end_stone_pot",
-              "sky_trees:chorus_pot",
-              "sky_trees:shulker_pot",
-              "sky_trees:star_pot"
+              "sky_trees:tree_pot"
             ]
           }
         ]

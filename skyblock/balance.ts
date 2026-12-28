@@ -3,11 +3,9 @@
  * Usage: bun skyblock/balance.ts. It fails when a tree is out of line for its tier.
  */
 import { SOILS } from "./extras.ts";
-import { LEAVES, potYields } from "./gear.ts";
+import { LEAVES, potYields, TICKS_PER_HOUR } from "./gear.ts";
 import { TIERS, TREES, type Tree } from "./trees.ts";
 
-/** A block gets a random tick every 4096 / 3 game ticks on average. */
-const TICKS_PER_HOUR = (3600 * 20 * 3) / 4096;
 /** How many of a tree's drop one ring item takes, where it is not one for one. */
 const MADE_OF: Record<string, [drop: string, count: number]> = {
   "minecraft:copper_ingot": ["minecraft:raw_copper", 1],

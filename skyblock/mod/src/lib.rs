@@ -254,6 +254,11 @@ impl Hooks for Mod {
         Flow::Cancel
     }
 
+    fn use_item_on_block(&self, host: HostSide, event: &mut mod_api::UseItemOnBlockEvent<'_>) -> Flow {
+        let HostSide::Client(host) = host else { return Flow::Continue };
+        pots::predict(&*host, event)
+    }
+
     fn entity_place(&self, host: &mut dyn ServerHost, event: &mut EntityPlaceEvent) -> Flow {
         flux::place(host, event);
         Flow::Continue

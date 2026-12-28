@@ -30,6 +30,7 @@ execute if score @s sq.crafting_terminal matches 1.. run function skyblock:quest
 execute if score @s sq.pickup matches 1.. run function skyblock:quests/had/pickup
 execute if score @s sq.stack_upgrade matches 1.. run function skyblock:quests/had/stack_upgrade
 execute if score @s sq.iron_backpack matches 1.. run function skyblock:quests/had/iron_backpack
+execute if score @s sq.bag_furnace matches 1.. run function skyblock:quests/had/bag_furnace
 execute if score @s sq.knife matches 1.. run function skyblock:quests/had/knife
 execute if score @s sq.straw matches 1.. run function skyblock:quests/had/straw
 execute if score @s sq.crops matches 1.. run function skyblock:quests/had/crops
@@ -62,6 +63,9 @@ execute if score @s sq.smelter matches 1.. run function skyblock:quests/had/smel
 execute if score @s sq.factory matches 1.. run function skyblock:quests/had/factory
 execute if score @s sq.bio matches 1.. run function skyblock:quests/had/bio
 execute if score @s sq.battery matches 1.. run function skyblock:quests/had/battery
+execute if score @s sq.wind matches 1.. run function skyblock:quests/had/wind
+execute if score @s sq.sunlight matches 1.. run function skyblock:quests/had/sunlight
+execute if score @s sq.gas_power matches 1.. run function skyblock:quests/had/gas_power
 execute if score @s sq.jetpack matches 1.. run function skyblock:quests/had/jetpack
 execute if score @s sq.atomic matches 1.. run function skyblock:quests/had/atomic
 execute if score @s sq.disassembler matches 1.. run function skyblock:quests/had/disassembler
@@ -180,61 +184,7 @@ execute if items entity @s container.* minecraft:sand run advancement grant @s o
 execute if items entity @s container.* sky_trees:clay_sapling run advancement grant @s only skyblock:had/sky_trees/clay_sapling
 execute if items entity @s container.* minecraft:clay_ball run advancement grant @s only skyblock:had/minecraft/clay_ball
 execute if items entity @s container.* minecraft:brick run advancement grant @s only skyblock:had/minecraft/brick
-execute if items entity @s container.* sky_trees:dirt_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:stone_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:sand_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:clay_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:coal_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:iron_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:copper_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:redstone_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:osmium_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:tin_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:gold_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:lead_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:lapis_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:quartz_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:certus_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:sky_stone_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:diamond_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:fluorite_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:uranium_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:leather_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:bone_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:slime_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:gunpowder_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:obsidian_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:ender_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:blaze_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:string_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:feather_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:glowstone_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:amethyst_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:prismarine_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:emerald_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:netherite_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:experience_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:wool_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:ink_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:ice_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:honey_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:bio_fuel_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:sulfur_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:silicon_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:fluix_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:uraninite_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:phantom_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:echo_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:sponge_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:soul_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:magma_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:ghast_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:skull_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:breeze_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:end_stone_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:chorus_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:shulker_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
-execute if items entity @s container.* sky_trees:star_pot run advancement grant @s only skyblock:had/sky_trees/dirt_pot
+execute if items entity @s container.* sky_trees:tree_pot run advancement grant @s only skyblock:had/sky_trees/tree_pot
 execute if items entity @s container.* sky_trees:bone_sapling run advancement grant @s only skyblock:had/sky_trees/bone_sapling
 execute if items entity @s container.* minecraft:bone run advancement grant @s only skyblock:had/minecraft/bone
 execute if items entity @s container.* minecraft:bone_block run advancement grant @s only skyblock:had/minecraft/bone_block
@@ -274,6 +224,8 @@ execute if items entity @s container.* sophisticatedbackpacks:pickup_upgrade run
 execute if items entity @s container.* minecraft:copper_block run advancement grant @s only skyblock:had/minecraft/copper_block
 execute if items entity @s container.* sophisticatedbackpacks:stack_upgrade_starter_tier run advancement grant @s only skyblock:had/sophisticatedbackpacks/stack_upgrade_starter_tier
 execute if items entity @s container.* sophisticatedbackpacks:iron_backpack run advancement grant @s only skyblock:had/sophisticatedbackpacks/iron_backpack
+execute if items entity @s container.* sophisticatedbackpacks:smelting_upgrade run advancement grant @s only skyblock:had/sophisticatedbackpacks/smelting_upgrade
+execute if items entity @s container.* sky_trees:iron_furnace_upgrade run advancement grant @s only skyblock:had/sky_trees/iron_furnace_upgrade
 execute if items entity @s container.* minecraft:flint run advancement grant @s only skyblock:had/minecraft/flint
 execute if items entity @s container.* farmersdelight:flint_knife run advancement grant @s only skyblock:had/farmersdelight/flint_knife
 execute if items entity @s container.* farmersdelight:straw run advancement grant @s only skyblock:had/farmersdelight/straw
@@ -342,10 +294,15 @@ execute if items entity @s container.* sky_trees:bio_fuel_sapling run advancemen
 execute if items entity @s container.* mekanism:bio_fuel run advancement grant @s only skyblock:had/mekanism/bio_fuel
 execute if items entity @s container.* mekanismgenerators:bio_generator run advancement grant @s only skyblock:had/mekanismgenerators/bio_generator
 execute if items entity @s container.* mekanism:basic_energy_cube run advancement grant @s only skyblock:had/mekanism/basic_energy_cube
+execute if items entity @s container.* mekanism:energy_tablet run advancement grant @s only skyblock:had/mekanism/energy_tablet
+execute if items entity @s container.* mekanismgenerators:wind_generator run advancement grant @s only skyblock:had/mekanismgenerators/wind_generator
+execute if items entity @s container.* mekanismgenerators:solar_panel run advancement grant @s only skyblock:had/mekanismgenerators/solar_panel
+execute if items entity @s container.* mekanismgenerators:solar_generator run advancement grant @s only skyblock:had/mekanismgenerators/solar_generator
+execute if items entity @s container.* mekanism:electrolytic_core run advancement grant @s only skyblock:had/mekanism/electrolytic_core
+execute if items entity @s container.* mekanismgenerators:gas_burning_generator run advancement grant @s only skyblock:had/mekanismgenerators/gas_burning_generator
 execute if items entity @s container.* sky_trees:tin_sapling run advancement grant @s only skyblock:had/sky_trees/tin_sapling
 execute if items entity @s container.* mekanism:raw_tin run advancement grant @s only skyblock:had/mekanism/raw_tin
 execute if items entity @s container.* mekanism:basic_chemical_tank run advancement grant @s only skyblock:had/mekanism/basic_chemical_tank
-execute if items entity @s container.* mekanism:electrolytic_core run advancement grant @s only skyblock:had/mekanism/electrolytic_core
 execute if items entity @s container.* mekanism:electrolytic_separator run advancement grant @s only skyblock:had/mekanism/electrolytic_separator
 execute if items entity @s container.* mekanism:jetpack run advancement grant @s only skyblock:had/mekanism/jetpack
 execute if items entity @s container.* mekanism:enriched_diamond run advancement grant @s only skyblock:had/mekanism/enriched_diamond
@@ -355,7 +312,6 @@ execute if items entity @s container.* mekanism:dust_refined_obsidian run advanc
 execute if items entity @s container.* mekanism:alloy_atomic run advancement grant @s only skyblock:had/mekanism/alloy_atomic
 execute if items entity @s container.* mekanism:osmium_compressor run advancement grant @s only skyblock:had/mekanism/osmium_compressor
 execute if items entity @s container.* mekanism:ingot_refined_obsidian run advancement grant @s only skyblock:had/mekanism/ingot_refined_obsidian
-execute if items entity @s container.* mekanism:energy_tablet run advancement grant @s only skyblock:had/mekanism/energy_tablet
 execute if items entity @s container.* mekanism:atomic_disassembler run advancement grant @s only skyblock:had/mekanism/atomic_disassembler
 execute if items entity @s container.* sky_trees:sand_sapling run advancement grant @s only skyblock:had/sky_trees/sand_sapling
 execute if items entity @s container.* sky_trees:gold_sapling run advancement grant @s only skyblock:had/sky_trees/gold_sapling

@@ -373,3 +373,31 @@ export function crownTexture(colors: string[]): Buffer {
   addOutline(grid, "3f2e0a", 0.55);
   return png((x, y) => grid[y][x]);
 }
+
+/** A furnace front with a burning mouth, in a frame of the tier's metal. */
+export function furnaceTexture(color: string): Buffer {
+  return png((x, y) => {
+    const edge = Math.min(x, y, 15 - x, 15 - y);
+    const n = noise(x, y, 512);
+    if (edge === 0) return shade(color, 0.55);
+    if (edge <= 2) return shade(color, x + y < 15 ? 1.08 - 0.06 * edge : 0.8 + 0.06 * edge);
+    const mouth = x >= 5 && x <= 10 && y >= 7 && y <= 11 && !(y === 7 && (x === 5 || x === 10));
+    if (!mouth) return shade(y === 5 ? "4a4a4a" : "767676", 0.86 + 0.24 * n);
+    const flame = y >= 9 + ((x + 1) % 3);
+    return flame || y === 11 ? shade(y === 11 ? "ffd24a" : "f0801e", 1) : shade("1c1613", 1);
+  });
+}
+
+/** The grey shape that an empty slot of the Tree Pot shows. */
+export function slotTexture(kind: "soil" | "sapling" | "hopper"): Buffer {
+  const mark: Pixel = [96, 96, 96, 255];
+  const inside = {
+    soil: (x: number, y: number) => y >= 6 && y <= 12 && y >= 6 + Math.abs(x - 7.5) * 0.85,
+    sapling: (x: number, y: number) => Math.hypot(x - 7.5, y - 5.5) <= 4.2 || ((x === 7 || x === 8) && y <= 13 && y > 5),
+    hopper: (x: number, y: number) => {
+      const half = y >= 3 && y <= 7 ? 6 : y >= 8 && y <= 10 ? 4 : y >= 11 && y <= 13 ? 2 : 0;
+      return Math.abs(x - 7.5) < half;
+    },
+  }[kind];
+  return png((x, y) => (inside(x, y) ? mark : CLEAR));
+}

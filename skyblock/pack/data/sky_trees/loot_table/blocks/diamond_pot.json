@@ -9,7 +9,35 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "sky_trees:diamond_pot"
+          "name": "sky_trees:tree_pot"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sky_trees:diamond_sapling"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "sky_trees:diamond_pot",
+        "state": {
+          "soil": "0"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:dirt"
         }
       ]
     },

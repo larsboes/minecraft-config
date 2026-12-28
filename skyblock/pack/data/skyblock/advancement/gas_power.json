@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:wind",
+  "display": {
+    "icon": {
+      "id": "mekanismgenerators:gas_burning_generator"
+    },
+    "title": {
+      "text": "Gas power"
+    },
+    "description": {
+      "text": "It burns hydrogen, or ethylene for four times the power.\nReward: 120 XP, 6 coins, 64 × Bio Fuel"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanismgenerators:gas_burning_generator"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/gas_power"
+  }
+}

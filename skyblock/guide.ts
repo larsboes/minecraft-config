@@ -3,7 +3,7 @@
  * JEI reads them from the language file, so they follow the tables without any code.
  */
 import { CORES, CROWN, HEART, ISLANDS, MACHINES, MODELS, SEALS, SOILS } from "./extras.ts";
-import { CRUSH, POT_MAX, SIEVE, TOOLS } from "./gear.ts";
+import { CRUSH, FURNACES, perCoal, POT_MAX, SIEVE, TOOLS } from "./gear.ts";
 import { TIERS, TREES } from "./trees.ts";
 
 /** JEI has its own page for these. Two mods must not set the same text. */
@@ -31,7 +31,7 @@ export function sources(ns: string): Map<string, string[]> {
     say(tree.drop, `${tree.name} Tree (${TIERS[tree.tier].name.toLowerCase()}): ${odds(tree.chance)} leaves. Also from its pot.`);
     say(own(`${tree.id}_sapling`), `Grows a tree whose leaves drop ${drop}. Use a crook to get more. Crouch again and again beside it to make it grow.`);
     say(own(`${tree.id}_leaves`), `Drop ${drop}, ${odds(tree.chance)}. A crook rolls twice and gives more saplings.`);
-    say(own(`${tree.id}_pot`), `Grows ${drop}, and saplings, logs, sticks and leaves. It holds up to ${POT_MAX} of each. Right-click it to take them. Right-click it with a hopper to build that in: the pot then fills the container below by itself. Soil gives more, and crouching beside it helps.`);
+    say(own(`${tree.id}_pot`), `An older pot for the ${tree.name} Tree. Place it, and it becomes a Tree Pot with dirt and the sapling in it.`);
   }
   for (const [input, results] of Object.entries(SIEVE)) {
     say(input, `Sieve it for ${results.map(([item]) => named(item)).join(", ")}.`);
@@ -43,6 +43,10 @@ export function sources(ns: string): Map<string, string[]> {
   }
   for (const tool of TOOLS) {
     say(own(tool.id), tool.kind === "crook" ? "Break leaves with it for more drops, saplings and string." : "Crushes Cobblestone to Gravel, Gravel to Sand and Sand to Dust.");
+  }
+  say(own("tree_pot"), `Grows a tree in one block. Right-click it with dirt and a sapling, or put them in on its screen. It holds up to ${POT_MAX} of each item, and a right-click takes them. A hopper in it fills the container below. Better soil makes it faster. You get everything back when you break it.`);
+  for (const f of FURNACES) {
+    say(own(f.id), `Cooks in the backpack ${f.speed} times as fast as a furnace. One coal cooks ${perCoal(f)} items. A backpack takes one furnace.`);
   }
   say(own("sieve"), `Right-click it with ${Object.keys(SIEVE).map(named).join(", ")}.`);
   for (const m of MACHINES) {

@@ -9,7 +9,35 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "sky_trees:clay_pot"
+          "name": "sky_trees:tree_pot"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "sky_trees:clay_sapling"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "sky_trees:clay_pot",
+        "state": {
+          "soil": "0"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:dirt"
         }
       ]
     },

@@ -30,6 +30,7 @@ execute if score @s sq.crafting_terminal matches 2 run scoreboard players add @s
 execute if score @s sq.pickup matches 2 run scoreboard players add @s sq.coins 3
 execute if score @s sq.stack_upgrade matches 2 run scoreboard players add @s sq.coins 3
 execute if score @s sq.iron_backpack matches 2 run scoreboard players add @s sq.coins 3
+execute if score @s sq.bag_furnace matches 2 run scoreboard players add @s sq.coins 3
 execute if score @s sq.knife matches 2 run scoreboard players add @s sq.coins 2
 execute if score @s sq.straw matches 2 run scoreboard players add @s sq.coins 2
 execute if score @s sq.crops matches 2 run scoreboard players add @s sq.coins 2
@@ -62,6 +63,9 @@ execute if score @s sq.smelter matches 2 run scoreboard players add @s sq.coins 
 execute if score @s sq.factory matches 2 run scoreboard players add @s sq.coins 5
 execute if score @s sq.bio matches 2 run scoreboard players add @s sq.coins 5
 execute if score @s sq.battery matches 2 run scoreboard players add @s sq.coins 3
+execute if score @s sq.wind matches 2 run scoreboard players add @s sq.coins 5
+execute if score @s sq.sunlight matches 2 run scoreboard players add @s sq.coins 5
+execute if score @s sq.gas_power matches 2 run scoreboard players add @s sq.coins 6
 execute if score @s sq.jetpack matches 2 run scoreboard players add @s sq.coins 6
 execute if score @s sq.atomic matches 2 run scoreboard players add @s sq.coins 6
 execute if score @s sq.disassembler matches 2 run scoreboard players add @s sq.coins 8

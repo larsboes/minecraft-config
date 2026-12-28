@@ -1,0 +1,28 @@
+{
+  "type": "sophisticatedcore:upgrade_next_tier",
+  "pattern": [
+    "RMR",
+    "MUM",
+    "RNR"
+  ],
+  "key": {
+    "M": [
+      "minecraft:diamond"
+    ],
+    "R": [
+      "minecraft:redstone_block"
+    ],
+    "N": [
+      "minecraft:netherite_ingot"
+    ],
+    "U": [
+      "sky_trees:diamond_furnace_upgrade"
+    ]
+  },
+  "result": {
+    "id": "sky_trees:netherite_furnace_upgrade",
+    "count": 1
+  },
+  "copy": "U",
+  "show_notification": false
+}

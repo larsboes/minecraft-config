@@ -1,0 +1,25 @@
+{
+  "type": "sophisticatedcore:upgrade_next_tier",
+  "pattern": [
+    "MRM",
+    "RUR",
+    "MRM"
+  ],
+  "key": {
+    "M": [
+      "minecraft:gold_ingot"
+    ],
+    "R": [
+      "minecraft:redstone"
+    ],
+    "U": [
+      "sky_trees:iron_furnace_upgrade"
+    ]
+  },
+  "result": {
+    "id": "sky_trees:gold_furnace_upgrade",
+    "count": 1
+  },
+  "copy": "U",
+  "show_notification": false
+}

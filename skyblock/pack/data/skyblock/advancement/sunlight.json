@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:wind",
+  "display": {
+    "icon": {
+      "id": "mekanismgenerators:solar_generator"
+    },
+    "title": {
+      "text": "Power from the sun"
+    },
+    "description": {
+      "text": "Small and quiet, but only by day.\nReward: 90 XP, 5 coins, 32 × Glass"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanismgenerators:solar_generator"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/sunlight"
+  }
+}

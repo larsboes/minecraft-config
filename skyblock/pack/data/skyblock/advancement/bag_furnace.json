@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:pickup",
+  "display": {
+    "icon": {
+      "id": "sky_trees:iron_furnace_upgrade"
+    },
+    "title": {
+      "text": "Furnace to go"
+    },
+    "description": {
+      "text": "Your backpack smelts raw ores and food while you walk.\nReward: 60 XP, 3 coins, 32 × Coal"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:iron_furnace_upgrade"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/bag_furnace"
+  }
+}

@@ -1,11 +1,54 @@
 //! Plan a whole cook before charging the backpack. Only coal and charcoal burn, so nothing else is lost.
-/// Recipe type and speed relative to a furnace.
-pub fn recipe(path: &str) -> Option<(&'static str, u32)> {
+
+/// What a cooking upgrade does: its recipes, how many times as fast as a furnace, and its fuel in percent of one.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Oven {
+    pub kind: &'static str,
+    pub speed: u32,
+    pub fuel: u32,
+}
+
+include!("furnaces.generated.rs");
+
+pub fn oven(path: &str) -> Option<Oven> {
+    let plain = |kind, speed| Some(Oven { kind, speed, fuel: 100 });
     match path.strip_prefix("auto_").unwrap_or(path) {
-        "smelting_upgrade" => Some(("minecraft:smelting", 1)),
-        "smoking_upgrade" => Some(("minecraft:smoking", 2)),
-        "blasting_upgrade" => Some(("minecraft:blasting", 2)),
-        _ => None,
+        "smelting_upgrade" => plain("minecraft:smelting", 1),
+        "smoking_upgrade" => plain("minecraft:smoking", 2),
+        "blasting_upgrade" => plain("minecraft:blasting", 2),
+        path => FURNACES.iter().find(|(id, _)| *id == path).map(|(_, oven)| *oven),
+    }
+}
+
+impl Oven {
+    /// The burn time that a recipe of `time` furnace ticks takes.
+    pub fn cost(&self, time: u32) -> u32 {
+        (time * self.fuel).div_ceil(100).max(1)
+    }
+
+    /// How many items of the usual cooking time one coal cooks.
+    pub fn per_coal(&self) -> u32 {
+        BURN / self.cost(200)
+    }
+}
+
+/// One second of cooking, in furnace ticks. Progress on an item carries over to the next second.
+pub struct Shift {
+    pub done: u32,
+    pub left: u32,
+}
+
+impl Shift {
+    /// Works on an item of `time`. True when it is finished, and then the next one starts from nothing.
+    pub fn work(&mut self, time: u32) -> bool {
+        let used = self.left.min(time.saturating_sub(self.done));
+        self.left -= used;
+        self.done += used;
+        let ready = self.done >= time;
+        if ready {
+            self.done = 0;
+        }
+        ready
     }
 }
 
@@ -70,9 +113,41 @@ mod tests {
 
     #[test]
     fn recipes() {
-        assert_eq!(recipe("smelting_upgrade"), Some(("minecraft:smelting", 1)));
-        assert_eq!(recipe("auto_smoking_upgrade"), Some(("minecraft:smoking", 2)));
-        assert_eq!(recipe("blasting_upgrade"), Some(("minecraft:blasting", 2)));
+        assert_eq!(oven("smelting_upgrade"), Some(Oven { kind: "minecraft:smelting", speed: 1, fuel: 100 }));
+        assert_eq!(oven("auto_smoking_upgrade"), Some(Oven { kind: "minecraft:smoking", speed: 2, fuel: 100 }));
+        assert_eq!(oven("blasting_upgrade"), Some(Oven { kind: "minecraft:blasting", speed: 2, fuel: 100 }));
+        assert_eq!(oven("smelting_upgrade").unwrap().per_coal(), 8);
+        assert_eq!(oven("magnet_upgrade"), None);
+    }
+
+    #[test]
+    fn each_furnace_is_faster_and_burns_less() {
+        let mut last = oven("smelting_upgrade").unwrap();
+        for (id, _) in FURNACES {
+            let next = oven(id).unwrap();
+            assert!(next.speed > last.speed && next.per_coal() > last.per_coal(), "{id}");
+            last = next;
+        }
+    }
+
+    #[test]
+    fn a_fast_furnace_finishes_several_items_in_a_second() {
+        let count = |speed: u32, seconds: u32| {
+            let (mut done, mut items) = (0, 0);
+            for _ in 0..seconds {
+                let mut shift = Shift { done, left: 20 * speed };
+                while shift.left > 0 {
+                    items += u32::from(shift.work(200));
+                }
+                done = shift.done;
+            }
+            items
+        };
+        assert_eq!([1, 2, 16].map(|speed| count(speed, 10)), [1, 2, 16]);
+        assert_eq!(count(16, 1), 1);
+        // An item that was almost ready costs only the rest.
+        let mut shift = Shift { done: 190, left: 20 };
+        assert!(shift.work(200) && shift.left == 10 && shift.done == 0);
     }
 
     #[test]

@@ -1,0 +1,172 @@
+{
+  "template": "minecraft:glass",
+  "item": true,
+  "properties": {
+    "hardness": 0.6,
+    "sounds": "minecraft:terracotta",
+    "random_ticks": {
+      "property": "tree",
+      "values": [
+        "dirt",
+        "stone",
+        "sand",
+        "clay",
+        "coal",
+        "iron",
+        "copper",
+        "redstone",
+        "osmium",
+        "tin",
+        "gold",
+        "lead",
+        "lapis",
+        "quartz",
+        "certus",
+        "sky_stone",
+        "diamond",
+        "fluorite",
+        "uranium",
+        "leather",
+        "bone",
+        "slime",
+        "gunpowder",
+        "obsidian",
+        "ender",
+        "blaze",
+        "string",
+        "feather",
+        "glowstone",
+        "amethyst",
+        "prismarine",
+        "emerald",
+        "netherite",
+        "experience",
+        "wool",
+        "ink",
+        "ice",
+        "honey",
+        "bio_fuel",
+        "sulfur",
+        "silicon",
+        "fluix",
+        "uraninite",
+        "phantom",
+        "echo",
+        "sponge",
+        "soul",
+        "magma",
+        "ghast",
+        "skull",
+        "breeze",
+        "end_stone",
+        "chorus",
+        "shulker",
+        "star"
+      ]
+    }
+  },
+  "state_properties": {
+    "tree": {
+      "type": "enum",
+      "values": [
+        "none",
+        "dirt",
+        "stone",
+        "sand",
+        "clay",
+        "coal",
+        "iron",
+        "copper",
+        "redstone",
+        "osmium",
+        "tin",
+        "gold",
+        "lead",
+        "lapis",
+        "quartz",
+        "certus",
+        "sky_stone",
+        "diamond",
+        "fluorite",
+        "uranium",
+        "leather",
+        "bone",
+        "slime",
+        "gunpowder",
+        "obsidian",
+        "ender",
+        "blaze",
+        "string",
+        "feather",
+        "glowstone",
+        "amethyst",
+        "prismarine",
+        "emerald",
+        "netherite",
+        "experience",
+        "wool",
+        "ink",
+        "ice",
+        "honey",
+        "bio_fuel",
+        "sulfur",
+        "silicon",
+        "fluix",
+        "uraninite",
+        "phantom",
+        "echo",
+        "sponge",
+        "soul",
+        "magma",
+        "ghast",
+        "skull",
+        "breeze",
+        "end_stone",
+        "chorus",
+        "shulker",
+        "star"
+      ]
+    },
+    "soil": {
+      "type": "enum",
+      "values": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "stored": {
+      "type": "enum",
+      "values": [
+        "0",
+        "1"
+      ]
+    },
+    "hopper": {
+      "type": "enum",
+      "values": [
+        "no",
+        "yes"
+      ]
+    }
+  },
+  "default_state": {
+    "tree": "none",
+    "soil": "0",
+    "stored": "0",
+    "hopper": "no"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.125,
+        0,
+        0.125,
+        0.875,
+        1,
+        0.875
+      ]
+    ]
+  }
+}
