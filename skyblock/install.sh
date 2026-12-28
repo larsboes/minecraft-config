@@ -51,7 +51,7 @@ if [[ -n "$world" ]]; then
   check_packs "$world"
 fi
 
-uv run --no-project compat/prepare.py jei "$home"
+uv run --no-project compat/prepare.py rebuild "$home" jei_horizon
 bun generate.ts
 (cd mod && cargo horizon-mod build --wasm)
 cp mod/target/horizon-mod/sky_trees.hmod "$home/horizon-mods/"
@@ -59,6 +59,7 @@ mods="$(grep -v '^mod.sky_trees:' "$home/horizon-mods.txt")"
 printf '%s\nmod.sky_trees:true\n' "$mods" >"$home/horizon-mods.txt"
 # Leave backpack controls and crafting slots to the menu's own click handler.
 if grep -Fxq 'mod.item_scroller:true' "$home/horizon-mods.txt"; then
+  uv run --no-project compat/prepare.py rebuild "$home" item_scroller
   uv run --no-project compat/prepare.py rules "$home"
 fi
 # Sky Trees harvests these at the player, so nothing falls off the island. Keep a choice made in the game.

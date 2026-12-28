@@ -84,8 +84,9 @@ This authorizes the enabled code to run with your account's rights. Horizon reme
 A failed build restores the previous packages and requests the previous version.
 Check the selected version and `native/build.log` before opening a world after a failure.
 
-The installer also rebuilds JEI 0.5.0 from the registry package for [backpack recipes](#moving-items).
-The build path is fixed [for reproducibility](releases.md#reproducible-mod-builds). If the build hash is unknown, installation continues with registry JEI and no extra backpack display.
+The installer also rebuilds JEI 0.5.0 from the registry package for [backpack recipes](#moving-items),
+and Item Scroller 0.5.1, if it is on, for [double chests](#moving-items). A first rebuild takes about two minutes each.
+The build path is fixed [for reproducibility](releases.md#reproducible-mod-builds). If a build hash is unknown, installation continues with the registry package and without that addition.
 Review a new platform build before adding its hash to `tools/mod-scan.toml`.
 
 ### Capturing on Horizon 0342a42
@@ -311,8 +312,9 @@ Item Scroller starts switched off: turn on **Enable gameplay shortcuts** in its 
 
 The installer replaces whole-backpack exclusions in `config/item_scroller/rules.txt` with slot rules.
 Scroll and drag over storage and player slots. The backpack handles controls, upgrades and crafting slots.
-The four- and six-row fallback menus still have whole-menu exclusions.
-Double chests share the six-row menu. They keep normal Shift-click but lose the Item Scroller shortcuts below.
+The four- and six-row menus stay excluded, because Tom's terminals and Sophisticated chests have buttons among their slots.
+Double chests share the six-row menu. The rebuilt Item Scroller knows them by their title, so the shortcuts below work there.
+A double chest that was renamed in an anvil keeps only the normal Shift-click.
 
 | Over a slot | Moves |
 | --- | --- |

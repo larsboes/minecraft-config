@@ -68,6 +68,12 @@ version = "0.5.0"
 sha256 = "57fb19290f9917d2dde19b4d8cb82da6982338c0b8e0c24b5f1cfc955cfa3147"
 note = "Skyblock JEI rebuild with the backpack recipe display. Same import modules and capabilities."
 
+[[reviewed]]
+id = "item_scroller"
+version = "0.5.1"
+sha256 = "3d7d2d7a887ed731a3668da38158cd03f13cdf11ccbaf67e1747f018ad104030"
+note = "Skyblock rebuild for shortcuts in double chests. Same import modules and capabilities."
+
 # From the author's GitHub release for Horizon 0342a42. Its source equals the v2.4.3 tag.
 [[reviewed]]
 id = "refined_storage_horizon"
