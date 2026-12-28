@@ -12,10 +12,12 @@ for mod in mekanism_horizon ae2_horizon jei_horizon sophisticatedcore toms_stora
   grep -Fxq "mod.$mod:true" "$home/horizon-mods.txt" || { echo "Install $mod first (docs/skyblock.md)." >&2; exit 1; }
 done
 # Packs of this repository that also fit an island.
-extras=(fast_leaf_decay replant waystones)
+extras=(fast_leaf_decay waystones)
+# Packs that earlier installs added. Right-click harvesting replaces replant.
+retired=(replant)
 # Replaces a pack only if it is ours: our packs hold a data folder of their own name.
 check_packs() {
-  for pack in skyblock "${extras[@]}"; do
+  for pack in skyblock "${extras[@]}" "${retired[@]}"; do
     if [[ -e "$1/$pack" && ! -d "$1/$pack/data/$pack" ]]; then
       echo "Not our pack, nothing changed: $1/$pack" >&2
       exit 1
@@ -31,6 +33,9 @@ install_packs() {
     mkdir -p "$1/$extra"
     cp ../datapacks/packs/"$extra"/pack.mcmeta "$1/$extra/"
     cp -R ../datapacks/packs/"$extra"/data "$1/$extra/data"
+  done
+  for old in "${retired[@]}"; do
+    rm -rf "${1:?}/$old"
   done
 }
 
@@ -55,6 +60,14 @@ printf '%s\nmod.sky_trees:true\n' "$mods" >"$home/horizon-mods.txt"
 # Leave backpack controls and crafting slots to the menu's own click handler.
 if grep -Fxq 'mod.item_scroller:true' "$home/horizon-mods.txt"; then
   uv run --no-project compat/prepare.py rules "$home"
+fi
+# Sky Trees harvests these at the player, so nothing falls off the island. Keep a choice made in the game.
+if grep -Fxq 'mod.right_click_crops:true' "$home/horizon-mods.txt"; then
+  switches="$home/horizon-mods/.horizon-mod-data/right_click_crops"
+  mkdir -p "$switches"
+  for plant in beetroot cactus carrots cocoa nether_wart potatoes sugar_cane wheat; do
+    [[ -e "$switches/$plant" ]] || printf false >"$switches/$plant"
+  done
 fi
 install_packs "$home/new-world-datapacks"
 if [[ -n "$world" ]]; then

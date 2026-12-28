@@ -147,9 +147,10 @@ Reused instead of built again:
 - **Mekanism's crusher** already turns cobblestone into gravel and sand. The pack adds sand to dust.
 - **The recipe book** shows every recipe of this pack from the start. AE2 and Mekanism unlock their crafting recipes themselves.
   Sophisticated Storage and Backpacks unlock none, so `UNLOCKS` in `gear.ts` names the useful ones. Machine recipes are only in JEI.
-- **Our own packs:** the installer adds [`fast_leaf_decay`](../datapacks/README.md#fast_leaf_decay), [`replant`](../datapacks/README.md#replant)
+- **Our own packs:** the installer adds [`fast_leaf_decay`](../datapacks/README.md#fast_leaf_decay)
   and [`waystones`](../datapacks/README.md#waystones). Lodestones link the islands. Each pack checks for players every 4 ticks, the only polling here.
-- Left out: `timber` would replant an oak, because every tree has an oak trunk. `block_crushing` makes the hammer pointless.
+- Left out: [`replant`](../datapacks/README.md#replant) repeats what a right-click does here. The installer removes an earlier copy.
+  `timber` would replant an oak, because every tree has an oak trunk. `block_crushing` makes the hammer pointless.
   `forever_guide` and `sacks` belong to the survival world, and advancements and Tom's Storage do their jobs here.
 
 ## Food, building and big power
@@ -227,6 +228,31 @@ Each has one optional quest in the building chapter. Without the mod, that quest
 - [Xtones Reworked](https://playhorizon.dev/mods/xtonesreworked) 1.1.1-1.21.1 adds 34 families of 16 decorative blocks each, plus the xtone tile and flat lamp.
 - [Simply Light](https://playhorizon.dev/mods/simplylight) 0.2.3 adds 160 lighting blocks in 16 colours. The port does not support redstone switching.
 - [Additional Lights](https://playhorizon.dev/mods/additional_lights) 3.1.5 adds 24 lamps, 28 floor torches and 28 wall torches.
+
+### More optional mods
+
+All are sandboxed or content only. They need no native build.
+
+- [Right-Click Crops](https://playhorizon.dev/mods/right_click_crops) 2.0.1 adds bamboo, kelp, melon, pumpkin, torchflower, pitcher crop and hanging or twisting vines.
+  Sky Trees keeps the plants it already harvests, because it drops them at the player. The installer turns those off in the mod unless you set them.
+- [Villagers in a Box](https://playhorizon.dev/mods/villagers_in_a_box) 0.20.4 carries villagers as items and puts them to work. Its iron farm competes with the Iron Tree.
+- [Extended Crafting](https://playhorizon.dev/mods/extendedcrafting) 0.1.2 adds tables up to 9x9 and singularities. No quest uses them.
+  The log reports `extendedcrafting:feature_flag` recipes as left out while Horizon preloads. They exist once the world is open.
+- [Energized Power](https://playhorizon.dev/mods/energizedpower) 0.3.1 adds generators and machines that share FE with Mekanism.
+  Its cables need insulators, which only an Electrician villager sells. Mekanism's cables do the same job.
+- [Macaw's Fences and Walls](https://playhorizon.dev/mods/mcwfences) 1.0.1 and [Macaw's Paths and Pavings](https://playhorizon.dev/mods/mcwpaths) 0.1.0 add decorative blocks.
+- [Clumps](https://playhorizon.dev/mods/clumps) 26.3.2 merges experience orbs.
+- [Refined Storage Horizon](https://github.com/redere1234/refined-storage-horizon) 2.4.3 is a second storage network beside AE2.
+  The registry's 2.1.9 does not run on 0342a42. Use the author's build for it:
+
+```sh
+gh release download v2.4.3 -R redere1234/refined-storage-horizon -p '*-nightly-2026-12-25.hmod' -O "$HORIZON_GAME_HOME/horizon-mods/refined_storage_horizon.hmod"
+echo 'mod.refined_storage_horizon:true' >>"$HORIZON_GAME_HOME/horizon-mods.txt"
+uv run --no-project tools/mod_scan.py "$HORIZON_GAME_HOME"
+```
+
+The scan compares the file with its [reviewed checksum](../tools/mod-scan.toml). Do not open a world if it fails.
+A Mekanism energy cube powers the Controller only through its front.
 
 ### Moving items
 
@@ -317,6 +343,7 @@ key.trinkets.open:key.keyboard.n
 key.mekanism_horizon.mode:key.keyboard.period
 key.chunkmap.add_waypoint:key.keyboard.y
 key.jade_horizon.toggle:key.keyboard.unknown
+key.refined_storage_horizon.abrir_panel_inalambrico:key.keyboard.i
 ```
 
 - `C`: Vein Miner's own key, the grave accent, is hard to reach on a German keyboard. Unbind the creative-only **Save Hotbar Activator**, which uses `C`.
@@ -326,6 +353,7 @@ key.jade_horizon.toggle:key.keyboard.unknown
   To keep both controls, set `shaderPackKey:key.keyboard.f8` in `horizon-extras.txt` with the game closed.
 - The arrows control head mode (up), leg mode (left), feet mode (down) and HUD (right).
   This leaves `V` for cave mode, `J` for the backpack, `M` for the map and `H` for quests.
+- `I` opens the Refined Storage wireless grid, which ships on `G` like quick actions.
 - Jade's toggle needs a number pad.
 
 ## Findings
