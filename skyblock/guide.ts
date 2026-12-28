@@ -4,12 +4,16 @@
  */
 import { CORES, CROWN, HEART, ISLANDS, MACHINES, MODELS, SEALS, SOILS } from "./extras.ts";
 import { CRUSH, FURNACES, perCoal, POT_MAX, SIEVE, TOOLS } from "./gear.ts";
+import names from "./names.generated.json";
 import { TIERS, TREES } from "./trees.ts";
 
 /** JEI has its own page for these. Two mods must not set the same text. */
 const TAKEN = ["cobblestone", "obsidian", "slime_ball", "ender_pearl", "blaze_rod"].map((id) => `minecraft:${id}`);
 
+/** The game's name of an item. names.ts lists those that do not follow from the id. */
 export const named = (id: string) =>
+  (names as Record<string, string>)[id] ?? spelled(id);
+export const spelled = (id: string) =>
   id
     .split(":")[1]
     .replace("ts.", "")
@@ -20,26 +24,30 @@ export const named = (id: string) =>
 /** No percent signs: the game can read them as placeholders. */
 const odds = (chance: number) => `1 in ${Math.round(1 / chance)}`;
 
-/** Where each item comes from and what it is for, by item. The Quest Map shows it, and JEI too. */
-export function sources(ns: string): Map<string, string[]> {
+/**
+ * Where each item comes from and what it is for, by item, for the Quest Map.
+ * JEI has tabs for trees, the sieve and the hammer (pages.ts), so `tabs` leaves those lines out.
+ */
+export function sources(ns: string, tabs = false): Map<string, string[]> {
   const pages = new Map<string, string[]>();
   const say = (id: string, text: string) => pages.set(id, [...(pages.get(id) ?? []), text]);
+  const drawn = (id: string, text: string) => tabs || say(id, text);
   const own = (id: string) => `${ns}:${id}`;
 
   for (const tree of TREES) {
     const drop = named(tree.drop);
-    say(tree.drop, `${tree.name} Tree (${TIERS[tree.tier].name.toLowerCase()}): ${odds(tree.chance)} leaves. Also from its pot.`);
+    drawn(tree.drop, `${tree.name} Tree (${TIERS[tree.tier].name.toLowerCase()}): ${odds(tree.chance)} leaves. Also from its pot.`);
     say(own(`${tree.id}_sapling`), `Grows a tree whose leaves drop ${drop}. Use a crook to get more. Crouch again and again beside it to make it grow.`);
     say(own(`${tree.id}_leaves`), `Drop ${drop}, ${odds(tree.chance)}. A crook rolls twice and gives more saplings.`);
     say(own(`${tree.id}_pot`), `An older pot for the ${tree.name} Tree. Place it, and it becomes a Tree Pot with dirt and the sapling in it.`);
   }
   for (const [input, results] of Object.entries(SIEVE)) {
-    say(input, `Sieve it for ${results.map(([item]) => named(item)).join(", ")}.`);
-    for (const [item, chance] of results) say(item, `Sieve ${named(input)}: ${odds(chance)}.`);
+    drawn(input, `Sieve it for ${results.map(([item]) => named(item)).join(", ")}.`);
+    for (const [item, chance] of results) drawn(item, `Sieve ${named(input)}: ${odds(chance)}.`);
   }
   for (const [input, result] of CRUSH) {
-    say(input, `A hammer turns it into ${named(result)}.`);
-    say(result, `Break ${named(input)} with a hammer.`);
+    drawn(input, `A hammer turns it into ${named(result)}.`);
+    drawn(result, `Break ${named(input)} with a hammer.`);
   }
   for (const tool of TOOLS) {
     say(own(tool.id), tool.kind === "crook" ? "Break leaves with it for more drops, saplings and string." : "Crushes Cobblestone to Gravel, Gravel to Sand and Sand to Dust.");
@@ -73,6 +81,6 @@ export function sources(ns: string): Map<string, string[]> {
 
 export function guide(ns: string): Record<string, string> {
   return Object.fromEntries(
-    [...sources(ns)].filter(([id]) => !TAKEN.includes(id)).map(([id, lines]) => [`jei_horizon.info.${id.replace(":", ".")}`, lines.join(" ")]),
+    [...sources(ns, true)].filter(([id]) => !TAKEN.includes(id)).map(([id, lines]) => [`jei_horizon.info.${id.replace(":", ".")}`, lines.join(" ")]),
   );
 }

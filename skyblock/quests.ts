@@ -50,6 +50,8 @@ function checkOrder(quests: Quest[]) {
   const got = new Set<string>();
   for (const q of quests) {
     if (!STEPS[q.id]) throw new Error(`steps.ts has no steps for ${q.id}`);
+    const bare = STEPS[q.id].find((s) => s.does.startsWith("Craft ") && !s.tip);
+    if (bare) throw new Error(`${q.id}: "${bare.does}" does not say what it takes`);
     for (const { tree, items } of STEPS[q.id]) {
       items.forEach((item) => got.add(item));
       if (!tree) continue;

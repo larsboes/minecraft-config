@@ -8,7 +8,7 @@
       "text": "Three at once"
     },
     "description": {
-      "text": "A factory works on several stacks at the same time.\nReward: 90 XP, 5 coins, 8 × Alloy Infused"
+      "text": "A factory works on several stacks at the same time.\nReward: 90 XP, 5 coins, 8 × Infused Alloy"
     },
     "frame": "task",
     "announce_to_chat": false

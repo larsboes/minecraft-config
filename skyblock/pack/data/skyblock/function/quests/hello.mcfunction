@@ -30,6 +30,7 @@ execute if score @s sq.crafting_terminal matches 1.. run function skyblock:quest
 execute if score @s sq.pickup matches 1.. run function skyblock:quests/had/pickup
 execute if score @s sq.stack_upgrade matches 1.. run function skyblock:quests/had/stack_upgrade
 execute if score @s sq.iron_backpack matches 1.. run function skyblock:quests/had/iron_backpack
+execute if score @s sq.bag_crafting matches 1.. run function skyblock:quests/had/bag_crafting
 execute if score @s sq.bag_furnace matches 1.. run function skyblock:quests/had/bag_furnace
 execute if score @s sq.knife matches 1.. run function skyblock:quests/had/knife
 execute if score @s sq.straw matches 1.. run function skyblock:quests/had/straw
@@ -63,6 +64,7 @@ execute if score @s sq.smelter matches 1.. run function skyblock:quests/had/smel
 execute if score @s sq.factory matches 1.. run function skyblock:quests/had/factory
 execute if score @s sq.bio matches 1.. run function skyblock:quests/had/bio
 execute if score @s sq.battery matches 1.. run function skyblock:quests/had/battery
+execute if score @s sq.purify matches 1.. run function skyblock:quests/had/purify
 execute if score @s sq.wind matches 1.. run function skyblock:quests/had/wind
 execute if score @s sq.sunlight matches 1.. run function skyblock:quests/had/sunlight
 execute if score @s sq.gas_power matches 1.. run function skyblock:quests/had/gas_power
@@ -224,6 +226,7 @@ execute if items entity @s container.* sophisticatedbackpacks:pickup_upgrade run
 execute if items entity @s container.* minecraft:copper_block run advancement grant @s only skyblock:had/minecraft/copper_block
 execute if items entity @s container.* sophisticatedbackpacks:stack_upgrade_starter_tier run advancement grant @s only skyblock:had/sophisticatedbackpacks/stack_upgrade_starter_tier
 execute if items entity @s container.* sophisticatedbackpacks:iron_backpack run advancement grant @s only skyblock:had/sophisticatedbackpacks/iron_backpack
+execute if items entity @s container.* sophisticatedbackpacks:crafting_upgrade run advancement grant @s only skyblock:had/sophisticatedbackpacks/crafting_upgrade
 execute if items entity @s container.* sophisticatedbackpacks:smelting_upgrade run advancement grant @s only skyblock:had/sophisticatedbackpacks/smelting_upgrade
 execute if items entity @s container.* sky_trees:iron_furnace_upgrade run advancement grant @s only skyblock:had/sky_trees/iron_furnace_upgrade
 execute if items entity @s container.* minecraft:flint run advancement grant @s only skyblock:had/minecraft/flint
@@ -293,17 +296,27 @@ execute if items entity @s container.* mekanism:basic_smelting_factory run advan
 execute if items entity @s container.* sky_trees:bio_fuel_sapling run advancement grant @s only skyblock:had/sky_trees/bio_fuel_sapling
 execute if items entity @s container.* mekanism:bio_fuel run advancement grant @s only skyblock:had/mekanism/bio_fuel
 execute if items entity @s container.* mekanismgenerators:bio_generator run advancement grant @s only skyblock:had/mekanismgenerators/bio_generator
-execute if items entity @s container.* mekanism:basic_energy_cube run advancement grant @s only skyblock:had/mekanism/basic_energy_cube
+execute if items entity @s container.* minecraft:gold_ingot run advancement grant @s only skyblock:had/minecraft/gold_ingot
 execute if items entity @s container.* mekanism:energy_tablet run advancement grant @s only skyblock:had/mekanism/energy_tablet
+execute if items entity @s container.* mekanism:basic_energy_cube run advancement grant @s only skyblock:had/mekanism/basic_energy_cube
+execute if items entity @s container.* mekanism:electrolytic_core run advancement grant @s only skyblock:had/mekanism/electrolytic_core
+execute if items entity @s container.* mekanism:electrolytic_separator run advancement grant @s only skyblock:had/mekanism/electrolytic_separator
+execute if items entity @s container.* mekanism:advanced_control_circuit run advancement grant @s only skyblock:had/mekanism/advanced_control_circuit
+execute if items entity @s container.* mekanism:purification_chamber run advancement grant @s only skyblock:had/mekanism/purification_chamber
+execute if items entity @s container.* mekanism:clump_iron run advancement grant @s only skyblock:had/mekanism/clump_iron
+execute if items entity @s container.* mekanism:clump_copper run advancement grant @s only skyblock:had/mekanism/clump_iron
+execute if items entity @s container.* mekanism:clump_gold run advancement grant @s only skyblock:had/mekanism/clump_iron
+execute if items entity @s container.* mekanism:clump_osmium run advancement grant @s only skyblock:had/mekanism/clump_iron
+execute if items entity @s container.* mekanism:clump_tin run advancement grant @s only skyblock:had/mekanism/clump_iron
+execute if items entity @s container.* mekanism:clump_lead run advancement grant @s only skyblock:had/mekanism/clump_iron
+execute if items entity @s container.* mekanism:clump_uranium run advancement grant @s only skyblock:had/mekanism/clump_iron
 execute if items entity @s container.* mekanismgenerators:wind_generator run advancement grant @s only skyblock:had/mekanismgenerators/wind_generator
 execute if items entity @s container.* mekanismgenerators:solar_panel run advancement grant @s only skyblock:had/mekanismgenerators/solar_panel
 execute if items entity @s container.* mekanismgenerators:solar_generator run advancement grant @s only skyblock:had/mekanismgenerators/solar_generator
-execute if items entity @s container.* mekanism:electrolytic_core run advancement grant @s only skyblock:had/mekanism/electrolytic_core
 execute if items entity @s container.* mekanismgenerators:gas_burning_generator run advancement grant @s only skyblock:had/mekanismgenerators/gas_burning_generator
 execute if items entity @s container.* sky_trees:tin_sapling run advancement grant @s only skyblock:had/sky_trees/tin_sapling
 execute if items entity @s container.* mekanism:raw_tin run advancement grant @s only skyblock:had/mekanism/raw_tin
 execute if items entity @s container.* mekanism:basic_chemical_tank run advancement grant @s only skyblock:had/mekanism/basic_chemical_tank
-execute if items entity @s container.* mekanism:electrolytic_separator run advancement grant @s only skyblock:had/mekanism/electrolytic_separator
 execute if items entity @s container.* mekanism:jetpack run advancement grant @s only skyblock:had/mekanism/jetpack
 execute if items entity @s container.* mekanism:enriched_diamond run advancement grant @s only skyblock:had/mekanism/enriched_diamond
 execute if items entity @s container.* mekanism:alloy_reinforced run advancement grant @s only skyblock:had/mekanism/alloy_reinforced
@@ -316,7 +329,6 @@ execute if items entity @s container.* mekanism:atomic_disassembler run advancem
 execute if items entity @s container.* sky_trees:sand_sapling run advancement grant @s only skyblock:had/sky_trees/sand_sapling
 execute if items entity @s container.* sky_trees:gold_sapling run advancement grant @s only skyblock:had/sky_trees/gold_sapling
 execute if items entity @s container.* minecraft:raw_gold run advancement grant @s only skyblock:had/minecraft/raw_gold
-execute if items entity @s container.* minecraft:gold_ingot run advancement grant @s only skyblock:had/minecraft/gold_ingot
 execute if items entity @s container.* sky_trees:quartz_sapling run advancement grant @s only skyblock:had/sky_trees/quartz_sapling
 execute if items entity @s container.* minecraft:quartz run advancement grant @s only skyblock:had/minecraft/quartz
 execute if items entity @s container.* sky_trees:certus_sapling run advancement grant @s only skyblock:had/sky_trees/certus_sapling

@@ -65,9 +65,9 @@ note = "Terminals use the cursor as a chest does. Same capabilities."
 [[reviewed]]
 id = "jei_horizon"
 version = "0.5.0"
-previous = ["57fb19290f9917d2dde19b4d8cb82da6982338c0b8e0c24b5f1cfc955cfa3147"]
-sha256 = "8e31bfc42c0cd698206d73410c47212192e83bead47c95bc323209aea7fa6eb9"
-note = "Skyblock JEI rebuild with the recipes of mods' own kinds, pages for trees and machines, and a search key that clears the field. Same import modules and capabilities."
+previous = ["8e31bfc42c0cd698206d73410c47212192e83bead47c95bc323209aea7fa6eb9", "57fb19290f9917d2dde19b4d8cb82da6982338c0b8e0c24b5f1cfc955cfa3147"]
+sha256 = "96fbb4d549f2da2d2e9e4e485a44ec18c4c4d5b432dbbb2f1868c30f12e013ea"
+note = "Skyblock JEI rebuild with the recipes of mods' own kinds, pages for trees and machines, + for those recipes at a crafting table, and a search key that clears the field. Same import modules and capabilities."
 
 [[reviewed]]
 id = "item_scroller"

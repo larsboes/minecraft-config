@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:pickup",
+  "display": {
+    "icon": {
+      "id": "sophisticatedbackpacks:crafting_upgrade"
+    },
+    "title": {
+      "text": "Workshop to go"
+    },
+    "description": {
+      "text": "A crafting grid in your backpack that refills itself.\nReward: 60 XP, 3 coins, 16 × Iron Ingot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sophisticatedbackpacks:crafting_upgrade"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/bag_crafting"
+  }
+}

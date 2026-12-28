@@ -27,6 +27,7 @@ function skyblock:quests/claim/crafting_terminal
 function skyblock:quests/claim/pickup
 function skyblock:quests/claim/stack_upgrade
 function skyblock:quests/claim/iron_backpack
+function skyblock:quests/claim/bag_crafting
 function skyblock:quests/claim/bag_furnace
 function skyblock:quests/claim/knife
 function skyblock:quests/claim/straw
@@ -56,6 +57,7 @@ function skyblock:quests/claim/smelter
 function skyblock:quests/claim/factory
 function skyblock:quests/claim/bio
 function skyblock:quests/claim/battery
+function skyblock:quests/claim/purify
 function skyblock:quests/claim/wind
 function skyblock:quests/claim/sunlight
 function skyblock:quests/claim/gas_power

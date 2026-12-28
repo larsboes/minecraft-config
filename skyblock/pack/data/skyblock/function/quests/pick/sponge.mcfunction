@@ -1,2 +1,2 @@
-scoreboard players set @s sq.goal 102
+scoreboard players set @s sq.goal 104
 function skyblock:quests/goal

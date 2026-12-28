@@ -6,7 +6,7 @@ temp="$(mktemp -d)"
 trap 'rm -rf "$temp"' EXIT
 mkdir -p "$temp/datapacks" "$temp/skyblock/mod/src"
 cp -R ../datapacks/lib "$temp/datapacks/lib"
-cp ./*.ts "$temp/skyblock/"
+cp ./*.ts names.generated.json "$temp/skyblock/"
 (cd "$temp/skyblock" && bun generate.ts)
 bun balance.ts --check
 python3 compat/test_backups.py

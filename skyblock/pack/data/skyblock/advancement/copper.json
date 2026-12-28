@@ -8,7 +8,7 @@
       "text": "Copper canopy"
     },
     "description": {
-      "text": "You need it for redstone and the first machines.\nReward: 40 XP, 2 coins, 16 × Redstone"
+      "text": "You need it for redstone and the first machines.\nReward: 40 XP, 2 coins, 16 × Redstone Dust"
     },
     "frame": "task",
     "announce_to_chat": false

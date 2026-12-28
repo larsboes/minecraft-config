@@ -110,6 +110,17 @@ def jei(root):
                 "registry: Registry::vanilla(),",
                 "registry: index::skyblock::registry(),",
             ),
+            (
+                "Out::Transfer { recipe, max } => host.transfer_recipe_id(&recipe, max),",
+                """Out::Transfer { recipe, max } => {
+                let target = with_state(|s| s.target).flatten();
+                match index::skyblock::fill(host, target, &recipe, max) {
+                    Ok(true) => {}
+                    Ok(false) => host.transfer_recipe_id(&recipe, max),
+                    Err(why) => notice(host, why, &[], true),
+                }
+            }""",
+            ),
             # The shortcut starts a new search. Alt+Up brings the old one back.
             (
                 """        if is("focusSearch") && self.visible(host) {

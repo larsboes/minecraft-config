@@ -115,5 +115,22 @@
 {"cat":"sky_trees:sieve","id":"sky_trees:sieve/dust","in":["sky_trees:dust"],"out":[{"id":"minecraft:bone_meal","says":"20 %"},{"id":"minecraft:redstone","says":"12 %"},{"id":"minecraft:lapis_lazuli","says":"5 %"},{"id":"minecraft:glowstone_dust","says":"5 %"},{"id":"mekanism:fluorite_gem","says":"2 %"},{"id":"minecraft:diamond","says":"1 %"},{"id":"mekanism:raw_uranium","says":"1 %"}]},
 {"cat":"sky_trees:hammer","id":"sky_trees:hammer/cobblestone","in":["minecraft:cobblestone"],"out":[{"id":"minecraft:gravel","says":""}]},
 {"cat":"sky_trees:hammer","id":"sky_trees:hammer/gravel","in":["minecraft:gravel"],"out":[{"id":"minecraft:sand","says":""}]},
-{"cat":"sky_trees:hammer","id":"sky_trees:hammer/sand","in":["minecraft:sand"],"out":[{"id":"sky_trees:dust","says":""}]}
+{"cat":"sky_trees:hammer","id":"sky_trees:hammer/sand","in":["minecraft:sand"],"out":[{"id":"sky_trees:dust","says":""}]},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/printed_logic_processor","in":["ae2:logic_processor_press","minecraft:gold_ingot"],"out":[{"id":"ae2:printed_logic_processor","says":""}],"note":"Press on top, material in the middle. You keep the press."},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/printed_calculation_processor","in":["ae2:calculation_processor_press","ae2:certus_quartz_crystal"],"out":[{"id":"ae2:printed_calculation_processor","says":""}],"note":"Press on top, material in the middle. You keep the press."},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/printed_engineering_processor","in":["ae2:engineering_processor_press","minecraft:diamond"],"out":[{"id":"ae2:printed_engineering_processor","says":""}],"note":"Press on top, material in the middle. You keep the press."},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/printed_silicon","in":["ae2:silicon_press","ae2:silicon"],"out":[{"id":"ae2:printed_silicon","says":""}],"note":"Press on top, material in the middle. You keep the press."},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/logic_processor","in":["ae2:printed_logic_processor","minecraft:redstone","ae2:printed_silicon"],"out":[{"id":"ae2:logic_processor","says":""}]},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/calculation_processor","in":["ae2:printed_calculation_processor","minecraft:redstone","ae2:printed_silicon"],"out":[{"id":"ae2:calculation_processor","says":""}]},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/engineering_processor","in":["ae2:printed_engineering_processor","minecraft:redstone","ae2:printed_silicon"],"out":[{"id":"ae2:engineering_processor","says":""}]},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/logic_processor_press_copy","in":["ae2:logic_processor_press","minecraft:iron_block"],"out":[{"id":"ae2:logic_processor_press","says":""}],"note":"Copies the press. You keep the old one."},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/calculation_processor_press_copy","in":["ae2:calculation_processor_press","minecraft:iron_block"],"out":[{"id":"ae2:calculation_processor_press","says":""}],"note":"Copies the press. You keep the old one."},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/engineering_processor_press_copy","in":["ae2:engineering_processor_press","minecraft:iron_block"],"out":[{"id":"ae2:engineering_processor_press","says":""}],"note":"Copies the press. You keep the old one."},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/silicon_press_copy","in":["ae2:silicon_press","minecraft:iron_block"],"out":[{"id":"ae2:silicon_press","says":""}],"note":"Copies the press. You keep the old one."},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/certus_quartz_dust","in":["ae2:certus_quartz_crystal"],"out":[{"id":"ae2:certus_quartz_dust","says":""}]},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/fluix_dust","in":["ae2:fluix_crystal"],"out":[{"id":"ae2:fluix_dust","says":""}]},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/ender_dust","in":["minecraft:ender_pearl"],"out":[{"id":"ae2:ender_dust","says":""}]},
+{"cat":"sky_trees:inscriber","id":"sky_trees:inscriber/sky_dust","in":["ae2:sky_stone_block"],"out":[{"id":"ae2:sky_dust","says":""}]},
+{"cat":"sky_trees:charger","id":"sky_trees:charger/charged_certus_quartz_crystal","in":["ae2:certus_quartz_crystal"],"out":[{"id":"ae2:charged_certus_quartz_crystal","says":""}]},
+{"cat":"sky_trees:charger","id":"sky_trees:charger/meteorite_compass","in":["minecraft:compass"],"out":[{"id":"ae2:meteorite_compass","says":""}]}
 ]

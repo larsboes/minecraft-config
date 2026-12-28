@@ -19,7 +19,8 @@ A powered AE2 network completed an autocrafting order. The full survival path fr
 Trees, quests and their rewards come from [`skyblock/trees.ts`](../skyblock/trees.ts). [`skyblock/steps.ts`](../skyblock/steps.ts) holds the steps. [`skyblock/quests.ts`](../skyblock/quests.ts) builds the functions and the tables that [the Quest Map](../skyblock/mod/src/map.rs) draws.
 The generator stops if a step asks for a tree before the trees it is made of, also for someone who skips every optional quest.
 `bun skyblock/balance.ts` prints what each tree gives and what its sapling costs ([Balance](#balance)).
-Never rename a quest id: it names the saved progress. Tools, sieve drops, pot speed and storage recipes come from
+Never rename a quest id: it names the saved progress.
+Items in quests carry the game's own names. After a quest names a new item, run [`names.ts`](../skyblock/names.ts), then `generate.ts`. Tools, sieve drops, pot speed and storage recipes come from
 [`skyblock/gear.ts`](../skyblock/gear.ts). Machines, soils, islands, monster models, seals and the crown come from [`skyblock/extras.ts`](../skyblock/extras.ts). After a change, close the game and run the installer.
 For an existing Skyblock world, back it up first with `horizon-launcher worlds backup <world> --instance <instance-id>`.
 Verify the archive. Add the world folder name to the installer command to update its datapacks.
@@ -145,13 +146,15 @@ The check fails when a sapling costs too much or, for the two rarest tiers, too 
 
 Reused instead of built again:
 
-- **JEI** shows an information page for our items and resources: which tree, which sieve input and the odds.
+- **JEI** shows an information page for our own items: what they do and how to use them.
   [`skyblock/guide.ts`](../skyblock/guide.ts) writes the texts from the tables, because JEI reads `jei_horizon.info.<namespace>.<item>` from any language file.
   JEI keeps its own page for cobblestone, obsidian, slime balls, ender pearls and blaze rods.
   Tabs for trees, pots, the sieve and the hammer show each result with its chance or its rate per hour.
   A search for a metal's ingot finds the tree of its ore, and a click on the sapling shows how to craft it.
   [`pages.ts`](../skyblock/pages.ts) writes them from the tables, and [`jei.rs`](../skyblock/compat/jei.rs) draws them.
-  The same file adds Mekanism's item machines and the crafting recipes that mods keep in a format of their own.
+  The same file adds tabs for Mekanism's and Energized Power's machines, the cooking pot, the cutting board, the Energizing Orb and AE2.
+  Chemicals stand in the text of a page, because JEI has no slots for them. Painting and pigments are left out.
+  It also shows the crafting recipes that mods keep in a format of their own. **+** places those with ordinary clicks.
 - **JEI's search** starts empty with `Ctrl+F`, or `Cmd+F` on a Mac. `Alt+Up` brings the last search back. Change the key under Controls.
 - **Mekanism's crusher** already turns cobblestone into gravel and sand. The pack adds sand to dust.
 - **The recipe book** shows every recipe of this pack from the start. AE2 and Mekanism unlock their crafting recipes themselves.
@@ -271,7 +274,7 @@ Every slot works as in a chest: left or right click, drag, double click, number 
 Only a Shift-click moves a stack straight across.
 
 **Upgrade a backpack:** Take it off with **N** first. Hover over it in your inventory and press **U** for uses.
-Click a higher tier in JEI to see its recipe. The backpack's own grid fills it with **+**. A crafting table cannot, so place the ingredients by hand there.
+Click a higher tier in JEI to see its recipe. **+** fills the backpack's own grid, a crafting table or, for small recipes, the inventory.
 Surround the basic backpack with eight iron or copper ingots. Copper takes four iron ingots in a cross to reach iron.
 Surround iron with gold ingots, then gold with diamonds. Use the smithing table for netherite.
 The bag keeps its contents and upgrades.

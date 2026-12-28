@@ -1,10 +1,11 @@
 //! What JEI shows beyond the game's own recipe types.
 //! - Crafting recipes of a mod's own kind. Horizon hands over neither their ingredients nor their result,
-//!   so they are read from the recipe's file. This only shows them. The craft stays the game's.
+//!   so they are read from the recipe's file. The craft stays the game's, and + fills the grid with clicks.
 //! - Pages with chances, such as a tree's drops. Sky Trees lists them in `jei_horizon/pages.json`.
-//! - Mekanism's machines.
+//! - Recipes of machines, the kitchen and the orb.
 use super::{Builder, Disp, MAX_ALTS, Rec, Recipe, grid_rec};
 use crate::recipes::{Category, Deco, Layout, Registry, Shape, SlotPos, fmt_num};
+use crate::transfer::Target;
 use mod_api::serde_json::{self, Value};
 use mod_api::*;
 use std::collections::VecDeque;
@@ -67,12 +68,80 @@ pub(super) fn display(b: &mut Builder<'_>, cat: usize, r: &Recipe) -> Option<Rec
         }
     }
     let result = made(b, &r.json["result"])?;
-    // `transfer` stays off: the crafting table cannot place these. The backpack can (`transfer.rs`).
     let rec = grid_rec(cat, r.id.clone(), grid, vec![result], false)?;
-    Some(Rec { server_recipe: true, ..rec })
+    Some(Rec { server_recipe: true, transfer: true, ..rec })
 }
 
-/// Up to two inputs, an arrow, then each result with a line below it, then a text.
+/// Fills an open crafting grid with a recipe that the game cannot place by itself. False: not such a recipe.
+/// A backpack has its own transfer (`transfer.rs` of this pack) and is no target here.
+pub fn fill(host: &mut dyn ClientHost, target: Option<Target>, id: &str, max: bool) -> Result<bool, &'static str> {
+    let (wide, own) = match target {
+        Some(Target::Crafting3x3) => (3, 10..46),
+        Some(Target::Inventory2x2) => (2, 9..45),
+        _ => return Ok(false),
+    };
+    let Some(recipe) = host.recipes_of_type("minecraft:crafting").iter().find(|r| r.id == id && hidden(r)).cloned() else {
+        return Ok(false);
+    };
+    let rec = display(&mut Builder { host: &*host, keys: Default::default() }, 0, &recipe).ok_or("jei_horizon.transfer.failed")?;
+    let cells: Vec<(usize, Vec<ItemKey>)> = (0..9)
+        .filter(|i| !rec.inputs[*i].is_empty())
+        .map(|i| (1 + i / 3 * wide + i % 3, rec.inputs[i].iter().map(|d| d.key).collect()))
+        .collect();
+    let menu = host.local_player().and_then(|p| p.container_menu(&*host)).ok_or("jei_horizon.transfer.failed")?;
+    if matches!(menu.carried(&*host), Some(Some(_))) {
+        return Err("jei_horizon.transfer.cursor");
+    }
+    let full = |host: &dyn ClientHost| (1..=wide * wide).filter(|&slot| matches!(menu.slot(host, slot), Some(Some(_)))).collect::<Vec<_>>();
+    let old: Vec<MenuClick> = full(&*host).into_iter().map(|slot| MenuClick::QuickMove { slot }).collect();
+    if !old.is_empty() && (!menu.click(host, &old) || !full(&*host).is_empty()) {
+        return Err("jei_horizon.transfer.failed");
+    }
+    let have: Vec<(usize, ItemKey, u32)> = own.filter_map(|slot| menu.slot(&*host, slot)?.map(|s| (slot, s.item(), s.count()))).collect();
+    // Without the stack size of an item, its largest stack at hand is a safe limit.
+    let most = |item: ItemKey| have.iter().filter(|(_, k, _)| *k == item).map(|(_, _, n)| *n).max().unwrap_or(1);
+    let clicks = plan(&cells, &have, most, max).ok_or("jei_horizon.transfer.none")?;
+    if menu.click(host, &clicks) { Ok(true) } else { Err("jei_horizon.transfer.failed") }
+}
+
+/// The clicks that put one set, or with `max` as many as fit, into the cells. None: something is missing.
+fn plan<K: Copy + PartialEq>(cells: &[(usize, Vec<K>)], have: &[(usize, K, u32)], most: impl Fn(K) -> u32, max: bool) -> Option<Vec<MenuClick>> {
+    let biggest = if max { have.iter().map(|(_, _, n)| *n).max().unwrap_or(1) } else { 1 };
+    (1..=biggest).rev().find_map(|sets| place(cells, have, &most, sets))
+}
+
+/// Each cell holds one kind of item. The cell with the fewest choices goes first.
+fn place<K: Copy + PartialEq>(cells: &[(usize, Vec<K>)], have: &[(usize, K, u32)], most: &impl Fn(K) -> u32, sets: u32) -> Option<Vec<MenuClick>> {
+    let mut left = have.to_vec();
+    let mut order: Vec<_> = cells.iter().collect();
+    order.sort_by_key(|(_, any)| any.len());
+    let mut clicks = Vec::new();
+    let click = |slot: usize, button| MenuClick::Pickup { slot: Some(slot), button };
+    for (cell, any) in order {
+        let count = |k: K| left.iter().filter(|(_, item, _)| *item == k).map(|(_, _, n)| *n).sum::<u32>();
+        let item = any.iter().copied().filter(|k| most(*k) >= sets && count(*k) >= sets).max_by_key(|k| count(*k))?;
+        let mut need = sets;
+        for (slot, _, n) in left.iter_mut().filter(|(_, k, n)| *k == item && *n > 0) {
+            if need == 0 {
+                break;
+            }
+            clicks.push(click(*slot, MouseButton::Left));
+            if *n <= need {
+                clicks.push(click(*cell, MouseButton::Left));
+                need -= *n;
+                *n = 0;
+            } else {
+                clicks.extend((0..need).map(|_| click(*cell, MouseButton::Right)));
+                clicks.push(click(*slot, MouseButton::Left));
+                *n -= need;
+                need = 0;
+            }
+        }
+    }
+    Some(clicks)
+}
+
+/// Up to two inputs in a row, or six in two rows, then an arrow, then each result with a line below it, then a text.
 struct Page {
     uid: &'static str,
     title: &'static str,
@@ -82,11 +151,13 @@ struct Page {
 }
 
 const COLUMNS: usize = 3;
+/// Inputs that need a second row, and leave room for fewer columns of results.
+const WIDE: usize = 2;
 /// Results on one page. The builder splits a longer list.
 const MOST: usize = 9;
 const ROW: f32 = 29.;
 
-static PAGES: [Page; 12] = [
+static PAGES: [Page; 35] = [
     Page { uid: "sky_trees:tree", title: "jei_horizon.category.sky_trees.tree", icon: "sky_trees:gold_sapling", catalysts: &["sky_trees:crook", "sky_trees:iron_crook", "sky_trees:diamond_crook"], height: 92. },
     Page { uid: "sky_trees:pot", title: "jei_horizon.category.sky_trees.pot", icon: "sky_trees:tree_pot", catalysts: &["sky_trees:tree_pot"], height: 92. },
     Page { uid: "sky_trees:sieve", title: "jei_horizon.category.sky_trees.sieve", icon: "sky_trees:sieve", catalysts: &["sky_trees:sieve", "sky_trees:auto_sieve"], height: 88. },
@@ -99,10 +170,35 @@ static PAGES: [Page; 12] = [
     machine("mekanism:purifying", "block.mekanism.purification_chamber", "mekanism:purification_chamber", &["mekanism:purification_chamber"]),
     machine("mekanism:injecting", "block.mekanism.chemical_injection_chamber", "mekanism:chemical_injection_chamber", &["mekanism:chemical_injection_chamber"]),
     machine("mekanism:sawing", "block.mekanism.precision_sawmill", "mekanism:precision_sawmill", &["mekanism:precision_sawmill"]),
+    machine("mekanism:separating", "block.mekanism.electrolytic_separator", "mekanism:electrolytic_separator", &["mekanism:electrolytic_separator"]),
+    machine("mekanism:oxidizing", "block.mekanism.chemical_oxidizer", "mekanism:chemical_oxidizer", &["mekanism:chemical_oxidizer"]),
+    machine("mekanism:dissolution", "block.mekanism.chemical_dissolution_chamber", "mekanism:chemical_dissolution_chamber", &["mekanism:chemical_dissolution_chamber"]),
+    machine("mekanism:crystallizing", "block.mekanism.chemical_crystallizer", "mekanism:chemical_crystallizer", &["mekanism:chemical_crystallizer"]),
+    machine("mekanism:reaction", "block.mekanism.pressurized_reaction_chamber", "mekanism:pressurized_reaction_chamber", &["mekanism:pressurized_reaction_chamber"]),
+    machine("mekanism:nucleosynthesizing", "block.mekanism.antiprotonic_nucleosynthesizer", "mekanism:antiprotonic_nucleosynthesizer", &["mekanism:antiprotonic_nucleosynthesizer"]),
+    machine("farmersdelight:cooking", "block.farmersdelight.cooking_pot", "farmersdelight:cooking_pot", &["farmersdelight:cooking_pot"]),
+    machine("farmersdelight:cutting", "block.farmersdelight.cutting_board", "farmersdelight:cutting_board", &["farmersdelight:cutting_board"]),
+    machine("powah:energizing", "block.powah.energizing_orb", "powah:energizing_orb", &["powah:energizing_orb"]),
+    machine("ae2:transform", "jei_horizon.category.sky_trees.water", "minecraft:water_bucket", &["minecraft:water_bucket"]),
+    Page { uid: "sky_trees:inscriber", title: "block.ae2.inscriber", icon: "ae2:inscriber", catalysts: &["ae2:inscriber"], height: TALL },
+    Page { uid: "sky_trees:charger", title: "block.ae2.charger", icon: "ae2:charger", catalysts: &["ae2:charger"], height: 30. },
+    machine("energizedpower:alloy_furnace", "block.energizedpower.alloy_furnace", "energizedpower:alloy_furnace", &["energizedpower:alloy_furnace"]),
+    machine("energizedpower:assembling_machine", "block.energizedpower.assembling_machine", "energizedpower:assembling_machine", &["energizedpower:assembling_machine"]),
+    machine("energizedpower:charger", "block.energizedpower.charger", "energizedpower:charger", &["energizedpower:charger"]),
+    machine("energizedpower:compressor", "block.energizedpower.compressor", "energizedpower:compressor", &["energizedpower:compressor"]),
+    machine("energizedpower:crusher", "block.energizedpower.crusher", "energizedpower:crusher", &["energizedpower:crusher"]),
+    machine("energizedpower:crystal_growth_chamber", "block.energizedpower.crystal_growth_chamber", "energizedpower:crystal_growth_chamber", &["energizedpower:crystal_growth_chamber"]),
+    machine("energizedpower:energizer", "block.energizedpower.energizer", "energizedpower:energizer", &["energizedpower:energizer"]),
+    machine("energizedpower:metal_press", "block.energizedpower.metal_press", "energizedpower:metal_press", &["energizedpower:metal_press"]),
+    machine("energizedpower:plant_growth_chamber", "block.energizedpower.plant_growth_chamber", "energizedpower:plant_growth_chamber", &["energizedpower:plant_growth_chamber"]),
+    machine("energizedpower:pulverizer", "block.energizedpower.pulverizer", "energizedpower:pulverizer", &["energizedpower:pulverizer"]),
+    machine("energizedpower:sawmill", "block.energizedpower.sawmill", "energizedpower:sawmill", &["energizedpower:sawmill"]),
 ];
+/// Room for two rows and two lines of text.
+const TALL: f32 = 62.;
 
 const fn machine(uid: &'static str, title: &'static str, icon: &'static str, catalysts: &'static [&'static str]) -> Page {
-    Page { uid, title, icon, catalysts, height: 44. }
+    Page { uid, title, icon, catalysts, height: TALL }
 }
 
 struct Shown(&'static Page);
@@ -126,8 +222,10 @@ impl Category for Shown {
     /// `text` holds one line for each result, then the text below them.
     fn layout(&self, shape: &Shape) -> Layout {
         let slot = |x: f32, y: f32| SlotPos { x, y, big: false };
-        let mut decos = vec![Deco::Arrow { x: 37., y: 1., progress_ticks: None }];
-        let outputs: Vec<_> = (0..shape.outputs).map(|i| slot(62. + (i % COLUMNS) as f32 * 34., (i / COLUMNS) as f32 * ROW)).collect();
+        let wide = shape.inputs > WIDE;
+        let (row, start, columns) = if wide { (3, 80., 2) } else { (WIDE, 62., COLUMNS) };
+        let mut decos = vec![Deco::Arrow { x: start - 25., y: 1., progress_ticks: None }];
+        let outputs: Vec<_> = (0..shape.outputs).map(|i| slot(start + (i % columns) as f32 * 34., (i / columns) as f32 * ROW)).collect();
         let mut lines = shape.text.as_deref().unwrap_or_default().split('\n');
         for (at, line) in outputs.iter().zip(&mut lines) {
             // An argument, because a percent sign in a key would read as a placeholder.
@@ -135,10 +233,13 @@ impl Category for Shown {
         }
         let note = lines.collect::<Vec<_>>().join("\n");
         if !note.is_empty() {
-            let y = (shape.outputs.div_ceil(COLUMNS) as f32 * ROW + 2.).max(20.);
+            // A line below the results needs room only if there is one.
+            let last = if decos[1..].iter().all(|d| matches!(d, Deco::Label { args, .. } if args[0].is_empty())) { 20. } else { ROW + 2. };
+            let y = (shape.outputs.div_ceil(columns).max(1) - 1) as f32 * ROW + last;
+            let y = if shape.inputs > row { y.max(38.) } else { y };
             decos.push(Deco::Paragraph { x: 0., y, w: 160., key: note });
         }
-        Layout { inputs: (0..shape.inputs).map(|i| slot(i as f32 * 18., 0.)).collect(), outputs, decos }
+        Layout { inputs: (0..shape.inputs).map(|i| slot((i % row) as f32 * 18., (i / row) as f32 * 18.)).collect(), outputs, decos }
     }
 }
 
@@ -161,7 +262,7 @@ pub(super) enum Job {
 pub(super) fn jobs(host: &dyn ClientHost) -> VecDeque<Job> {
     let file = Identifier::parse("sky_trees:jei_horizon/pages.json").ok().and_then(|id| host.resource(PackType::ClientResources, &id));
     let pages: Vec<Value> = file.and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default();
-    let machines = PAGES.iter().map(|p| p.uid).filter(|uid| uid.starts_with("mekanism:"));
+    let machines = PAGES.iter().map(|p| p.uid).filter(|uid| !uid.starts_with("sky_trees:"));
     pages.into_iter().map(Job::Page).chain(machines.map(Job::Load)).collect()
 }
 
@@ -201,30 +302,107 @@ fn single(b: &mut Builder<'_>, v: &Value, count: u32) -> Vec<Disp> {
     any
 }
 
+/// The name of a chemical or fluid, and how much: `300 mB Ethene`.
+fn amount(b: &Builder<'_>, v: &Value) -> Option<String> {
+    let id = v.get("ingredient").or_else(|| v.get("id"))?.as_str()?;
+    let (space, path) = id.trim_start_matches('#').split_once(':')?;
+    let key = format!("chemical.{space}.{path}");
+    let name = match crate::tr(b.host, &key, &[]) {
+        name if name != key => name,
+        _ => path.replace('_', " "),
+    };
+    Some(format!("{} mB {name}", v["amount"].as_u64()?))
+}
+
+/// A result with what stands below it: its chance, or how many on average.
+fn yields(b: &mut Builder<'_>, v: &Value) -> Option<(Disp, String)> {
+    let chances: f64 = v["percentages"].as_array().map(|all| all.iter().filter_map(Value::as_f64).sum()).unwrap_or(1.);
+    let says = if let Some(chance) = v["chance"].as_f64() {
+        format!("{} %", fmt_num(chance as f32 * 100.))
+    } else if chances < 1. {
+        format!("{} %", fmt_num(chances as f32 * 100.))
+    } else if chances > 1. {
+        format!("{chances:.1} each")
+    } else {
+        String::new()
+    };
+    let item = if v["result"].is_object() { &v["result"] } else { v };
+    Some((made(b, item)?, says))
+}
+
 fn process(b: &mut Builder<'_>, cat: usize, r: &Recipe) -> Option<Rec> {
-    let mut inputs = Vec::new();
-    for v in ["input", "main_input", "item_input", "extra_input"].iter().filter_map(|k| r.json.get(*k)) {
+    let json = &r.json;
+    let mut inputs: Vec<Vec<Disp>> = Vec::new();
+    let mut needs = Vec::new();
+    let mut gives = Vec::new();
+    let several = json["ingredients"].as_array().into_iter().flatten();
+    let named = ["input", "main_input", "item_input", "extra_input", "ingredient", "pressMold"].iter().filter_map(|k| json.get(*k));
+    for v in several.chain(named) {
+        if v["amount"].is_u64() {
+            needs.extend(amount(b, v));
+            // The bucket stands for a fluid, so its uses lead here.
+            if let Some(fluid) = v["ingredient"].as_str().and_then(|id| id.strip_prefix("#c:")) {
+                let bucket = single(b, &Value::String(format!("#c:buckets/{fluid}")), 1);
+                inputs.extend((!bucket.is_empty()).then_some(bucket));
+            }
+            continue;
+        }
         let any = single(b, v, number(v));
         if any.is_empty() {
             return None;
         }
-        inputs.push(any);
+        // The same item again is one slot with a higher number.
+        match inputs.iter_mut().find(|old| old.iter().map(|d| d.key).eq(any.iter().map(|d| d.key))) {
+            Some(old) => old.iter_mut().zip(&any).for_each(|(d, more)| d.count += more.count),
+            None => inputs.push(any),
+        }
     }
-    let main = r.json.get("output").or_else(|| r.json.get("main_output"));
-    let mut results: Vec<(Disp, String)> = main.and_then(|v| made(b, v)).map(|d| (d, String::new())).into_iter().collect();
-    if let Some(extra) = r.json.get("secondary_output").and_then(|v| made(b, v)) {
-        let chance = r.json["secondary_chance"].as_f64().unwrap_or(1.) as f32;
+    for v in ["chemical_input", "fluid_input", "fluid"].iter().filter_map(|k| json.get(*k)) {
+        let each = if *v == json["chemical_input"] && json["per_tick_usage"].as_bool() == Some(true) { " each tick" } else { "" };
+        needs.extend(amount(b, v).map(|text| text + each));
+    }
+    if let Some(bowl) = json["container"]["id"].as_str().and_then(|id| b.key(id)) {
+        inputs.push(vec![Disp::plain(bowl, 1)]);
+    }
+    if json["tool"].is_object() || json["tool"].is_string() {
+        needs.push(tool(&json["tool"]).into());
+    }
+    if let Some(energy) = json["energy"].as_u64() {
+        needs.push(format!("{energy} FE"));
+    }
+    let mut results = Vec::new();
+    for v in ["output", "main_output", "result", "results", "secondaryResult"].iter().filter_map(|k| json.get(*k)) {
+        match v {
+            Value::Array(all) => results.extend(all.iter().filter_map(|v| yields(b, v))),
+            v if v["amount"].is_u64() => gives.extend(amount(b, v)),
+            v if v["id"].is_string() || v["result"].is_object() => results.extend(yields(b, v)),
+            v => {
+                results.extend(yields(b, &v["item"]));
+                gives.extend(["left", "right", "chemical"].iter().filter_map(|k| amount(b, &v[*k])));
+            }
+        }
+    }
+    if let Some((extra, _)) = json.get("secondary_output").and_then(|v| yields(b, v)) {
+        let chance = json["secondary_chance"].as_f64().unwrap_or(1.) as f32;
         results.push((extra, format!("{} %", fmt_num(chance * 100.))));
     }
-    let chemical = r.json["chemical_input"]["ingredient"].as_str().map(|id| {
-        let path = id.rsplit([':', '/']).next().unwrap_or(id).replace('_', " ");
-        let each = if r.json["per_tick_usage"].as_bool() == Some(true) { " each tick" } else { "" };
-        format!("Needs {} mB {path}{each}", r.json["chemical_input"]["amount"])
-    });
-    if inputs.is_empty() || results.is_empty() {
+    if inputs.len() > 6 || inputs.is_empty() && results.is_empty() || results.is_empty() && gives.is_empty() {
         return None;
     }
-    Some(record(cat, r.id.clone(), inputs, results, &chemical.unwrap_or_default()))
+    let line = |word: &str, list: &[String]| (!list.is_empty()).then(|| format!("{word} {}.", list.join(", ")));
+    let note: Vec<String> = line("Needs", &needs).into_iter().chain(line("Gives", &gives)).collect();
+    Some(record(cat, r.id.clone(), inputs, results, &note.join(" ")))
+}
+
+/// What to use on a cutting board.
+fn tool(v: &Value) -> &'static str {
+    match v["action"].as_str().or(v.as_str()).unwrap_or_default() {
+        "axe_dig" | "axe_strip" => "an axe",
+        "pickaxe_dig" => "a pickaxe",
+        "shovel_dig" => "a shovel",
+        "#c:shears" => "shears",
+        _ => "a knife",
+    }
 }
 
 fn record(cat: usize, id: String, inputs: Vec<Vec<Disp>>, results: Vec<(Disp, String)>, note: &str) -> Rec {
@@ -243,11 +421,11 @@ mod tests {
     fn every_page_fits() {
         assert_eq!(registry().len(), Registry::vanilla().len() + PAGES.len());
         for page in &PAGES {
-            let most = if page.uid.starts_with("mekanism:") {
+            let most = if !page.uid.starts_with("sky_trees:") || page.height == TALL {
                 2
             } else if page.uid.ends_with("sieve") {
                 MOST
-            } else if page.uid.ends_with("hammer") {
+            } else if page.uid.ends_with("hammer") || page.uid.ends_with("charger") {
                 1
             } else {
                 6
@@ -258,6 +436,31 @@ mod tests {
             assert!(plan.outputs.iter().all(|s| s.x + 18. <= width && s.y + 28. <= height));
             assert_eq!(plan.decos.len(), 1 + most);
         }
+    }
+
+    #[test]
+    fn six_inputs_leave_room_for_the_text() {
+        let shape = Shape { inputs: 6, outputs: 1, text: Some("\nNeeds 120000 FE.".into()), ..Default::default() };
+        let plan = Shown(&PAGES[4]).layout(&shape);
+        assert!(plan.inputs.iter().all(|s| s.x + 18. < plan.outputs[0].x - 24. && s.y + 18. <= 36.));
+        assert!(matches!(plan.decos.last(), Some(Deco::Paragraph { y, .. }) if *y == 38.));
+    }
+
+    #[test]
+    fn clicks_fill_the_grid() {
+        use MouseButton::{Left, Right};
+        let click = |slot, button| MenuClick::Pickup { slot: Some(slot), button };
+        let cells = [(1, vec!['a', 'b']), (2, vec!['a'])];
+        // The choosy cell gets the only `a`.
+        let one = plan(&cells, &[(10, 'a', 1), (11, 'b', 5)], |_| 64, false).unwrap();
+        assert_eq!(one, [click(10, Left), click(2, Left), click(11, Left), click(1, Right), click(11, Left)]);
+        assert!(plan(&cells, &[(11, 'b', 5)], |_| 64, true).is_none());
+        // Three sets: a split stack, and no more than the smaller pile allows.
+        let all = plan(&cells, &[(10, 'a', 2), (12, 'a', 1), (11, 'b', 9)], |_| 64, true).unwrap();
+        assert_eq!(all.iter().filter(|c| **c == click(1, Right)).count(), 3);
+        assert_eq!(all[..4], [click(10, Left), click(2, Left), click(12, Left), click(2, Left)]);
+        // An item that does not stack goes in once.
+        assert!(plan(&[(1, vec!['t'])], &[(10, 't', 1), (11, 't', 1)], |_| 1, true).unwrap().len() == 2);
     }
 
     #[test]
