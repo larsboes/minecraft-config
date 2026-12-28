@@ -279,13 +279,15 @@ In the settings, click a filter slot with an item. The slot copies the item and 
 Backpacks reject other backpacks and shulker boxes.
 
 **Cook from storage:** Carry the backpack with a smelting, smoking or blasting upgrade installed.
-Right-click the upgrade and add inputs to the allowlist. An empty allowlist cooks nothing.
+While its list is empty, the upgrade cooks raw ores and food. It leaves equipment, logs and cobblestone alone.
+Right-click the upgrade to choose items instead. Its page names the item it cooks, the progress and the fuel left.
+If it stops, the page gives the reason, such as missing fuel or no room.
 Both regular and automatic upgrades work automatically. A blocklist can let them melt equipment into nuggets.
 The standard recipe takes 200 ticks to smelt or 100 to smoke or blast.
 The filter controls inputs, not fuel. The bag uses coal or charcoal first, then coal blocks, dried kelp blocks or blaze rods.
 It can also burn logs, wood, planks, sticks and bamboo.
 The upgrade keeps unused burn time. It spends nothing unless the result fits.
-Its tooltip shows remaining fuel in ticks. Sky tools show their level, experience and bonuses after earning XP.
+Its tooltip shows the same status as the page. Sky tools show their level, experience and bonuses after earning XP.
 
 **Craft from storage:**
 
@@ -424,7 +426,8 @@ Not in the registry on 2026-12-26:
 - [x] Tested all six cooking upgrades on carried backpacks in a disposable world.
   Retest with four bamboo and one raw iron on the allowlist. Expect one ingot.
   With three bamboo or no room for the result, input and fuel must stay untouched.
-  An empty allowlist must leave an iron pickaxe intact even with coal in the bag.
+  An empty list must leave an iron pickaxe intact even with coal in the bag.
+- [ ] Test the upgrade page in game: an empty list with raw iron and coal, no fuel, a full bag and a placed backpack.
 - [x] Tested Tom's crafting and refill from a chest, backpack crafting, Pickup and Stack upgrades, and AE2 recipe transfer.
   To retest [Shift-click](#moving-items), hold Shift and use `click-at`. `click-slot … shift` bypasses Item Scroller.
 - [ ] Play from the island to the Heart of the Sky, and tune the drop rates and costs.

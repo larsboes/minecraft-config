@@ -532,8 +532,42 @@ fn shown(st: &ItemStack) -> Option<ItemStack> {
     contents::with_count(st, st.count().min(9999))
 }
 
+/// What an upgrade does with its present settings, for its page.
+fn explained(host: &dyn Host, up: &ItemStack, u: &upgrades::Upgrade) -> Vec<String> {
+    let cooking = matches!(u.kind, Kind::Smelting(..));
+    if cooking && crate::smelting::picks_itself(host, up, u) {
+        return vec!["Cooks raw ores and food, or pick items above".into()];
+    }
+    let does = match u.kind {
+        Kind::Smelting(..) => "Cooks",
+        Kind::Pickup => "Picks up",
+        Kind::Filter => "Lets in",
+        Kind::Magnet => "Pulls in",
+        Kind::Feeding => "Feeds you",
+        Kind::Compacting => "Compacts",
+        Kind::Void => "Destroys",
+        Kind::Restock => "Takes from a chest",
+        Kind::Deposit => "Puts in a chest",
+        Kind::Refill => "Refills your hand with",
+        _ => return Vec::new(),
+    };
+    let listed = upgrades::filters(host, up, u.filters).iter().any(Option::is_some);
+    let kin = if upgrades::match_mod(up) { "items of the same mods" } else { "the items above" };
+    let first = match (upgrades::allow_list(up, u), listed) {
+        (true, true) => format!("{does} only {kin}"),
+        (true, false) => "!Does nothing yet. Add items above".into(),
+        (false, true) => format!("{does} all but {kin}"),
+        (false, false) => format!("{does} everything it can"),
+    };
+    let mut lines = vec![first];
+    if !cooking {
+        lines.push("Shift-click an item below to add it".into());
+    }
+    lines
+}
+
 /// An installed upgrade, with a hint when it has settings.
-fn upgrade_shown(host: &dyn Host, s: &Session, up: &ItemStack) -> ItemStack {
+fn upgrade_shown(host: &dyn Host, s: &Session, c: &Contents, up: &ItemStack) -> ItemStack {
     let mut up = up.clone();
     let mut lines: Vec<Tag> = Vec::new();
     let push_line = |lines: &mut Vec<Tag>, text: String, color: &str| {
@@ -545,16 +579,13 @@ fn upgrade_shown(host: &dyn Host, s: &Session, up: &ItemStack) -> ItemStack {
     };
     match upgrades::of(host, &up) {
         Some(u) if matches!(u.kind, Kind::Smelting(..)) => {
-            if matches!(s.loc, Loc::Placed { .. }) {
-                push_line(&mut lines, "Only cooks in a carried backpack".into(), "yellow");
+            for line in crate::smelting::report(host, &up, c, !matches!(s.loc, Loc::Placed { .. })).0 {
+                match line.strip_prefix('!') {
+                    Some(line) => push_line(&mut lines, line.into(), "red"),
+                    None => push_line(&mut lines, line, "gold"),
+                }
             }
-            let burn = crate::smelting::counter(&up, "sky_burn_left");
-            if burn > 0 {
-                push_line(&mut lines, format!("Fuel left: {burn} ticks"), "gold");
-            } else {
-                push_line(&mut lines, "Uses stored fuel, including rods and wood".into(), "yellow");
-            }
-            push_line(&mut lines, "Right-click to choose cooking inputs".into(), "gray");
+            push_line(&mut lines, "Right-click to choose what it cooks".into(), "gray");
         }
         Some(u) if u.filters > 0 => push_line(&mut lines, "Right-click for settings".into(), "gray"),
         Some(u) if u.kind == Kind::Crafting && !s.wide => push_line(&mut lines, "Right-click for the crafting grid".into(), "gray"),
@@ -585,7 +616,7 @@ pub fn render(host: &mut dyn ServerHost, s: &Session, c: &Contents) -> Vec<Optio
             out[base] = button(host, "minecraft:hopper", "Sort", &["Or middle-click the storage"]);
             for (j, up) in c.upgrades.iter().enumerate() {
                 out[base + 1 + j] = match up {
-                    Some(up) => Some(upgrade_shown(host, s, up)),
+                    Some(up) => Some(upgrade_shown(host, s, c, up)),
                     None if s.wide => None,
                     None => button(host, "minecraft:light_gray_stained_glass_pane", "Upgrade slot", &[]),
                 };
@@ -618,12 +649,22 @@ pub fn render(host: &mut dyn ServerHost, s: &Session, c: &Contents) -> Vec<Optio
             let Some(u) = upgrades::of(host, &up) else { return out };
             let filters = upgrades::filters(host, &up, u.filters);
             let count = filters.len();
+            let mut words = explained(host, &up, &u);
+            let mut bar = None;
+            if matches!(u.kind, Kind::Smelting(..)) {
+                let (now, percent) = crate::smelting::report(host, &up, c, !matches!(s.loc, Loc::Placed { .. }));
+                words.extend(now);
+                bar = percent;
+            }
             for (cell, x) in out.iter_mut().zip(filters) {
                 *cell = x;
             }
             out[base] = button(host, "minecraft:arrow", "Back", &[]);
             if u.kind != Kind::Refill {
-                out[switch(s, 2)] = if upgrades::allow_list(&up, &u) {
+                let alone = matches!(u.kind, Kind::Smelting(..)) && crate::smelting::picks_itself(host, &up, &u);
+                out[switch(s, 2)] = if alone {
+                    button(host, "minecraft:white_wool", "Automatic", &["Cooks raw ores and food while the list is empty", "Click: cook everything except listed items"])
+                } else if upgrades::allow_list(&up, &u) {
                     button(host, "minecraft:white_wool", "Allow list", &["Only listed items match", "Click: switch to a block list"])
                 } else {
                     button(host, "minecraft:black_wool", "Block list", &["Listed items don't match; an empty list matches everything", "Click: switch to an allow list"])
@@ -654,8 +695,16 @@ pub fn render(host: &mut dyn ServerHost, s: &Session, c: &Contents) -> Vec<Optio
                 };
             }
             if s.wide {
-                // The screen shows as many filter slots as this hidden stack has books.
-                out[base + CONTROLS + MARK] = item(host, "minecraft:book").and_then(|b| contents::with_count(&b, count as u32));
+                // The screen shows as many filter slots as this hidden stack has books, and the words on it.
+                out[base + CONTROLS + MARK] = item(host, "minecraft:book").and_then(|b| contents::with_count(&b, count as u32)).map(|mut book| {
+                    let mut data = contents::custom_data(&book);
+                    contents::put(&mut data, "sky_words", Tag::String(words.join("\n").as_str().into()));
+                    if let Some(percent) = bar {
+                        contents::put(&mut data, "sky_bar", Tag::Int(percent as i32));
+                    }
+                    contents::set_custom_data(&mut book, data);
+                    book
+                });
             }
             out[if s.wide { base + CONTROLS + OUT } else { base + 8 }] = Some(up);
         }

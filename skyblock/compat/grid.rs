@@ -38,6 +38,31 @@ impl Grid {
         Some((layout(self.slots, self.columns, self.upgrades, h as f32 / scale), self.shows(host, mark.as_ref())))
     }
 
+    /// The words of an upgrade's page, and how far it is, in the place of the storage below the filter slots.
+    fn page(&self, host: &dyn ClientHost, draw: &mut dyn mod_api::DrawContext, [x, y]: [f32; 2], layout: &Layout, filters: usize) {
+        let Some(mark) = host.screen_menu().and_then(|menu| menu.slot(host, self.mark())).flatten() else { return };
+        let data = crate::contents::custom_data(&mark);
+        let words = crate::contents::get_str(&data, "sky_words").unwrap_or_default();
+        let Some([_, top]) = layout.slots[..self.slots].get(filters.div_ceil(self.columns) * self.columns).copied().flatten() else { return };
+        let bottom = layout.inventory_y - 13.;
+        draw.fill([x + 7., y + top - 1., layout.width - 14., bottom - top + 1.], 0xFFC6_C6C6);
+        let mut at = top + 1.;
+        for line in words.lines() {
+            if at + 8. > bottom {
+                break;
+            }
+            let (line, color) = line.strip_prefix('!').map_or((line, 0xFF40_4040), |line| (line, 0xFFA0_2010));
+            let left = x + (layout.width - draw.text_width(line)) / 2.;
+            draw.text(line, [left.floor(), y + at], color, false);
+            at += 10.;
+        }
+        if let Some(percent) = crate::contents::get_int(&data, "sky_bar") {
+            let (left, below) = (x + layout.width / 2. - 50., y + (at + 1.).min(bottom - 3.));
+            draw.fill([left, below, 100., 3.], 0xFF8B_8B8B);
+            draw.fill([left, below, percent.clamp(0, 100) as f32, 3.], 0xFFE0_7A10);
+        }
+    }
+
     /// Whether the open view uses menu slot `i`.
     fn used(&self, shows: &Shows, i: usize) -> bool {
         match (i.checked_sub(self.slots), shows) {
@@ -94,6 +119,9 @@ impl MenuPart for Grid {
             {
                 event.draw.fill([x + sx - 1., y + sy - 1., 18., 18.], 0xB0C6_C6C6);
             }
+        }
+        if let Shows::Filters(n) = shows {
+            self.page(host, event.draw, [x, y], &layout, n);
         }
         if matches!(shows, Shows::Crafting) {
             let at = [x + layout.width - 60. + 17., y + layout.inventory_y + 58., 18., 16.];

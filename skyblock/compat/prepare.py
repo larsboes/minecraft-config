@@ -214,7 +214,7 @@ def native(root):
             (
                 "    match base {",
                 """    if let Some((ty, speed)) = crate::fuel::recipe(base) {
-        // An empty allow list must not cook stored equipment.
+        // Without a list it cooks raw ores and food (smelting.rs), never stored equipment.
         return u(Kind::Smelting(ty, speed), f, true);
     }
     match base {""",
