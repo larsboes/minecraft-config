@@ -1,22 +1,23 @@
 //! Sky Trees: resource trees, pots that grow them in one block, sieving and hammering, and islands.
 //! Saplings and pots use vanilla's random ticks, blocks act on a
-//! click, a crouch grows what is near, machines act when an item arrives, and a pot is read only when a hopper or pipe asks.
+//! click, a crouch grows what is near, machines act when an item arrives, and a pot acts only when it grew.
 use mod_api::{
     ClientHost, ClientTickPostEvent, Host, PotentialSpawnsEvent, ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseScrolledPreEvent, ScreenMouseDraggedPreEvent, ScreenMouseButtonReleasedPreEvent, EntityPlaceEvent,
     ScreenOpening, ScreenOpeningEvent, ScreenRenderPostEvent, PlayerBreakSpeedEvent, PlayerDestroyedBlockEvent,
-    AttachmentCodec, AttachmentError, AttachmentType, BlockEntityOnLoadEvent, BlockEntityPart,
+    BlockEntityOnLoadEvent, BlockEntityPart,
     BlockEntityRef, BlockClick, BlockGrowFeatureEvent, BlockKey, BlockPart, BlockState, BlockUpdateFlags,
-    Command, Hand, RightClickBlockEvent, CommandArgumentValue, CommandSource, Compound, ContentsChangedEvent, Direction, Flow, Holder, Hooks, HostBlockStates, HostSide,
+    Command, Hand, RightClickBlockEvent, CommandArgumentValue, CommandSource, ContentsChangedEvent, Direction, Flow, Hooks, HostBlockStates, HostSide,
     HostTransaction, ITEMS, InteractionResult, ItemKey, ItemPart, RegisterCommandsEvent, RunModCommandEvent, UseItemEvent, ItemResource, ItemStack, LevelRandomHost,
-    LevelRef, LevelWriteHost, ModContainer, PlayerLoggedInEvent, PlayerRespawnedEvent, PlayerToggleSneakEvent, RandomSource, RandomTickEvent, Registrar,
-    RegistrationContext, ResourceHandler, ScheduledTaskEvent, ServerHost, ServerStartingEvent,
-    SoundSource, Tag, Transaction, UseItemOnEvent, UseWithoutItemEvent,
+    LevelRef, LevelWriteHost, ModContainer, PlayerLoggedInEvent, PlayerRespawnedEvent, PlayerToggleSneakEvent, RandomSource, RandomTickEvent, LevelDimension, Registrar,
+    RegistrationContext, ScheduledTaskEvent, ServerHost, ServerStartingEvent, ServerTickEvent,
+    SoundSource, UseItemOnEvent, UseWithoutItemEvent,
 };
 use std::sync::{Mutex, OnceLock};
 
 mod crown;
 mod flux;
 mod map;
+mod pots;
 mod safety;
 mod sort;
 mod tools;
@@ -24,8 +25,6 @@ mod torch;
 
 include!("trees.generated.rs");
 
-const STORED: &str = "stored";
-const SOIL: &str = "soil";
 /// How long a machine waits when the block below has no room, in ticks.
 const RETRY: u32 = 40;
 
@@ -50,6 +49,8 @@ fn retry(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
 const REACH: [i32; 2] = [3, 1];
 /// One in this many plants in reach grows a step at a crouch. A resource tree has its own number in TREES.
 const GROWS: i32 = 3;
+/// The same for the pots in reach. A pot grows many drops at once.
+const POT_GROWS: i32 = 12;
 
 /// Bone meal for some of the saplings and crops around the player, and a random tick for some pots.
 fn encourage(
@@ -71,7 +72,7 @@ fn encourage(
                 let pos = [x + dx, y + dy, z + dz];
                 let Some(state) = level.block_state(&*host, pos) else { continue };
                 let block = state.block();
-                let pot = state.property(&host.block_states(), STORED).ok().flatten().is_some();
+                let pot = pots::is_pot(block);
                 let plant = !pot
                     && ["minecraft:saplings", "minecraft:crops"]
                         .iter()
@@ -82,7 +83,7 @@ fn encourage(
                 }
                 let patience = saplings
                     .and_then(|keys| keys.iter().position(|k| *k == block))
-                    .map_or(GROWS, |i| TREES[i].2);
+                    .map_or(if pot { POT_GROWS } else { GROWS }, |i| TREES[i].2);
                 if level.random(host)?.next_int_bound(patience).ok()? != 0 {
                     continue;
                 }
@@ -111,16 +112,7 @@ impl Hooks for Mod {
         let _ = self.saplings.set(keys.collect());
         let wild_keys = WILD.iter().map(|id| registrar.block_key(id));
         let _ = self.wild.set(wild_keys.collect());
-        let soils = SOILS.map(|(soil, _)| registrar.item_key(soil));
-        for (pot, drop, chance) in POTS {
-            let block = registrar.block_key(pot);
-            let drop = registrar.item_key(drop);
-            registrar.block_part(block, Pot { drop, chance, soils });
-            registrar.block_capability(&ITEMS, &block, move |_, at, _, _| {
-                let (level, pos) = (at.level, at.pos);
-                Some(Box::new(PotItems { level, pos, drop }) as Box<dyn ResourceHandler<ItemResource>>)
-            });
-        }
+        pots::register(registrar);
         let sieve = registrar.block_key("sky_trees:sieve");
         registrar.block_part(sieve, Sieve);
         let machines = [
@@ -307,9 +299,13 @@ impl Hooks for Mod {
     fn server_starting(&self, _: &mut dyn ServerHost, _: &mut ServerStartingEvent) {
         WAITING.lock().unwrap().clear();
         flux::forget();
-        TRIED.lock().unwrap().clear();
+        pots::forget();
         torch::forget();
         safety::reset();
+    }
+
+    fn server_tick(&self, host: &mut dyn ServerHost, _: &mut ServerTickEvent<'_>) {
+        pots::harvest(host);
     }
 
     /// No monsters near a Mega Torch.
@@ -727,227 +723,6 @@ impl BlockPart for EndGate {
     }
 }
 
-struct Pot {
-    drop: ItemKey,
-    /// Out of 10000, per random tick.
-    chance: i32,
-    soils: [ItemKey; SOILS.len()],
-}
-
-#[mod_api::horizon_part]
-impl BlockPart for Pot {
-    fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow {
-        let roll = level
-            .random()
-            .and_then(|mut random| random.next_int_bound(10_000).ok())
-            .unwrap_or(10_000);
-        let states = level.block_states();
-        let soil = count(event.state.property(&states, SOIL).ok().flatten());
-        let stored = count(event.state.property(&states, STORED).ok().flatten());
-        // Above 10000 the pot is sure of one drop and rolls for the next.
-        let chance = self.chance * soil_speed(soil);
-        let grown = u32::try_from(chance / 10_000).unwrap_or(0) + u32::from(roll < chance % 10_000);
-        let next = (stored + grown).min(POT_MAX);
-        if next != stored {
-            if let Ok(state) = event.state.with(&states, STORED, &next.to_string()) {
-                let at = [event.pos.x, event.pos.y, event.pos.z];
-                level.set_block(at, state, BlockUpdateFlags::CLIENTS);
-            }
-        }
-        Flow::Continue
-    }
-
-    /// Better soil goes into the pot, and the old soil comes out.
-    fn use_item_on(
-        &self,
-        host: &mut dyn ServerHost,
-        event: &mut UseItemOnEvent<'_>,
-    ) -> Option<InteractionResult> {
-        let click = event.click;
-        let stack = click.stack?;
-        let held = stack.item().id(&*host);
-        let soil = SOILS.iter().position(|(item, _)| *item == held)? + 1;
-        let level = host.level(click.dimension.key().id())?;
-        let player = host.player(click.player)?;
-        let state = level.block_state(&*host, click.pos)?;
-        let states = host.block_states();
-        let old = count(state.property(&states, SOIL).ok().flatten()) as usize;
-        if soil <= old {
-            return Some(InteractionResult::Consume);
-        }
-        let next = state.with(&states, SOIL, &soil.to_string()).ok()?;
-        if !level.set_block(host, click.pos, next, BlockUpdateFlags::CLIENTS).ok()? {
-            return None;
-        }
-        if player.has_infinite_materials(&*host) != Some(true) {
-            let hand = host.living(player.entity())?;
-            if !hand.set_hand_item(host, click.hand, stack.clone().shrink(1)).ok()? {
-                return None;
-            }
-        }
-        if let Some(back) = old.checked_sub(1).and_then(|i| ItemStack::new(self.soils[i], 1)) {
-            let [x, y, z] = click.pos;
-            let _ = level.pop_resource(host, [x, y + 1, z], back);
-        }
-        let at = click.pos.map(|c| f64::from(c) + 0.5);
-        level.play_sound(host, "minecraft:item.bone_meal.use", at, SoundSource::Blocks, 0.8, 1.0);
-        Some(InteractionResult::SuccessServer)
-    }
-
-    /// An empty hand takes everything that is ripe.
-    fn use_without_item(
-        &self,
-        host: &mut dyn ServerHost,
-        event: &mut UseWithoutItemEvent<'_>,
-    ) -> Option<InteractionResult> {
-        if event.click.stack.is_some() {
-            return None;
-        }
-        let level = host.level(event.click.dimension.key().id())?;
-        let pos = event.click.pos;
-        give_back(host, level, pos);
-        let stack = ItemStack::new(self.drop, stored(host, level, pos))?;
-        if store(host, level, pos, 0) {
-            let _ = level.pop_resource(host, [pos[0], pos[1] + 1, pos[2]], stack);
-        }
-        Some(InteractionResult::SuccessServer)
-    }
-}
-
-/// What hoppers and pipes see: one slot that only gives. A pipe can try a move and cancel it, and
-/// a block write does not roll back. So each move also counts in [`TAKEN`], which does roll back.
-/// Where that count is lower than [`TRIED`], a move was cancelled, and [`give_back`] returns it.
-struct PotItems {
-    level: LevelRef,
-    pos: [i32; 3],
-    drop: ItemKey,
-}
-
-impl ResourceHandler<ItemResource> for PotItems {
-    fn size(&self, _: &mut dyn ServerHost) -> usize {
-        1
-    }
-    fn resource(&self, host: &mut dyn ServerHost, _: usize) -> Option<ItemResource> {
-        ItemStack::new(self.drop, self.amount(host, 0)).map(|s| ItemResource::of(&s))
-    }
-    fn amount(&self, host: &mut dyn ServerHost, _: usize) -> u32 {
-        give_back(host, self.level, self.pos);
-        stored(&*host, self.level, self.pos)
-    }
-    fn capacity(&self, _: &mut dyn ServerHost, _: usize, _: &ItemResource) -> u32 {
-        POT_MAX
-    }
-    fn is_valid(&self, _: &mut dyn ServerHost, _: usize, _: &ItemResource) -> bool {
-        false
-    }
-    fn insert(
-        &self,
-        _: &mut dyn ServerHost,
-        _: &Transaction,
-        _: usize,
-        _: &ItemResource,
-        _: u32,
-    ) -> u32 {
-        0
-    }
-    fn extract(
-        &self,
-        host: &mut dyn ServerHost,
-        _: &Transaction,
-        _: usize,
-        resource: &ItemResource,
-        amount: u32,
-    ) -> u32 {
-        if resource.item() != self.drop {
-            return 0;
-        }
-        let have = self.amount(host, 0);
-        let count = amount.min(have);
-        let total = taken(host, self.pos) + count;
-        if count == 0 || !take(host, self.pos, total) {
-            return 0;
-        }
-        if !store(host, self.level, self.pos, have - count) {
-            take(host, self.pos, total - count);
-            return 0;
-        }
-        let mut tried = TRIED.lock().unwrap();
-        tried.retain(|(level, pos, _)| (*level, *pos) != (self.level, self.pos));
-        tried.push((self.level, self.pos, total));
-        count
-    }
-}
-
-/// What the moves of the open transaction took from each pot, the cancelled ones included.
-static TRIED: Mutex<Vec<(LevelRef, [i32; 3], u32)>> = Mutex::new(Vec::new());
-
-/// What the moves of the open transaction took from the pots of a chunk: x, y, z and how many.
-/// A cancelled move takes its part back.
-static TAKEN: AttachmentType<Vec<[i32; 4]>> = AttachmentType {
-    namespace: "sky_trees",
-    name: "taken",
-    default: Vec::new,
-    codec: Some(AttachmentCodec {
-        encode: |taken| {
-            let flat = taken.iter().flatten().copied().collect();
-            Ok(Compound::from_iter([("pots".into(), Tag::IntArray(flat))]))
-        },
-        decode: |saved| match saved.get(&"pots".into()) {
-            Some(Tag::IntArray(flat)) => Ok(flat.chunks_exact(4).map(|c| [c[0], c[1], c[2], c[3]]).collect()),
-            _ => Err(AttachmentError::Decode),
-        },
-    }),
-    copy_on_death: false,
-    sync: false,
-};
-
-fn chunk_taken(host: &mut dyn ServerHost, [x, _, z]: [i32; 3]) -> (Holder, Vec<[i32; 4]>) {
-    let holder = Holder::Chunk([x >> 4, z >> 4]);
-    let all = TAKEN.get_existing(host.attachments(), holder).ok().flatten();
-    (holder, all.unwrap_or_default())
-}
-
-fn taken(host: &mut dyn ServerHost, pos: [i32; 3]) -> u32 {
-    let (_, all) = chunk_taken(host, pos);
-    all.iter().find(|entry| entry[..3] == pos).map_or(0, |entry| entry[3].unsigned_abs())
-}
-
-fn take(host: &mut dyn ServerHost, pos: [i32; 3], total: u32) -> bool {
-    let (holder, mut all) = chunk_taken(host, pos);
-    all.retain(|entry| entry[..3] != pos);
-    if total > 0 {
-        all.push([pos[0], pos[1], pos[2], total as i32]);
-    }
-    if all.is_empty() {
-        TAKEN.remove(host.attachments(), holder).is_ok()
-    } else {
-        TAKEN.set(host.attachments(), holder, all).is_ok()
-    }
-}
-
-/// Returns what cancelled moves took from the pot. Every access to a pot starts here.
-fn give_back(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) {
-    let kept = taken(host, pos);
-    let tried = {
-        let mut tried = TRIED.lock().unwrap();
-        let index = tried.iter().position(|(l, p, _)| (*l, *p) == (level, pos));
-        index.map_or(kept, |index| tried.swap_remove(index).2)
-    };
-    if tried > kept {
-        let have = stored(&*host, level, pos);
-        store(host, level, pos, (have + tried - kept).min(POT_MAX));
-    }
-    if kept == 0 {
-        return;
-    }
-    if host.transaction_current().is_none() {
-        // Those moves are final.
-        take(host, pos, 0);
-    } else {
-        TRIED.lock().unwrap().push((level, pos, kept));
-    }
-}
-
 /// Equal items as one amount, so that a full stack makes one move for each kind of item.
 fn merged(stacks: &[ItemStack]) -> Vec<(ItemResource, u32)> {
     let mut sums: Vec<(ItemResource, u32)> = Vec::new();
@@ -961,29 +736,6 @@ fn merged(stacks: &[ItemStack]) -> Vec<(ItemResource, u32)> {
     sums
 }
 
-fn soil_speed(soil: u32) -> i32 {
-    let index = (soil as usize).checked_sub(1);
-    index.and_then(|i| SOILS.get(i)).map_or(1, |(_, speed)| *speed)
-}
-
 fn count(value: Option<&str>) -> u32 {
     value.and_then(|v| v.parse().ok()).unwrap_or(0)
-}
-
-fn stored(host: &dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> u32 {
-    let states = host.block_states();
-    let state = level.block_state(host, pos);
-    count(state.and_then(|s| s.property(&states, STORED).ok().flatten()))
-}
-
-fn store(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], amount: u32) -> bool {
-    let Some(state) = level.block_state(&*host, pos) else {
-        return false;
-    };
-    let Ok(next) = state.with(&host.block_states(), STORED, &amount.to_string()) else {
-        return false;
-    };
-    level
-        .set_block(host, pos, next, BlockUpdateFlags::CLIENTS)
-        .unwrap_or(false)
 }

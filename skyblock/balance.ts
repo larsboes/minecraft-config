@@ -3,7 +3,6 @@
  * Usage: bun skyblock/balance.ts. It fails when a tree is out of line for its tier.
  */
 import { SOILS } from "./extras.ts";
-import { POT_LUCK } from "./gear.ts";
 import { TIERS, TREES, type Tree } from "./trees.ts";
 
 /** Leaves of one grown tree. Counted in game on 2026-12-26, see docs/skyblock.md. */
@@ -32,7 +31,7 @@ const LEAST_TREES: Record<number, number> = { 5: 0.5, 6: 2 };
 
 /** With a crook, which rolls every leaf twice. */
 const perTree = (t: Tree) => 2 * LEAVES * t.chance;
-const perHour = (t: Tree, soil = 1) => TICKS_PER_HOUR * t.chance * POT_LUCK * soil;
+const perHour = (t: Tree, soil = 1) => TICKS_PER_HOUR * t.chance * TIERS[t.tier].pot * soil;
 const problems: string[] = [];
 const rows = TREES.map((t) => {
   const [drop, count] = MADE_OF[t.ring] ?? [t.ring, 1];

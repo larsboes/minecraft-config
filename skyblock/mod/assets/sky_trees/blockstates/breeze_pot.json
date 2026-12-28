@@ -26,6 +26,14 @@
     },
     {
       "when": {
+        "hopper": "yes"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_hopper"
+      }
+    },
+    {
+      "when": {
         "stored": "0"
       },
       "apply": {

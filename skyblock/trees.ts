@@ -18,14 +18,17 @@ export interface Tree {
   color: string;
 }
 
-/** `patience`: one in this many crouches acts on the sapling. */
-export const TIERS: Record<number, { name: string; chance: number; patience: number }> = {
-  1: { name: "Basic", chance: 0.35, patience: 2 },
-  2: { name: "Common", chance: 0.2, patience: 3 },
-  3: { name: "Useful", chance: 0.14, patience: 4 },
-  4: { name: "Rare", chance: 0.09, patience: 5 },
-  5: { name: "Precious", chance: 0.045, patience: 7 },
-  6: { name: "Legendary", chance: 0.012, patience: 10 },
+/**
+ * `patience`: one in this many crouches acts on the sapling.
+ * `pot`: how many leaves' worth of drops a pot grows at a time. Less for the rare tiers, so that they stay rare.
+ */
+export const TIERS: Record<number, { name: string; chance: number; patience: number; pot: number }> = {
+  1: { name: "Basic", chance: 0.35, patience: 2, pot: 24 },
+  2: { name: "Common", chance: 0.2, patience: 3, pot: 24 },
+  3: { name: "Useful", chance: 0.14, patience: 4, pot: 20 },
+  4: { name: "Rare", chance: 0.09, patience: 5, pot: 16 },
+  5: { name: "Precious", chance: 0.045, patience: 7, pot: 12 },
+  6: { name: "Legendary", chance: 0.012, patience: 10, pot: 6 },
 };
 
 const LIST: (Omit<Tree, "chance"> & { bulk?: number })[] = [
@@ -149,7 +152,7 @@ export const QUESTS: Quest[] = [
   { id: "wool", chapter: "garden", parent: "silk", item: "minecraft:white_wool", title: "Sheep not needed", how: "Beds, elevators and colours need a lot of wool.", side: true, xp: 40, reward: [["minecraft:shears", 1]] },
   { id: "feather", chapter: "garden", parent: "leather", item: "minecraft:feather", title: "Birds of a branch", how: "Feathers make arrows.", xp: 40, reward: [["minecraft:arrow", 16]] },
   { id: "iron_crook", chapter: "garden", parent: "iron", item: "sky_trees:iron_crook", title: "A better crook", how: "It cuts leaves twice as fast and lasts longer.", xp: 40, reward: [["minecraft:bone_meal", 32]] },
-  { id: "pot", chapter: "garden", parent: "hammer", item: "sky_trees:dirt_pot", title: "Trees in pots", how: "A pot grows a tree in one block and fills the hopper below it.", learn: ["The sapling in the recipe decides what the pot grows. It needs one block, not a whole tree.", "An empty hand takes the drops. A hopper below the pot takes them by itself."], xp: 40, reward: [["minecraft:clay_ball", 16]] },
+  { id: "pot", chapter: "garden", parent: "hammer", item: "sky_trees:dirt_pot", title: "Trees in pots", how: "A pot grows a tree in one block, about once a minute.", learn: ["The sapling in the recipe decides what the pot grows. It needs one block, not a whole tree.", "A right-click takes the drops.", "Right-click the pot with a hopper to build it in. The pot then fills the chest below it by itself."], xp: 40, reward: [["minecraft:clay_ball", 16]] },
   { id: "island", chapter: "garden", parent: "leather", item: "sky_trees:meadow_island", title: "New neighbours", how: "It becomes a 9x9 island with animals. There are six kinds.", learn: ["With Chunk Map, press Y to mark your island. Press M to see the map."], xp: 40, paidBefore: true, choose: true, reward: [["minecraft:lead", 2], ["minecraft:egg", 8], ["minecraft:hay_block", 8]] },
   { id: "breed", chapter: "garden", parent: "island", item: "minecraft:wheat", title: "Baby steps", how: "Two animals and some food make a third one.", side: true, learn: ["Cows and sheep want wheat, pigs carrots, chickens seeds.", "Right-click two adults of the same kind, one after the other."], xp: 40, reward: [["minecraft:egg", 8]] },
   { id: "travel", chapter: "garden", parent: "island", item: "minecraft:lodestone", title: "Fast travel", how: "Lodestones link your islands. Stand on one to travel to another.", xp: 40, reward: [["minecraft:bread", 16]] },
