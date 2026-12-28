@@ -116,13 +116,13 @@ Hold an unenchanted diamond sword. These commands must apply Capturing III and p
 | Sugar cane, cactus, nether wart | Bone meal grows them, stalks up to `TALL` blocks. A right-click on a taller stalk harvests all but its lowest block |
 | Hammer | Crushes cobblestone to gravel, gravel to sand, and sand to dust |
 | Sieve | Right-click with dirt, gravel, sand or dust for seeds, ores and gems |
-| Tree pot | Grows one tree in one block, about once a minute, and holds up to `POT_MAX` drops. A right-click takes them. Right-click it with a hopper to build that in: the pot then fills the container below by itself. A separate hopper or pipe works too. Breaking the pot returns everything |
+| Tree pot | Grows one tree in one block, about once a minute: its resource, saplings, logs, sticks and leaves. It holds up to `POT_MAX` of each. A right-click takes them. Right-click it with a hopper to build that in: the pot then fills the container below by itself. A separate hopper or pipe works too. Breaking the pot returns everything |
 | Backpack, chests, barrels | Sophisticated Backpacks and Storage |
 | Terminal and cables | Tom's Storage. Put the terminal on an inventory connector, a cable connector or a chest, not on a plain cable |
 
 ## Balance
 
-Each tree has a tier in [`trees.ts`](../skyblock/trees.ts). `TIERS` sets the chance per leaf, how slowly a crouch grows the sapling, and how many leaves' worth a pot grows at a time. `bulk` corrects single resources.
+Each tree has a tier in [`trees.ts`](../skyblock/trees.ts). `TIERS` sets the chance per leaf, how slowly a crouch grows the sapling, and how many leaves' worth a pot grows at a time. `potYields` in [`gear.ts`](../skyblock/gear.ts) gives a pot the tree's own rates for the other items. Only the rate for whole leaves is a free choice. `bulk` corrects single resources.
 [`balance.ts`](../skyblock/balance.ts) turns the tables into drops per tree, drops per pot and hour, and the trees that one sapling costs.
 The check fails when a sapling costs too much or, for the two rarest tiers, too little.
 
