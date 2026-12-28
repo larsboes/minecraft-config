@@ -434,6 +434,18 @@ Ideas only: no quest, text, recipe or picture of these packs goes into this repo
 
 - **Longer production lines**: a few parts that only a chain of machines can make, so that automation pays off. From [GregTech CEu Modern](https://github.com/GregTechCEu/GregTech-Modern) and [GT New Horizons](https://github.com/GTNewHorizons/GT-New-Horizons-Modpack). Not their scale: this pack stays short. Wait until the pack has been played further, because long lines get tedious.
 
+### Pot upgrades
+
+Proposal, not decided and not built. A pot is one block, so each part has to work without a second pot.
+
+- **Ranks:** an iron, gold and diamond upgrade let one pot hold 2, 3 and 4 saplings, the same or different ones.
+  All share the soil and the hopper. The pot's screen makes the next rank, as the backpack does for its upgrades.
+- **Levels:** a pot learns from each harvest, up to level 10. It keeps its level and rank when it is broken.
+- **Fertilizer:** one more slot takes bone meal or compost made from the pot's own leaves and sticks. A hopper can fill it.
+- **Balance:** the bonuses add up, they do not multiply. Living soil gives 4, level 10 adds 2 and fertilizer adds 2,
+  so a tree grows at most 8 times as fast as in dirt. Multiplied, the same parts would give 16.
+- **Open:** whether levels need only time, or harvests by hand count more.
+
 ### Help with ports
 
 These registry ports by AdLf0208 are first parts of large mods. Changes go to the author's repository as an issue or a pull request, because only an entry's owner can publish a new version
