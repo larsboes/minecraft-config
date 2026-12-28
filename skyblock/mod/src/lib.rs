@@ -15,6 +15,7 @@ use mod_api::{
 use std::sync::{Mutex, OnceLock};
 
 mod crown;
+mod crucible;
 mod flux;
 mod map;
 mod pots;
@@ -113,6 +114,7 @@ impl Hooks for Mod {
         let wild_keys = WILD.iter().map(|id| registrar.block_key(id));
         let _ = self.wild.set(wild_keys.collect());
         pots::register(registrar);
+        crucible::register(registrar);
         let sieve = registrar.block_key("sky_trees:sieve");
         registrar.block_part(sieve, Sieve);
         let machines = [
@@ -254,6 +256,15 @@ impl Hooks for Mod {
         Flow::Cancel
     }
 
+    fn use_item_on_block(&self, host: HostSide, event: &mut mod_api::UseItemOnBlockEvent<'_>) -> Flow {
+        let HostSide::Client(host) = host else { return Flow::Continue };
+        if crucible::predict(&*host, event) {
+            *event.cancellation_result = InteractionResult::Success;
+            return Flow::Cancel;
+        }
+        pots::predict(&*host, event)
+    }
+
     fn entity_place(&self, host: &mut dyn ServerHost, event: &mut EntityPlaceEvent) -> Flow {
         flux::place(host, event);
         Flow::Continue
@@ -300,12 +311,14 @@ impl Hooks for Mod {
         WAITING.lock().unwrap().clear();
         flux::forget();
         pots::forget();
+        crucible::forget();
         torch::forget();
         safety::reset();
     }
 
     fn server_tick(&self, host: &mut dyn ServerHost, _: &mut ServerTickEvent<'_>) {
         pots::harvest(host);
+        crucible::melt(host);
     }
 
     /// No monsters near a Mega Torch.

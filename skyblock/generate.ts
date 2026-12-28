@@ -9,12 +9,13 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createEmitter, createPackMeta } from "../datapacks/lib/datapack.ts";
-import { CROOK_SAPLING, CROOK_STRING, CRUSH, PATTERNS, POT_MAX, POT_OLD_MAX, potYields, SAPLING_CHANCE, SIEVE, STICK_CHANCE, STORAGE_RECIPES, TOOLS, UNLOCKS } from "./gear.ts";
+import { BUCKETS, CRUCIBLE_PATTERN, HEAT, MELTS, STONES, CROOK_SAPLING, CROOK_STRING, CRUSH, FURNACES, PATTERNS, COMPOST, FOOD_BONUS, LEVEL_BONUS, POT_FOOD, POT_IN, POT_LEVELS, POT_MAX, POT_OUT, POT_POINTS, POT_RANKS, POT_PATTERN, POT_OLD_MAX, potYields, SAPLING_CHANCE, SIEVE, STICK_CHANCE, STORAGE_RECIPES, TICKS_PER_HOUR, TOOLS, UNLOCKS } from "./gear.ts";
 import { modExtras, packExtras } from "./emit-extras.ts";
 import { HEART, ISLANDS, MACHINES, MEGA_TORCH, SOILS } from "./extras.ts";
-import { guide } from "./guide.ts";
+import { guide, named } from "./guide.ts";
+import { pages, TITLES } from "./pages.ts";
 import { criteria, mapTable, questBook, questDone, rewardText } from "./quests.ts";
-import { dustTexture, leavesTexture, meshTexture, saplingTexture, toolTexture } from "./textures.ts";
+import { dustTexture, leavesTexture, meshTexture, saplingTexture, furnaceTexture, slotTexture, toolTexture } from "./textures.ts";
 import { QUESTS, TIERS, TREES } from "./trees.ts";
 
 const ROOT = new URL(".", import.meta.url).pathname;
@@ -36,8 +37,8 @@ const unlock = (id: string) =>
     criteria: { joined: { trigger: "minecraft:tick" } },
     rewards: { recipes: [id] },
   });
-/** One button in the book for all recipes that only differ in the tree or the biome. */
-const GROUPS = ["pot", "island"];
+/** One button in the book for all recipes that only differ in the biome. */
+const GROUPS = ["island"];
 async function emit(path: string, content: string | object) {
   const recipe = /^(\w+)\/recipe\/(\w+)\.json$/.exec(path);
   if (!recipe || typeof content === "string") return write(path, content);
@@ -101,8 +102,8 @@ const box = ([x1, y1, z1, x2, y2, z2]: Box, texture: string) => ({
 const blockItem = (id: string, model = id) =>
   put(`assets/${NS}/items/${id}.json`, { model: { type: "minecraft:model", model: `${NS}:block/${model}` } });
 
-// The pots: one block per tree, so what grows needs no saved data. The drops are in its block entity.
-// `stored` shows a ripe crown from 1. The pot's colour shows its soil, and a skirt the built-in hopper.
+// The Tree Pot. Its block entity holds what is in it, and the state shows it: the tree, a ripe crown while
+// `stored` is 1, the soil by the pot's colour, and a skirt for the hopper.
 const POT = box([2, 0, 2, 14, 7, 14], "#pot");
 const POT_TEXTURES = ["minecraft:block/terracotta", ...SOILS.map((soil) => soil.pot)];
 for (const [soil, texture] of POT_TEXTURES.entries()) {
@@ -133,6 +134,51 @@ await put(`assets/${NS}/models/block/pot_item.json`, {
   textures: { ...RIPE, pot: POT_TEXTURES[0] },
   elements: [POT, ...CROWN],
 });
+for (const [n, soil] of ["minecraft:block/dirt", ...SOILS.map((s) => s.top)].entries()) {
+  await put(`assets/${NS}/models/block/pot_soil_${n + 1}.json`, {
+    textures: { soil, particle: "minecraft:block/terracotta" },
+    elements: [box([3, 7, 3, 13, 7.1, 13], "#soil")],
+  });
+}
+// A band around the pot shows its rank.
+for (const [n, rank] of POT_RANKS.entries()) {
+  await put(`assets/${NS}/models/block/pot_rank_${n + 1}.json`, {
+    textures: { band: rank.band, particle: rank.band },
+    elements: [box([1.8, 4, 1.8, 14.2, 5.5, 14.2], "#band")],
+  });
+}
+const SOIL_STATES = ["0", ...POT_TEXTURES.map((_, n) => String(n + 1))];
+lang[`block.${NS}.tree_pot`] = "Tree Pot";
+await put(`data/${NS}/horizon/menu/tree_pot.json`, { slots: POT_IN + POT_OUT + POT_RANKS.length + 1, data_slots: 3, results: Array.from({ length: POT_OUT }, (_, n) => POT_IN + n) });
+await put(`data/${NS}/horizon/block/tree_pot.json`, {
+  template: "minecraft:glass",
+  item: true,
+  properties: { hardness: 0.6, sounds: "minecraft:terracotta", random_ticks: { property: "tree", values: TREES.map((t) => t.id) } },
+  state_properties: {
+    tree: { type: "enum", values: ["none", ...TREES.map((t) => t.id)] },
+    soil: { type: "enum", values: SOIL_STATES },
+    stored: { type: "enum", values: ["0", "1"] },
+    hopper: { type: "enum", values: ["no", "yes"] },
+    rank: { type: "enum", values: ["0", ...POT_RANKS.map((_, n) => String(n + 1))] },
+  },
+  default_state: { tree: "none", soil: "0", stored: "0", hopper: "no", rank: "0" },
+  shapes: { default: [[0.125, 0, 0.125, 0.875, 1, 0.875]] },
+});
+await put(`assets/${NS}/blockstates/tree_pot.json`, {
+  multipart: [
+    ...SOIL_STATES.map((soil) => ({ when: { soil }, apply: { model: `${NS}:block/pot_${Math.max(0, Number(soil) - 1)}` } })),
+    ...SOIL_STATES.slice(1).map((soil) => ({ when: { soil }, apply: { model: `${NS}:block/pot_soil_${soil}` } })),
+    { when: { hopper: "yes" }, apply: { model: `${NS}:block/pot_hopper` } },
+    ...POT_RANKS.map((_, n) => ({ when: { rank: String(n + 1) }, apply: { model: `${NS}:block/pot_rank_${n + 1}` } })),
+    ...TREES.flatMap((t) => [
+      { when: { tree: t.id, stored: "0" }, apply: { model: `${NS}:block/${t.id}_pot` } },
+      { when: { tree: t.id, stored: "1" }, apply: { model: `${NS}:block/${t.id}_pot_ripe` } },
+    ]),
+  ],
+});
+await blockItem("tree_pot", "pot_0");
+for (const slot of ["soil", "sapling", "hopper", "food"] as const) await put(`assets/${NS}/textures/gui/sprites/container/slot/pot_${slot}.png`, slotTexture(slot));
+// Older worlds have one pot block per tree. The mod turns each into a Tree Pot, see pots.rs.
 for (const tree of TREES) {
   const pot = `${tree.id}_pot`;
   lang[`block.${NS}.${pot}`] = `Potted ${tree.name} Tree`;
@@ -184,6 +230,37 @@ await put(`assets/${NS}/models/block/sieve.json`, {
 await blockItem("sieve");
 await put(`assets/${NS}/textures/block/mesh.png`, meshTexture());
 
+// The Crucible. The state shows how many buckets of lava are in it, or the stone on the way.
+const LAVA_LEVELS = Array.from({ length: BUCKETS + 1 }, (_, n) => String(n));
+lang[`block.${NS}.crucible`] = "Crucible";
+await put(`data/${NS}/horizon/block/crucible.json`, {
+  template: "minecraft:glass",
+  item: true,
+  properties: { hardness: 1.5, sounds: "minecraft:bricks", random_ticks: { property: "stone", values: ["1"] } },
+  state_properties: { stone: { type: "enum", values: ["0", "1"] }, lava: { type: "enum", values: LAVA_LEVELS } },
+  default_state: { stone: "0", lava: "0" },
+});
+await put(`assets/${NS}/models/block/crucible.json`, {
+  parent: "minecraft:block/block",
+  textures: { side: "minecraft:block/bricks", particle: "minecraft:block/bricks" },
+  elements: [
+    ...([[0, 0, 0, 4, 3, 4], [12, 0, 0, 16, 3, 4], [0, 0, 12, 4, 3, 16], [12, 0, 12, 16, 3, 16]] as Box[]).map((b) => box(b, "#side")),
+    ...([[0, 3, 0, 16, 5, 16], [0, 5, 0, 16, 16, 2], [0, 5, 14, 16, 16, 16], [0, 5, 2, 2, 16, 14], [14, 5, 2, 16, 16, 14]] as Box[]).map((b) => box(b, "#side")),
+  ],
+});
+const filled = (name: string, top: number, texture: string) =>
+  put(`assets/${NS}/models/block/crucible_${name}.json`, { textures: { inside: texture, particle: "minecraft:block/bricks" }, elements: [box([2, top - 0.1, 2, 14, top, 14], "#inside")] });
+await filled("stone", 6.5, "minecraft:block/cobblestone");
+for (const n of LAVA_LEVELS.slice(1)) await filled(`lava_${n}`, 5 + Number(n) * 2.5, "minecraft:block/lava_still");
+await put(`assets/${NS}/blockstates/crucible.json`, {
+  multipart: [
+    { apply: { model: `${NS}:block/crucible` } },
+    { when: { stone: "1", lava: "0" }, apply: { model: `${NS}:block/crucible_stone` } },
+    ...LAVA_LEVELS.slice(1).map((lava) => ({ when: { lava }, apply: { model: `${NS}:block/crucible_lava_${lava}` } })),
+  ],
+});
+await blockItem("crucible");
+
 lang[`block.${NS}.end_gate`] = "End Gate";
 await put(`data/${NS}/horizon/block/end_gate.json`, {
   template: "minecraft:glass",
@@ -227,10 +304,36 @@ for (const kind of ["crook", "hammer"]) await put(`data/${NS}/tags/item/${kind}s
 await put("data/minecraft/tags/item/hoes.json", { values: toolIds("crook") });
 await put("data/minecraft/tags/item/pickaxes.json", { values: toolIds("hammer") });
 await put("data/minecraft/tags/block/mineable/shovel.json", { values: [`${NS}:dust`, ...ISLANDS.map((i) => `${NS}:${i.id}_island`)] });
-await put("data/minecraft/tags/block/mineable/pickaxe.json", { values: [`${NS}:end_gate`, `${NS}:${HEART.id}`, ...MACHINES.map((m) => `${NS}:${m.id}`), ...TREES.map((t) => `${NS}:${t.id}_pot`)] });
+await put("data/minecraft/tags/block/mineable/pickaxe.json", { values: [`${NS}:end_gate`, `${NS}:${HEART.id}`, ...MACHINES.map((m) => `${NS}:${m.id}`), `${NS}:tree_pot`, `${NS}:crucible`, ...TREES.map((t) => `${NS}:${t.id}_pot`)] });
 await put("data/minecraft/tags/block/mineable/axe.json", { values: [`${NS}:sieve`, `${NS}:${MEGA_TORCH.id}`] });
 await put("data/minecraft/tags/block/mineable/hoe.json", { values: TREES.map((t) => `${NS}:${t.id}_leaves`) });
 await modExtras(NS, lang, put);
+for (const f of FURNACES) {
+  lang[`item.${NS}.${f.id}`] = f.name;
+  await put(`data/${NS}/horizon/item/${f.id}.json`, { template: "minecraft:stick" });
+  await put(`assets/${NS}/models/item/${f.id}.json`, { parent: "minecraft:item/generated", textures: { layer0: `${NS}:item/${f.id}` } });
+  await put(`assets/${NS}/items/${f.id}.json`, { model: { type: "minecraft:model", model: `${NS}:item/${f.id}` } });
+  await put(`assets/${NS}/textures/item/${f.id}.png`, furnaceTexture(f.color));
+}
+const furnaceItems = [...new Set(FURNACES.flatMap((f) => [`${NS}:${f.id}`, ...f.from, ...Object.values(f.parts)]))];
+await mkdir(join(ROOT, "compat"), { recursive: true });
+await writeFile(
+  join(ROOT, "compat/furnaces.generated.rs"),
+  [
+    "// Written by skyblock/generate.ts from gear.ts.",
+    "/// The furnace upgrades of Sky Trees.",
+    `const FURNACES: [(&str, Oven); ${FURNACES.length}] = [`,
+    ...FURNACES.map((f) => `    ("${f.id}", Oven { kind: "minecraft:smelting", speed: ${f.speed}, fuel: ${f.fuel} }),`),
+    "];",
+    "/// Every item in their recipes. The recipe code knows only items that were named to it at the start.",
+    `pub const FURNACE_ITEMS: [&str; ${furnaceItems.length}] = [`,
+    ...furnaceItems.map((item) => `    "${item}",`),
+    "];",
+    "",
+  ].join("\n"),
+);
+await put(`assets/${NS}/jei_horizon/pages.json`, `[\n${pages(NS).map((page) => JSON.stringify(page)).join(",\n")}\n]\n`);
+for (const [id, title] of Object.entries(TITLES)) lang[`jei_horizon.category.${NS}.${id}`] = title;
 Object.assign(lang, guide(NS));
 await put(`assets/${NS}/lang/en_us.json`, lang);
 for (const registry of ["block", "item"]) {
@@ -248,11 +351,29 @@ await put(
     "];",
     "/// How many different items a pot grows.",
     `const POT_SLOTS: usize = ${potYields(TREES[0]).length};`,
-    "/// Each pot, and what it grows in the order of its slots, with how many a random tick adds on average, times 10000.",
-    `const POTS: [(&str, [(&str, i32); POT_SLOTS]); ${TREES.length}] = [`,
-    ...TREES.map((t) => `    ("${NS}:${t.id}_pot", [${potYields(t).map(([item, n]) => `("${item}", ${Math.round(n * 10000)})`).join(", ")}]),`),
+    "/// Each tree, its pot block of older worlds, and what a pot grows with how many a random tick adds on average, times 10000.",
+    `const POTS: [(&str, &str, [(&str, i32); POT_SLOTS]); ${TREES.length}] = [`,
+    ...TREES.map((t) => `    ("${t.id}", "${NS}:${t.id}_pot", [${potYields(t).map(([item, n]) => `("${item}", ${Math.round(n * 10000)})`).join(", ")}]),`),
     "];",
     `const POT_MAX: u32 = ${POT_MAX};`,
+    "/// The Tree Pot's slots for soil, sapling and hopper come first, then those for what grew.",
+    `const POT_IN: usize = ${POT_IN};`,
+    `const POT_OUT: usize = ${POT_OUT};`,
+    "/// What a pot can become: the name, the item it costs, its name, and how many. Each one holds one more tree.",
+    `const POT_RANKS: [(&str, &str, &str, u32); ${POT_RANKS.length}] = [${POT_RANKS.map((r) => `("${r.name}", "${r.item}", "${named(r.item)}", ${r.count})`).join(", ")}];`,
+    "/// What feeds a pot, and for how many harvests.",
+    `const POT_FOOD: [(&str, i32); ${POT_FOOD.length}] = [${POT_FOOD.map(([id, n]) => `("${id}", ${n})`).join(", ")}];`,
+    `const POT_LEVELS: i32 = ${POT_LEVELS};`,
+    `const POT_POINTS: i32 = ${POT_POINTS};`,
+    "/// In tenths of the speed in dirt.",
+    `const LEVEL_BONUS: i32 = ${LEVEL_BONUS};`,
+    `const FOOD_BONUS: i32 = ${FOOD_BONUS};`,
+    "/// What the Crucible melts, how many make a bucket of lava, and how many buckets it holds.",
+    `const MELTS: [&str; ${MELTS.length}] = [${MELTS.map((id) => `"${id}"`).join(", ")}];`,
+    `const STONES: u32 = ${STONES};`,
+    `const CRUCIBLE_BUCKETS: u32 = ${BUCKETS};`,
+    "/// What heats it from below, and how many stones that melts at a random tick.",
+    `const HEAT: [(&str, u32); ${HEAT.flatMap((h) => h.blocks).length}] = [${HEAT.flatMap((h) => h.blocks.map((id) => `("${id}", ${h.stones})`)).join(", ")}];`,
     "/// What the sieve takes, and the loot table it rolls.",
     `const SIEVE: [(&str, &str); ${Object.keys(SIEVE).length}] = [`,
     ...Object.keys(SIEVE).map((item) => `    ("${item}", "${sieveTable(item)}"),`),
@@ -265,6 +386,8 @@ await put(
     `const SOILS: [(&str, i32); ${SOILS.length}] = [`,
     ...SOILS.map((soil) => `    ("${NS}:${soil.id}", ${soil.speed}),`),
     "];",
+    "/// Random ticks of one block in an hour, times 100.",
+    `const HOUR: i32 = ${Math.round(TICKS_PER_HOUR * 100)};`,
     "/// The island blocks and the function each one runs.",
     `const ISLANDS: [(&str, &str); ${ISLANDS.length}] = [`,
     ...ISLANDS.map((i) => `    ("${NS}:${i.id}_island", "${SKY}:islands/${i.id}"),`),
@@ -318,15 +441,17 @@ for (const tree of TREES) {
   const leaves = `${NS}:${tree.id}_leaves`;
   const drops = FORTUNE.map((k) => Number(Math.min(1, tree.chance * k).toFixed(4)));
   await emit(`${NS}/loot_table/blocks/${tree.id}_sapling.json`, selfDrop(sapling));
+  // A pot of an older world that breaks gives the new pot and what belongs in it.
   const pot = `${NS}:${tree.id}_pot`;
   await emit(`${NS}/loot_table/blocks/${tree.id}_pot.json`, {
     type: "minecraft:block",
     pools: [
-      ...selfDrop(pot).pools,
-      ...SOILS.map((soil, n) => ({
+      ...selfDrop(`${NS}:tree_pot`).pools,
+      ...selfDrop(sapling).pools,
+      ...["minecraft:dirt", ...SOILS.map((soil) => `${NS}:${soil.id}`)].map((name, n) => ({
         rolls: 1,
-        condition: { type: "minecraft:match_block", blocks: pot, state: { soil: String(n + 1) } },
-        entries: [{ type: "minecraft:item", name: `${NS}:${soil.id}` }],
+        condition: { type: "minecraft:match_block", blocks: pot, state: { soil: String(n) } },
+        entries: [{ type: "minecraft:item", name }],
       })),
       {
         rolls: 1,
@@ -334,13 +459,6 @@ for (const tree of TREES) {
         entries: [{ type: "minecraft:item", name: "minecraft:hopper" }],
       },
     ],
-  });
-  await emit(`${NS}/recipe/${tree.id}_pot.json`, {
-    type: "minecraft:crafting_shaped",
-    category: "misc",
-    pattern: ["BSB", "BDB", " B "],
-    key: { B: "minecraft:brick", S: sapling, D: "minecraft:dirt" },
-    result: { id: `${NS}:${tree.id}_pot` },
   });
   await emit(`${NS}/loot_table/blocks/${tree.id}_leaves.json`, {
     type: "minecraft:block",
@@ -433,7 +551,18 @@ for (const [item, results] of Object.entries(SIEVE)) {
     pools: results.map(([name, p]) => ({ rolls: 1, entries: [{ type: "minecraft:item", condition: chance(p), name }] })),
   });
 }
-for (const id of ["dust", "sieve", "end_gate", MEGA_TORCH.id, HEART.id, ...MACHINES.map((m) => m.id), ...ISLANDS.map((i) => `${i.id}_island`)]) await emit(`${NS}/loot_table/blocks/${id}.json`, selfDrop(`${NS}:${id}`));
+// The level and the rank stay with a broken pot. pots.rs gives the components.
+await emit(`${NS}/loot_table/blocks/tree_pot.json`, {
+  type: "minecraft:block",
+  pools: [
+    {
+      rolls: 1,
+      condition: { type: "minecraft:survives_explosion" },
+      entries: [{ type: "minecraft:item", name: `${NS}:tree_pot`, modifier: { type: "minecraft:copy_components", source: "block_entity", include: ["minecraft:custom_data", "minecraft:lore"] } }],
+    },
+  ],
+});
+for (const id of ["crucible", "dust", "sieve", "end_gate", MEGA_TORCH.id, HEART.id, ...MACHINES.map((m) => m.id), ...ISLANDS.map((i) => `${i.id}_island`)]) await emit(`${NS}/loot_table/blocks/${id}.json`, selfDrop(`${NS}:${id}`));
 for (const tool of TOOLS) {
   await emit(`${NS}/recipe/${tool.id}.json`, {
     type: "minecraft:crafting_shaped",
@@ -443,6 +572,37 @@ for (const tool of TOOLS) {
     result: { id: `${NS}:${tool.id}` },
   });
 }
+await emit(`${NS}/recipe/tree_pot.json`, {
+  type: "minecraft:crafting_shaped",
+  category: "misc",
+  pattern: POT_PATTERN,
+  key: { B: "minecraft:brick" },
+  result: { id: `${NS}:tree_pot` },
+});
+await emit(`${NS}/recipe/${COMPOST.id}.json`, {
+  type: "minecraft:crafting_shaped",
+  category: "misc",
+  pattern: COMPOST.pattern,
+  key: COMPOST.key,
+  result: { id: `${NS}:${COMPOST.id}` },
+});
+for (const f of FURNACES) {
+  // This kind keeps the settings of the upgrade in the middle.
+  await emit(`${NS}/recipe/${f.id}.json`, {
+    type: "sophisticatedcore:upgrade_next_tier",
+    pattern: f.pattern,
+    key: Object.fromEntries([...Object.entries(f.parts).map(([letter, item]) => [letter, [item]]), ["U", f.from]]),
+    result: { id: `${NS}:${f.id}`, count: 1 },
+    copy: "U",
+  });
+}
+await emit(`${NS}/recipe/crucible.json`, {
+  type: "minecraft:crafting_shaped",
+  category: "misc",
+  pattern: CRUCIBLE_PATTERN,
+  key: { B: "minecraft:brick" },
+  result: { id: `${NS}:crucible` },
+});
 await emit(`${NS}/recipe/sieve.json`, {
   type: "minecraft:crafting_shaped",
   category: "misc",

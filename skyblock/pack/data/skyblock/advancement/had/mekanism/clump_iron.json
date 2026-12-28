@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:clump_iron",
+              "mekanism:clump_copper",
+              "mekanism:clump_gold",
+              "mekanism:clump_osmium",
+              "mekanism:clump_tin",
+              "mekanism:clump_lead",
+              "mekanism:clump_uranium"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/goal"
+  }
+}

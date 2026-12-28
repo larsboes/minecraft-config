@@ -32,10 +32,10 @@ const link = (words: string, color: string, command: string) => T(words, color, 
 /** What the advancement runs when the quest is done. */
 export const questDone = (sky: string, q: Quest) => `${sky}:quests/done/${q.id}`;
 
-const had = (s: Step) => (s.when ?? s.items[0]).replace(":", "/");
+const had = (s: Step) => (s.own ?? s.when ?? s.items[0]).replace(":", "/");
 /** What finishes a step. */
 const criterion = (s: Step) =>
-  s.when ? { trigger: s.when } : { trigger: "minecraft:inventory_changed", conditions: { items: [{ items: s.items }] } };
+  s.own ? { trigger: "minecraft:impossible" } : s.when ? { trigger: s.when } : { trigger: "minecraft:inventory_changed", conditions: { items: [{ items: s.items }] } };
 /** What finishes a quest: its last step, or every one. */
 export const criteria = (q: Quest) =>
   q.all ? Object.fromEntries(STEPS[q.id].map((s) => [had(s).replace("/", "_"), criterion(s)])) : { has: criterion(STEPS[q.id].at(-1)!) };
@@ -50,6 +50,8 @@ function checkOrder(quests: Quest[]) {
   const got = new Set<string>();
   for (const q of quests) {
     if (!STEPS[q.id]) throw new Error(`steps.ts has no steps for ${q.id}`);
+    const bare = STEPS[q.id].find((s) => s.does.startsWith("Craft ") && !s.tip);
+    if (bare) throw new Error(`${q.id}: "${bare.does}" does not say what it takes`);
     for (const { tree, items } of STEPS[q.id]) {
       items.forEach((item) => got.add(item));
       if (!tree) continue;
@@ -219,7 +221,7 @@ export async function questBook(sky: string, emit: Emit) {
     ...QUESTS.map((q) => `execute if score ${score(q)} matches 1.. run ${call(`had/${q.id}`)}`),
     // The picked goal is a place in the list, and the list has changed.
     `scoreboard players reset @s ${PICKED}`,
-    ...[...items].filter(([, s]) => !s.when).flatMap(([name, s]) => s.items.map((item) => `execute if items entity @s container.* ${item} run advancement grant @s only ${sky}:had/${name}`)),
+    ...[...items].filter(([, s]) => !s.when && !s.own).flatMap(([name, s]) => s.items.map((item) => `execute if items entity @s container.* ${item} run advancement grant @s only ${sky}:had/${name}`)),
     call("goal"),
   ]);
 

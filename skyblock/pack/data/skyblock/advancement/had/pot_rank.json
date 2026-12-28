@@ -1,0 +1,10 @@
+{
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/goal"
+  }
+}

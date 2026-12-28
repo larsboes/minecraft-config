@@ -93,6 +93,26 @@ const LOGS = 4.5;
 const LEAF_CHANCE = 0.1;
 /** A pot holds up to this many of each item, or one stack if that is less. */
 export const POT_MAX = 64;
+/** Slots of the Tree Pot: soil, sapling and hopper, then what grew. Four different trees need 14, as they share logs and sticks. More saplings and the fertilizer follow. Older worlds have the first 13, so new slots go to the end. */
+export const POT_IN = 3;
+export const POT_OUT = 15;
+/** What a pot can become on its own screen, in order: how many trees it then holds, and what that costs. */
+export const POT_RANKS: { name: string; trees: number; item: string; count: number; band: string }[] = [
+  { name: "Iron Pot", trees: 2, item: "minecraft:iron_ingot", count: 8, band: "minecraft:block/iron_block" },
+  { name: "Gold Pot", trees: 3, item: "minecraft:gold_ingot", count: 8, band: "minecraft:block/gold_block" },
+  { name: "Diamond Pot", trees: 4, item: "minecraft:diamond", count: 4, band: "minecraft:block/diamond_block" },
+];
+/** Each harvest is a point. Level n needs `POT_POINTS * n * (n + 1)` of them. */
+export const POT_LEVELS = 10;
+export const POT_POINTS = 5;
+/** Speeds in tenths of a pot with dirt. They add to the soil's. Multiplied, the rare trees would stop being rare. */
+export const LEVEL_BONUS = 2;
+export const FOOD_BONUS = 20;
+/** What feeds a pot, and for how many harvests. */
+export const COMPOST = { id: "compost", name: "Leaf Compost", color: "4a5a26", pattern: ["LLL", "LSL", "LLL"], key: { L: "#minecraft:leaves", S: "minecraft:stick" } as Record<string, string> };
+export const POT_FOOD: [item: string, harvests: number][] = [["sky_trees:compost", 16], ["minecraft:bone_meal", 8]];
+export const topSpeed = (soil: number) => soil + (POT_LEVELS * LEVEL_BONUS + FOOD_BONUS) / 10;
+export const POT_PATTERN = ["B B", "B B", " B "];
 /** What a random tick adds to a pot on average, before the soil's speed: the yield of its tier's `pot` leaves. The drop stays first, where older worlds keep it. */
 export const potYields = (tree: Tree): [item: string, count: number][] =>
   ([
@@ -102,8 +122,66 @@ export const potYields = (tree: Tree): [item: string, count: number][] =>
     ["minecraft:stick", STICK_CHANCE[0]],
     [`sky_trees:${tree.id}_leaves`, LEAF_CHANCE],
   ] as [string, number][]).map(([item, chance]) => [item, chance * TIERS[tree.tier].pot]);
+/** Random ticks of one block in an hour: 3 in each section of 4096 blocks, 20 times a second. */
+export const TICKS_PER_HOUR = (3600 * 20 * 3) / 4096;
 /** Older worlds hold up to this many drops in the pot's `stored` state. Now it only says whether the pot is empty. */
 export const POT_OLD_MAX = 7;
+
+export interface Furnace {
+  id: string;
+  name: string;
+  /** How many times as fast as a furnace. */
+  speed: number;
+  /** Percent of a furnace's fuel. */
+  fuel: number;
+  color: string;
+  pattern: string[];
+  /** What the letters of the pattern stand for. `U` is one of `from`. */
+  parts: Record<string, string>;
+  from: string[];
+}
+const RING = ["MRM", "RUR", "MRM"];
+/** Cooking upgrades for the backpack, each made from the one before. compat/fuel.rs reads speed and fuel. */
+export const FURNACES: Furnace[] = [
+  {
+    id: "iron_furnace_upgrade", name: "Iron Furnace Upgrade", speed: 2, fuel: 80, color: "d8d8d8", pattern: RING,
+    parts: { M: "minecraft:iron_ingot", R: "minecraft:redstone" },
+    from: ["sophisticatedbackpacks:smelting_upgrade", "sophisticatedbackpacks:auto_smelting_upgrade"],
+  },
+  {
+    id: "gold_furnace_upgrade", name: "Gold Furnace Upgrade", speed: 4, fuel: 60, color: "fcd64a", pattern: RING,
+    parts: { M: "minecraft:gold_ingot", R: "minecraft:redstone" },
+    from: ["sky_trees:iron_furnace_upgrade"],
+  },
+  {
+    id: "diamond_furnace_upgrade", name: "Diamond Furnace Upgrade", speed: 8, fuel: 40, color: "4aedd9", pattern: RING,
+    parts: { M: "minecraft:diamond", R: "minecraft:redstone_block" },
+    from: ["sky_trees:gold_furnace_upgrade"],
+  },
+  {
+    id: "netherite_furnace_upgrade", name: "Netherite Furnace Upgrade", speed: 16, fuel: 20, color: "8a7478", pattern: ["RMR", "MUM", "RNR"],
+    parts: { M: "minecraft:diamond", R: "minecraft:redstone_block", N: "minecraft:netherite_ingot" },
+    from: ["sky_trees:diamond_furnace_upgrade"],
+  },
+];
+/** The Crucible. `STONES` of any one of `MELTS` make a bucket of lava, and it holds `BUCKETS` of them. */
+export const CRUCIBLE_PATTERN = ["B B", "B B", "BBB"];
+export const MELTS = ["minecraft:cobblestone", "minecraft:stone", "minecraft:cobbled_deepslate", "minecraft:netherrack"];
+export const STONES = 4;
+export const BUCKETS = 4;
+/** What may be below it, and how many stones each melts at a random tick. */
+export const HEAT: { name: string; blocks: string[]; stones: number }[] = [
+  { name: "Torch", blocks: ["minecraft:torch", "minecraft:soul_torch"], stones: 1 },
+  { name: "Campfire", blocks: ["minecraft:campfire", "minecraft:soul_campfire"], stones: 2 },
+  { name: "Fire or Magma Block", blocks: ["minecraft:fire", "minecraft:soul_fire", "minecraft:magma_block"], stones: 3 },
+  { name: "Lava", blocks: ["minecraft:lava"], stones: 4 },
+];
+/** Buckets of lava in an hour, on average. */
+export const lavaRate = (stones: number) => Math.round((stones * TICKS_PER_HOUR) / STONES);
+
+/** Items that one coal cooks in a furnace. */
+const PER_COAL = 8;
+export const perCoal = (f: Furnace) => Math.floor((PER_COAL * 100) / f.fuel);
 
 /** Cheaper ways to the storage mods' first blocks. Their own recipes need leather, pearls and diamonds. */
 export const STORAGE_RECIPES: { id: string; pattern: string[]; key: Record<string, string>; result: string; count?: number }[] = [
@@ -142,7 +220,7 @@ export const STORAGE_RECIPES: { id: string; pattern: string[]; key: Record<strin
 /** Recipes the recipe book should show although their mod never unlocks them. AE2 and Mekanism unlock their own. */
 export const UNLOCKS = [
   ...["upgrade_base", "pickup_upgrade", "filter_upgrade", "crafting_upgrade", "void_upgrade", "deposit_upgrade", "restock_upgrade", "refill_upgrade", "compacting_upgrade",
-    "feeding_upgrade", "stack_upgrade_starter_tier", "stack_upgrade_tier_1_from_starter", "stack_upgrade_tier_2"].map((id) => `sophisticatedbackpacks:${id}`),
+    "feeding_upgrade", "smelting_upgrade", "stack_upgrade_starter_tier", "stack_upgrade_tier_1_from_starter", "stack_upgrade_tier_2"].map((id) => `sophisticatedbackpacks:${id}`),
   ...["oak_barrel", "oak_chest", "oak_chest_from_vanilla_chest", "basic_tier_upgrade", "basic_to_copper_tier_upgrade", "copper_to_iron_tier_upgrade", "iron_to_gold_tier_upgrade",
     "gold_to_diamond_tier_upgrade", "upgrade_base", "pickup_upgrade", "filter_upgrade", "void_upgrade", "compacting_upgrade", "hopper_upgrade", "stack_upgrade_tier_1",
     "stack_upgrade_tier_2", "controller", "storage_link", "storage_io", "packing_tape"].map((id) => `sophisticatedstorage:${id}`),

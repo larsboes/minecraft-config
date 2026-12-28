@@ -21,6 +21,9 @@ scoreboard objectives add sq.wool dummy
 scoreboard objectives add sq.feather dummy
 scoreboard objectives add sq.iron_crook dummy
 scoreboard objectives add sq.pot dummy
+scoreboard objectives add sq.pot_rank dummy
+scoreboard objectives add sq.compost dummy
+scoreboard objectives add sq.crucible dummy
 scoreboard objectives add sq.island dummy
 scoreboard objectives add sq.breed dummy
 scoreboard objectives add sq.travel dummy
@@ -35,6 +38,8 @@ scoreboard objectives add sq.crafting_terminal dummy
 scoreboard objectives add sq.pickup dummy
 scoreboard objectives add sq.stack_upgrade dummy
 scoreboard objectives add sq.iron_backpack dummy
+scoreboard objectives add sq.bag_crafting dummy
+scoreboard objectives add sq.bag_furnace dummy
 scoreboard objectives add sq.knife dummy
 scoreboard objectives add sq.straw dummy
 scoreboard objectives add sq.crops dummy
@@ -67,6 +72,10 @@ scoreboard objectives add sq.smelter dummy
 scoreboard objectives add sq.factory dummy
 scoreboard objectives add sq.bio dummy
 scoreboard objectives add sq.battery dummy
+scoreboard objectives add sq.purify dummy
+scoreboard objectives add sq.wind dummy
+scoreboard objectives add sq.sunlight dummy
+scoreboard objectives add sq.gas_power dummy
 scoreboard objectives add sq.jetpack dummy
 scoreboard objectives add sq.atomic dummy
 scoreboard objectives add sq.disassembler dummy

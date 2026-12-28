@@ -23,6 +23,61 @@ TIERS = {
 }
 
 
+def tiers(core):
+    """The next tier of each upgrade and its cost, from the recipes that keep the upgrade's settings."""
+    found = {}
+    files = [
+        *sorted(core.glob("data/sophisticated*/recipe/*.json")),
+        *sorted((HERE.parent / "pack/data/sky_trees/recipe").glob("*.json")),
+    ]
+    for file in files:
+        recipe = json.loads(file.read_text())
+        if "copy" not in recipe:
+            continue
+        to = recipe["result"]["id"]
+        key = {
+            letter: [item] if isinstance(item, str) else item
+            for letter, item in recipe["key"].items()
+        }
+        letters = (
+            "".join(recipe["pattern"]).replace(" ", "").replace(recipe["copy"], "")
+        )
+        cost = {
+            key[letter][0]: letters.count(letter) for letter in sorted(set(letters))
+        }
+        for source in key[recipe["copy"]]:
+            # Other recipes turn an upgrade into a different kind.
+            better = to == source.replace(":", ":advanced_")
+            if (better or to.startswith("sky_trees:")) and not any(
+                "#" in i for i in cost
+            ):
+                found[source] = (to, cost)
+    rows = [
+        f'    ("{source}", Tier {{ to: "{to}", cost: &['
+        + ", ".join(f'("{item}", {count})' for item, count in cost.items())
+        + "] }),"
+        for source, (to, cost) in sorted(found.items())
+    ]
+    return "\n".join(
+        [
+            "//! Written by compat/prepare.py from the recipes: what each upgrade can become.",
+            "pub struct Tier {",
+            "    pub to: &'static str,",
+            "    pub cost: &'static [(&'static str, u32)],",
+            "}",
+            "",
+            "pub fn tier(id: &str) -> Option<&'static Tier> {",
+            "    TIERS.iter().find(|(from, _)| *from == id).map(|(_, tier)| tier)",
+            "}",
+            "",
+            f"static TIERS: [(&str, Tier); {len(rows)}] = [",
+            *rows,
+            "];",
+            "",
+        ]
+    )
+
+
 def patch(path, digest, edits, cuts=()):
     """Apply each edit once. A cut drops everything from its first text up to its second."""
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
@@ -43,25 +98,98 @@ def patch(path, digest, edits, cuts=()):
 
 def jei(root):
     src = root / "src"
+    # Every lookup needs our pages, so each of the three ways to one builds them first.
+    extra = (
+        "if !self.extra(&mut clk, reg) {{\n            return {};\n        }}\n        "
+    )
+    quoted = 'let quoted = format!("{id:?}");'
+    whole = "let done = if let Some(stage) = RECIPE_STAGES"
+    by_id = """if let Some(stage) = RECIPE_STAGES.iter().position(|s| *s == uid) {
+            let list"""
     patch(
         src / "index.rs",
         "d2218f85fc73a65f62aefc8d7a0e0fadcfe1768a4f9f0390f8206798afe814f7",
         [
             (
                 "struct Builder<'a> {",
-                '#[path = "skyblock.rs"] mod skyblock;\nstruct Builder<\'a> {',
+                '#[path = "skyblock.rs"]\npub(crate) mod skyblock;\nstruct Builder<\'a> {',
             ),
-            ("if names {", "if names || (stage == 0 && skyblock::tier(r)) {"),
+            ("if names {", "if names || (stage == 0 && skyblock::hidden(r)) {"),
             (
                 "let examples = special_examples(b, cat, r, src);",
-                """if skyblock::tier(r) {
+                """if skyblock::hidden(r) {
                 return skyblock::display(b, cat, r).into_iter().collect();
             }
             let examples = special_examples(b, cat, r, src);""",
             ),
+            (
+                "    tag_pages: HashSet<String>,\n}",
+                """    tag_pages: HashSet<String>,
+    /// Pages of skyblock.rs that are still to build. None before the first lookup.
+    extra: Option<std::collections::VecDeque<skyblock::Job>>,
+}""",
+            ),
+            (quoted, extra.format("false") + quoted),
+            (whole, extra.format("false") + whole),
+            (by_id, extra.format("None") + by_id),
+            (
+                "    fn rule_texts(&mut self",
+                """    fn extra(&mut self, clk: &mut Clock<'_>, reg: &Registry) -> bool {
+        let mut left = self.lazy.extra.take().unwrap_or_else(|| skyblock::jobs(clk.host));
+        while clk.more()
+            && let Some(job) = left.pop_front()
+        {
+            let mut b = Builder { host: clk.host, keys: std::mem::take(&mut self.lazy.keys) };
+            let recs = skyblock::run(&mut b, reg, job, &mut left);
+            self.lazy.keys = b.keys;
+            for rec in recs {
+                push_rec(self, rec);
+            }
+            clk.did();
+        }
+        let done = left.is_empty();
+        self.lazy.extra = Some(left);
+        done
+    }
+
+    fn rule_texts(&mut self""",
+            ),
         ],
     )
     shutil.copyfile(HERE / "jei.rs", src / "skyblock.rs")
+    patch(
+        src / "lib.rs",
+        "91ea461d639ff3d92428e000be4001bd1797aff03df9b360491e174e57c81030",
+        [
+            (
+                "registry: Registry::vanilla(),",
+                "registry: index::skyblock::registry(),",
+            ),
+            (
+                "Out::Transfer { recipe, max } => host.transfer_recipe_id(&recipe, max),",
+                """Out::Transfer { recipe, max } => {
+                let target = with_state(|s| s.target).flatten();
+                match index::skyblock::fill(host, target, &recipe, max) {
+                    Ok(true) => {}
+                    Ok(false) => host.transfer_recipe_id(&recipe, max),
+                    Err(why) => notice(host, why, &[], true),
+                }
+            }""",
+            ),
+            # The shortcut starts a new search. Alt+Up brings the old one back.
+            (
+                """        if is("focusSearch") && self.visible(host) {
+""",
+                """        // Command is the Mac's modifier for it.
+        if is("focusSearch") || (name == "f" && modifiers & 15 == 8) {
+            self.set_visible(host, true);
+            search::remember(&mut self.history, &self.search);
+            self.search.clear();
+            self.history_pos = None;
+""",
+            ),
+        ],
+    )
 
 
 def item_scroller(root):
@@ -71,7 +199,12 @@ def item_scroller(root):
     patch(
         root / "Cargo.toml",
         "4baa871730606e8fa710b575efe0ca79c25cfcc32830648df9492c20e816ef37",
-        [("0a875da91dbb0fdcb7ba8c42c11341aa229af51a", "0342a42bd8279d6d5ba4b06ef6f3271b797f5667")],
+        [
+            (
+                "0a875da91dbb0fdcb7ba8c42c11341aa229af51a",
+                "0342a42bd8279d6d5ba4b06ef6f3271b797f5667",
+            )
+        ],
     )
     patch(
         root / "src/lib.rs",
@@ -104,7 +237,7 @@ REBUILDS = {
     "jei_horizon": (
         "588612bdddc31559874a7185d1e8307321382437adbe104dd18fa4c557dd306b",
         jei,
-        "the backpack display",
+        "the added recipe pages",
     ),
     "item_scroller": (
         "997fbf4f3165ff218d791ff7f6fa9821e51d7aa98e668c2e54b28cb89908facb",
@@ -119,16 +252,27 @@ def rebuild(home, mod):
     original, edit, lost = REBUILDS[mod]
     package = home / f"horizon-mods/{mod}.hmod"
     pins = tomllib.loads((HERE.parents[1] / "tools/mod-scan.toml").read_text())
-    reviewed = {p["sha256"] for p in pins["reviewed"] if p["id"] == mod}
+    pins = [p for p in pins["reviewed"] if p["id"] == mod]
+    reviewed = {p["sha256"] for p in pins}
+    previous = {digest for p in pins for digest in p.get("previous", [])}
     digest = hashlib.sha256(package.read_bytes()).hexdigest()
     if digest in reviewed:
         return
-    if digest != original:
-        raise SystemExit(
-            f"Install the pinned {mod} registry package before building."
-        )
+    # The next review starts from the registry package again, so it is kept.
+    saved = home / "config/skyblock/upstream" / package.name
+    if digest == original:
+        saved.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(package, saved)
+    if (
+        digest not in previous | {original}
+        or not saved.is_file()
+        or hashlib.sha256(saved.read_bytes()).hexdigest() != original
+    ):
+        raise SystemExit(f"Install the pinned {mod} registry package before building.")
     # Cargo includes the absolute SDK path in symbol names. See docs/releases.md.
-    stage = Path("/tmp/skyblock-jei" if mod == "jei_horizon" else f"/tmp/skyblock-{mod}")
+    stage = Path(
+        "/tmp/skyblock-jei" if mod == "jei_horizon" else f"/tmp/skyblock-{mod}"
+    )
     try:
         stage.mkdir(mode=0o700)
     except FileExistsError:
@@ -136,7 +280,7 @@ def rebuild(home, mod):
             f"Build folder in use: {stage}. Check for an interrupted build."
         ) from None
     try:
-        with zipfile.ZipFile(package) as archive:
+        with zipfile.ZipFile(saved) as archive:
             archive.extractall(stage)
         edit(stage)
         subprocess.run(
@@ -244,7 +388,9 @@ def native(root):
     register = []
     for capacity, (columns, upgrades) in TIERS.items():
         name = f"grid_{capacity}"
-        (menus / f"{name}.json").write_text(json.dumps({"slots": capacity + EXTRA_SLOTS}))
+        (menus / f"{name}.json").write_text(
+            json.dumps({"slots": capacity + EXTRA_SLOTS})
+        )
         register.append(
             f'r.menu_part("sophisticatedbackpacks:{name}", grid::Grid {{ slots: {capacity}, columns: {columns}, upgrades: {upgrades}, shared: self.shared.clone() }});'
         )
@@ -267,20 +413,59 @@ def native(root):
             }
         )
     )
-    for name in ("bag.rs", "clicks.rs", "grid.rs", "ingredients.rs", "transfer.rs", "fuel.rs", "smelting.rs"):
+    for name in (
+        "bag.rs",
+        "clicks.rs",
+        "grid.rs",
+        "ingredients.rs",
+        "transfer.rs",
+        "fuel.rs",
+        "queue.rs",
+        "furnaces.generated.rs",
+        "smelting.rs",
+    ):
         shutil.copyfile(HERE / name, src / name)
+    (src / "tiers.rs").write_text(tiers(core))
     patch(
         src / "upgrades.rs",
         "7d140cfd43103e763ba86de64ca598efef9df3cc4fdc7cc76cafe4d2b6311fbe",
         [
-            ("    Hopper,", "    Hopper,\n    Smelting(&'static str, u32),"),
+            ("    Hopper,", "    Hopper,\n    Smelting(crate::fuel::Oven),"),
+            # The furnaces are items of Sky Trees.
+            (
+                'if !ns.starts_with("sophisticated") {',
+                'if !ns.starts_with("sophisticated") && ns != "sky_trees" {',
+            ),
             (
                 "    match base {",
-                """    if let Some((ty, speed)) = crate::fuel::recipe(base) {
+                """    if let Some(oven) = crate::fuel::oven(base) {
         // Without a list it cooks raw ores and food (smelting.rs), never stored equipment.
-        return u(Kind::Smelting(ty, speed), f, true);
+        return u(Kind::Smelting(oven), f, true);
     }
     match base {""",
+            ),
+            # Every kind of furnace counts against the same limit.
+            (
+                '["smelting_upgrade", "auto_smelting_upgrade", "smoking_upgrade", "auto_smoking_upgrade", "blasting_upgrade", "auto_blasting_upgrade"]\n        .contains(&path)\n',
+                "crate::fuel::oven(path).is_some()\n",
+            ),
+        ],
+    )
+    patch(
+        src / "crafting.rs",
+        "1758257d0a2539706803987f4dbf2e8cd3f14e1e48845ef1c824344f2ec2d0bb",
+        [
+            (
+                "with_storage: bool) -> Keys",
+                "with_storage: bool, with_furnaces: bool) -> Keys",
+            ),
+            (
+                "    if with_storage {\n        ids.extend(STORAGE_VANILLA_IDS",
+                """    if with_furnaces {
+        ids.extend(crate::fuel::FURNACE_ITEMS.iter().map(|s| s.to_string()));
+    }
+    if with_storage {
+        ids.extend(STORAGE_VANILLA_IDS""",
             ),
         ],
     )
@@ -303,7 +488,7 @@ def native(root):
         [
             (
                 "mod menu;",
-                "mod menu;\nmod clicks;\nmod grid;\nmod ingredients;\nmod transfer;\nmod fuel;\nmod smelting;",
+                "mod menu;\nmod clicks;\nmod grid;\nmod ingredients;\nmod transfer;\nmod fuel;\nmod queue;\nmod tiers;\nmod smelting;",
             ),
             (
                 "let items = menu::render(host, s, &c);",
@@ -326,8 +511,9 @@ def native(root):
         };""",
             ),
             (
-                "let keys = crafting::keys",
-                "\n        ".join(register) + "\n        let keys = crafting::keys",
+                "let keys = crafting::keys(r, backpacks, storage_loaded);",
+                "\n        ".join(register)
+                + '\n        let keys = crafting::keys(r, backpacks, storage_loaded, has("sky_trees"));',
             ),
         ],
     )

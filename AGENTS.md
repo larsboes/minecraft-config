@@ -10,6 +10,9 @@
 - Never commit game jars, saves, extracted game content, third-party packs or compiled mods.
   Document dependencies, ideas and licences in [CREDITS.md](CREDITS.md).
 - Run `./check.sh`. Test changed packs in any local world, also the played one, with `HORIZON_WORLD="My World" tools/install-packs.sh <pack>`.
+  Closing and starting the game needs no question, also while it is being played. Use `tools/game.sh close <instance-id>`
+  and `tools/game.sh start <instance-id> "World folder"`. Closing is a normal quit that saves. Never kill the game.
+  After an install, start the world again if it was open.
   Leave the player where they were. Do not start a dedicated server or accept the EULA for anyone.
 - Use Python with uv, TypeScript with Bun and shell scripts checked by ShellCheck.
 - Use only GitHub-hosted CI. Only the [release workflow](docs/releases.md#publish-a-release) publishes builds.

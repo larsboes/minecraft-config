@@ -1,0 +1,40 @@
+{
+  "textures": {
+    "band": "minecraft:block/diamond_block",
+    "particle": "minecraft:block/diamond_block"
+  },
+  "elements": [
+    {
+      "from": [
+        1.8,
+        4,
+        1.8
+      ],
+      "to": [
+        14.2,
+        5.5,
+        14.2
+      ],
+      "faces": {
+        "up": {
+          "texture": "#band"
+        },
+        "down": {
+          "texture": "#band"
+        },
+        "north": {
+          "texture": "#band"
+        },
+        "south": {
+          "texture": "#band"
+        },
+        "east": {
+          "texture": "#band"
+        },
+        "west": {
+          "texture": "#band"
+        }
+      }
+    }
+  ]
+}

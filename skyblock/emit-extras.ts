@@ -1,6 +1,7 @@
 /** Emits what extras.ts lists: the mod's blocks and items, then the pack's recipes, loot and functions. */
 import { CORES, CROWN, FRAMEWORK, HEART, ISLANDS, MACHINES, MEGA_TORCH, MODELS, MODEL_DATA, SEALS, SOILS } from "./extras.ts";
 import { CRUSH } from "./gear.ts";
+import { COMPOST } from "./gear.ts";
 import { crownTexture, heapTexture, orbTexture, sealTexture } from "./textures.ts";
 
 type Put = (path: string, content: Uint8Array | string | object) => Promise<unknown>;
@@ -28,6 +29,7 @@ export async function modExtras(ns: string, lang: Record<string, string>, put: P
   await pillar(HEART.id, HEART.name, heart, heart, { hardness: 2, light: 15, sounds: "minecraft:amethyst_block" });
   await put(`assets/${ns}/textures/block/${HEART.id}.png`, orbTexture("9fe8ff", true));
   for (const soil of SOILS) await flatItem(soil.id, soil.name, heapTexture(soil.color));
+  await flatItem(COMPOST.id, COMPOST.name, heapTexture(COMPOST.color));
   for (const core of CORES) await flatItem(core.id, core.name, orbTexture(core.color));
   for (const seal of SEALS) await flatItem(seal.id, seal.name, sealTexture(seal.color));
   await flatItem(CROWN.id, CROWN.name, crownTexture(SEALS.map((s) => s.color)));

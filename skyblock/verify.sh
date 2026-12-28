@@ -6,11 +6,11 @@ temp="$(mktemp -d)"
 trap 'rm -rf "$temp"' EXIT
 mkdir -p "$temp/datapacks" "$temp/skyblock/mod/src"
 cp -R ../datapacks/lib "$temp/datapacks/lib"
-cp ./*.ts "$temp/skyblock/"
+cp ./*.ts names.generated.json "$temp/skyblock/"
 (cd "$temp/skyblock" && bun generate.ts)
 bun balance.ts --check
 python3 compat/test_backups.py
-for tests in ingredients clicks fuel; do
+for tests in ingredients clicks fuel queue; do
   rustc --edition 2024 --test "compat/$tests.rs" -o "$temp/$tests"
   "$temp/$tests"
 done
@@ -43,7 +43,7 @@ done
 
 # The local native build omits this contribution. Keep it required without replacing other enchantments.
 jq -e '. == {"values": ["apothic_spawners:capturing"]}' pack/data/minecraft/tags/enchantment/non_treasure.json >/dev/null
-for path in pack mod/assets mod/data mod/src/trees.generated.rs mod/src/quests.generated.rs; do
+for path in pack mod/assets mod/data compat/furnaces.generated.rs mod/src/trees.generated.rs mod/src/quests.generated.rs; do
   diff -r "$path" "$temp/skyblock/$path"
 done
 find pack mod/assets mod/data -type f \( -name '*.json' -o -name 'pack.mcmeta' \) -print0 | xargs -0 bun ../datapacks/check-json.ts

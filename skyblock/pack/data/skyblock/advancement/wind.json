@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:battery",
+  "display": {
+    "icon": {
+      "id": "mekanismgenerators:wind_generator"
+    },
+    "title": {
+      "text": "Power from the wind"
+    },
+    "description": {
+      "text": "A little power day and night, without fuel.\nReward: 90 XP, 5 coins, 8 × Infused Alloy"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanismgenerators:wind_generator"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/wind"
+  }
+}

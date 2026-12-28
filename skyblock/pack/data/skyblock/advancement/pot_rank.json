@@ -1,0 +1,24 @@
+{
+  "parent": "skyblock:pot",
+  "display": {
+    "icon": {
+      "id": "sky_trees:tree_pot"
+    },
+    "title": {
+      "text": "Room for more"
+    },
+    "description": {
+      "text": "An upgraded pot grows two trees at once, then three and four.\nReward: 40 XP, 2 coins, 4 × Gold Ingot"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/pot_rank"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:pot",
+  "display": {
+    "icon": {
+      "id": "sky_trees:crucible"
+    },
+    "title": {
+      "text": "Stone soup"
+    },
+    "description": {
+      "text": "It melts cobblestone to lava, for machines, power and the backpack's furnace.\nReward: 40 XP, 2 coins, 1 × Magma Block, 1 × Bucket"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:crucible"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/crucible"
+  }
+}

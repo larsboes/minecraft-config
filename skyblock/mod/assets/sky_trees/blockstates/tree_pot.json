@@ -1,0 +1,1082 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "soil": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_0"
+      }
+    },
+    {
+      "when": {
+        "soil": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_0"
+      }
+    },
+    {
+      "when": {
+        "soil": "2"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_1"
+      }
+    },
+    {
+      "when": {
+        "soil": "3"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_2"
+      }
+    },
+    {
+      "when": {
+        "soil": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_soil_1"
+      }
+    },
+    {
+      "when": {
+        "soil": "2"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_soil_2"
+      }
+    },
+    {
+      "when": {
+        "soil": "3"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_soil_3"
+      }
+    },
+    {
+      "when": {
+        "hopper": "yes"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_hopper"
+      }
+    },
+    {
+      "when": {
+        "rank": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_rank_1"
+      }
+    },
+    {
+      "when": {
+        "rank": "2"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_rank_2"
+      }
+    },
+    {
+      "when": {
+        "rank": "3"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_rank_3"
+      }
+    },
+    {
+      "when": {
+        "tree": "dirt",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/dirt_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "dirt",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/dirt_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "stone",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/stone_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "stone",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/stone_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "sand",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/sand_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "sand",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/sand_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "clay",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/clay_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "clay",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/clay_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "coal",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/coal_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "coal",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/coal_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "iron",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/iron_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "iron",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/iron_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "copper",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/copper_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "copper",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/copper_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "redstone",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/redstone_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "redstone",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/redstone_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "osmium",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/osmium_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "osmium",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/osmium_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "tin",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/tin_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "tin",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/tin_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "gold",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/gold_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "gold",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/gold_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "lead",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/lead_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "lead",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/lead_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "lapis",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/lapis_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "lapis",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/lapis_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "quartz",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/quartz_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "quartz",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/quartz_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "certus",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/certus_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "certus",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/certus_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "sky_stone",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/sky_stone_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "sky_stone",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/sky_stone_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "diamond",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/diamond_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "diamond",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/diamond_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "fluorite",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/fluorite_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "fluorite",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/fluorite_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "uranium",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/uranium_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "uranium",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/uranium_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "leather",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/leather_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "leather",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/leather_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "bone",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/bone_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "bone",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/bone_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "slime",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/slime_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "slime",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/slime_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "gunpowder",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/gunpowder_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "gunpowder",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/gunpowder_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "obsidian",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/obsidian_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "obsidian",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/obsidian_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "ender",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/ender_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "ender",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/ender_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "blaze",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/blaze_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "blaze",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/blaze_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "string",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/string_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "string",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/string_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "feather",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/feather_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "feather",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/feather_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "glowstone",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/glowstone_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "glowstone",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/glowstone_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "amethyst",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/amethyst_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "amethyst",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/amethyst_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "prismarine",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/prismarine_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "prismarine",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/prismarine_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "emerald",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/emerald_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "emerald",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/emerald_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "netherite",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/netherite_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "netherite",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/netherite_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "experience",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/experience_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "experience",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/experience_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "wool",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/wool_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "wool",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/wool_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "ink",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/ink_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "ink",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/ink_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "ice",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/ice_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "ice",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/ice_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "honey",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/honey_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "honey",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/honey_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "bio_fuel",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/bio_fuel_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "bio_fuel",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/bio_fuel_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "sulfur",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/sulfur_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "sulfur",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/sulfur_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "silicon",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/silicon_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "silicon",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/silicon_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "fluix",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/fluix_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "fluix",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/fluix_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "uraninite",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/uraninite_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "uraninite",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/uraninite_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "phantom",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/phantom_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "phantom",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/phantom_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "echo",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/echo_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "echo",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/echo_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "sponge",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/sponge_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "sponge",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/sponge_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "soul",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/soul_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "soul",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/soul_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "magma",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/magma_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "magma",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/magma_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "ghast",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/ghast_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "ghast",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/ghast_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "skull",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/skull_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "skull",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/skull_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "breeze",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/breeze_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "breeze",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/breeze_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "end_stone",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/end_stone_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "end_stone",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/end_stone_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "chorus",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/chorus_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "chorus",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/chorus_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "shulker",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/shulker_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "shulker",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/shulker_pot_ripe"
+      }
+    },
+    {
+      "when": {
+        "tree": "star",
+        "stored": "0"
+      },
+      "apply": {
+        "model": "sky_trees:block/star_pot"
+      }
+    },
+    {
+      "when": {
+        "tree": "star",
+        "stored": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/star_pot_ripe"
+      }
+    }
+  ]
+}

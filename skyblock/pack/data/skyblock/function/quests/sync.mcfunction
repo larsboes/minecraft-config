@@ -16,6 +16,9 @@ execute if entity @s[advancements={skyblock:wool=true}] unless score @s sq.wool 
 execute if entity @s[advancements={skyblock:feather=true}] unless score @s sq.feather matches 1.. run scoreboard players set @s sq.feather 1
 execute if entity @s[advancements={skyblock:iron_crook=true}] unless score @s sq.iron_crook matches 1.. run scoreboard players set @s sq.iron_crook 1
 execute if entity @s[advancements={skyblock:pot=true}] unless score @s sq.pot matches 1.. run scoreboard players set @s sq.pot 1
+execute if entity @s[advancements={skyblock:pot_rank=true}] unless score @s sq.pot_rank matches 1.. run scoreboard players set @s sq.pot_rank 1
+execute if entity @s[advancements={skyblock:compost=true}] unless score @s sq.compost matches 1.. run scoreboard players set @s sq.compost 1
+execute if entity @s[advancements={skyblock:crucible=true}] unless score @s sq.crucible matches 1.. run scoreboard players set @s sq.crucible 1
 execute if entity @s[advancements={skyblock:island=true}] unless score @s sq.island matches 1.. run scoreboard players set @s sq.island 2
 execute if entity @s[advancements={skyblock:breed=true}] unless score @s sq.breed matches 1.. run scoreboard players set @s sq.breed 1
 execute if entity @s[advancements={skyblock:travel=true}] unless score @s sq.travel matches 1.. run scoreboard players set @s sq.travel 1
@@ -30,6 +33,8 @@ execute if entity @s[advancements={skyblock:crafting_terminal=true}] unless scor
 execute if entity @s[advancements={skyblock:pickup=true}] unless score @s sq.pickup matches 1.. run scoreboard players set @s sq.pickup 1
 execute if entity @s[advancements={skyblock:stack_upgrade=true}] unless score @s sq.stack_upgrade matches 1.. run scoreboard players set @s sq.stack_upgrade 1
 execute if entity @s[advancements={skyblock:iron_backpack=true}] unless score @s sq.iron_backpack matches 1.. run scoreboard players set @s sq.iron_backpack 1
+execute if entity @s[advancements={skyblock:bag_crafting=true}] unless score @s sq.bag_crafting matches 1.. run scoreboard players set @s sq.bag_crafting 1
+execute if entity @s[advancements={skyblock:bag_furnace=true}] unless score @s sq.bag_furnace matches 1.. run scoreboard players set @s sq.bag_furnace 1
 execute if entity @s[advancements={skyblock:knife=true}] unless score @s sq.knife matches 1.. run scoreboard players set @s sq.knife 1
 execute if entity @s[advancements={skyblock:straw=true}] unless score @s sq.straw matches 1.. run scoreboard players set @s sq.straw 1
 execute if entity @s[advancements={skyblock:crops=true}] unless score @s sq.crops matches 1.. run scoreboard players set @s sq.crops 1
@@ -62,6 +67,10 @@ execute if entity @s[advancements={skyblock:smelter=true}] unless score @s sq.sm
 execute if entity @s[advancements={skyblock:factory=true}] unless score @s sq.factory matches 1.. run scoreboard players set @s sq.factory 1
 execute if entity @s[advancements={skyblock:bio=true}] unless score @s sq.bio matches 1.. run scoreboard players set @s sq.bio 1
 execute if entity @s[advancements={skyblock:battery=true}] unless score @s sq.battery matches 1.. run scoreboard players set @s sq.battery 1
+execute if entity @s[advancements={skyblock:purify=true}] unless score @s sq.purify matches 1.. run scoreboard players set @s sq.purify 1
+execute if entity @s[advancements={skyblock:wind=true}] unless score @s sq.wind matches 1.. run scoreboard players set @s sq.wind 1
+execute if entity @s[advancements={skyblock:sunlight=true}] unless score @s sq.sunlight matches 1.. run scoreboard players set @s sq.sunlight 1
+execute if entity @s[advancements={skyblock:gas_power=true}] unless score @s sq.gas_power matches 1.. run scoreboard players set @s sq.gas_power 1
 execute if entity @s[advancements={skyblock:jetpack=true}] unless score @s sq.jetpack matches 1.. run scoreboard players set @s sq.jetpack 1
 execute if entity @s[advancements={skyblock:atomic=true}] unless score @s sq.atomic matches 1.. run scoreboard players set @s sq.atomic 1
 execute if entity @s[advancements={skyblock:disassembler=true}] unless score @s sq.disassembler matches 1.. run scoreboard players set @s sq.disassembler 1

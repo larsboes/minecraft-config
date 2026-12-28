@@ -19,7 +19,8 @@ A powered AE2 network completed an autocrafting order. The full survival path fr
 Trees, quests and their rewards come from [`skyblock/trees.ts`](../skyblock/trees.ts). [`skyblock/steps.ts`](../skyblock/steps.ts) holds the steps. [`skyblock/quests.ts`](../skyblock/quests.ts) builds the functions and the tables that [the Quest Map](../skyblock/mod/src/map.rs) draws.
 The generator stops if a step asks for a tree before the trees it is made of, also for someone who skips every optional quest.
 `bun skyblock/balance.ts` prints what each tree gives and what its sapling costs ([Balance](#balance)).
-Never rename a quest id: it names the saved progress. Tools, sieve drops, pot speed and storage recipes come from
+Never rename a quest id: it names the saved progress.
+Items in quests carry the game's own names. After a quest names a new item, run [`names.ts`](../skyblock/names.ts), then `generate.ts`. Tools, sieve drops, pot speed and storage recipes come from
 [`skyblock/gear.ts`](../skyblock/gear.ts). Machines, soils, islands, monster models, seals and the crown come from [`skyblock/extras.ts`](../skyblock/extras.ts). After a change, close the game and run the installer.
 For an existing Skyblock world, back it up first with `horizon-launcher worlds backup <world> --instance <instance-id>`.
 Verify the archive. Add the world folder name to the installer command to update its datapacks.
@@ -84,7 +85,7 @@ This authorizes the enabled code to run with your account's rights. Horizon reme
 A failed build restores the previous packages and requests the previous version.
 Check the selected version and `native/build.log` before opening a world after a failure.
 
-The installer also rebuilds JEI 0.5.0 from the registry package for [backpack recipes](#moving-items),
+The installer also rebuilds JEI 0.5.0 from the registry package for the added recipe pages,
 and Item Scroller 0.5.1, if it is on, for [double chests](#moving-items). A first rebuild takes about two minutes each.
 The build path is fixed [for reproducibility](releases.md#reproducible-mod-builds). If a build hash is unknown, installation continues with the registry package and without that addition.
 Review a new platform build before adding its hash to `tools/mod-scan.toml`.
@@ -117,7 +118,7 @@ Hold an unenchanted diamond sword. These commands must apply Capturing III and p
 | Sugar cane, cactus, nether wart | Bone meal grows them, stalks up to `TALL` blocks. A right-click on a taller stalk harvests all but its lowest block |
 | Hammer | Crushes cobblestone to gravel, gravel to sand, and sand to dust |
 | Sieve | Right-click with dirt, gravel, sand or dust for seeds, ores and gems |
-| Tree pot | Grows one tree in one block, about once a minute: its resource, saplings, logs, sticks and leaves. It holds up to `POT_MAX` of each. A right-click takes them. Right-click it with a hopper to build that in: the pot then fills the container below by itself. A separate hopper or pipe works too. Breaking the pot returns everything |
+| Tree Pot | Grows any tree in one block, about once a minute: its resource, saplings, logs, sticks and leaves. Right-click it with dirt and a sapling, or place them on its screen. It holds up to `POT_MAX` of each item. A right-click takes them. When there is nothing to take, a right-click opens the screen. A hopper in its third slot is optional and fills the container below. A separate hopper or pipe works too. Breaking the pot returns everything |
 | Backpack, chests, barrels | Sophisticated Backpacks and Storage |
 | Terminal and cables | Tom's Storage. Put the terminal on an inventory connector, a cable connector or a chest, not on a plain cable |
 
@@ -132,7 +133,10 @@ The check fails when a sapling costs too much or, for the two rarest tiers, too 
 | Piece | What it does |
 | --- | --- |
 | Auto hammer, auto sieve | Process what a hopper or pipe puts in and hand the result to the block below. Without room there they keep the input and try again every 2 seconds. With nothing below, the result drops. Other items pass through, so they stack: three hammers and a sieve turn cobblestone into sieved dust. No power |
-| Rich and living soil | Use on a pot: 2 and 4 times the speed. The pot's colour shows the soil. Breaking the pot returns it |
+| Crucible | Melts stone to lava over something hot. `HEAT` in [`gear.ts`](../skyblock/gear.ts) sets how fast. A click puts stone in or fills a bucket, hoppers fill it, and pipes empty it. It acts on random ticks only |
+| Tree Pot upgrades | The pot's screen makes the next rank from `POT_RANKS`, and each rank holds one more tree. Every harvest counts towards `POT_LEVELS`, also with a hopper. Leaf Compost or bone meal feeds it, by hand or from a hopper. Soil, level and fertilizer add up and do not multiply, so rare trees stay rare. The values are in [`gear.ts`](../skyblock/gear.ts), and `bun balance.ts` prints the yields. A broken pot keeps its rank and level |
+| Rich and living soil | Use on a pot: 2 and 4 times the speed. The pot shows the soil, and its screen the speed and the yield in an hour. A click only puts in better soil and gives the old one back. The screen takes any |
+| Furnace upgrades | Four cooking upgrades for the backpack. `FURNACES` in [`gear.ts`](../skyblock/gear.ts) sets their speed and how much coal they need, see [Cook from storage](#moving-items) |
 | Islands | Six blocks. Place one, right-click it with an empty hand, and it becomes a 9x9 island with its own biome, plants and animals. It fills only air |
 | Mega Torch | No monster appears within `TORCH_REACH` blocks ([`torch.rs`](../skyblock/mod/src/torch.rs)). The registry's Torchmaster is for 26.3 |
 | Quest Map | `H`, `/quests`, the Quest Book item or `G`. Left: chapters, the goal and the coins. Middle: the chapter's quests as a tree, to drag and zoom. A click opens a window with tasks, rewards, steps, recipes and explanations. `places()` in [`quests.ts`](../skyblock/quests.ts) sets the tree from each quest's `parent`. The next step stays at the top of the screen, and a tick box turns that off. Optional quests (`side`) become the goal by themselves only when nothing else is open. A step can also be a deed, such as sleeping (`when` in `steps.ts`) |
@@ -144,9 +148,16 @@ The check fails when a sapling costs too much or, for the two rarest tiers, too 
 
 Reused instead of built again:
 
-- **JEI** shows an information page for our items and resources: which tree, which sieve input and the odds.
+- **JEI** shows an information page for our own items: what they do and how to use them.
   [`skyblock/guide.ts`](../skyblock/guide.ts) writes the texts from the tables, because JEI reads `jei_horizon.info.<namespace>.<item>` from any language file.
   JEI keeps its own page for cobblestone, obsidian, slime balls, ender pearls and blaze rods.
+  Tabs for trees, pots, the sieve and the hammer show each result with its chance or its rate per hour.
+  A search for a metal's ingot finds the tree of its ore, and a click on the sapling shows how to craft it.
+  [`pages.ts`](../skyblock/pages.ts) writes them from the tables, and [`jei.rs`](../skyblock/compat/jei.rs) draws them.
+  The same file adds tabs for Mekanism's and Energized Power's machines, the cooking pot, the cutting board, the Energizing Orb and AE2.
+  Chemicals stand in the text of a page, because JEI has no slots for them. Painting and pigments are left out.
+  It also shows the crafting recipes that mods keep in a format of their own. **+** places those with ordinary clicks.
+- **JEI's search** starts empty with `Ctrl+F`, or `Cmd+F` on a Mac. `Alt+Up` brings the last search back. Change the key under Controls.
 - **Mekanism's crusher** already turns cobblestone into gravel and sand. The pack adds sand to dust.
 - **The recipe book** shows every recipe of this pack from the start. AE2 and Mekanism unlock their crafting recipes themselves.
   Sophisticated Storage and Backpacks unlock none, so `UNLOCKS` in `gear.ts` names the useful ones. Machine recipes are only in JEI.
@@ -265,7 +276,7 @@ Every slot works as in a chest: left or right click, drag, double click, number 
 Only a Shift-click moves a stack straight across.
 
 **Upgrade a backpack:** Take it off with **N** first. Hover over it in your inventory and press **U** for uses.
-Click a higher tier in JEI to see its recipe. Place the ingredients manually. Horizon cannot autofill these custom recipes.
+Click a higher tier in JEI to see its recipe. **+** fills the backpack's own grid, a crafting table or, for small recipes, the inventory.
 Surround the basic backpack with eight iron or copper ingots. Copper takes four iron ingots in a cross to reach iron.
 Surround iron with gold ingots, then gold with diamonds. Use the smithing table for netherite.
 The bag keeps its contents and upgrades.
@@ -279,15 +290,35 @@ The bag keeps its contents and upgrades.
 
 **Install an upgrade:** Put it in a slot at the lower left, or Shift-click it. Right-click an installed upgrade for its settings.
 In the settings, click a filter slot with an item. The slot copies the item and does not use it up.
+While a page is open, the other upgrades stay at the left. A click opens their page.
+
+**Improve an upgrade:** Its page shows the next tier at the right, with the cost and what you have. A click pays from the backpack, then your inventory.
+The upgrade keeps its list and switches. This works for the furnaces and for each upgrade with an advanced version.
+The build reads the costs from the recipes, see `tiers()` in [`prepare.py`](../skyblock/compat/prepare.py).
 Backpacks reject other backpacks and shulker boxes.
 
 **Cook from storage:** Carry the backpack with a smelting, smoking or blasting upgrade installed.
 While its list is empty, the upgrade cooks raw ores and food. It leaves equipment, logs and cobblestone alone.
-Right-click the upgrade to choose items instead. Its page names the item it cooks, the progress and the fuel left.
+Right-click the upgrade for its page. It names the item it cooks, the progress and the fuel left.
+The list on the page is a queue. The first item cooks first:
+
+| On the page | Does |
+| --- | --- |
+| Shift-click an item below | adds it at the end, or cooks it next if it is listed |
+| Click a listed item | cooks it next |
+| Click a place with an item in hand | puts it at that place |
+| Right-click a listed item | takes it off the list |
+
+The wool switches between the list first, only the list, and all but the list. After the list, other raw ores and food cook.
+A list from before the queue still cooks only its items, until you click the wool.
 If it stops, the page gives the reason, such as missing fuel or no room.
 Both regular and automatic upgrades work automatically. A blocklist can let them melt equipment into nuggets.
-The standard recipe takes 200 ticks to smelt or 100 to smoke or blast.
-The filter controls inputs, not fuel. The bag burns only coal and charcoal.
+The standard recipe takes 200 ticks to smelt or 100 to smoke or blast. One coal cooks eight items.
+The Iron, Gold, Diamond and Netherite Furnace Upgrades are faster and use less fuel. Each is made from the one before and keeps its list.
+A backpack takes one cooking upgrade.
+The filter controls inputs, not fuel. Switches on the upgrade's page turn on leaves, wood, coal and lava.
+Only coal and charcoal are on at first, so building blocks stay whole. A switch that is on shines. The weakest fuel burns first.
+Two leaves smelt one item. A lava bucket smelts 100, and the empty bucket stays in the bag. `FUELS` in [`fuel.rs`](../skyblock/compat/fuel.rs) sets the burn times.
 The upgrade keeps unused burn time. It spends nothing unless the result fits.
 Its tooltip shows the same status as the page. Sky tools show their level, experience and bonuses after earning XP.
 
@@ -296,9 +327,9 @@ Its tooltip shows the same status as the page. Sky tools show their level, exper
 1. Install a Crafting Upgrade. Without one the grid at the lower right stays grey.
 2. Put ingredients in the grid, or open a recipe in JEI and click **+**. Shift and **+** fills in as many sets as it can.
    This takes from the bag first, then from your inventory. A failed transfer changes nothing.
-   For special recipes or component-specific ingredients, place items by hand.
+   This includes recipes in a mod's own format, such as Mekanism's Wind Generator. For ingredients with special data, place items by hand.
 3. Click the result for one craft on the cursor, or Shift-click it for a batch. A batch stops when your inventory is full.
-   The bag refills the grid with a complete set or not at all. The barrier empties the grid into the bag.
+   The bag refills the grid from its storage and then from your inventory, with a complete set or not at all. The barrier empties the grid into the bag.
 
 Sophisticated chests and barrels use the same clicks. Their grid is a separate view behind the crafting table button.
 
@@ -384,7 +415,8 @@ The instance now runs the `target` in [`native-build.sh`](../skyblock/native-bui
 - Keep the void pack out of `datapacks/packs/`. `tools/install-packs.sh` installs every pack there by default,
   which would put the void dimension into an existing world.
 - Horizon's `match_tool` loot condition never matches a list of items. One item or a tag works, so the pack uses tags.
-- A random tick cannot reach a block's slots, so [`pots.rs`](../skyblock/mod/src/pots.rs) notes what grew and stores it at the next server tick. Pots from before the slot kept up to `POT_OLD_MAX` drops in their block state. Their first use moves those over.
+- A random tick cannot reach a block's slots, so [`pots.rs`](../skyblock/mod/src/pots.rs) notes what grew and stores it at the next server tick.
+  Older worlds have one pot block for each tree. Each becomes a Tree Pot with its contents when it grows, is used or is placed. Their blocks and items stay registered for that.
   `set_item_slot` answers false when a slot stays the same. `random()` is a copy, so draw with `with_random`.
 - With both storage mods, Sky Trees 0.1.0 and an empty island: 17 % of one core and about 1,700 MB once settled.
 - With the five mods for food, building and power, 55 trees and 128 quests, in a new world on 2026-12-26: 19 to 20 % of one core and 2,243 MB, 20 seconds after the start.
@@ -430,7 +462,7 @@ Not in the registry on 2026-12-26:
 - [ ] Play to the Crown of the Sky, and tune the parts of its seals.
 - [x] Tested all six cooking upgrades on carried backpacks in a disposable world.
   Retest with one coal and nine raw iron on the allowlist. Expect eight ingots.
-  With only bamboo or without room for the result, input and fuel must stay untouched.
+  With only bamboo, with the fuel switched off or without room for the result, input and fuel must stay untouched.
   An empty list must leave an iron pickaxe intact even with coal in the bag.
 - [ ] Test the upgrade page with a full bag and on a placed backpack. An empty list cooks raw ores and food, stops without coal and leaves wood alone.
 - [x] Tested Tom's crafting and refill from a chest, backpack crafting, Pickup and Stack upgrades, and AE2 recipe transfer.

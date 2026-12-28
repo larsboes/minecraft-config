@@ -8,7 +8,7 @@
       "text": "More from every leaf"
     },
     "description": {
-      "text": "It gets more metal from raw ore.\nReward: 60 XP, 3 coins, 8 × Slime Ball or 32 × Iron Ingot or 8 × Alloy Infused"
+      "text": "Three raw metal give four dust. Smelt the dust.\nReward: 60 XP, 3 coins, 8 × Slimeball or 32 × Iron Ingot or 8 × Infused Alloy"
     },
     "frame": "goal",
     "announce_to_chat": false

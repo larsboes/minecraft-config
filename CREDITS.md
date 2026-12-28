@@ -122,7 +122,7 @@ says so.
 | [All the Mods 10](https://github.com/AllTheMods/ATM-10) by the ATM Team | No licence stated. Checked 2026-12-26 | One last item that needs every mod: the Crown of the [skyblock pack](docs/skyblock.md). Its name, parts, picture and effect are our own. |
 | [Avaritia](https://github.com/Morpheus1101/Avaritia) | No licence stated. Checked 2026-12-26 | The same idea of an item beyond the end of a pack. |
 | Project Infinity, a modpack | Unverified: only two screenshots were seen | Coins as a quest reward and a shop chapter in the [skyblock pack](docs/skyblock.md). The offers and prices are our own. |
-| SkyFactory 4 and Ex Nihilo-style sifting | Not checked: no file was used | The resource trees, crook, hammer, sieve and tree pots in the [skyblock pack](docs/skyblock.md). Written from general knowledge of the packs. Names, textures and code are our own, and so are the numbers outside the [vanilla data](#vanilla-game-data-in-this-repository). |
+| SkyFactory 4 and Ex Nihilo-style sifting | Not checked: no file was used | The resource trees, crook, hammer, sieve, crucible and tree pots in the [skyblock pack](docs/skyblock.md). Written from general knowledge of the packs. Names, textures and code are our own, and so are the numbers outside the [vanilla data](#vanilla-game-data-in-this-repository). |
 
 The other datapacks (`timber`, `silk_spawners`, `mob_heads`, `stonecutter` and similar) are our
 own implementations of common vanilla-plus ideas. No source is recorded for them: the earlier private

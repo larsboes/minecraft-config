@@ -1,0 +1,39 @@
+{
+  "parent": "skyblock:battery",
+  "display": {
+    "icon": {
+      "id": "mekanism:purification_chamber"
+    },
+    "title": {
+      "text": "Twice the metal"
+    },
+    "description": {
+      "text": "One raw metal gives two ingots.\nReward: 120 XP, 6 coins, 32 × Raw Gold"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "mekanism:clump_iron",
+              "mekanism:clump_copper",
+              "mekanism:clump_gold",
+              "mekanism:clump_osmium",
+              "mekanism:clump_tin",
+              "mekanism:clump_lead",
+              "mekanism:clump_uranium"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/purify"
+  }
+}

@@ -21,13 +21,14 @@ export const MACHINES: ({ id: "auto_hammer" | "auto_sieve"; name: string; side: 
   },
 ];
 
-/** Used on a pot. `speed` multiplies its growth. Order is the pot's `soil` state, from 1. */
-export const SOILS: ({ id: string; name: string; speed: number; pot: string; color: string; count: number } & Recipe)[] = [
+/** Used on a pot. `speed` multiplies its growth, and `top` is what one sees in the pot. Order is the pot's `soil` state, from 1. */
+export const SOILS: ({ id: string; name: string; speed: number; pot: string; top: string; color: string; count: number } & Recipe)[] = [
   {
     id: "rich_soil",
     name: "Rich Pot Soil",
     speed: 2,
     pot: "minecraft:block/yellow_terracotta",
+    top: "minecraft:block/podzol_top",
     color: "6b4a24",
     count: 1,
     pattern: ["BDB", "DSD", "BDB"],
@@ -38,6 +39,7 @@ export const SOILS: ({ id: string; name: string; speed: number; pot: string; col
     name: "Living Pot Soil",
     speed: 4,
     pot: "minecraft:block/purple_terracotta",
+    top: "minecraft:block/mycelium_top",
     color: "7a3fa0",
     count: 2,
     pattern: ["RPR", "GDG", "RBR"],

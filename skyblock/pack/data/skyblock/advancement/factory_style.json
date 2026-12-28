@@ -8,7 +8,7 @@
       "text": "Industrial base"
     },
     "description": {
-      "text": "Optional: 49 factory panels, grates, vents and hazard stripes.\nReward: 40 XP, 2 coins, 16 × Factory"
+      "text": "Optional: 49 factory panels, grates, vents and hazard stripes.\nReward: 40 XP, 2 coins, 16 × Factory Block"
     },
     "frame": "task",
     "announce_to_chat": false

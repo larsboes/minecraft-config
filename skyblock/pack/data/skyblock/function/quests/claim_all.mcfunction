@@ -15,6 +15,9 @@ function skyblock:quests/claim/wool
 function skyblock:quests/claim/feather
 function skyblock:quests/claim/iron_crook
 function skyblock:quests/claim/pot
+function skyblock:quests/claim/pot_rank
+function skyblock:quests/claim/compost
+function skyblock:quests/claim/crucible
 function skyblock:quests/claim/breed
 function skyblock:quests/claim/travel
 function skyblock:quests/claim/soil
@@ -27,6 +30,8 @@ function skyblock:quests/claim/crafting_terminal
 function skyblock:quests/claim/pickup
 function skyblock:quests/claim/stack_upgrade
 function skyblock:quests/claim/iron_backpack
+function skyblock:quests/claim/bag_crafting
+function skyblock:quests/claim/bag_furnace
 function skyblock:quests/claim/knife
 function skyblock:quests/claim/straw
 function skyblock:quests/claim/crops
@@ -55,6 +60,10 @@ function skyblock:quests/claim/smelter
 function skyblock:quests/claim/factory
 function skyblock:quests/claim/bio
 function skyblock:quests/claim/battery
+function skyblock:quests/claim/purify
+function skyblock:quests/claim/wind
+function skyblock:quests/claim/sunlight
+function skyblock:quests/claim/gas_power
 function skyblock:quests/claim/jetpack
 function skyblock:quests/claim/atomic
 function skyblock:quests/claim/certus

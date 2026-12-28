@@ -8,7 +8,7 @@
       "text": "Head hunter"
     },
     "description": {
-      "text": "Heads that no monster drops by itself.\nReward: 200 XP, 10 coins, 16 × Tnt"
+      "text": "Heads that no monster drops by itself.\nReward: 200 XP, 10 coins, 16 × TNT"
     },
     "frame": "task",
     "announce_to_chat": false
