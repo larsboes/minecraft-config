@@ -102,7 +102,7 @@ Get them from their authors. The six optional chest tables stay local, because t
 | [Macaw's Paths and Pavings](https://playhorizon.dev/mods/mcwpaths) | Sketch Macaw, Peachy Macaw, AdLf0208 | MIT. Checked 2026-12-28 | [AdLf0208/mcwpaths](https://github.com/AdLf0208/mcwpaths) | Optional registry mod for the [skyblock pack](docs/skyblock.md#more-optional-mods) |
 | [Refined Storage Horizon](https://github.com/redere1234/refined-storage-horizon) | Dinorap4009, redere1234 | MIT. Checked 2026-12-28 | [redere1234/refined-storage-horizon](https://github.com/redere1234/refined-storage-horizon) | Optional mod for the [skyblock pack](docs/skyblock.md#more-optional-mods). Install separately. |
 
-[Skyblock local builds](docs/skyblock.md#local-builds) adapt the installed JEI, Sophisticated Core, Tom's Storage, Flux Networks, Farmer's Delight and Apothic Spawners packages.
+[Skyblock local builds](docs/skyblock.md#local-builds) adapt the installed JEI, Item Scroller, Sophisticated Core, Tom's Storage, Flux Networks, Farmer's Delight and Apothic Spawners packages.
 The backpack menu in `skyblock/compat/bag.rs` is adapted from Sophisticated Core and stays under GPL-3.0-only.
 Keep the upstream licences with local copies. Do not distribute those builds.
 

@@ -64,30 +64,81 @@ def jei(root):
     shutil.copyfile(HERE / "jei.rs", src / "skyblock.rs")
 
 
-def install_jei(home):
-    package = home / "horizon-mods/jei_horizon.hmod"
-    original = "588612bdddc31559874a7185d1e8307321382437adbe104dd18fa4c557dd306b"
+def item_scroller(root):
+    """Double chests share their menu with terminals and Sophisticated chests, which `rules` blocks.
+    Only the game's own double chest has a translated title. A renamed one stays blocked."""
+    # Horizon publishes no SDK for the build that the package names. Use the one of Sky Trees.
+    patch(
+        root / "Cargo.toml",
+        "4baa871730606e8fa710b575efe0ca79c25cfcc32830648df9492c20e816ef37",
+        [("0a875da91dbb0fdcb7ba8c42c11341aa229af51a", "0342a42bd8279d6d5ba4b06ef6f3271b797f5667")],
+    )
+    patch(
+        root / "src/lib.rs",
+        "8db03c31466f01e36991cd7b2572d6d5400040fc2c1a2edd6d5fcd10297bf321",
+        [
+            (
+                """        self.rules.menu_allowed(id)
+    }
+""",
+                """        self.rules.menu_allowed(id) || double_chest(screen)
+    }
+""",
+            ),
+            (
+                "impl State {",
+                """fn double_chest(screen: &ScreenView<'_>) -> bool {
+    screen.menu == Some("minecraft:generic_9x6")
+        && screen.title.is_some_and(|title| matches!(&title.content,
+            mod_api::text::TextContent::Translatable { key, .. } if key == "container.chestDouble"))
+}
+
+impl State {""",
+            ),
+        ],
+    )
+
+
+# Registry packages that the installer rebuilds: the package hash, the edit and what a skipped rebuild lacks.
+REBUILDS = {
+    "jei_horizon": (
+        "588612bdddc31559874a7185d1e8307321382437adbe104dd18fa4c557dd306b",
+        jei,
+        "the backpack display",
+    ),
+    "item_scroller": (
+        "997fbf4f3165ff218d791ff7f6fa9821e51d7aa98e668c2e54b28cb89908facb",
+        item_scroller,
+        "shortcuts in double chests",
+    ),
+}
+
+
+def rebuild(home, mod):
+    mod = str(mod)
+    original, edit, lost = REBUILDS[mod]
+    package = home / f"horizon-mods/{mod}.hmod"
     pins = tomllib.loads((HERE.parents[1] / "tools/mod-scan.toml").read_text())
-    reviewed = {p["sha256"] for p in pins["reviewed"] if p["id"] == "jei_horizon"}
+    reviewed = {p["sha256"] for p in pins["reviewed"] if p["id"] == mod}
     digest = hashlib.sha256(package.read_bytes()).hexdigest()
     if digest in reviewed:
         return
     if digest != original:
         raise SystemExit(
-            "Install the pinned JEI 0.5.0 registry package before building."
+            f"Install the pinned {mod} registry package before building."
         )
     # Cargo includes the absolute SDK path in symbol names. See docs/releases.md.
-    stage = Path("/tmp/skyblock-jei")
+    stage = Path("/tmp/skyblock-jei" if mod == "jei_horizon" else f"/tmp/skyblock-{mod}")
     try:
         stage.mkdir(mode=0o700)
     except FileExistsError:
         raise SystemExit(
-            f"JEI build folder in use: {stage}. Check for an interrupted build."
+            f"Build folder in use: {stage}. Check for an interrupted build."
         ) from None
     try:
         with zipfile.ZipFile(package) as archive:
             archive.extractall(stage)
-        jei(stage)
+        edit(stage)
         subprocess.run(
             ["cargo", "horizon-mod", "build", "--wasm"], cwd=stage, check=True
         )
@@ -95,7 +146,7 @@ def install_jei(home):
         digest = hashlib.sha256(built.read_bytes()).hexdigest()
         if digest not in reviewed:
             print(
-                f"Unreviewed JEI build {digest}. Keeping registry JEI without the backpack display.",
+                f"Unreviewed {mod} build {digest}. Keeping the registry package without {lost}.",
                 file=sys.stderr,
             )
             return
@@ -498,7 +549,7 @@ def pack(root, output):
 if __name__ == "__main__":
     {
         "native": native,
-        "jei": install_jei,
+        "rebuild": rebuild,
         "rules": rules,
         "unpack": unpack,
         "pack": pack,
