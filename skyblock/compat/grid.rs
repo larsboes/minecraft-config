@@ -68,7 +68,6 @@ impl Grid {
         match (i.checked_sub(self.slots), shows) {
             (None, Shows::Filters(n)) => i < *n,
             (None, _) => true,
-            (Some(n), Shows::Filters(_)) => n == 0 || n >= CONTROLS,
             (Some(n), Shows::Storage) => n < CONTROLS,
             _ => true,
         }
@@ -134,8 +133,9 @@ impl MenuPart for Grid {
         let [x, y] = event.at;
         let over = layout.slots.iter().position(|at| at.is_some_and(|[a, b]| (a - 1. ..a + 17.).contains(&x) && (b - 1. ..b + 17.).contains(&y)));
         let Some(i) = over else { return };
+        let filled = host.screen_menu().and_then(|menu| menu.slot(host, i)).flatten().is_some();
         let line = match (&shows, i.checked_sub(self.slots)) {
-            (Shows::Filters(n), None) if i < *n => "Click with an item to add it to the filter",
+            (Shows::Filters(n), None) if i < *n && !filled => "Shift-click an item below to add it",
             (Shows::Storage | Shows::Crafting, Some(1..CONTROLS)) => "Upgrade slot",
             (Shows::Storage, Some(CONTROLS..)) => "Needs a Crafting Upgrade",
             _ => return,

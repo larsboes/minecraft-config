@@ -23,6 +23,61 @@ TIERS = {
 }
 
 
+def tiers(core):
+    """The next tier of each upgrade and its cost, from the recipes that keep the upgrade's settings."""
+    found = {}
+    files = [
+        *sorted(core.glob("data/sophisticated*/recipe/*.json")),
+        *sorted((HERE.parent / "pack/data/sky_trees/recipe").glob("*.json")),
+    ]
+    for file in files:
+        recipe = json.loads(file.read_text())
+        if "copy" not in recipe:
+            continue
+        to = recipe["result"]["id"]
+        key = {
+            letter: [item] if isinstance(item, str) else item
+            for letter, item in recipe["key"].items()
+        }
+        letters = (
+            "".join(recipe["pattern"]).replace(" ", "").replace(recipe["copy"], "")
+        )
+        cost = {
+            key[letter][0]: letters.count(letter) for letter in sorted(set(letters))
+        }
+        for source in key[recipe["copy"]]:
+            # Other recipes turn an upgrade into a different kind.
+            better = to == source.replace(":", ":advanced_")
+            if (better or to.startswith("sky_trees:")) and not any(
+                "#" in i for i in cost
+            ):
+                found[source] = (to, cost)
+    rows = [
+        f'    ("{source}", Tier {{ to: "{to}", cost: &['
+        + ", ".join(f'("{item}", {count})' for item, count in cost.items())
+        + "] }),"
+        for source, (to, cost) in sorted(found.items())
+    ]
+    return "\n".join(
+        [
+            "//! Written by compat/prepare.py from the recipes: what each upgrade can become.",
+            "pub struct Tier {",
+            "    pub to: &'static str,",
+            "    pub cost: &'static [(&'static str, u32)],",
+            "}",
+            "",
+            "pub fn tier(id: &str) -> Option<&'static Tier> {",
+            "    TIERS.iter().find(|(from, _)| *from == id).map(|(_, tier)| tier)",
+            "}",
+            "",
+            f"static TIERS: [(&str, Tier); {len(rows)}] = [",
+            *rows,
+            "];",
+            "",
+        ]
+    )
+
+
 def patch(path, digest, edits, cuts=()):
     """Apply each edit once. A cut drops everything from its first text up to its second."""
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
@@ -365,10 +420,12 @@ def native(root):
         "ingredients.rs",
         "transfer.rs",
         "fuel.rs",
+        "queue.rs",
         "furnaces.generated.rs",
         "smelting.rs",
     ):
         shutil.copyfile(HERE / name, src / name)
+    (src / "tiers.rs").write_text(tiers(core))
     patch(
         src / "upgrades.rs",
         "7d140cfd43103e763ba86de64ca598efef9df3cc4fdc7cc76cafe4d2b6311fbe",
@@ -431,7 +488,7 @@ def native(root):
         [
             (
                 "mod menu;",
-                "mod menu;\nmod clicks;\nmod grid;\nmod ingredients;\nmod transfer;\nmod fuel;\nmod smelting;",
+                "mod menu;\nmod clicks;\nmod grid;\nmod ingredients;\nmod transfer;\nmod fuel;\nmod queue;\nmod tiers;\nmod smelting;",
             ),
             (
                 "let items = menu::render(host, s, &c);",

@@ -4,7 +4,7 @@
  * compat/jei.rs draws them. It leaves out items of mods that are not installed.
  */
 import { SOILS } from "./extras.ts";
-import { CROOK_STRING, CRUSH, LEAVES, potYields, SAPLING_CHANCE, SIEVE, STICK_CHANCE, TICKS_PER_HOUR } from "./gear.ts";
+import { HEAT, lavaRate, MELTS, STONES, CROOK_STRING, CRUSH, LEAVES, potYields, SAPLING_CHANCE, SIEVE, STICK_CHANCE, TICKS_PER_HOUR } from "./gear.ts";
 import { TREES } from "./trees.ts";
 
 interface Page {
@@ -80,7 +80,14 @@ export function pages(ns: string): Page[] {
     note: parts[1] === "minecraft:iron_block" ? "Copies the press. You keep the old one." : parts[0].endsWith("_press") ? "Press on top, material in the middle. You keep the press." : undefined,
   }));
   const charger = CHARGER.map(([id, input]) => ({ cat: `${ns}:charger`, id: `${ns}:charger/${id.split(":")[1]}`, in: [input], out: [{ id, says: "" }] }));
-  return [...trees, ...pots, ...sieve, ...hammer, ...inscriber, ...charger];
+  const crucible = MELTS.map((input) => ({
+    cat: `${ns}:crucible`,
+    id: `${ns}:crucible/${input.split(":")[1]}`,
+    in: [input],
+    out: [{ id: "minecraft:lava_bucket", says: `1 for ${STONES}` }],
+    note: `Buckets in an hour, by what is below. ${HEAT.map((h) => `${h.name}: ${lavaRate(h.stones)}`).join(", ")}.`,
+  }));
+  return [...crucible, ...trees, ...pots, ...sieve, ...hammer, ...inscriber, ...charger];
 }
 
 /** The names of the tabs that no block names. */

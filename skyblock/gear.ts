@@ -116,7 +116,7 @@ export interface Furnace {
   name: string;
   /** How many times as fast as a furnace. */
   speed: number;
-  /** Percent of a furnace's coal. */
+  /** Percent of a furnace's fuel. */
   fuel: number;
   color: string;
   pattern: string[];
@@ -148,6 +148,21 @@ export const FURNACES: Furnace[] = [
     from: ["sky_trees:diamond_furnace_upgrade"],
   },
 ];
+/** The Crucible. `STONES` of any one of `MELTS` make a bucket of lava, and it holds `BUCKETS` of them. */
+export const CRUCIBLE_PATTERN = ["B B", "B B", "BBB"];
+export const MELTS = ["minecraft:cobblestone", "minecraft:stone", "minecraft:cobbled_deepslate", "minecraft:netherrack"];
+export const STONES = 4;
+export const BUCKETS = 4;
+/** What may be below it, and how many stones each melts at a random tick. */
+export const HEAT: { name: string; blocks: string[]; stones: number }[] = [
+  { name: "Torch", blocks: ["minecraft:torch", "minecraft:soul_torch"], stones: 1 },
+  { name: "Campfire", blocks: ["minecraft:campfire", "minecraft:soul_campfire"], stones: 2 },
+  { name: "Fire or Magma Block", blocks: ["minecraft:fire", "minecraft:soul_fire", "minecraft:magma_block"], stones: 3 },
+  { name: "Lava", blocks: ["minecraft:lava"], stones: 4 },
+];
+/** Buckets of lava in an hour, on average. */
+export const lavaRate = (stones: number) => Math.round((stones * TICKS_PER_HOUR) / STONES);
+
 /** Items that one coal cooks in a furnace. */
 const PER_COAL = 8;
 export const perCoal = (f: Furnace) => Math.floor((PER_COAL * 100) / f.fuel);

@@ -133,7 +133,8 @@ The check fails when a sapling costs too much or, for the two rarest tiers, too 
 | Piece | What it does |
 | --- | --- |
 | Auto hammer, auto sieve | Process what a hopper or pipe puts in and hand the result to the block below. Without room there they keep the input and try again every 2 seconds. With nothing below, the result drops. Other items pass through, so they stack: three hammers and a sieve turn cobblestone into sieved dust. No power |
-| Rich and living soil | Use on a pot: 2 and 4 times the speed. The pot's colour shows the soil. A click only puts in better soil and gives the old one back. The screen takes any |
+| Crucible | Melts stone to lava over something hot. `HEAT` in [`gear.ts`](../skyblock/gear.ts) sets how fast. A click puts stone in or fills a bucket, hoppers fill it, and pipes empty it. It acts on random ticks only |
+| Rich and living soil | Use on a pot: 2 and 4 times the speed. The pot shows the soil, and its screen the speed and the yield in an hour. A click only puts in better soil and gives the old one back. The screen takes any |
 | Furnace upgrades | Four cooking upgrades for the backpack. `FURNACES` in [`gear.ts`](../skyblock/gear.ts) sets their speed and how much coal they need, see [Cook from storage](#moving-items) |
 | Islands | Six blocks. Place one, right-click it with an empty hand, and it becomes a 9x9 island with its own biome, plants and animals. It fills only air |
 | Mega Torch | No monster appears within `TORCH_REACH` blocks ([`torch.rs`](../skyblock/mod/src/torch.rs)). The registry's Torchmaster is for 26.3 |
@@ -288,17 +289,35 @@ The bag keeps its contents and upgrades.
 
 **Install an upgrade:** Put it in a slot at the lower left, or Shift-click it. Right-click an installed upgrade for its settings.
 In the settings, click a filter slot with an item. The slot copies the item and does not use it up.
+While a page is open, the other upgrades stay at the left. A click opens their page.
+
+**Improve an upgrade:** Its page shows the next tier at the right, with the cost and what you have. A click pays from the backpack, then your inventory.
+The upgrade keeps its list and switches. This works for the furnaces and for each upgrade with an advanced version.
+The build reads the costs from the recipes, see `tiers()` in [`prepare.py`](../skyblock/compat/prepare.py).
 Backpacks reject other backpacks and shulker boxes.
 
 **Cook from storage:** Carry the backpack with a smelting, smoking or blasting upgrade installed.
 While its list is empty, the upgrade cooks raw ores and food. It leaves equipment, logs and cobblestone alone.
-Right-click the upgrade to choose items instead. Its page names the item it cooks, the progress and the fuel left.
+Right-click the upgrade for its page. It names the item it cooks, the progress and the fuel left.
+The list on the page is a queue. The first item cooks first:
+
+| On the page | Does |
+| --- | --- |
+| Shift-click an item below | adds it at the end, or cooks it next if it is listed |
+| Click a listed item | cooks it next |
+| Click a place with an item in hand | puts it at that place |
+| Right-click a listed item | takes it off the list |
+
+The wool switches between the list first, only the list, and all but the list. After the list, other raw ores and food cook.
+A list from before the queue still cooks only its items, until you click the wool.
 If it stops, the page gives the reason, such as missing fuel or no room.
 Both regular and automatic upgrades work automatically. A blocklist can let them melt equipment into nuggets.
 The standard recipe takes 200 ticks to smelt or 100 to smoke or blast. One coal cooks eight items.
-The Iron, Gold, Diamond and Netherite Furnace Upgrades are faster and use less coal. Each is made from the one before and keeps its list.
+The Iron, Gold, Diamond and Netherite Furnace Upgrades are faster and use less fuel. Each is made from the one before and keeps its list.
 A backpack takes one cooking upgrade.
-The filter controls inputs, not fuel. The bag burns only coal and charcoal.
+The filter controls inputs, not fuel. Switches on the upgrade's page turn on leaves, wood, coal and lava.
+Only coal and charcoal are on at first, so building blocks stay whole. A switch that is on shines. The weakest fuel burns first.
+Two leaves smelt one item. A lava bucket smelts 100, and the empty bucket stays in the bag. `FUELS` in [`fuel.rs`](../skyblock/compat/fuel.rs) sets the burn times.
 The upgrade keeps unused burn time. It spends nothing unless the result fits.
 Its tooltip shows the same status as the page. Sky tools show their level, experience and bonuses after earning XP.
 
@@ -442,7 +461,7 @@ Not in the registry on 2026-12-26:
 - [ ] Play to the Crown of the Sky, and tune the parts of its seals.
 - [x] Tested all six cooking upgrades on carried backpacks in a disposable world.
   Retest with one coal and nine raw iron on the allowlist. Expect eight ingots.
-  With only bamboo or without room for the result, input and fuel must stay untouched.
+  With only bamboo, with the fuel switched off or without room for the result, input and fuel must stay untouched.
   An empty list must leave an iron pickaxe intact even with coal in the bag.
 - [ ] Test the upgrade page with a full bag and on a placed backpack. An empty list cooks raw ores and food, stops without coal and leaves wood alone.
 - [x] Tested Tom's crafting and refill from a chest, backpack crafting, Pickup and Stack upgrades, and AE2 recipe transfer.

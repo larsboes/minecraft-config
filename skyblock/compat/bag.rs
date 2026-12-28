@@ -3,6 +3,9 @@
 //! Every slot works as in a plain chest (`clicks`). A backpack keeps its crafting grid beside the inventory.
 use super::*;
 use crate::clicks::{self, Table};
+use crate::fuel::{FUELS, Fuel};
+use crate::queue::{self, Mode};
+use crate::tiers::{Tier, tier};
 use crate::ingredients::{CLEAR, CONTROLS, MARK, OUT};
 use mod_api::{HostTransaction, ItemPlace};
 
@@ -17,6 +20,8 @@ pub(crate) enum Spot {
     Inv(usize),
     Result,
     Filter(usize),
+    /// An installed upgrade while a page is open: a click opens its page.
+    Tab(usize),
     Button(Button),
 }
 
@@ -29,8 +34,10 @@ pub(crate) enum Button {
     Clear,
     List,
     Match,
-    First,
-    Second,
+    /// A switch that only some upgrades have.
+    Extra(usize),
+    /// Makes the upgrade better, on the spot.
+    Better,
 }
 
 /// The upgrade slot with the crafting grid.
@@ -41,6 +48,11 @@ pub(crate) fn crafting_slot(host: &dyn Host, c: &Contents) -> Option<usize> {
 /// Where an upgrade's switches are: `n` counts from the chest screen's control row.
 fn switch(s: &Session, n: usize) -> usize {
     s.control() + if s.wide { CONTROLS + n - 2 } else { n }
+}
+
+/// Where an upgrade's page offers the next tier.
+fn offer(s: &Session) -> usize {
+    s.control() + if s.wide { CONTROLS + OUT } else { 8 }
 }
 
 fn spot(s: &Session, c: &Contents, bench: bool, filters: usize, slot: i32) -> Option<Spot> {
@@ -73,11 +85,15 @@ fn spot(s: &Session, c: &Contents, bench: bool, filters: usize, slot: i32) -> Op
         },
         View::Settings { .. } if i < filters => Some(Spot::Filter(i)),
         View::Settings { .. } if i == base => Some(Spot::Button(Button::Back)),
-        View::Settings { .. } => [Button::List, Button::Match, Button::First, Button::Second]
-            .into_iter()
-            .enumerate()
-            .find(|(n, _)| i == switch(s, n + 2))
-            .map(|(_, b)| Spot::Button(b)),
+        View::Settings { .. } if i == offer(s) => Some(Spot::Button(Button::Better)),
+        View::Settings { .. } if s.wide && (1..CONTROLS).contains(&(i - base)) => Some(i - base - 1).filter(|j| *j < c.upgrades.len()).map(Spot::Tab),
+        View::Settings { .. } => (2..8).find(|n| i == switch(s, *n)).map(|n| {
+            Spot::Button(match n {
+                2 => Button::List,
+                3 => Button::Match,
+                n => Button::Extra(n - 4),
+            })
+        }),
     }
 }
 
@@ -310,6 +326,11 @@ impl Desk<'_> {
                 let up = self.c.upgrades[*slot].as_mut()?;
                 let u = upgrades::of(self.host, up)?;
                 match (button, u.kind) {
+                    (Button::List, Kind::Smelting(..)) => {
+                        let listed = upgrades::filters(self.host, up, u.filters).iter().any(Option::is_some);
+                        let next = crate::smelting::mode(up, &u, listed).next(listed);
+                        crate::smelting::set_mode(up, next);
+                    }
                     (Button::List, kind) if kind != Kind::Refill => {
                         let on = !upgrades::allow_list(up, &u);
                         upgrades::set_flag(up, "isAllowList", on);
@@ -318,15 +339,89 @@ impl Desk<'_> {
                         let by = if upgrades::match_mod(up) { "item" } else { "mod" };
                         upgrades::set_str(up, "primaryMatch", by);
                     }
-                    (Button::First, Kind::Void) => toggle(up, "shouldVoidOverflow", false),
-                    (Button::First, Kind::Magnet) => toggle(up, "pickupItems", true),
-                    (Button::Second, Kind::Magnet) => toggle(up, "pickupXp", true),
+                    (Button::Extra(0), Kind::Void) => toggle(up, "shouldVoidOverflow", false),
+                    (Button::Extra(0), Kind::Magnet) => toggle(up, "pickupItems", true),
+                    (Button::Extra(1), Kind::Magnet) => toggle(up, "pickupXp", true),
+                    (Button::Extra(n), Kind::Smelting(..)) => {
+                        if let Some(fuel) = FUELS.get(n) {
+                            toggle(up, fuel.key, fuel.on);
+                        }
+                    }
                     _ => {}
                 }
             }
             _ => {}
         }
         None
+    }
+
+    /// The page of upgrade `j`, if it has one.
+    fn page(&self, j: usize) -> Option<View> {
+        let u = upgrades::of(self.host, self.c.upgrades.get(j)?.as_ref()?)?;
+        match u.kind {
+            Kind::Crafting if !self.s.wide => Some(View::Crafting { slot: j }),
+            // The grid is beside the storage.
+            Kind::Crafting => Some(View::Main { page: 0 }),
+            _ => (u.filters > 0).then_some(View::Settings { slot: j }),
+        }
+    }
+
+    /// Pays for the next tier from the storage, then the inventory. The upgrade keeps its settings.
+    fn better(&mut self) -> Result<&'static str, &'static str> {
+        let View::Settings { slot } = self.s.view else { return Err("") };
+        let up = self.c.upgrades[slot].clone().ok_or("")?;
+        let tier = tier(&contents::item_id(self.host, &up)).ok_or("There is no better one")?;
+        if tier.cost.iter().any(|(id, need)| held(self.host, id, &self.c.slots, &self.inv) < *need) {
+            return Err("You don't have all the ingredients");
+        }
+        for (id, need) in tier.cost {
+            let mut left = *need;
+            for place in self.c.slots.iter_mut().chain(self.inv.iter_mut().take(MAIN.end)) {
+                let Some(stack) = place.as_ref().filter(|stack| pays(self.host, id, stack)) else { continue };
+                let used = left.min(stack.count());
+                left -= used;
+                *place = contents::with_count(stack, stack.count() - used);
+            }
+        }
+        let mut new = item(self.host, tier.to).ok_or("")?;
+        contents::set_custom_data(&mut new, contents::custom_data(&up));
+        self.c.upgrades[slot] = Some(new);
+        Ok(tier.to)
+    }
+
+    /// In a queue, a held item goes to the clicked place, an empty left click cooks that item next and a right click takes it off.
+    /// None when the upgrade has no queue.
+    fn enqueue(&mut self, at: Option<usize>, stack: Option<ItemStack>, remove: bool) -> Option<Option<&'static str>> {
+        let View::Settings { slot } = self.s.view else { return None };
+        let up = self.c.upgrades[slot].as_mut()?;
+        let u = upgrades::of(self.host, up).filter(|u| matches!(u.kind, Kind::Smelting(..)))?;
+        let mut list: Vec<Entry> = upgrades::filters(self.host, up, u.filters).into_iter().flatten().map(Entry).collect();
+        let mode = crate::smelting::mode(up, &u, !list.is_empty());
+        let before = list.len();
+        match stack.and_then(|stack| contents::with_count(&stack, 1)) {
+            // Shift-click cooks a listed item next, and adds a new one at the end.
+            Some(one) => {
+                let one = Entry(one);
+                let place = at.unwrap_or(if list.contains(&one) { 0 } else { before });
+                if !queue::put(&mut list, place, one, u.filters) {
+                    return Some(Some("The list is full"));
+                }
+            }
+            None => {
+                let at = at.filter(|at| *at < before)?;
+                let one = list.remove(at);
+                if !remove {
+                    list.insert(0, one);
+                }
+            }
+        }
+        if before == 0 {
+            crate::smelting::set_mode(up, mode);
+        }
+        let mut slots: Vec<Option<ItemStack>> = list.into_iter().map(|x| Some(x.0)).collect();
+        slots.resize(u.filters, None);
+        upgrades::set_filters(self.host, up, &slots);
+        Some(None)
     }
 
     /// A filter slot copies the item and never keeps it. An empty cursor clears the slot.
@@ -345,6 +440,25 @@ impl Desk<'_> {
         upgrades::set_filters(self.host, up, &f);
         None
     }
+}
+
+/// An item of a queue. Two stacks of one item are the same entry.
+struct Entry(ItemStack);
+
+impl PartialEq for Entry {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.same_item(&other.0)
+    }
+}
+
+/// Whether a stack can pay for `id`. One that carries data of its own is never used up.
+fn pays(host: &dyn Host, id: &str, stack: &ItemStack) -> bool {
+    item(host, id).is_some_and(|plain| Desk::same(&plain, stack))
+}
+
+/// How many of an item the storage and the inventory hold.
+fn held(host: &dyn Host, id: &str, slots: &[Option<ItemStack>], inv: &[Option<ItemStack>]) -> u32 {
+    slots.iter().chain(inv.iter().take(MAIN.end)).flatten().filter(|stack| pays(host, id, stack)).map(ItemStack::count).sum()
 }
 
 fn toggle(up: &mut ItemStack, key: &str, default: bool) {
@@ -396,6 +510,7 @@ pub fn click(host: &mut dyn ServerHost, uuid: u128, s: &mut Session, c: &Content
     let right = button == 1;
     let mut view = None;
     let mut message = None;
+    let mut made = None;
     match (mode, at) {
         (0, None) if slot < 0 => {
             if let Some(held) = d.hand.take() {
@@ -404,24 +519,26 @@ pub fn click(host: &mut dyn ServerHost, uuid: u128, s: &mut Session, c: &Content
                 d.drops.extend(contents::with_count(&held, n));
             }
         }
+        (0 | 1, Some(Spot::Button(Button::Better))) => match d.better() {
+            Ok(id) => made = Some(id),
+            Err(why) => message = Some(why).filter(|why| !why.is_empty()),
+        },
+        (0 | 1, Some(Spot::Tab(j))) => view = d.page(j),
         (0 | 1, Some(Spot::Button(button))) => view = d.press(button, right),
-        (0, Some(Spot::Filter(i))) => message = d.filter(Some(i), d.hand.clone()),
+        (0, Some(Spot::Filter(i))) => message = d.enqueue(Some(i), d.hand.clone(), right).unwrap_or_else(|| d.filter(Some(i), d.hand.clone())),
         (0, Some(Spot::Result)) => d.take_result(),
         (0, Some(Spot::Upgrade(j))) if right && d.hand.is_none() => {
-            view = d.c.upgrades[j].as_ref().and_then(|up| upgrades::of(d.host, up)).and_then(|u| match u.kind {
-                Kind::Crafting if !s.wide => Some(View::Crafting { slot: j }),
-                _ => (u.filters > 0).then_some(View::Settings { slot: j }),
-            });
+            view = d.page(j);
         }
         (0, Some(at)) => {
             message = d.why_refused(at);
             clicks::pickup(&mut d, at, right);
         }
         (1, Some(Spot::Result)) => message = d.take_results(),
-        (1, Some(Spot::Filter(i))) => message = d.filter(Some(i), None),
+        (1, Some(Spot::Filter(i))) => message = d.enqueue(Some(i), None, true).unwrap_or_else(|| d.filter(Some(i), None)),
         (1, Some(Spot::Inv(i))) if filters > 0 => {
             if let Some(stack) = d.inv[i].clone() {
-                message = d.filter(None, Some(stack));
+                message = d.enqueue(None, Some(stack.clone()), false).unwrap_or_else(|| d.filter(None, Some(stack)));
             }
         }
         (1, Some(at)) => message = d.shift(at),
@@ -500,6 +617,10 @@ pub fn click(host: &mut dyn ServerHost, uuid: u128, s: &mut Session, c: &Content
         eprintln!("[sophisticatedcore] a click on {:?} was undone", s.loc);
         return (Outcome::Nothing, Some("That didn't work, nothing moved"));
     }
+    // The new upgrade was never in the inventory, where the quest looks for it.
+    if let Some(id) = made.and_then(|id| Identifier::parse(&format!("skyblock:had/{}", id.replace(':', "/"))).ok()) {
+        let _ = player.award_advancement(host, &id, Some("has"));
+    }
     for stack in drops {
         // A refused drop hands the stack back.
         if !matches!(player.drop_stack(host, stack.clone(), true), Ok(None)) {
@@ -540,12 +661,18 @@ fn shown(st: &ItemStack) -> Option<ItemStack> {
 
 /// What an upgrade does with its present settings, for its page.
 fn explained(host: &dyn Host, up: &ItemStack, u: &upgrades::Upgrade) -> Vec<String> {
-    let cooking = matches!(u.kind, Kind::Smelting(..));
-    if cooking && crate::smelting::picks_itself(host, up, u) {
-        return vec!["Cooks raw ores and food, or pick items above".into()];
+    let listed = upgrades::filters(host, up, u.filters).iter().any(Option::is_some);
+    if matches!(u.kind, Kind::Smelting(..)) {
+        let line = match (crate::smelting::mode(up, u, listed), listed) {
+            (Mode::First, false) => "Cooks ores and food. Shift-click one to cook it first",
+            (Mode::First, true) => "Cooks the list in order, then other ores and food",
+            (Mode::Only, _) => "Cooks only the list, in order",
+            (Mode::Not, true) => "Cooks everything but the list",
+            (Mode::Not, false) => "Cooks everything it can, also equipment",
+        };
+        return vec![line.into()];
     }
     let does = match u.kind {
-        Kind::Smelting(..) => "Cooks",
         Kind::Pickup => "Picks up",
         Kind::Filter => "Lets in",
         Kind::Magnet => "Pulls in",
@@ -557,7 +684,6 @@ fn explained(host: &dyn Host, up: &ItemStack, u: &upgrades::Upgrade) -> Vec<Stri
         Kind::Refill => "Refills your hand with",
         _ => return Vec::new(),
     };
-    let listed = upgrades::filters(host, up, u.filters).iter().any(Option::is_some);
     let kin = if upgrades::match_mod(up) { "items of the same mods" } else { "the items above" };
     let first = match (upgrades::allow_list(up, u), listed) {
         (true, true) => format!("{does} only {kin}"),
@@ -565,11 +691,34 @@ fn explained(host: &dyn Host, up: &ItemStack, u: &upgrades::Upgrade) -> Vec<Stri
         (false, true) => format!("{does} all but {kin}"),
         (false, false) => format!("{does} everything it can"),
     };
-    let mut lines = vec![first];
-    if !cooking {
-        lines.push("Shift-click an item below to add it".into());
-    }
-    lines
+    vec![first, "Shift-click an item below to add it".into()]
+}
+
+/// A stack that is only shown, with gray lines below its name.
+fn noted(mut stack: ItemStack, lines: &[&str]) -> ItemStack {
+    let line = |text: &&str| Tag::compound([("text", Tag::String((*text).into())), ("color", Tag::String("gray".into())), ("italic", Tag::Byte(0))]);
+    let mut patch = Compound::new();
+    patch.insert("minecraft:lore".into(), Tag::List(lines.iter().map(line).collect()));
+    let _ = stack.apply_components(&patch);
+    stack
+}
+
+/// The next tier, with what it costs and what is there.
+fn offered(host: &dyn Host, tier: &Tier, c: &Contents, inv: &[Option<ItemStack>]) -> Option<ItemStack> {
+    let have: Vec<(u32, u32, String)> = tier.cost.iter().map(|(id, need)| (held(host, id, &c.slots, inv), *need, crate::fuel::name(id))).collect();
+    let mut lines: Vec<String> = have.iter().map(|(have, need, name)| format!("{} {name} ({}/{need})", if have >= need { "+" } else { "-" }, have.min(need))).collect();
+    lines.push(if have.iter().all(|(have, need, _)| have >= need) { "Click: upgrade, settings stay" } else { "Put the rest in the backpack or your inventory" }.into());
+    Some(noted(item(host, tier.to)?, &lines.iter().map(String::as_str).collect::<Vec<_>>()))
+}
+
+/// A fuel's switch. It shines while the fuel is on.
+fn fuel_switch(host: &dyn Host, fuel: &Fuel, on: bool, reach: &str) -> Option<ItemStack> {
+    let (name, click) = if on { ("Burns", "Click: don't burn it") } else { ("Doesn't burn", "Click: burn it") };
+    let mut up = button(host, fuel.icon, &format!("{name} {}", fuel.name), &[reach, "Weaker fuel burns first", click])?;
+    let mut patch = Compound::new();
+    patch.insert("minecraft:enchantment_glint_override".into(), Tag::Byte(i8::from(on)));
+    let _ = up.apply_components(&patch);
+    Some(up)
 }
 
 /// An installed upgrade, with a hint when it has settings.
@@ -591,7 +740,7 @@ fn upgrade_shown(host: &dyn Host, s: &Session, c: &Contents, up: &ItemStack) -> 
                     None => push_line(&mut lines, line, "gold"),
                 }
             }
-            push_line(&mut lines, "Right-click to choose what it cooks".into(), "gray");
+            push_line(&mut lines, "Right-click to choose what it cooks and burns".into(), "gray");
         }
         Some(u) if u.filters > 0 => push_line(&mut lines, "Right-click for settings".into(), "gray"),
         Some(u) if u.kind == Kind::Crafting && !s.wide => push_line(&mut lines, "Right-click for the crafting grid".into(), "gray"),
@@ -605,6 +754,11 @@ fn upgrade_shown(host: &dyn Host, s: &Session, c: &Contents, up: &ItemStack) -> 
 
 /// What the menu shows for the session's view.
 pub fn render(host: &mut dyn ServerHost, s: &Session, c: &Contents) -> Vec<Option<ItemStack>> {
+    // Only an upgrade's page shows what the player can pay for.
+    let inv = match (&s.view, host.player(CRAFT_PLAYER.get())) {
+        (View::Settings { .. }, Some(player)) => places::inventory(host, player),
+        _ => Vec::new(),
+    };
     let host: &dyn ServerHost = host;
     // The backpack's own screen draws its unused places. A chest screen needs an item there.
     let fill = if s.wide { None } else { filler(host) };
@@ -655,6 +809,7 @@ pub fn render(host: &mut dyn ServerHost, s: &Session, c: &Contents) -> Vec<Optio
             let Some(u) = upgrades::of(host, &up) else { return out };
             let filters = upgrades::filters(host, &up, u.filters);
             let count = filters.len();
+            let count_listed = filters.iter().flatten().count();
             let mut words = explained(host, &up, &u);
             let mut bar = None;
             if matches!(u.kind, Kind::Smelting(..)) {
@@ -662,14 +817,32 @@ pub fn render(host: &mut dyn ServerHost, s: &Session, c: &Contents) -> Vec<Optio
                 words.extend(now);
                 bar = percent;
             }
+            let cooking = matches!(u.kind, Kind::Smelting(..));
             for (cell, x) in out.iter_mut().zip(filters) {
-                *cell = x;
+                *cell = x.map(|x| {
+                    let stored: u32 = c.slots.iter().flatten().filter(|stack| stack.same_item(&x)).map(ItemStack::count).sum();
+                    let stored = format!("{stored} in the backpack");
+                    if cooking { noted(x, &[&stored, "Click: cook it next", "Right-click: take it off the list"]) } else { noted(x, &["Click: take it off the list"]) }
+                });
+            }
+            if s.wide {
+                for (j, tab) in c.upgrades.iter().enumerate() {
+                    out[base + 1 + j] = tab.clone().map(|tab| {
+                        let has_page = upgrades::of(host, &tab).is_some_and(|u| u.filters > 0 || u.kind == Kind::Crafting);
+                        if j == *slot { noted(tab, &["This page"]) } else if has_page { noted(tab, &["Click: open its page"]) } else { noted(tab, &["It has no settings"]) }
+                    });
+                }
             }
             out[base] = button(host, "minecraft:arrow", "Back", &[]);
             if u.kind != Kind::Refill {
-                let alone = matches!(u.kind, Kind::Smelting(..)) && crate::smelting::picks_itself(host, &up, &u);
-                out[switch(s, 2)] = if alone {
-                    button(host, "minecraft:white_wool", "Automatic", &["Cooks raw ores and food while the list is empty", "Click: cook everything except listed items"])
+                out[switch(s, 2)] = if cooking {
+                    let listed = count_listed > 0;
+                    match crate::smelting::mode(&up, &u, listed) {
+                        Mode::First if listed => button(host, "minecraft:white_wool", "The list first", &["Then other raw ores and food", "Click: cook only the list"]),
+                        Mode::First => button(host, "minecraft:white_wool", "Automatic", &["Cooks raw ores and food", "Click: cook everything but the list"]),
+                        Mode::Only => button(host, "minecraft:yellow_wool", "Only the list", &["Nothing else cooks", "Click: cook everything but the list"]),
+                        Mode::Not => button(host, "minecraft:black_wool", "All but the list", &["Also equipment, which melts into nuggets", "Click: cook the list first"]),
+                    }
                 } else if upgrades::allow_list(&up, &u) {
                     button(host, "minecraft:white_wool", "Allow list", &["Only listed items match", "Click: switch to a block list"])
                 } else {
@@ -680,6 +853,11 @@ pub fn render(host: &mut dyn ServerHost, s: &Session, c: &Contents) -> Vec<Optio
                 } else {
                     button(host, "minecraft:paper", "Match by item", &["Click: match by mod"])
                 };
+            }
+            if let Kind::Smelting(oven) = u.kind {
+                for ((n, fuel), on) in FUELS.iter().enumerate().zip(crate::smelting::switches(&up)) {
+                    out[switch(s, 4 + n)] = fuel_switch(host, fuel, on, &oven.reach(fuel));
+                }
             }
             if u.kind == Kind::Void {
                 out[switch(s, 4)] = if upgrades::flag(&up, "shouldVoidOverflow", false) {
@@ -712,7 +890,8 @@ pub fn render(host: &mut dyn ServerHost, s: &Session, c: &Contents) -> Vec<Optio
                     book
                 });
             }
-            out[if s.wide { base + CONTROLS + OUT } else { base + 8 }] = Some(up);
+            let better = tier(&contents::item_id(host, &up)).and_then(|tier| offered(host, tier, c, &inv));
+            out[offer(s)] = better.or(Some(up));
         }
     }
     out

@@ -121,6 +121,12 @@ const POT_MAX: u32 = 64;
 /// The Tree Pot's slots for soil, sapling and hopper come first, then those for what grew.
 const POT_IN: usize = 3;
 const POT_OUT: usize = 10;
+/// What the Crucible melts, how many make a bucket of lava, and how many buckets it holds.
+const MELTS: [&str; 4] = ["minecraft:cobblestone", "minecraft:stone", "minecraft:cobbled_deepslate", "minecraft:netherrack"];
+const STONES: u32 = 4;
+const CRUCIBLE_BUCKETS: u32 = 4;
+/// What heats it from below, and how many stones that melts at a random tick.
+const HEAT: [(&str, u32); 8] = [("minecraft:torch", 1), ("minecraft:soul_torch", 1), ("minecraft:campfire", 2), ("minecraft:soul_campfire", 2), ("minecraft:fire", 3), ("minecraft:soul_fire", 3), ("minecraft:magma_block", 3), ("minecraft:lava", 4)];
 /// What the sieve takes, and the loot table it rolls.
 const SIEVE: [(&str, &str); 4] = [
     ("minecraft:dirt", "skyblock:sieve/dirt"),
@@ -139,6 +145,8 @@ const SOILS: [(&str, i32); 2] = [
     ("sky_trees:rich_soil", 2),
     ("sky_trees:living_soil", 4),
 ];
+/// Random ticks of one block in an hour, times 100.
+const HOUR: i32 = 5273;
 /// The island blocks and the function each one runs.
 const ISLANDS: [(&str, &str); 6] = [
     ("sky_trees:meadow_island", "skyblock:islands/meadow"),

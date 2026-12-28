@@ -16,6 +16,7 @@ execute if entity @s[advancements={skyblock:wool=true}] unless score @s sq.wool 
 execute if entity @s[advancements={skyblock:feather=true}] unless score @s sq.feather matches 1.. run scoreboard players set @s sq.feather 1
 execute if entity @s[advancements={skyblock:iron_crook=true}] unless score @s sq.iron_crook matches 1.. run scoreboard players set @s sq.iron_crook 1
 execute if entity @s[advancements={skyblock:pot=true}] unless score @s sq.pot matches 1.. run scoreboard players set @s sq.pot 1
+execute if entity @s[advancements={skyblock:crucible=true}] unless score @s sq.crucible matches 1.. run scoreboard players set @s sq.crucible 1
 execute if entity @s[advancements={skyblock:island=true}] unless score @s sq.island matches 1.. run scoreboard players set @s sq.island 2
 execute if entity @s[advancements={skyblock:breed=true}] unless score @s sq.breed matches 1.. run scoreboard players set @s sq.breed 1
 execute if entity @s[advancements={skyblock:travel=true}] unless score @s sq.travel matches 1.. run scoreboard players set @s sq.travel 1

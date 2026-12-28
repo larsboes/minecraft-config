@@ -2,6 +2,7 @@
 use crate::{
     contents::{self, Contents},
     fuel,
+    queue::Mode,
     ticking::Carried,
     upgrades::{self, Kind},
 };
@@ -30,9 +31,50 @@ fn set_number(up: &mut ItemStack, key: &str, value: u32) {
     contents::set_custom_data(up, data);
 }
 
+/// The fuels that this upgrade burns.
+pub fn switches(up: &ItemStack) -> fuel::Switches {
+    fuel::FUELS.each_ref().map(|fuel| upgrades::flag(up, fuel.key, fuel.on))
+}
+
+const REST: &str = "skyCookRest";
+
 /// Without a list, the upgrade cooks raw ores and food, so stored tools and blocks stay as they are.
-pub fn picks_itself(host: &dyn Host, up: &ItemStack, k: &upgrades::Upgrade) -> bool {
-    upgrades::allow_list(up, k) && upgrades::filters(host, up, k.filters).iter().all(Option::is_none)
+/// A list from before the queue keeps its meaning: only its items cook.
+pub fn mode(up: &ItemStack, k: &upgrades::Upgrade, listed: bool) -> Mode {
+    match (upgrades::allow_list(up, k), upgrades::flag(up, REST, !listed) || !listed) {
+        (false, _) => Mode::Not,
+        (true, true) => Mode::First,
+        (true, false) => Mode::Only,
+    }
+}
+
+pub fn set_mode(up: &mut ItemStack, mode: Mode) {
+    upgrades::set_flag(up, "isAllowList", mode != Mode::Not);
+    upgrades::set_flag(up, REST, mode != Mode::Only);
+}
+
+/// Every slot in the order in which it cooks. The slow recipe check comes last, and only when nothing listed can cook.
+fn order<'a>(
+    host: &'a dyn ServerHost,
+    level: LevelRef,
+    up: &'a ItemStack,
+    k: &'a upgrades::Upgrade,
+    slots: &'a [Option<ItemStack>],
+) -> impl Iterator<Item = (usize, &'a ItemStack)> + 'a {
+    let list: Vec<ItemStack> = upgrades::filters(host, up, k.filters).into_iter().flatten().collect();
+    let mode = mode(up, k, !list.is_empty());
+    let by_mod = upgrades::match_mod(up);
+    let space = move |stack: &ItemStack| contents::item_id(host, stack).split(':').next().unwrap_or("").to_string();
+    let hit = move |x: &ItemStack, stack: &ItemStack| !contents::is_unknown(stack) && if by_mod { space(x) == space(stack) } else { x.same_item(stack) };
+    let all = move || slots.iter().enumerate().filter_map(|(slot, stack)| Some((slot, stack.as_ref()?)));
+    let queue = if mode == Mode::Not { Vec::new() } else { list.clone() };
+    let first = queue.into_iter().flat_map(move |x| all().filter(move |(_, stack)| hit(&x, stack)));
+    let rest = all().filter(move |(_, stack)| match mode {
+        Mode::First => !list.iter().any(|x| hit(x, stack)) && ore_or_food(host, level, stack),
+        Mode::Only => false,
+        Mode::Not => !contents::is_unknown(stack) && !list.iter().any(|x| hit(x, stack)),
+    });
+    first.chain(rest)
 }
 
 fn ore_or_food(host: &dyn ServerHost, level: LevelRef, stack: &ItemStack) -> bool {
@@ -57,12 +99,16 @@ pub fn report(host: &dyn Host, up: &ItemStack, c: &Contents, carried: bool) -> (
     }
     let data = contents::custom_data(up);
     let note = counter(up, NOTE);
+    let on = switches(up);
     let mut bar = None;
     let now = if note == Note::Cooking as u32 {
         bar = Some((counter(up, "sky_elapsed") * 100 / counter(up, "sky_total").max(1)).min(100));
         format!("Cooking {}", fuel::name(&contents::get_str(&data, "sky_input").unwrap_or_default()))
     } else if note == Note::NoFuel as u32 {
-        "!No fuel. Put in coal or charcoal".into()
+        match fuel::names(&on, "or") {
+            Some(names) => format!("!No fuel. Put in {names}"),
+            None => "!Every fuel is off. Switch one on".into(),
+        }
     } else if note == Note::Full as u32 {
         "!No room for the result".into()
     } else {
@@ -71,10 +117,11 @@ pub fn report(host: &dyn Host, up: &ItemStack, c: &Contents, carried: bool) -> (
     let stored = c.slots.iter().flatten().map(|stack| (contents::item_id(host, stack), stack.count()));
     let oven = upgrades::of(host, up).and_then(|u| if let Kind::Smelting(oven) = u.kind { Some(oven) } else { None });
     let Some(oven) = oven else { return (vec![now], bar) };
-    let left = (fuel::total(stored) + u64::from(counter(up, "sky_burn_left"))) / u64::from(oven.cost(200));
+    let left = (fuel::total(stored, &on) + u64::from(counter(up, "sky_burn_left"))) / u64::from(oven.cost(200));
     let mut lines = vec![now];
     if note != Note::NoFuel as u32 {
-        lines.push(format!("Fuel for {left} items, {} for each coal", oven.per_coal()));
+        let from = fuel::names(&on, "and").map_or(String::new(), |names| format!(": {names}"));
+        lines.push(format!("Fuel for {left} items{from}"));
     }
     (lines, bar)
 }
@@ -97,7 +144,7 @@ struct Job {
     recipe: String,
     /// In furnace ticks.
     time: u32,
-    /// What is left of the burning coal.
+    /// What is left of the burning fuel.
     burn: u32,
 }
 
@@ -110,17 +157,13 @@ fn pick(
     k: &upgrades::Upgrade,
     oven: fuel::Oven,
     ty: &Identifier,
-    alone: bool,
     slots: &[Option<ItemStack>],
     burn: u32,
     mult: f64,
 ) -> Result<Job, Note> {
     let mut why = Note::Idle;
-    for (slot, st) in slots.iter().enumerate() {
-        let Some(st) = st else { continue };
-        if !(if alone { ore_or_food(host, level, st) } else { upgrades::matches(host, up, k, st) }) {
-            continue;
-        }
+    let on = switches(up);
+    for (slot, st) in order(host, level, up, k, slots) {
         let Some(one) = contents::with_count(st, 1) else { continue };
         let Ok(Some(m)) = level.recipe_for(host, ty, &RecipeInput::Single(one)) else { continue };
         let time = if m.processing_time == 0 { 200 } else { m.processing_time };
@@ -131,14 +174,15 @@ fn pick(
             let stack = stack.as_ref()?;
             Some((i, contents::item_id(host, stack), stack.count()))
         });
-        let Some(charge) = fuel::plan(burn, oven.cost(time), fuels) else {
+        let Some(charge) = fuel::plan(burn, oven.cost(time), fuels, &on) else {
             why = Note::NoFuel;
             continue;
         };
         for (i, count) in charge.take {
             after[i] = after[i].take().and_then(|stack| stack.shrink(count));
         }
-        let mut products = std::iter::once(&m.output).chain(m.remainders.iter().flatten());
+        let rest: Vec<ItemStack> = charge.rest.iter().filter_map(|(id, count)| ItemStack::new(host.item_key(&Identifier::parse(id).ok()?)?, *count)).collect();
+        let mut products = std::iter::once(&m.output).chain(m.remainders.iter().flatten()).chain(&rest);
         if !products.all(|stack| {
             let limit = upgrades::limit(host, stack, mult);
             contents::insert(&mut after, stack, stack.count(), limit) == stack.count()
@@ -179,7 +223,6 @@ pub fn tick(host: &dyn ServerHost, uuid: u128, c: &mut Carried) -> bool {
         let Kind::Smelting(oven) = k.kind else {
             continue;
         };
-        let alone = picks_itself(host, up, &k);
         let mut note = Note::Idle;
         let Ok(ty) = Identifier::parse(oven.kind) else {
             continue;
@@ -188,7 +231,7 @@ pub fn tick(host: &dyn ServerHost, uuid: u128, c: &mut Carried) -> bool {
         let mut shift = fuel::Shift { done: 0, left: 20 * oven.speed };
         while shift.left > 0 {
             let burn = counter(up, "sky_burn_left");
-            let next = pick(host, level, up, &k, oven, &ty, alone, slots, burn, mult);
+            let next = pick(host, level, up, &k, oven, &ty, slots, burn, mult);
             let job = match next {
                 Ok(job) => job,
                 Err(why) => {

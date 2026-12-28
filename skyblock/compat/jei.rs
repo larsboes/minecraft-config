@@ -157,10 +157,11 @@ const WIDE: usize = 2;
 const MOST: usize = 9;
 const ROW: f32 = 29.;
 
-static PAGES: [Page; 35] = [
+static PAGES: [Page; 36] = [
     Page { uid: "sky_trees:tree", title: "jei_horizon.category.sky_trees.tree", icon: "sky_trees:gold_sapling", catalysts: &["sky_trees:crook", "sky_trees:iron_crook", "sky_trees:diamond_crook"], height: 92. },
     Page { uid: "sky_trees:pot", title: "jei_horizon.category.sky_trees.pot", icon: "sky_trees:tree_pot", catalysts: &["sky_trees:tree_pot"], height: 92. },
     Page { uid: "sky_trees:sieve", title: "jei_horizon.category.sky_trees.sieve", icon: "sky_trees:sieve", catalysts: &["sky_trees:sieve", "sky_trees:auto_sieve"], height: 88. },
+    Page { uid: "sky_trees:crucible", title: "block.sky_trees.crucible", icon: "sky_trees:crucible", catalysts: &["sky_trees:crucible"], height: TALL },
     Page { uid: "sky_trees:hammer", title: "jei_horizon.category.sky_trees.hammer", icon: "sky_trees:stone_hammer", catalysts: &["sky_trees:stone_hammer", "sky_trees:iron_hammer", "sky_trees:diamond_hammer", "sky_trees:auto_hammer"], height: 30. },
     machine("mekanism:crushing", "block.mekanism.crusher", "mekanism:crusher", &["mekanism:crusher"]),
     machine("mekanism:enriching", "block.mekanism.enrichment_chamber", "mekanism:enrichment_chamber", &["mekanism:enrichment_chamber"]),

@@ -84,6 +84,10 @@ export const STEPS: Record<string, Step[]> = {
     step(M + "brick", "Smelt 5 Brick", "From Clay Balls"),
     step("sky_trees:tree_pot", "Craft Tree Pot", "5 Brick. Put it on a chest and right-click it with dirt, a sapling and a hopper"),
   ],
+  crucible: [
+    step(M + "brick", "Smelt 7 Brick", "From Clay Balls"),
+    step("sky_trees:crucible", "Craft Crucible", "7 Brick. Put it over a torch, and right-click it with 4 Cobblestone for each bucket of lava"),
+  ],
   bread: [step(M + "wheat_seeds", "Get Wheat Seeds", "Sieve Dirt"), step(M + "wheat", "Harvest 8 Wheat", "Use a hoe on dirt near water. Hold right-click with bone meal to grow and harvest"), step(M + "bread", "Craft Bread", "3 Wheat")],
   leather: [step(M + "wheat", "Harvest 8 Wheat", "Hold right-click with bone meal on the crop"), ...grow("leather")],
   silk: [step(M + "string", "Get 8 String", "Break leaves with the crook"), ...grow("string")],
@@ -129,7 +133,7 @@ export const STEPS: Record<string, Step[]> = {
   power: [step("mekanism:ingot_osmium", "Smelt 1 Osmium Ingot"), step("mekanismgenerators:heat_generator", "Craft Heat Generator", "3 Iron Ingot, 2 Planks, 1 Osmium Ingot, 2 Copper Ingot, 1 Furnace. Heat it with lava beside it, or put coal in")],
   infuser: [step("mekanism:metallurgic_infuser", "Craft Metallurgic Infuser", "4 Iron Ingot, 2 Furnace, 2 Redstone Dust, 1 Osmium Ingot. Put it at the front of the generator: only that side gives power")],
   cable: [step("mekanism:basic_universal_cable", "Craft Basic Universal Cable", "2 Steel Ingot, 1 Redstone Dust make 8")],
-  crusher: [step("mekanism:crusher", "Craft Crusher", "4 Redstone Dust, 2 Basic Control Circuit, 2 Lava Bucket, 1 Steel Casing")],
+  crusher: [step("mekanism:crusher", "Craft Crusher", "4 Redstone Dust, 2 Basic Control Circuit, 2 Lava Bucket, 1 Steel Casing. A Crucible makes lava")],
   battery: [
     step(M + "gold_ingot", "Smelt 6 Gold Ingot", "Sieve Sand for Raw Gold, or grow the Gold Tree"),
     step("mekanism:energy_tablet", "Craft 2 Energy Tablet", "4 Redstone Dust, 3 Gold Ingot, 2 Infused Alloy each"),

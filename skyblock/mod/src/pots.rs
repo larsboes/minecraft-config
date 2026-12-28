@@ -2,7 +2,7 @@
 //! much grew. The drops go into the pot's slots at the next server tick, and with a hopper straight on into the
 //! container below. The slots are what counts. The block state only shows them.
 use super::*;
-use mod_api::{ClientHost, Host, MenuContainer, MenuPart, MenuSlotRulesEvent, Screen, ScreenDrawEvent, ScreenEvent, ScreenExtras, ScreenTooltipEvent, SetPlacedByEvent, UseItemOnBlockEvent, UsePhase};
+use mod_api::{ClientHost, Host, MenuContainer, MenuPart, MenuSlotRulesEvent, Screen, ScreenDrawEvent, ScreenEvent, ScreenExtras, ScreenTooltipEvent, SetPlacedByEvent, Text, UseItemOnBlockEvent, UsePhase};
 
 const POT: &str = "sky_trees:tree_pot";
 /// The slots before those for what grew.
@@ -290,6 +290,13 @@ impl Held {
         let at = click.pos.map(|c| f64::from(c) + 0.5);
         self.level.play_sound(host, sound, at, SoundSource::Blocks, 0.8, 1.0);
         self.settle(host);
+        if let Some(soil) = self.index(&*host, SOIL, &keys.soils).map(|soil| soil + 1) {
+            let line = match self.index(&*host, SAPLING, &keys.saplings) {
+                Some(tree) => format!("Grows {} times as fast as in dirt, about {} an hour", speed(soil), hourly(tree, soil)),
+                None => format!("Grows {} times as fast as in dirt. Now add a sapling", speed(soil)),
+            };
+            let _ = player.action_bar(host, Text::literal(&line));
+        }
         Some(InteractionResult::SuccessServer)
     }
 
@@ -313,9 +320,20 @@ fn property(host: &dyn ServerHost, state: BlockState, name: &str) -> u32 {
     count(state.property(&host.block_states(), name).ok().flatten())
 }
 
+/// How many times as fast as in dirt a tree grows. `soil` is 1 for dirt.
+fn speed(soil: usize) -> i32 {
+    soil.checked_sub(2).and_then(|n| SOILS.get(n)).map_or(1, |(_, speed)| *speed)
+}
+
+/// How many of its main item a tree gives in an hour, on average.
+fn hourly(tree: usize, soil: usize) -> i32 {
+    let (_, yields) = POTS[tree].2[0];
+    (i64::from(yields) * i64::from(speed(soil)) * i64::from(HOUR) / 1_000_000) as i32
+}
+
 /// What a random tick adds for a tree. `soil` is 1 for dirt.
 fn roll(level: &mut dyn LevelWriteHost, tree: usize, soil: usize) -> Counts {
-    let speed = soil.checked_sub(2).and_then(|n| SOILS.get(n)).map_or(1, |(_, speed)| *speed);
+    let speed = speed(soil);
     POTS[tree].2.map(|(_, yields)| {
         // Not `random()`: that is a copy, so every item would get the same roll.
         let roll = level.with_random(|random| random.next_int_bound(10_000).ok()).flatten().unwrap_or(10_000);
@@ -424,6 +442,16 @@ fn places() -> Vec<Option<[f32; 2]>> {
     INPUTS.into_iter().chain(grown).map(Some).collect()
 }
 
+/// The tree and the soil in the pot on the screen.
+fn shown(host: &dyn ClientHost) -> Option<(usize, usize)> {
+    let (keys, menu) = (KEYS.get()?, host.screen_menu()?);
+    let place = |slot: usize, items: &[ItemKey]| {
+        let item = menu.slot(host, slot)??.item();
+        items.iter().position(|known| *known == item)
+    };
+    Some((place(SAPLING, &keys.saplings)?, place(SOIL, &keys.soils)? + 1))
+}
+
 /// The pot's slots. The game drops what is in them when the pot breaks.
 struct Contents;
 
@@ -444,7 +472,7 @@ impl BlockEntityPart for Contents {
         Some(Screen { width: 176., height: 150., slots: places(), inventory_y: 68., inventory_x: 8., ..Default::default() })
     }
 
-    fn screen_draw(&self, _: &dyn ClientHost, event: &mut ScreenDrawEvent<'_>) {
+    fn screen_draw(&self, host: &dyn ClientHost, event: &mut ScreenDrawEvent<'_>) {
         // An arrow from what goes in to what grows.
         let [x, y] = event.origin;
         event.draw.fill([x + 64., y + 34., 7., 2.], GREY);
@@ -452,13 +480,16 @@ impl BlockEntityPart for Contents {
             let n = n as f32;
             event.draw.fill([x + 71. + n, y + 31. + n, 1., 8. - 2. * n], GREY);
         }
+        if let Some((tree, soil)) = shown(host) {
+            event.draw.text(&format!("{}x: {}/h", speed(soil), hourly(tree, soil)), [x + 8., y + 47.], 0xff404040, false);
+        }
     }
 
     fn screen_tooltip(&self, _: &dyn ClientHost, event: &mut ScreenTooltipEvent<'_>) {
         let [x, y] = event.at;
         let over = INPUTS.iter().position(|[left, top]| (left - 1.0..left + 17.).contains(&x) && (top - 1.0..top + 17.).contains(&y));
         let line = match over {
-            Some(SOIL) => "Dirt, or better soil for a faster tree",
+            Some(SOIL) => "Rich Pot Soil: 2 times as fast as dirt. Living Pot Soil: 4 times",
             Some(SAPLING) => "The sapling of the tree to grow",
             Some(HOPPER) => "Optional: a hopper fills the container below",
             _ => return,

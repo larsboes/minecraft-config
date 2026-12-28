@@ -44,9 +44,9 @@ note = "Limit block interaction to Flux devices."
 id = "sophisticatedcore"
 version = "0.5.2"
 upstream = "830830d78bdcc8ac89863469aca8c2f3be2f04637aa3c4b7e0b3b7243d9a5b78"
-previous = ["4c154c1f9b04b9218728c081d8ad5dcf693b5a054aa44bcc37b22e4eed841acf", "94cf82bb09f1b920ea0a80ae6178ffe49648f260e63c0812e51c3f9537c7307b", "951065bf90ad312db28837fedb2fcf21c574b0ad86f1f13ef05b9104d7c51b87", "2fa4938bbd6967500df2b511a1896f7c3fa4d678b0dd6485dd3fa3ccef894e3d", "bdcc877f78342aeeb15147ce88a65be62ee67f045ffd251137f09fc1d895d736"]
-sha256 = "85b01496cd55fc075404d321a4001d8583695c7661095983df5ac0b1b676ed72"
-note = "Backpack clicks, crafting, JEI transfer and cooking from stored fuel with four faster furnaces, and upgrade pages that explain themselves. No new capabilities."
+previous = ["85b01496cd55fc075404d321a4001d8583695c7661095983df5ac0b1b676ed72", "4c154c1f9b04b9218728c081d8ad5dcf693b5a054aa44bcc37b22e4eed841acf", "94cf82bb09f1b920ea0a80ae6178ffe49648f260e63c0812e51c3f9537c7307b", "951065bf90ad312db28837fedb2fcf21c574b0ad86f1f13ef05b9104d7c51b87", "2fa4938bbd6967500df2b511a1896f7c3fa4d678b0dd6485dd3fa3ccef894e3d", "bdcc877f78342aeeb15147ce88a65be62ee67f045ffd251137f09fc1d895d736"]
+sha256 = "3e8e396fa01fa009547e177331b159339e126b60b7b9c9831b52dedb88167f52"
+note = "Backpack clicks, crafting, JEI transfer, a cooking queue with switchable fuels and four faster furnaces, and upgrades that improve in place. No new capabilities."
 
 [[reviewed]]
 id = "trinkets"
@@ -65,8 +65,8 @@ note = "Terminals use the cursor as a chest does. Same capabilities."
 [[reviewed]]
 id = "jei_horizon"
 version = "0.5.0"
-previous = ["8e31bfc42c0cd698206d73410c47212192e83bead47c95bc323209aea7fa6eb9", "57fb19290f9917d2dde19b4d8cb82da6982338c0b8e0c24b5f1cfc955cfa3147"]
-sha256 = "96fbb4d549f2da2d2e9e4e485a44ec18c4c4d5b432dbbb2f1868c30f12e013ea"
+previous = ["96fbb4d549f2da2d2e9e4e485a44ec18c4c4d5b432dbbb2f1868c30f12e013ea", "8e31bfc42c0cd698206d73410c47212192e83bead47c95bc323209aea7fa6eb9", "57fb19290f9917d2dde19b4d8cb82da6982338c0b8e0c24b5f1cfc955cfa3147"]
+sha256 = "dac9283ee0895e6d8866a525fab170ed070a88d09b597f400d1beff28284932a"
 note = "Skyblock JEI rebuild with the recipes of mods' own kinds, pages for trees and machines, + for those recipes at a crafting table, and a search key that clears the field. Same import modules and capabilities."
 
 [[reviewed]]

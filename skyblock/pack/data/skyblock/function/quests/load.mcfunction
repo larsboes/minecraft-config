@@ -21,6 +21,7 @@ scoreboard objectives add sq.wool dummy
 scoreboard objectives add sq.feather dummy
 scoreboard objectives add sq.iron_crook dummy
 scoreboard objectives add sq.pot dummy
+scoreboard objectives add sq.crucible dummy
 scoreboard objectives add sq.island dummy
 scoreboard objectives add sq.breed dummy
 scoreboard objectives add sq.travel dummy

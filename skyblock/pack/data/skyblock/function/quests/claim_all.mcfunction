@@ -15,6 +15,7 @@ function skyblock:quests/claim/wool
 function skyblock:quests/claim/feather
 function skyblock:quests/claim/iron_crook
 function skyblock:quests/claim/pot
+function skyblock:quests/claim/crucible
 function skyblock:quests/claim/breed
 function skyblock:quests/claim/travel
 function skyblock:quests/claim/soil

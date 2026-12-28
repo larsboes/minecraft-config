@@ -34,10 +34,26 @@
     },
     {
       "when": {
-        "soil": "1|2|3"
+        "soil": "1"
       },
       "apply": {
-        "model": "sky_trees:block/pot_soil"
+        "model": "sky_trees:block/pot_soil_1"
+      }
+    },
+    {
+      "when": {
+        "soil": "2"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_soil_2"
+      }
+    },
+    {
+      "when": {
+        "soil": "3"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_soil_3"
       }
     },
     {

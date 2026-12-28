@@ -10,7 +10,7 @@ cp ./*.ts names.generated.json "$temp/skyblock/"
 (cd "$temp/skyblock" && bun generate.ts)
 bun balance.ts --check
 python3 compat/test_backups.py
-for tests in ingredients clicks fuel; do
+for tests in ingredients clicks fuel queue; do
   rustc --edition 2024 --test "compat/$tests.rs" -o "$temp/$tests"
   "$temp/$tests"
 done
