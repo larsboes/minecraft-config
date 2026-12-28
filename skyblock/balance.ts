@@ -3,10 +3,9 @@
  * Usage: bun skyblock/balance.ts. It fails when a tree is out of line for its tier.
  */
 import { SOILS } from "./extras.ts";
+import { LEAVES, potYields } from "./gear.ts";
 import { TIERS, TREES, type Tree } from "./trees.ts";
 
-/** Leaves of one grown tree. Counted in game on 2026-12-26, see docs/skyblock.md. */
-const LEAVES = 55;
 /** A block gets a random tick every 4096 / 3 game ticks on average. */
 const TICKS_PER_HOUR = (3600 * 20 * 3) / 4096;
 /** How many of a tree's drop one ring item takes, where it is not one for one. */
@@ -31,7 +30,8 @@ const LEAST_TREES: Record<number, number> = { 5: 0.5, 6: 2 };
 
 /** With a crook, which rolls every leaf twice. */
 const perTree = (t: Tree) => 2 * LEAVES * t.chance;
-const perHour = (t: Tree, soil = 1) => TICKS_PER_HOUR * t.chance * TIERS[t.tier].pot * soil;
+const perHour = (t: Tree, soil = 1) => TICKS_PER_HOUR * potYields(t)[0][1] * soil;
+const others = (t: Tree) => potYields(t).slice(1).map(([, count]) => Math.round(TICKS_PER_HOUR * count)).join(" / ");
 const problems: string[] = [];
 const rows = TREES.map((t) => {
   const [drop, count] = MADE_OF[t.ring] ?? [t.ring, 1];
@@ -47,6 +47,7 @@ const rows = TREES.map((t) => {
     "per tree": Number(perTree(t).toFixed(1)),
     "pot/h": Number(perHour(t).toFixed(1)),
     "pot/h best soil": Number(perHour(t, Math.max(...SOILS.map((s) => s.speed))).toFixed(1)),
+    "sapling / log / stick / leaves per h": others(t),
     "ring costs": cost ? `${cost.toFixed(1)} ${source.name} Trees` : "",
   };
 });

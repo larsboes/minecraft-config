@@ -1,4 +1,4 @@
-//! Tree pots. A random tick decides how much grew. The drops go into the pot's own slot at the next
+//! Tree pots. A random tick decides how much grew. Each item has its own slot. The drops go in at the next
 //! server tick, and with a hopper built in, straight on into the container below.
 use super::*;
 
@@ -8,11 +8,14 @@ const SOIL: &str = "soil";
 /// "yes" once a hopper was used on the pot.
 const HOPPER: &str = "hopper";
 
-/// Each pot's block and what it grows.
-static DROPS: OnceLock<Vec<(BlockKey, ItemKey)>> = OnceLock::new();
+type Items = [ItemKey; POT_SLOTS];
+type Counts = [u32; POT_SLOTS];
+
+/// Each pot's block and what it grows, by slot.
+static DROPS: OnceLock<Vec<(BlockKey, Items)>> = OnceLock::new();
 static AIR: OnceLock<BlockKey> = OnceLock::new();
 /// The pots that grew since the last server tick, and how much. A random tick cannot reach a slot.
-static GROWN: Mutex<Vec<(LevelDimension, [i32; 3], u32)>> = Mutex::new(Vec::new());
+static GROWN: Mutex<Vec<(LevelDimension, [i32; 3], Counts)>> = Mutex::new(Vec::new());
 
 pub fn register(registrar: &mut dyn Registrar) {
     let ids = POTS.map(|(pot, ..)| pot);
@@ -21,15 +24,15 @@ pub fn register(registrar: &mut dyn Registrar) {
     let soils = SOILS.map(|(soil, _)| registrar.item_key(soil));
     let hopper = registrar.item_key("minecraft:hopper");
     let mut drops = Vec::new();
-    for (pot, drop, yields) in POTS {
+    for (pot, grows) in POTS {
         let block = registrar.block_key(pot);
-        drops.push((block, registrar.item_key(drop)));
-        registrar.block_part(block, Pot { yields, soils, hopper });
-        // Every face gives from the one slot. None puts into it.
+        drops.push((block, grows.map(|(item, _)| registrar.item_key(item))));
+        registrar.block_part(block, Pot { yields: grows.map(|(_, yields)| yields), soils, hopper });
+        // Every face gives from every slot. None puts into them.
         let container = ModContainer {
-            slots: 1,
-            faces: std::array::from_fn(|_| vec![0]),
-            outputs: vec![0],
+            slots: POT_SLOTS,
+            faces: std::array::from_fn(|_| (0..POT_SLOTS).collect()),
+            outputs: (0..POT_SLOTS).collect(),
             ..Default::default()
         };
         registrar.block_container(&block, container);
@@ -39,7 +42,7 @@ pub fn register(registrar: &mut dyn Registrar) {
 }
 
 pub fn is_pot(block: BlockKey) -> bool {
-    drop_of(block).is_some()
+    drops_of(block).is_some()
 }
 
 pub fn forget() {
@@ -56,53 +59,68 @@ pub fn harvest(host: &mut dyn ServerHost) {
     }
 }
 
-fn drop_of(block: BlockKey) -> Option<ItemKey> {
-    DROPS.get()?.iter().find(|(key, _)| *key == block).map(|(_, drop)| *drop)
+fn drops_of(block: BlockKey) -> Option<Items> {
+    DROPS.get()?.iter().find(|(key, _)| *key == block).map(|(_, drops)| *drops)
 }
 
-/// A pot at one place, with its slot.
+/// Only the resource, as pots of older worlds held it.
+fn only(count: u32) -> Counts {
+    std::array::from_fn(|slot| if slot == 0 { count } else { 0 })
+}
+
+/// A pot at one place, with its slots.
 struct Held {
     level: LevelRef,
     pos: [i32; 3],
-    drop: ItemKey,
+    drops: Items,
     entity: BlockEntityRef,
 }
 
 impl Held {
-    /// A pot from an older world has no slot yet. Its first use makes one and moves the drops over.
+    /// A pot from an older world has no slots yet. Its first use makes them and moves the drops over.
     fn at(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3]) -> Option<Self> {
         let state = level.block_state(&*host, pos)?;
-        let drop = drop_of(state.block())?;
+        let drops = drops_of(state.block())?;
         let old = property(host, state, STORED);
         if let Some(entity) = host.block_entity(level, pos) {
-            let held = Self { level, pos, drop, entity };
+            let held = Self { level, pos, drops, entity };
             // Above 1 only an older world wrote it. A 1 can also be a slot that was just emptied.
-            if old > 1 && held.count(&*host) == 0 {
-                held.set(host, old);
+            if old > 1 && held.counts(&*host) == only(0) {
+                held.set(host, only(old));
             }
             return Some(held);
         }
-        // The game makes a slot only for a block that is placed, not for one that changes its state.
+        // The game makes the slots only for a block that is placed, not for one that changes its state.
         let air = BlockState::of(&host.block_states(), *AIR.get()?, &[]).ok()?;
         level.set_block(host, pos, air, BlockUpdateFlags::CLIENTS).ok()?;
         level.set_block(host, pos, state, BlockUpdateFlags::CLIENTS).ok()?;
-        let held = Self { level, pos, drop, entity: host.block_entity(level, pos)? };
-        held.set(host, old);
+        let held = Self { level, pos, drops, entity: host.block_entity(level, pos)? };
+        held.set(host, only(old));
         Some(held)
     }
 
-    fn count(&self, host: &dyn ServerHost) -> u32 {
-        self.entity.item_slot(host, 0).ok().flatten().map_or(0, |stack| stack.count())
+    fn counts(&self, host: &dyn ServerHost) -> Counts {
+        std::array::from_fn(|slot| self.entity.item_slot(host, slot as u32).ok().flatten().map_or(0, |stack| stack.count()))
     }
 
-    fn set(&self, host: &mut dyn ServerHost, count: u32) -> bool {
-        let stack = ItemStack::new(self.drop, count);
-        let done = host.transaction(|host, tx| match self.entity.set_item_slot(host, tx, 0, stack) {
-            Ok(true) => Ok(()),
-            _ => Err(()),
+    /// Writes all slots or none. The game answers false for a slot that stays the same, so those are left out.
+    fn set(&self, host: &mut dyn ServerHost, counts: Counts) -> bool {
+        let have = self.counts(&*host);
+        let done = host.transaction(|host, tx| {
+            for (slot, (item, count)) in (0..).zip(self.drops.into_iter().zip(counts)) {
+                if have[slot as usize] == count {
+                    continue;
+                }
+                if !matches!(self.entity.set_item_slot(host, tx, slot, ItemStack::new(item, count)), Ok(true)) {
+                    return Err(());
+                }
+            }
+            Ok(())
         });
         let _ = self.entity.set_changed(host);
-        show(host, self.level, self.pos, count);
+        // The transaction may have failed, so the crown follows what is really there.
+        let held = self.counts(&*host);
+        show(host, self.level, self.pos, &held);
         done.is_ok()
     }
 
@@ -112,29 +130,35 @@ impl Held {
         let Some(below) = self.level.capability(host, &ITEMS, [x, y - 1, z], Some(Direction::Up)) else {
             return;
         };
-        let have = self.count(&*host);
-        let Some(stack) = ItemStack::new(self.drop, have) else { return };
-        let moved = host.transaction(|host, tx| {
-            let moved = below.insert_any(host, tx, &ItemResource::of(&stack), have);
-            let left = ItemStack::new(self.drop, have.saturating_sub(moved));
-            match self.entity.set_item_slot(host, tx, 0, left) {
-                Ok(true) if moved > 0 => Ok(moved),
-                _ => Err(()),
-            }
-        });
-        if let Ok(moved) = moved {
+        let counts = self.counts(&*host);
+        // One transaction per item, so one without room does not hold up the others.
+        for (slot, (item, have)) in (0..).zip(self.drops.into_iter().zip(counts)) {
+            let Some(stack) = ItemStack::new(item, have) else { continue };
+            let _ = host.transaction(|host, tx| {
+                let moved = below.insert_any(host, tx, &ItemResource::of(&stack), have);
+                let left = ItemStack::new(item, have.saturating_sub(moved));
+                match self.entity.set_item_slot(host, tx, slot, left) {
+                    Ok(true) if moved > 0 => Ok(moved),
+                    _ => Err(()),
+                }
+            });
+        }
+        let left = self.counts(&*host);
+        if left != counts {
             let _ = self.entity.set_changed(host);
-            show(host, self.level, self.pos, have.saturating_sub(moved));
+            show(host, self.level, self.pos, &left);
         }
     }
 }
 
-fn ripen(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], amount: u32) -> Option<()> {
+fn ripen(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], grown: Counts) -> Option<()> {
     let pot = Held::at(host, level, pos)?;
-    let limit = host.max_stack_size(pot.drop).unwrap_or(POT_MAX).min(POT_MAX);
-    let have = pot.count(&*host);
-    let next = (have + amount).min(limit);
-    if next > have {
+    let have = pot.counts(&*host);
+    let next = std::array::from_fn(|slot| {
+        let limit = host.max_stack_size(pot.drops[slot]).unwrap_or(POT_MAX).min(POT_MAX);
+        (have[slot] + grown[slot]).min(limit).max(have[slot])
+    });
+    if next != have {
         pot.set(host, next);
     }
     if has_hopper(&*host, level, pos) {
@@ -154,9 +178,9 @@ fn property(host: &dyn ServerHost, state: BlockState, key: &str) -> u32 {
 }
 
 /// The crown is ripe while there is something to take.
-fn show(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], amount: u32) {
+fn show(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], held: &Counts) {
     let Some(state) = level.block_state(&*host, pos) else { return };
-    let ripe = u32::from(amount > 0);
+    let ripe = u32::from(held.iter().any(|count| *count > 0));
     if property(host, state, STORED) != ripe {
         if let Ok(next) = state.with(&host.block_states(), STORED, &ripe.to_string()) {
             let _ = level.set_block(host, pos, next, BlockUpdateFlags::CLIENTS);
@@ -170,8 +194,8 @@ fn soil_speed(soil: u32) -> i32 {
 }
 
 struct Pot {
-    /// What a random tick adds on average, times 10000.
-    yields: i32,
+    /// What a random tick adds to each slot on average, times 10000.
+    yields: [i32; POT_SLOTS],
     soils: [ItemKey; SOILS.len()],
     hopper: ItemKey,
 }
@@ -230,12 +254,14 @@ impl Pot {
         let level = host.level(click.dimension.key().id())?;
         let player = host.player(click.player)?;
         let pot = Held::at(host, level, click.pos)?;
-        let stack = ItemStack::new(pot.drop, pot.count(&*host))?;
-        if !pot.set(host, 0) {
+        let counts = pot.counts(&*host);
+        if counts == only(0) || !pot.set(host, only(0)) {
             return None;
         }
         let feet = player.entity().block_position(&*host).unwrap_or(click.pos);
-        let _ = level.pop_resource(host, feet, stack);
+        for stack in pot.drops.into_iter().zip(counts).filter_map(|(item, count)| ItemStack::new(item, count)) {
+            let _ = level.pop_resource(host, feet, stack);
+        }
         Some(InteractionResult::SuccessServer)
     }
 }
@@ -243,14 +269,14 @@ impl Pot {
 #[mod_api::horizon_part]
 impl BlockPart for Pot {
     fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow {
-        let roll = level
-            .random()
-            .and_then(|mut random| random.next_int_bound(10_000).ok())
-            .unwrap_or(10_000);
         let soil = count(event.state.property(&level.block_states(), SOIL).ok().flatten());
-        let yields = self.yields * soil_speed(soil);
-        // The whole part is sure, the rest is a chance for one more.
-        let grown = u32::try_from(yields / 10_000).unwrap_or(0) + u32::from(roll < yields % 10_000);
+        let grown = self.yields.map(|yields| {
+            // Not `random()`: that is a copy, so every item would get the same roll.
+            let roll = level.with_random(|random| random.next_int_bound(10_000).ok()).flatten().unwrap_or(10_000);
+            let yields = yields * soil_speed(soil);
+            // The whole part is sure, the rest is a chance for one more.
+            u32::try_from(yields / 10_000).unwrap_or(0) + u32::from(roll < yields % 10_000)
+        });
         let pos = [event.pos.x, event.pos.y, event.pos.z];
         GROWN.lock().unwrap().push((event.dimension, pos, grown));
         Flow::Continue
@@ -265,7 +291,7 @@ impl BlockPart for Pot {
     }
 }
 
-/// The pot's slot. The game drops what is in it when the pot breaks.
+/// The pot's slots. The game drops what is in them when the pot breaks.
 struct Contents;
 
 #[mod_api::horizon_part]
@@ -274,8 +300,8 @@ impl BlockPart for Contents {
     fn contents_changed(&self, host: &mut dyn ServerHost, event: &mut ContentsChangedEvent) {
         let pos = [event.pos.x, event.pos.y, event.pos.z];
         if let Some(pot) = Held::at(host, event.level, pos) {
-            let count = pot.count(&*host);
-            show(host, event.level, pos, count);
+            let counts = pot.counts(&*host);
+            show(host, event.level, pos, &counts);
         }
     }
 }

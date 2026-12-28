@@ -1,4 +1,5 @@
 /** Hand tools, the sieve and the early storage recipes. Like trees.ts, this only holds data. */
+import { TIERS, type Tree } from "./trees.ts";
 
 export interface Tool {
   id: string;
@@ -81,8 +82,26 @@ export const SIEVE: Record<string, [item: string, chance: number][]> = {
   ],
 };
 
-/** A pot holds up to this many drops, or one stack if that is less. A random tick adds the tree's `chance` times its tier's `pot` and the soil's speed. */
+/** Chance per leaf by Fortune level, on a tree. A pot uses the first one. */
+export const SAPLING_CHANCE = [0.05, 0.0625, 0.0833, 0.1];
+export const STICK_CHANCE = [0.02, 0.0222, 0.025, 0.0333];
+/** Leaves of one grown tree. Counted in game on 2026-12-26, see docs/skyblock.md. */
+export const LEAVES = 55;
+/** Logs of one grown tree: the trunk placer makes 4 or 5. */
+const LOGS = 4.5;
+/** How many leaves a pot gives whole. A tree gives them only to shears, so this one is a choice. */
+const LEAF_CHANCE = 0.1;
+/** A pot holds up to this many of each item, or one stack if that is less. */
 export const POT_MAX = 64;
+/** What a random tick adds to a pot on average, before the soil's speed: the yield of its tier's `pot` leaves. The drop stays first, where older worlds keep it. */
+export const potYields = (tree: Tree): [item: string, count: number][] =>
+  ([
+    [tree.drop, tree.chance],
+    [`sky_trees:${tree.id}_sapling`, SAPLING_CHANCE[0]],
+    ["minecraft:oak_log", LOGS / LEAVES],
+    ["minecraft:stick", STICK_CHANCE[0]],
+    [`sky_trees:${tree.id}_leaves`, LEAF_CHANCE],
+  ] as [string, number][]).map(([item, chance]) => [item, chance * TIERS[tree.tier].pot]);
 /** Older worlds hold up to this many drops in the pot's `stored` state. Now it only says whether the pot is empty. */
 export const POT_OLD_MAX = 7;
 

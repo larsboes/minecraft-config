@@ -31,7 +31,7 @@ export function sources(ns: string): Map<string, string[]> {
     say(tree.drop, `${tree.name} Tree (${TIERS[tree.tier].name.toLowerCase()}): ${odds(tree.chance)} leaves. Also from its pot.`);
     say(own(`${tree.id}_sapling`), `Grows a tree whose leaves drop ${drop}. Use a crook to get more. Crouch again and again beside it to make it grow.`);
     say(own(`${tree.id}_leaves`), `Drop ${drop}, ${odds(tree.chance)}. A crook rolls twice and gives more saplings.`);
-    say(own(`${tree.id}_pot`), `Grows ${drop} and holds up to ${POT_MAX}. Right-click it to take them. Right-click it with a hopper to build that in: the pot then fills the container below by itself. Soil gives more, and crouching beside it helps.`);
+    say(own(`${tree.id}_pot`), `Grows ${drop}, and saplings, logs, sticks and leaves. It holds up to ${POT_MAX} of each. Right-click it to take them. Right-click it with a hopper to build that in: the pot then fills the container below by itself. Soil gives more, and crouching beside it helps.`);
   }
   for (const [input, results] of Object.entries(SIEVE)) {
     say(input, `Sieve it for ${results.map(([item]) => named(item)).join(", ")}.`);

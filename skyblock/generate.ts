@@ -9,7 +9,7 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createEmitter, createPackMeta } from "../datapacks/lib/datapack.ts";
-import { CROOK_SAPLING, CROOK_STRING, CRUSH, PATTERNS, POT_MAX, POT_OLD_MAX, SIEVE, STORAGE_RECIPES, TOOLS, UNLOCKS } from "./gear.ts";
+import { CROOK_SAPLING, CROOK_STRING, CRUSH, PATTERNS, POT_MAX, POT_OLD_MAX, potYields, SAPLING_CHANCE, SIEVE, STICK_CHANCE, STORAGE_RECIPES, TOOLS, UNLOCKS } from "./gear.ts";
 import { modExtras, packExtras } from "./emit-extras.ts";
 import { HEART, ISLANDS, MACHINES, MEGA_TORCH, SOILS } from "./extras.ts";
 import { guide } from "./guide.ts";
@@ -22,9 +22,6 @@ const PACK = join(ROOT, "pack");
 const MOD = join(ROOT, "mod");
 const NS = "sky_trees";
 const SKY = "skyblock";
-/** Chance per leaf of the tree's own sapling, by Fortune level. */
-const SAPLING_CHANCE = [0.05, 0.0625, 0.0833, 0.1];
-const STICK_CHANCE = [0.02, 0.0222, 0.025, 0.0333];
 /** How each Fortune level multiplies a tree's `chance`. */
 const FORTUNE = [1, 1.25, 1.5, 2];
 
@@ -249,9 +246,11 @@ await put(
     `const TREES: [(&str, &str, i32); ${TREES.length}] = [`,
     ...TREES.map((t) => `    ("${NS}:${t.id}_sapling", "${NS}:${t.id}", ${TIERS[t.tier].patience}),`),
     "];",
-    "/// Each pot, what it grows, and how many a random tick adds on average, times 10000.",
-    `const POTS: [(&str, &str, i32); ${TREES.length}] = [`,
-    ...TREES.map((t) => `    ("${NS}:${t.id}_pot", "${t.drop}", ${Math.round(t.chance * TIERS[t.tier].pot * 10000)}),`),
+    "/// How many different items a pot grows.",
+    `const POT_SLOTS: usize = ${potYields(TREES[0]).length};`,
+    "/// Each pot, and what it grows in the order of its slots, with how many a random tick adds on average, times 10000.",
+    `const POTS: [(&str, [(&str, i32); POT_SLOTS]); ${TREES.length}] = [`,
+    ...TREES.map((t) => `    ("${NS}:${t.id}_pot", [${potYields(t).map(([item, n]) => `("${item}", ${Math.round(n * 10000)})`).join(", ")}]),`),
     "];",
     `const POT_MAX: u32 = ${POT_MAX};`,
     "/// What the sieve takes, and the loot table it rolls.",
