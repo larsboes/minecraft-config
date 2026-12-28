@@ -149,13 +149,23 @@
         "no",
         "yes"
       ]
+    },
+    "rank": {
+      "type": "enum",
+      "values": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
     }
   },
   "default_state": {
     "tree": "none",
     "soil": "0",
     "stored": "0",
-    "hopper": "no"
+    "hopper": "no",
+    "rank": "0"
   },
   "shapes": {
     "default": [

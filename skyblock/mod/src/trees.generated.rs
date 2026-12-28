@@ -120,7 +120,16 @@ const POTS: [(&str, &str, [(&str, i32); POT_SLOTS]); 55] = [
 const POT_MAX: u32 = 64;
 /// The Tree Pot's slots for soil, sapling and hopper come first, then those for what grew.
 const POT_IN: usize = 3;
-const POT_OUT: usize = 10;
+const POT_OUT: usize = 15;
+/// What a pot can become: the name, the item it costs, its name, and how many. Each one holds one more tree.
+const POT_RANKS: [(&str, &str, &str, u32); 3] = [("Iron Pot", "minecraft:iron_ingot", "Iron Ingot", 8), ("Gold Pot", "minecraft:gold_ingot", "Gold Ingot", 8), ("Diamond Pot", "minecraft:diamond", "Diamond", 4)];
+/// What feeds a pot, and for how many harvests.
+const POT_FOOD: [(&str, i32); 2] = [("sky_trees:compost", 16), ("minecraft:bone_meal", 8)];
+const POT_LEVELS: i32 = 10;
+const POT_POINTS: i32 = 5;
+/// In tenths of the speed in dirt.
+const LEVEL_BONUS: i32 = 2;
+const FOOD_BONUS: i32 = 20;
 /// What the Crucible melts, how many make a bucket of lava, and how many buckets it holds.
 const MELTS: [&str; 4] = ["minecraft:cobblestone", "minecraft:stone", "minecraft:cobbled_deepslate", "minecraft:netherrack"];
 const STONES: u32 = 4;

@@ -10,6 +10,8 @@ import { TIERS, TREES } from "./trees.ts";
 export interface Step {
   /** Something to do instead of an item to get: the name of the game's achievement trigger. `items` is then only the picture. */
   when?: string;
+  /** Something that only the mod can see: the name under which it reports the step. `items` is then only the picture. */
+  own?: string;
   /** Any one of these counts. */
   items: string[];
   /** Short: it is also the goal at the top of the screen. */
@@ -83,6 +85,13 @@ export const STEPS: Record<string, Step[]> = {
     ...grow("clay"),
     step(M + "brick", "Smelt 5 Brick", "From Clay Balls"),
     step("sky_trees:tree_pot", "Craft Tree Pot", "5 Brick. Put it on a chest and right-click it with dirt, a sapling and a hopper"),
+  ],
+  pot_rank: [
+    step(M + "iron_ingot", "Smelt 8 Iron Ingot", "From Raw Iron"),
+    { own: "pot_rank", items: ["sky_trees:tree_pot"], does: "Upgrade a Tree Pot", tip: "Open its screen with an empty hand and click Upgrade. The pot has to be empty, or the click takes the drops" },
+  ],
+  compost: [
+    step("sky_trees:compost", "Craft Leaf Compost", "8 leaves of any kind around 1 Stick. Pots give both"),
   ],
   crucible: [
     step(M + "brick", "Smelt 7 Brick", "From Clay Balls"),

@@ -1,0 +1,33 @@
+{
+  "parent": "skyblock:pot",
+  "display": {
+    "icon": {
+      "id": "sky_trees:compost"
+    },
+    "title": {
+      "text": "Fallen leaves"
+    },
+    "description": {
+      "text": "It feeds a pot, and the trees in it grow faster.\nReward: 40 XP, 2 coins, 16 × Bone Meal"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "sky_trees:compost"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "skyblock:quests/done/compost"
+  }
+}

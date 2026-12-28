@@ -3,7 +3,7 @@
  * JEI reads them from the language file, so they follow the tables without any code.
  */
 import { CORES, CROWN, HEART, ISLANDS, MACHINES, MODELS, SEALS, SOILS } from "./extras.ts";
-import { BUCKETS, CRUSH, HEAT, MELTS, STONES, FURNACES, perCoal, POT_MAX, SIEVE, TOOLS } from "./gear.ts";
+import { BUCKETS, COMPOST, POT_FOOD, POT_LEVELS, POT_RANKS, CRUSH, HEAT, MELTS, STONES, FURNACES, perCoal, POT_MAX, SIEVE, TOOLS } from "./gear.ts";
 import names from "./names.generated.json";
 import { TIERS, TREES } from "./trees.ts";
 
@@ -52,7 +52,8 @@ export function sources(ns: string, tabs = false): Map<string, string[]> {
   for (const tool of TOOLS) {
     say(own(tool.id), tool.kind === "crook" ? "Break leaves with it for more drops, saplings and string." : "Crushes Cobblestone to Gravel, Gravel to Sand and Sand to Dust.");
   }
-  say(own("tree_pot"), `Grows a tree in one block. Right-click it with dirt and a sapling, or put them in on its screen. It holds up to ${POT_MAX} of each item, and a right-click takes them. A hopper in it fills the container below. Better soil makes it faster. You get everything back when you break it.`);
+  say(own("tree_pot"), `Grows a tree in one block. Right-click it with dirt and a sapling, or put them in on its screen. It holds up to ${POT_MAX} of each item, and a right-click takes them. A hopper in it fills the container below. Better soil and fertilizer make it faster, and each harvest teaches it a little, up to level ${POT_LEVELS}. Its screen upgrades it to hold ${POT_RANKS.length + 1} trees. You get everything back when you break it, and the pot keeps its level.`);
+  say(own(COMPOST.id), `Feeds a Tree Pot for ${POT_FOOD[0][1]} harvests. Right-click the pot with it, or let a hopper put it in. Bone Meal lasts for ${POT_FOOD[1][1]}.`);
   say(own("crucible"), `Melts stone to lava. Put it over a ${HEAT.map((h) => h.name).join(", ")}, from slow to fast. Right-click it with ${MELTS.map(named).join(", ")}, then with an empty bucket. ${STONES} make a bucket, and it holds ${BUCKETS}. Hoppers put stone in, and pipes take the lava out. An empty hand shows what is in it.`);
   for (const f of FURNACES) {
     say(own(f.id), `Cooks in the backpack ${f.speed} times as fast as a furnace. One coal cooks ${perCoal(f)} items. Right-click it in the backpack to burn leaves, wood or lava too. A backpack takes one furnace.`);

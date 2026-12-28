@@ -389,11 +389,13 @@ export function furnaceTexture(color: string): Buffer {
 }
 
 /** The grey shape that an empty slot of the Tree Pot shows. */
-export function slotTexture(kind: "soil" | "sapling" | "hopper"): Buffer {
+export function slotTexture(kind: "soil" | "sapling" | "hopper" | "food"): Buffer {
   const mark: Pixel = [96, 96, 96, 255];
   const inside = {
     soil: (x: number, y: number) => y >= 6 && y <= 12 && y >= 6 + Math.abs(x - 7.5) * 0.85,
     sapling: (x: number, y: number) => Math.hypot(x - 7.5, y - 5.5) <= 4.2 || ((x === 7 || x === 8) && y <= 13 && y > 5),
+    // Three grains, as bone meal.
+    food: (x: number, y: number) => [[5, 6], [10, 5], [8, 10]].some(([a, b]) => Math.hypot(x - a, y - b) <= 2.1),
     hopper: (x: number, y: number) => {
       const half = y >= 3 && y <= 7 ? 6 : y >= 8 && y <= 10 ? 4 : y >= 11 && y <= 13 ? 2 : 0;
       return Math.abs(x - 7.5) < half;

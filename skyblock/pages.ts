@@ -4,7 +4,7 @@
  * compat/jei.rs draws them. It leaves out items of mods that are not installed.
  */
 import { SOILS } from "./extras.ts";
-import { HEAT, lavaRate, MELTS, STONES, CROOK_STRING, CRUSH, LEAVES, potYields, SAPLING_CHANCE, SIEVE, STICK_CHANCE, TICKS_PER_HOUR } from "./gear.ts";
+import { HEAT, lavaRate, MELTS, STONES, CROOK_STRING, CRUSH, LEAVES, potYields, SAPLING_CHANCE, SIEVE, STICK_CHANCE, TICKS_PER_HOUR, FOOD_BONUS, LEVEL_BONUS } from "./gear.ts";
 import { TREES } from "./trees.ts";
 
 interface Page {
@@ -63,7 +63,7 @@ export function pages(ns: string): Page[] {
     id: `${ns}:pot/${tree.id}`,
     in: [`${ns}:${tree.id}_sapling`, ["minecraft:dirt", ...SOILS.map((soil) => `${ns}:${soil.id}`)]],
     out: [...potYields(tree).map(([id, count]) => ({ id, says: `${round(count * TICKS_PER_HOUR)}/h` })), ...smelted(tree.drop)],
-    note: `In dirt. ${soils}.`,
+    note: `One tree in dirt. ${soils}. A level adds ${LEVEL_BONUS / 10}, fertilizer ${FOOD_BONUS / 10}.`,
   }));
   const sieve = Object.entries(SIEVE).map(([input, results]) => ({
     cat: `${ns}:sieve`,

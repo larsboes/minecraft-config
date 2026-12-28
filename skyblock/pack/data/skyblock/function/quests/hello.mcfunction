@@ -16,6 +16,8 @@ execute if score @s sq.wool matches 1.. run function skyblock:quests/had/wool
 execute if score @s sq.feather matches 1.. run function skyblock:quests/had/feather
 execute if score @s sq.iron_crook matches 1.. run function skyblock:quests/had/iron_crook
 execute if score @s sq.pot matches 1.. run function skyblock:quests/had/pot
+execute if score @s sq.pot_rank matches 1.. run function skyblock:quests/had/pot_rank
+execute if score @s sq.compost matches 1.. run function skyblock:quests/had/compost
 execute if score @s sq.crucible matches 1.. run function skyblock:quests/had/crucible
 execute if score @s sq.island matches 1.. run function skyblock:quests/had/island
 execute if score @s sq.breed matches 1.. run function skyblock:quests/had/breed
@@ -188,6 +190,7 @@ execute if items entity @s container.* sky_trees:clay_sapling run advancement gr
 execute if items entity @s container.* minecraft:clay_ball run advancement grant @s only skyblock:had/minecraft/clay_ball
 execute if items entity @s container.* minecraft:brick run advancement grant @s only skyblock:had/minecraft/brick
 execute if items entity @s container.* sky_trees:tree_pot run advancement grant @s only skyblock:had/sky_trees/tree_pot
+execute if items entity @s container.* sky_trees:compost run advancement grant @s only skyblock:had/sky_trees/compost
 execute if items entity @s container.* sky_trees:crucible run advancement grant @s only skyblock:had/sky_trees/crucible
 execute if items entity @s container.* sky_trees:bone_sapling run advancement grant @s only skyblock:had/sky_trees/bone_sapling
 execute if items entity @s container.* minecraft:bone run advancement grant @s only skyblock:had/minecraft/bone

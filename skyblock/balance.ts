@@ -3,7 +3,7 @@
  * Usage: bun skyblock/balance.ts. It fails when a tree is out of line for its tier.
  */
 import { SOILS } from "./extras.ts";
-import { LEAVES, potYields, TICKS_PER_HOUR } from "./gear.ts";
+import { LEAVES, POT_RANKS, potYields, topSpeed, TICKS_PER_HOUR } from "./gear.ts";
 import { TIERS, TREES, type Tree } from "./trees.ts";
 
 /** How many of a tree's drop one ring item takes, where it is not one for one. */
@@ -45,6 +45,7 @@ const rows = TREES.map((t) => {
     "per tree": Number(perTree(t).toFixed(1)),
     "pot/h": Number(perHour(t).toFixed(1)),
     "pot/h best soil": Number(perHour(t, Math.max(...SOILS.map((s) => s.speed))).toFixed(1)),
+    "full pot/h": Number((perHour(t, topSpeed(Math.max(...SOILS.map((s) => s.speed)))) * (POT_RANKS.length + 1)).toFixed(1)),
     "sapling / log / stick / leaves per h": others(t),
     "ring costs": cost ? `${cost.toFixed(1)} ${source.name} Trees` : "",
   };

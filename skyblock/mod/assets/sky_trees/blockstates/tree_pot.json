@@ -66,6 +66,30 @@
     },
     {
       "when": {
+        "rank": "1"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_rank_1"
+      }
+    },
+    {
+      "when": {
+        "rank": "2"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_rank_2"
+      }
+    },
+    {
+      "when": {
+        "rank": "3"
+      },
+      "apply": {
+        "model": "sky_trees:block/pot_rank_3"
+      }
+    },
+    {
+      "when": {
         "tree": "dirt",
         "stored": "0"
       },

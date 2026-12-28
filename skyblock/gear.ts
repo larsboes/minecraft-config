@@ -93,9 +93,25 @@ const LOGS = 4.5;
 const LEAF_CHANCE = 0.1;
 /** A pot holds up to this many of each item, or one stack if that is less. */
 export const POT_MAX = 64;
-/** Slots of the Tree Pot: soil, sapling and hopper, then what grew. Two trees' worth, so another sapling can go in at once. */
+/** Slots of the Tree Pot: soil, sapling and hopper, then what grew. Four different trees need 14, as they share logs and sticks. More saplings and the fertilizer follow. Older worlds have the first 13, so new slots go to the end. */
 export const POT_IN = 3;
-export const POT_OUT = 10;
+export const POT_OUT = 15;
+/** What a pot can become on its own screen, in order: how many trees it then holds, and what that costs. */
+export const POT_RANKS: { name: string; trees: number; item: string; count: number; band: string }[] = [
+  { name: "Iron Pot", trees: 2, item: "minecraft:iron_ingot", count: 8, band: "minecraft:block/iron_block" },
+  { name: "Gold Pot", trees: 3, item: "minecraft:gold_ingot", count: 8, band: "minecraft:block/gold_block" },
+  { name: "Diamond Pot", trees: 4, item: "minecraft:diamond", count: 4, band: "minecraft:block/diamond_block" },
+];
+/** Each harvest is a point. Level n needs `POT_POINTS * n * (n + 1)` of them. */
+export const POT_LEVELS = 10;
+export const POT_POINTS = 5;
+/** Speeds in tenths of a pot with dirt. They add to the soil's. Multiplied, the rare trees would stop being rare. */
+export const LEVEL_BONUS = 2;
+export const FOOD_BONUS = 20;
+/** What feeds a pot, and for how many harvests. */
+export const COMPOST = { id: "compost", name: "Leaf Compost", color: "4a5a26", pattern: ["LLL", "LSL", "LLL"], key: { L: "#minecraft:leaves", S: "minecraft:stick" } as Record<string, string> };
+export const POT_FOOD: [item: string, harvests: number][] = [["sky_trees:compost", 16], ["minecraft:bone_meal", 8]];
+export const topSpeed = (soil: number) => soil + (POT_LEVELS * LEVEL_BONUS + FOOD_BONUS) / 10;
 export const POT_PATTERN = ["B B", "B B", " B "];
 /** What a random tick adds to a pot on average, before the soil's speed: the yield of its tier's `pot` leaves. The drop stays first, where older worlds keep it. */
 export const potYields = (tree: Tree): [item: string, count: number][] =>

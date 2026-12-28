@@ -134,6 +134,7 @@ The check fails when a sapling costs too much or, for the two rarest tiers, too 
 | --- | --- |
 | Auto hammer, auto sieve | Process what a hopper or pipe puts in and hand the result to the block below. Without room there they keep the input and try again every 2 seconds. With nothing below, the result drops. Other items pass through, so they stack: three hammers and a sieve turn cobblestone into sieved dust. No power |
 | Crucible | Melts stone to lava over something hot. `HEAT` in [`gear.ts`](../skyblock/gear.ts) sets how fast. A click puts stone in or fills a bucket, hoppers fill it, and pipes empty it. It acts on random ticks only |
+| Tree Pot upgrades | The pot's screen makes the next rank from `POT_RANKS`, and each rank holds one more tree. Every harvest counts towards `POT_LEVELS`, also with a hopper. Leaf Compost or bone meal feeds it, by hand or from a hopper. Soil, level and fertilizer add up and do not multiply, so rare trees stay rare. The values are in [`gear.ts`](../skyblock/gear.ts), and `bun balance.ts` prints the yields. A broken pot keeps its rank and level |
 | Rich and living soil | Use on a pot: 2 and 4 times the speed. The pot shows the soil, and its screen the speed and the yield in an hour. A click only puts in better soil and gives the old one back. The screen takes any |
 | Furnace upgrades | Four cooking upgrades for the backpack. `FURNACES` in [`gear.ts`](../skyblock/gear.ts) sets their speed and how much coal they need, see [Cook from storage](#moving-items) |
 | Islands | Six blocks. Place one, right-click it with an empty hand, and it becomes a 9x9 island with its own biome, plants and animals. It fills only air |
@@ -433,18 +434,6 @@ The instance now runs the `target` in [`native-build.sh`](../skyblock/native-bui
 Ideas only: no quest, text, recipe or picture of these packs goes into this repository. [CREDITS.md](../CREDITS.md#ideas-taken-from-other-work) names each source that is used.
 
 - **Longer production lines**: a few parts that only a chain of machines can make, so that automation pays off. From [GregTech CEu Modern](https://github.com/GregTechCEu/GregTech-Modern) and [GT New Horizons](https://github.com/GTNewHorizons/GT-New-Horizons-Modpack). Not their scale: this pack stays short. Wait until the pack has been played further, because long lines get tedious.
-
-### Pot upgrades
-
-Proposal, not decided and not built. A pot is one block, so each part has to work without a second pot.
-
-- **Ranks:** an iron, gold and diamond upgrade let one pot hold 2, 3 and 4 saplings, the same or different ones.
-  All share the soil and the hopper. The pot's screen makes the next rank, as the backpack does for its upgrades.
-- **Levels:** a pot learns from each harvest, up to level 10. It keeps its level and rank when it is broken.
-- **Fertilizer:** one more slot takes bone meal or compost made from the pot's own leaves and sticks. A hopper can fill it.
-- **Balance:** the bonuses add up, they do not multiply. Living soil gives 4, level 10 adds 2 and fertilizer adds 2,
-  so a tree grows at most 8 times as fast as in dirt. Multiplied, the same parts would give 16.
-- **Open:** whether levels need only time, or harvests by hand count more.
 
 ### Help with ports
 

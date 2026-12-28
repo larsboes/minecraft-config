@@ -9,7 +9,15 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "sky_trees:tree_pot"
+          "name": "sky_trees:tree_pot",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "source": "block_entity",
+            "include": [
+              "minecraft:custom_data",
+              "minecraft:lore"
+            ]
+          }
         }
       ]
     }
