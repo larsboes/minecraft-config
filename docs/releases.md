@@ -1,8 +1,40 @@
 # Releases
 
 [GitHub releases](https://github.com/larsboes/minecraft-config/releases) hold the datapacks, Forever Nature, Forever Woods,
-our two mods and a guest ZIP. [GitHub Actions](../.github/workflows/release.yml) builds every file from the tagged commit.
+our four mods and a guest ZIP. [GitHub Actions](../.github/workflows/release.yml) builds every file from the tagged commit.
 A release holds nothing about one world.
+
+## Install a release
+
+This needs no source checkout and no build. On macOS, close the game and use a [separate instance](setup.md#game-instances)
+on the Horizon build that `manifest.json` names. Back up an existing world first: `horizon-launcher worlds backup "My World" --instance my-instance`.
+Run the block in an empty folder. It needs `gh` and `jq`. You can also download the files from the release page.
+
+```sh
+set -e
+id=my-instance world="My World"   # horizon-launcher instance list, horizon-launcher worlds list
+game="$HOME/Library/Application Support/horizon/instances/$id"
+test -f "$game/saves/$world/level.dat"
+gh release download --repo larsboes/minecraft-config
+shasum -a 256 -c SHA256SUMS
+packs="$game/saves/$world/datapacks"
+jq -r '.datapacks[]' manifest.json | while read -r pack; do rm -rf "${packs:?}/$pack"; done
+unzip -q -o forever-datapacks-*.zip -d "$packs"
+unzip -q -o Forever-guest-*.zip 'horizon-mods/*' -d "$game"
+cp forever_ui.hmod steady_scroll.hmod "$game/horizon-mods/"
+mkdir -p "$game/resourcepacks" "$game/shaderpacks"
+cp Forever-Nature.zip "$game/resourcepacks/"
+cp forever_woods.hshader "$game/shaderpacks/"
+for mod in guard_villagers jade_horizon sack_ui village_ui forever_ui steady_scroll; do
+  grep -q "^mod.$mod:" "$game/horizon-mods.txt" 2>/dev/null || echo "mod.$mod:true" >> "$game/horizon-mods.txt"
+done
+for mod in world_atlas item_scroller appleskin_plus zoom; do
+  horizon-launcher mods install "$mod" --source horizon --instance "$id"
+done
+```
+
+The block replaces only the packs that the release names. It keeps [a private world pack](#private-world-pack) and structure packs.
+Select the resource pack and the shader in the game. [Setup](setup.md#settings) lists the settings.
 
 ## Publish a release
 

@@ -10,14 +10,19 @@ commit = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
 # gives new builds. tools/release.py refuses another installed commit.
 tool = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
 
-# Local development only. These mods never enter the guest archive.
+# Client-only mods. A release holds each one as a single file, never in the guest ZIP.
+# `side` is the side that the manifest must name.
 [[client.mods]]
 id = "forever_ui"
+side = "client"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
 source = "mods/forever_ui"
 packs = ["stations", "forever_guide", "sacks"]
 
 [[client.mods]]
 id = "steady_scroll"
+side = "client"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
 source = "mods/steady_scroll"
 
 # The guest ZIP: the both-side mods a player needs to join the server, and their notices.

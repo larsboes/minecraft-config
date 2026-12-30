@@ -28,4 +28,4 @@ cp mods/steady_scroll/target/horizon-mod/steady_scroll.hmod "$H/horizon-mods/"
 grep -q '^mod.steady_scroll:' "$H/horizon-mods.txt" || echo 'mod.steady_scroll:true' >> "$H/horizon-mods.txt"
 ```
 
-The mod is not in the guest ZIP or in the release pins.
+Each [release](../../docs/releases.md#install-a-release) holds the mod as a single file. It is not in the guest ZIP.

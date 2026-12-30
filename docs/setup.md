@@ -149,18 +149,16 @@ Keep machine-specific paths and control permissions in your local settings.
 
 ## World-generation datapacks
 
-**26.3 only.** Keep these files out of the 26.4.1 test profile. The versions below are not approved for format 129.
-
 These come from Modrinth as release zips. They are never committed. Put them in
 `<world>/datapacks/` before the chunks you want them in generate. They change only chunks
 generated from then on. Removing one leaves built structures as blocks.
 
-| Pack | Version tested | Licence |
+| Pack | Version | Licence |
 | --- | --- | --- |
-| [Tectonic](https://modrinth.com/datapack/tectonic) | 3.0.29 (26.3 datapack) | MIT |
-| [Towns and Towers](https://modrinth.com/mod/towns-and-towers) | 26.3-datapack | CC-BY-NC-SA-4.0 |
-| [Dungeons and Taverns](https://modrinth.com/mod/dungeons-and-taverns) | 6.2.0 | All rights reserved |
-| [Structory](https://modrinth.com/mod/structory) | 1.3.18+26.3 | [Stardust Labs License](https://github.com/Stardust-Labs-MC/license/blob/main/license.txt) |
+| [Tectonic](https://modrinth.com/datapack/tectonic) | 3.0.29, for 26.3 only | MIT |
+| [Towns and Towers](https://modrinth.com/mod/towns-and-towers) | 26.3-datapack, for 26.3 and 26.4 | CC-BY-NC-SA-4.0 |
+| [Dungeons and Taverns](https://modrinth.com/mod/dungeons-and-taverns) | 6.2.0, for 26.3 and 26.4 | All rights reserved |
+| [Structory](https://modrinth.com/mod/structory) | 1.3.18+26.3, or 1.3.18+26.4 for 26.4.1 | [Stardust Labs License](https://github.com/Stardust-Labs-MC/license/blob/main/license.txt) |
 
 SHA-512 of the tested files:
 
@@ -168,9 +166,11 @@ SHA-512 of the tested files:
 49d52b3dc11439d87c6b01b0cbaed9b9f15a27c1db709d66970892eeb558fbc64bc7ff160199e361a936a6f1479c438faf94576d9723c0e2eed35fca85d6896b  t_and_t-datapack-26.3.zip
 baadb520b0c5b8c6265291841927ad0ff7de58c814b7592e219ce7d6fa72ddb5a67f5e657413eeaa5818c3146e16087712976dae9b3dfa0d3cbae9e3672d072b  Dungeons and Taverns v6.2.0.zip
 7f1a8d98726383250e42e294ffd690b7ac26cb1ae860a83b9b74d2d374d9e50bd1b9563acfee0f2ddc70eb683f85fd5e6ed0c4062076b2eac7792e0f9d2cbb52  Structory_v1.3.18+26.3.zip
+b7f17abb4e3d7c2f4b559406df4d6b7bbea5cb4611953009ea8501f266262590a19cac89142edf588de0da7a71c8cd89f17fb91e410c19b41a4a734f6dc723e7  Structory_v1.3.18+26.4.zip
 ```
 
-Check Tectonic against its [Modrinth record](https://api.modrinth.com/v2/version/pxgiJaJp). Tested in Horizon:
+Check Tectonic against its [Modrinth record](https://api.modrinth.com/v2/version/pxgiJaJp). An existing 26.4.1 world opened with the last three packs on Horizon `0342a42` (2026-12-30).
+Its log names structure tags with missing references. New terrain was not tested there. Tested in Horizon on 26.3:
 
 - All four generate. `locate structure` finds their structures. Dungeons and Taverns' taverns are
   structure tags: `locate structure #nova_structures:tavern_classic`.
