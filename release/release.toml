@@ -15,14 +15,14 @@ tool = "0342a42bd8279d6d5ba4b06ef6f3271b797f5667"
 [[client.mods]]
 id = "forever_ui"
 side = "client"
-sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+sha256 = "1f228acb4de1e2260b4dc6580dd652bccaff3e264561524bde29224080d3aa84"
 source = "mods/forever_ui"
 packs = ["stations", "forever_guide", "sacks"]
 
 [[client.mods]]
 id = "steady_scroll"
 side = "client"
-sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+sha256 = "885f796163f9a4715c54593706d9215f42f35acff4c2f6d01d4585e5bb4e72e6"
 source = "mods/steady_scroll"
 
 # The guest ZIP: the both-side mods a player needs to join the server, and their notices.
