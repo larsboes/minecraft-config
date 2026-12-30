@@ -44,7 +44,7 @@ Checked on 2026-12-23 against the upstream files at the versions below.
 | --- | --- | --- | --- |
 | Datapacks, Forever Nature | Our own work, plus the [vanilla data](#vanilla-game-data-in-this-repository) that this repository already holds | MIT for our work | `LICENSE` is a release file. |
 | `forever_woods.hshader` | Fork of Softlight 2.3.2 (liqttt), based on Mellow v3.5 (TheCMK) | MIT OR Apache-2.0 | The original `LICENSE` and the credits are in the pack. It has its own name, as Mellow's author asks. |
-| Sack UI, Village UI | Our own code | MIT | `LICENSE` is in each `.hmod`. |
+| Sack UI, Village UI, Forever UI, Steady Scroll | Our own code | MIT | `LICENSE` is in each `.hmod`. |
 | Guard Villagers 0.8.0 (CGRLabs), in the guest ZIP | [Tagged source](https://github.com/CGRLabs/guard-villagers/tree/v0.8.0-hmod/hmod), rebuilt for our SDK | MIT | `LICENSE` is in the `.hmod`. |
 | Jade for Horizon 0.1.2 (Pierddev), in the guest ZIP | [Tagged source](https://github.com/Pierddev/jade-horizon/tree/v0.1.2), rebuilt for our SDK | CC-BY-NC-SA-4.0 | **Free of charge only.** Attribution, licence link and the change are in the notices. `LICENSE` and `NOTICE` are in the `.hmod`. The rebuild keeps the licence. |
 | Every `.hmod` | Horizon's `horizon-core` and `horizon-mod-runtime`, linked statically | LGPL-3.0-or-later | [Notices](release/guest-notices.txt), both licence texts, the exact Horizon source commit and a [rebuild guide](docs/releases.md#rebuild-a-mod). Each `.hmod` holds its full source, which replaces object files for relinking. |

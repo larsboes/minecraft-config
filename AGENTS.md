@@ -18,3 +18,5 @@
 - Use only GitHub-hosted CI. Only the [release workflow](docs/releases.md#publish-a-release) publishes builds.
   Never upload a local build, a [world pack](docs/releases.md#private-world-pack) or anything made from the game jar.
 - Before you add or update a shipped dependency, check its terms in [CREDITS.md](CREDITS.md#releases).
+- **Already there:** look in [the pack list](datapacks/README.md), `mods/`, `skyblock/` and `tools/` before you write a pack, mod or script.
+  The installed game and the played worlds hold the current state. Never replace a world or a build that somebody made. Keep both.

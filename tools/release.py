@@ -47,6 +47,8 @@ ASSETS = (
     forever_nature.SHADER,
     "sack_ui.hmod",
     "village_ui.hmod",
+    "forever_ui.hmod",
+    "steady_scroll.hmod",
     "Forever-guest-{v}.zip",
     "LICENSE",
     THIRD_PARTY,
@@ -134,8 +136,9 @@ def check_mod(package, mod, commit, cfg):
     with zipfile.ZipFile(io.BytesIO(package)) as archive:
         manifest = tomllib.loads(archive.read("horizon-mod.toml").decode())
         cargo = tomllib.loads(archive.read("Cargo.toml").decode())
-        if manifest["id"] != name or manifest.get("side") != "both":
-            raise ValueError(f"{name}.hmod is not the both-side mod {name}")
+        side = mod.get("side", "both")
+        if manifest["id"] != name or manifest.get("side") != side:
+            raise ValueError(f"{name}.hmod is not the {side}-side mod {name}")
         if cargo["package"]["metadata"]["horizon"]["sdk"] != cfg["horizon"]["commit"]:
             raise ValueError(f"{name}.hmod is built for another Horizon SDK")
         if "source" not in mod:
@@ -170,10 +173,13 @@ def guest_mods(cfg):
     return cfg["guest"]["mods"]
 
 
+def released_mods(cfg):
+    """Every pinned mod. Client-only mods are single files, never in the guest ZIP."""
+    return guest_mods(cfg) + cfg.get("client", {}).get("mods", [])
+
+
 def own_mods(cfg):
-    """Include client-only mods in development, never in the guest ZIP."""
-    guests = [mod for mod in guest_mods(cfg) if "source" in mod]
-    return guests + cfg.get("client", {}).get("mods", [])
+    return [mod for mod in released_mods(cfg) if "source" in mod]
 
 
 def check_tool(cfg):
@@ -335,7 +341,7 @@ def mod_licences(folder):
 def third_party(cfg, folder):
     """The licence texts for everything the builds in folder link. Fail on a crate without one."""
     crates, known = {}, mod_licences(folder)
-    for mod in cfg["guest"]["mods"]:
+    for mod in released_mods(cfg):
         crates |= known[sha256(folder / f"{mod['id']}.hmod")]
     commit = cfg["horizon"]["commit"]
     rule = "=" * 78 + "\n"
@@ -366,7 +372,7 @@ def fetch_builds(folder):
     """Yield folders with finished builds: the latest release, then recent runs of mods.yml."""
     release = folder / "release"
     command = ["gh", "release", "download", "--repo", REPO, "--dir", str(release)]
-    for pattern in ("Forever-guest-*.zip", MOD_LICENCES):
+    for pattern in ("Forever-guest-*.zip", "*.hmod", MOD_LICENCES):
         command += ["--pattern", pattern]
     if subprocess.run(command, check=False).returncode == 0:
         for path in release.glob("Forever-guest-*.zip"):
@@ -395,7 +401,7 @@ def fetch_builds(folder):
 def reuse(out, sources):
     """Copy each finished build that equals its pin and HEAD's source. Return the missing mods."""
     cfg = config()
-    missing = {mod["id"]: mod for mod in guest_mods(cfg)}
+    missing = {mod["id"]: mod for mod in released_mods(cfg)}
     out.mkdir(parents=True, exist_ok=True)
     licences = {}
     for folder in sources:
@@ -425,7 +431,7 @@ def build_mods(twice=False, out=None, *, only=None):
     cfg = config()
     packages = {}
     licences = mod_licences(out) if out else {}
-    for mod in guest_mods(cfg):
+    for mod in released_mods(cfg):
         if only is not None and mod["id"] != only:
             continue
         if out:
@@ -462,7 +468,7 @@ def build_mods(twice=False, out=None, *, only=None):
 
 def assemble(parts, out):
     """Combine matrix outputs without letting one worker overwrite another's licences."""
-    expected = {m["id"] for m in guest_mods(config())}
+    expected = {m["id"] for m in released_mods(config())}
     packages, licences = {}, {}
     # download-artifact extracts a single match directly into the destination.
     for folder in (parts, *sorted(parts.glob("*/"))):
@@ -485,14 +491,16 @@ def assemble(parts, out):
 
 
 def mods(out, version, mods_dir, commit):
-    """Verify local packages before including them in the guest ZIP."""
+    """Verify local packages before including them in the release."""
     cfg = config()
     guest = {}
-    for mod in cfg["guest"]["mods"]:
+    guests = {mod["id"] for mod in guest_mods(cfg)}
+    for mod in released_mods(cfg):
         name = f"{mod['id']}.hmod"
         package = (mods_dir / name).read_bytes()
         check_mod(package, mod, commit, cfg)
-        guest[mod["id"]] = package
+        if mod["id"] in guests:
+            guest[mod["id"]] = package
         if "source" in mod:
             (out / f"{mod['id']}.hmod").write_bytes(package)
     names = sorted(guest)
@@ -551,10 +559,10 @@ def verified_mods(folder, commit):
     cfg = config()
     packages = {
         mod["id"]: (folder / f"{mod['id']}.hmod").read_bytes()
-        for mod in guest_mods(cfg)
+        for mod in released_mods(cfg)
     }
     report_mods(packages)
-    for mod in guest_mods(cfg):
+    for mod in released_mods(cfg):
         check_mod(packages[mod["id"]], mod, commit, cfg)
     return packages
 
@@ -593,7 +601,7 @@ def check():
 def report_mods(packages):
     """Print each build's SHA-256 and fail if one is not its pin."""
     cfg = config()
-    pins = {mod["id"]: mod["sha256"] for mod in guest_mods(cfg)}
+    pins = {mod["id"]: mod["sha256"] for mod in released_mods(cfg)}
     wrong = []
     for name, package in packages.items():
         digest = hashlib.sha256(package).hexdigest()
@@ -633,7 +641,7 @@ def main():
     ci = sub.add_parser("ci-mods", help="build CI candidates before checking pins")
     ci.add_argument("out", type=Path)
     ci.add_argument("--twice", action="store_true")
-    ci.add_argument("--only", choices=[m["id"] for m in guest_mods(config())])
+    ci.add_argument("--only", choices=[m["id"] for m in released_mods(config())])
     join = sub.add_parser("assemble", help="combine verified and newly built mod parts")
     join.add_argument("parts", type=Path)
     join.add_argument("out", type=Path)

@@ -154,7 +154,7 @@ class ModTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch.object(release, "check_tool"),
-            patch.object(release, "guest_mods", return_value=[sack, village]),
+            patch.object(release, "released_mods", return_value=[sack, village]),
             patch.object(release, "build_mod", return_value=b"new") as build,
             patch.object(release, "linked_crates", return_value={"new 1.0.0": []}),
         ):
@@ -176,7 +176,7 @@ class ModTests(unittest.TestCase):
     def test_pin_match_does_not_skip_second_clean_build(self):
         mod = pinned(SACK, b"pinned")
         with (
-            patch.object(release, "guest_mods", return_value=[mod]),
+            patch.object(release, "released_mods", return_value=[mod]),
             patch.object(release, "check_tool"),
             patch.object(release, "build_mod", side_effect=[b"pinned", b"different"]),
             self.assertRaisesRegex(ValueError, "Two clean builds of sack_ui differ"),
@@ -205,7 +205,7 @@ class ModTests(unittest.TestCase):
             parts = root / "parts"
             out = root / "mods"
             expected = {}
-            for mod in release.guest_mods(CFG):
+            for mod in release.released_mods(CFG):
                 name = mod["id"]
                 part = parts / name
                 part.mkdir(parents=True)
@@ -234,7 +234,7 @@ class ModTests(unittest.TestCase):
 
     def test_reuse_takes_only_pinned_builds_with_licences(self):
         data = package(sack_files())
-        cfg = dict(CFG, guest={"mods": [pinned(SACK, data)]})
+        cfg = dict(CFG, guest={"mods": [pinned(SACK, data)]}, client={})
         good = {hashlib.sha256(data).hexdigest(): {"rand 0.8.8": []}}
         cases = (
             ("no licences", data, {}, ["sack_ui"]),
@@ -259,7 +259,7 @@ class ModTests(unittest.TestCase):
         files = sack_files()
         files["src/lib.rs"] += b"// previous commit"
         data = package(files)
-        cfg = dict(CFG, guest={"mods": [pinned(SACK, data)]})
+        cfg = dict(CFG, guest={"mods": [pinned(SACK, data)]}, client={})
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch.object(release, "config", return_value=cfg),
@@ -279,7 +279,7 @@ class ModTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch.object(release, "check_tool"),
-            patch.object(release, "guest_mods", return_value=[sack]),
+            patch.object(release, "released_mods", return_value=[sack]),
             patch.object(release, "build_mod", return_value=b"new") as build,
             patch.object(release, "linked_crates", return_value={"new 1.0.0": []}),
         ):
@@ -291,7 +291,7 @@ class ModTests(unittest.TestCase):
 
     def test_verify_local_packages_without_building(self):
         data = package(sack_files())
-        cfg = dict(CFG, guest={"mods": [pinned(SACK, data)]})
+        cfg = dict(CFG, guest={"mods": [pinned(SACK, data)]}, client={})
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch.object(release, "config", return_value=cfg),
@@ -308,9 +308,15 @@ class ModTests(unittest.TestCase):
     def test_guest_uses_only_supplied_packages(self):
         data = package(sack_files())
         guest = dict(CFG["guest"], mods=[pinned(SACK, data)])
+        single = registry_mod(side="client")
+        client = {
+            "mods": [pinned({"id": "guard_villagers", "side": "client"}, single)]
+        }
         with (
             tempfile.TemporaryDirectory() as tmp,
-            patch.object(release, "config", return_value=dict(CFG, guest=guest)),
+            patch.object(
+                release, "config", return_value=dict(CFG, guest=guest, client=client)
+            ),
         ):
             folder = Path(tmp)
             out = folder / "out"
@@ -321,10 +327,14 @@ class ModTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 release.mods(out, "v2026.01.01", folder, "HEAD")
             (folder / "sack_ui.hmod").write_bytes(data)
+            (folder / "guard_villagers.hmod").write_bytes(single)
             release.mods(out, "v2026.01.01", folder, "HEAD")
             with zipfile.ZipFile(out / "Forever-guest-v2026.01.01.zip") as archive:
                 self.assertEqual(archive.read("horizon-mods/sack_ui.hmod"), data)
                 self.assertIn("NOTICES.txt", archive.namelist())
+                self.assertNotIn(
+                    "horizon-mods/guard_villagers.hmod", archive.namelist()
+                )
                 self.assertEqual(archive.read(release.THIRD_PARTY), b"texts")
 
     def test_versions(self):

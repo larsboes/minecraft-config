@@ -41,7 +41,7 @@ Back up an existing world before you open it in a newer version. Do not open it 
    Without Bash, copy `pack.mcmeta` and `data/` of each [pack](datapacks/packs/) into `saves/<world>/datapacks/<pack>/`.
 4. Open the world and press **G**. The quick menu shows the sack, the cookbook, the settings and the Quest Book.
 
-The [releases](https://github.com/larsboes/minecraft-config/releases) hold ready-made files for Forever. The notes of each release name its Minecraft version.
+Without a checkout, [install a release](docs/releases.md#install-a-release). The notes of each [release](https://github.com/larsboes/minecraft-config/releases) name its Minecraft version.
 
 ### Optional extras
 

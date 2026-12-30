@@ -36,4 +36,4 @@ cp mods/forever_ui/target/horizon-mod/forever_ui.hmod "$H/horizon-mods/"
 grep -q '^mod.forever_ui:' "$H/horizon-mods.txt" || echo 'mod.forever_ui:true' >> "$H/horizon-mods.txt"
 ```
 
-Restart the game. The mod is not in the guest ZIP or in the release pins.
+Restart the game. Each [release](../../docs/releases.md#install-a-release) holds the mod as a single file. It is not in the guest ZIP.

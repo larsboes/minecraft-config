@@ -117,7 +117,7 @@ The Quest Book opened in Survival and Spectator. Claiming worked. Migration mark
 
 **26.4.1 is the default for new worlds.** Use a [separate pinned instance](setup.md#game-instances).
 A fresh world loaded the generated packs and all three local UI mods.
-The installer and Atlas reject older saves. Keep existing worlds and third-party generation packs on 26.3.
+The installer and Atlas reject older saves. [Structure packs](setup.md#world-generation-datapacks) have their own versions for 26.4.1.
 See [Horizon differences](../datapacks/README.md#horizon-differences) for the updated command checks.
 
 [Shader checks](benchmarks.md#hand-pass-and-water-comparison-2026-12-23) did not establish a frame-time gain from hiding the hand.
