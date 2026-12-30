@@ -15,7 +15,7 @@ set -e
 id=my-instance world="My World"   # horizon-launcher instance list, horizon-launcher worlds list
 game="$HOME/Library/Application Support/horizon/instances/$id"
 test -f "$game/saves/$world/level.dat"
-gh release download --repo larsboes/minecraft-config
+gh release download --repo larsboes/minecraft-config --pattern '*'
 shasum -a 256 -c SHA256SUMS
 packs="$game/saves/$world/datapacks"
 jq -r '.datapacks[]' manifest.json | while read -r pack; do rm -rf "${packs:?}/$pack"; done
@@ -28,12 +28,13 @@ cp forever_woods.hshader "$game/shaderpacks/"
 for mod in guard_villagers jade_horizon sack_ui village_ui forever_ui steady_scroll; do
   grep -q "^mod.$mod:" "$game/horizon-mods.txt" 2>/dev/null || echo "mod.$mod:true" >> "$game/horizon-mods.txt"
 done
-for mod in world_atlas item_scroller appleskin_plus zoom; do
-  horizon-launcher mods install "$mod" --source horizon --instance "$id"
+for mod in world_atlas item_scroller zoom; do
+  test -f "$game/horizon-mods/$mod.hmod" || horizon-launcher mods install "$mod" --source horizon --instance "$id"
 done
 ```
 
 The block replaces only the packs that the release names. It keeps [a private world pack](#private-world-pack) and structure packs.
+It leaves out [AppleSkin +](setup.md#mods), because the current registry build needs a newer Horizon.
 Select the resource pack and the shader in the game. [Setup](setup.md#settings) lists the settings.
 
 ## Publish a release

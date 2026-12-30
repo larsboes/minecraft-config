@@ -62,7 +62,7 @@ WebAssembly mod does the job.
 | World Atlas | `world_atlas` | Map and minimap |
 | Guard Villagers | `guard_villagers` | Armed guards in every village; `village_life` counts them |
 | Item Scroller | `item_scroller` | Inventory transfers. In Mods → Item Scroller → Config, turn on **Enable gameplay shortcuts** where server rules permit. The mod alone leaves them off. In Survival, scroll over a slot for one item or hold Shift for a stack. Ctrl + scroll moves matching stacks. Shift + left-drag moves stacks across slots. |
-| AppleSkin + | `appleskin_plus` | Food values |
+| AppleSkin + | `appleskin_plus` | Food values. Horizon `0342a42` refuses version 2.0.4 (2026-12-30). A [local rebuild](#when-a-registry-build-fails) of 1.1.0 loads. |
 | Jade for Horizon | `jade_horizon` | Block and entity tooltips |
 | Zoom | `zoom` | Zoom key |
 

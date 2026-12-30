@@ -125,6 +125,9 @@ See [Horizon differences](../datapacks/README.md#horizon-differences) for the up
 ## Open
 
 - [ ] Release the sack changes to the server: auto-store switch, survival pick, menu trigger. The Sack UI build must match on both ends.
+- [ ] Move the [Horizon pin](../release/release.toml) to a newer build. AppleSkin + 2.0.4 needs it.
+  The [test runner](../tools/gameplay.py) starts the client directly. Horizon `0ee5716` refuses that and asks for the launcher, so change the runner first.
+  Then rebuild the [mod pins](releases.md#reproducible-mod-builds) and back up worlds.
 - [ ] Check [Forever UI](../mods/forever_ui/README.md) on the live server after the sack release. All of it works on a local dedicated server.
 - [ ] Play through the [Skyblock tech pack](skyblock.md) and balance the drops.
   Use the [local builds and world pack](skyblock.md#local-builds) together for backpacks, buckets, loot and Capturing.
