@@ -138,7 +138,7 @@ The check fails when a sapling costs too much or, for the two rarest tiers, too 
 | Rich and living soil | Use on a pot: 2 and 4 times the speed. The pot shows the soil, and its screen the speed and the yield in an hour. A click only puts in better soil and gives the old one back. The screen takes any |
 | Furnace upgrades | Four cooking upgrades for the backpack. `FURNACES` in [`gear.ts`](../skyblock/gear.ts) sets their speed and how much coal they need, see [Cook from storage](#moving-items) |
 | Islands | Six blocks. Place one, right-click it with an empty hand, and it becomes a 9x9 island with its own biome, plants and animals. It fills only air |
-| Mega Torch | No monster appears within `TORCH_REACH` blocks ([`torch.rs`](../skyblock/mod/src/torch.rs)). The registry's Torchmaster is for 26.3 |
+| Mega Torch | No monster appears within `TORCH_REACH` blocks ([`torch.rs`](../skyblock/mod/src/torch.rs)). The registry's `torchmaster_wasm` does the same job |
 | Quest Map | `H`, `/quests`, the Quest Book item or `G`. Left: chapters, the goal and the coins. Middle: the chapter's quests as a tree, to drag and zoom. A click opens a window with tasks, rewards, steps, recipes and explanations. `places()` in [`quests.ts`](../skyblock/quests.ts) sets the tree from each quest's `parent`. The next step stays at the top of the screen, and a tick box turns that off. Optional quests (`side`) become the goal by themselves only when nothing else is open. A step can also be a deed, such as sleeping (`when` in `steps.ts`) |
 | Choice of reward | A quest with `choose` in [`trees.ts`](../skyblock/trees.ts) gives one of its rewards. The player picks it in the quest's window. **Claim all rewards** leaves these quests alone |
 | Shop | Claimed rewards pay coins by their XP (`coins`). `OFFERS` in [`trees.ts`](../skyblock/trees.ts) lists the goods. Each one opens with a quest |
@@ -442,6 +442,24 @@ The instance now runs the `target` in [`native-build.sh`](../skyblock/native-bui
 Ideas only: no quest, text, recipe or picture of these packs goes into this repository. [CREDITS.md](../CREDITS.md#ideas-taken-from-other-work) names each source that is used.
 
 - **Longer production lines**: a few parts that only a chain of machines can make, so that automation pays off. From [GregTech CEu Modern](https://github.com/GregTechCEu/GregTech-Modern) and [GT New Horizons](https://github.com/GTNewHorizons/GT-New-Horizons-Modpack). Not their scale: this pack stays short. Wait until the pack has been played further, because long lines get tedious.
+  [Masterful Machinery](https://github.com/BOLTMAGIC/MasterfulMachinery) (MIT) defines multiblock machines in data files and has no Horizon port. It is the first candidate if this idea goes ahead.
+
+### Mods to try next
+
+Checked in the registry on 2026-12-31. All are sandboxed and pass `tools/mod_scan.py`. None was tested in game with this pack.
+Try them in a copy of the instance and a disposable world, in this order.
+
+| Order | Mod | What it adds here | Check first |
+| --- | --- | --- | --- |
+| 1 | [Applied Energistics 2](https://playhorizon.dev/mods/ae2_horizon) 0.8.7-preview.14 | Fixes for Shift deposits and cable arms in a mod we use | Terminals now need a cable behind them. Recipes changed, so check the quests and JEI pages |
+| 2 | [Mob Grinding Utils](https://playhorizon.dev/mods/mob_grinding_utils) 0.1.1 | Fan, masher, absorption hopper and XP tank for a monster farm | Whether Dreadful Dirt spawns monsters near a Mega Torch |
+| 3 | [Compact Machines](https://playhorizon.dev/mods/compact_machines) 0.2.1 | Rooms inside a block, with item, fluid and power tunnels | Whether Mekanism and AE2 work through a tunnel |
+
+[Hostile Neural Networks](https://playhorizon.dev/mods/hostile_neural_networks) 0.1.0 by Simopich is a rewrite with the Deep Learner and models from kills.
+Its ids differ from the port we use. A switch breaks the lab quests and the machines in existing worlds. Decide before the lab chapter is balanced.
+
+[SkyForge](https://playhorizon.dev/mods/skyforge_horizon) is a sandboxed skyblock pack with a similar goal. Its [mod list](https://github.com/Simopich/horizon-skyforge) shows which mods load together.
+Left out from it: Ex Deorum, Botany Pots, Simple Drawers, Torchmaster and Progression Book do jobs this pack already covers. Apotheosis overlaps with Apothic Spawners.
 
 ### Help with ports
 
@@ -450,10 +468,13 @@ These registry ports by AdLf0208 are first parts of large mods. Changes go to th
 
 | Order | Port | What is missing for this pack | Why this place |
 | --- | --- | --- | --- |
-| 1 | [Flux Networks](https://github.com/AdLf0208/flux_networks) | A screen to choose the network | We use it, and it would replace `flux.rs` |
-| 2 | [Apothic Spawners](https://github.com/AdLf0208/apothic_spawners) | Load the Capturing tag with its enchantment | An upstream fix would replace the [local build](#capturing-on-horizon-0342a42) |
-| 3 | [Hostile Neural Networks](https://github.com/AdLf0208/hostile_neural_networks) | Models from kills, and the Deep Learner | Our recipes for the models would go |
-| 4 | [Mystical Agriculture](https://github.com/AdLf0208/mystical_agriculture) | Every crop above inferium | Large, and the trees do this job |
+| 1 | [Apothic Spawners](https://github.com/AdLf0208/apothic_spawners) | Load the Capturing tag with its enchantment | One data file. A fix would replace the [local build](#capturing-on-horizon-0342a42) |
+| 2 | [Flux Networks](https://github.com/AdLf0208/flux_networks) | Leave clicks on other blocks alone | [`prepare.py`](../skyblock/compat/prepare.py) holds the fix |
+| 3 | Flux Networks | A screen to choose the network | It would replace `flux.rs` |
+| 4 | [Hostile Neural Networks](https://github.com/AdLf0208/hostile_neural_networks) | Models from kills, and the Deep Learner | Only if the pack stays on this port, see [above](#mods-to-try-next) |
+| 5 | [Mystical Agriculture](https://github.com/AdLf0208/mystical_agriculture) | Every crop above inferium | Large, and the trees do this job |
+
+On 2026-12-31 neither of the first two repositories had an issue or a pull request.
 
 Not planned, because another mod here does the job and each needs most of its content first: [Ender IO](https://github.com/AdLf0208/ender_io), [XNet](https://github.com/AdLf0208/xnet), [LaserIO](https://github.com/AdLf0208/laserio),
 [PneumaticCraft](https://github.com/AdLf0208/pneumaticcraft_repressurized), [Industrial Foregoing](https://github.com/AdLf0208/industrial_foregoing), [Modern Industrialization](https://github.com/AdLf0208/modern_industrialization) and [GregTech](https://github.com/AdLf0208/gregtech_ceu_modern).
@@ -461,7 +482,7 @@ Not planned, because another mod here does the job and each needs most of its co
 Not in the registry on 2026-12-26:
 
 - [Woot](https://github.com/Ipsis/Woot) is LGPL-3.0, so a port is allowed. Apothic Spawners does the same job here.
-- [Mob Grinding Utilities](https://github.com/vadis365/Mob-Grinding-Utils) and [Avaritia](https://github.com/Morpheus1101/Avaritia): GitHub finds no licence in these repositories. Ask the authors before any port.
+- [Avaritia](https://github.com/Morpheus1101/Avaritia): GitHub finds no licence. [Re:Avaritia](https://github.com/Nova-Committee/Re-Avaritia) has MIT code, but its textures are all rights reserved. The Crown and Extended Crafting do this job here.
 
 ## Open
 
