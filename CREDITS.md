@@ -149,10 +149,11 @@ The [Horizon mod policy](https://github.com/horizon-rust/horizon-mods/blob/main/
 All rights reserved needs written permission. A rewrite that copies nothing needs none.
 
 The licence field in each file's `mods.toml` gives this split. The field can be outdated, so check the source repository before porting a mod.
+Re:Avaritia declares MIT, but its [repository](https://github.com/Nova-Committee/Re-Avaritia) reserves all rights to the textures.
 
 | Declared licence | Files | Examples |
 | --- | --- | --- |
-| Permissive | 167 | Mekanism, NuclearCraft: Neoteric, Re:Avaritia, Mystical Agriculture, Masterful Machinery Fork |
+| Permissive | 167 | Mekanism, NuclearCraft: Neoteric, Mystical Agriculture, Masterful Machinery Fork |
 | Copyleft | 85 | KubeJS, Woot Revived, ExtendedAE |
 | All rights reserved | 80 | FTB Quests, Sophisticated Backpacks and Storage, Rechiseled, Allthemodium |
 | Custom terms | 17 | Thermal series, Draconic Evolution, Botania, Chipped |
