@@ -121,10 +121,46 @@ says so.
 | [FTB Quests](https://github.com/FTBTeam/FTB-Quests) by the FTB Team | All rights reserved. Checked 2026-12-26 | The arrangement of the [skyblock quest map](docs/skyblock.md): chapters at the side, quests as a tree, a window with tasks and rewards, and a reward to choose. Seen in screenshots. Code, drawings and texts are our own. |
 | [All the Mods 10](https://github.com/AllTheMods/ATM-10) by the ATM Team | No licence stated. Checked 2026-12-26 | One last item that needs every mod: the Crown of the [skyblock pack](docs/skyblock.md). Its name, parts, picture and effect are our own. |
 | [Avaritia](https://github.com/Morpheus1101/Avaritia) | No licence stated. Checked 2026-12-26 | The same idea of an item beyond the end of a pack. |
-| Project Infinity, a modpack | Unverified: only two screenshots were seen | Coins as a quest reward and a shop chapter in the [skyblock pack](docs/skyblock.md). The offers and prices are our own. |
+| [Project Infinity 0.1](https://www.curseforge.com/minecraft/modpacks/project-infinity-0-1) by BOLT_M4G1C | GPL-3.0 on CurseForge, with [conditions](#project-infinity-on-horizon). Checked 2026-12-31. Only two screenshots were used | Coins as a quest reward and a shop chapter in the [skyblock pack](docs/skyblock.md). The offers and prices are our own. |
 | SkyFactory 4 and Ex Nihilo-style sifting | Not checked: no file was used | The resource trees, crook, hammer, sieve, crucible and tree pots in the [skyblock pack](docs/skyblock.md). Written from general knowledge of the packs. Names, textures and code are our own, and so are the numbers outside the [vanilla data](#vanilla-game-data-in-this-repository). |
 
 The other datapacks (`timber`, `silk_spawners`, `mob_heads`, `stonecutter` and similar) are our
 own implementations of common vanilla-plus ideas. No source is recorded for them: the earlier private
 history names none (searched 2026-12-21).
 Which packs inspired them is unverified.
+
+## Project Infinity on Horizon
+
+Checked on 2026-12-31 for version 0.0.53.3 (Minecraft 1.20.1, Forge). This is a reading of the licence texts, not legal advice.
+
+**A complete port cannot be published under the current terms. Parts of the pack can be reused.**
+
+| Part | Terms | Port to Horizon |
+| --- | --- | --- |
+| The author's scripts, quests, configs and art | CurseForge names GPLv3. The page also allows reuse of "code or assets" in other projects under MIT or GPLv3 | Yes, with credit. Keep the chosen licence on those files. |
+| The pack as a whole | The page forbids redistribution "in full, in part, or in a modified or repackaged form" on other platforms without permission. This conflicts with GPLv3 and with the reuse grant | Ask the author first. |
+| The 374 listed mods and resource packs | Each has its own licence. The pack's licence does not cover them | One decision per mod, below. |
+
+The [source repository](https://github.com/BOLTMAGIC/Project-Infinity-0.1) has no licence file, and other people contributed to it.
+The author [removed quest chapters after a copyright strike](https://github.com/BOLTMAGIC/Project-Infinity-0.1/issues/26). Never take quests from versions before that.
+Some textures are named after other mods, such as Draconic Evolution. Whether they derive from those mods is unverified, so do not reuse them.
+
+The [Horizon mod policy](https://github.com/horizon-rust/horizon-mods/blob/main/MOD-POLICY.md) accepts a port if the original licence allows it or its authors agree.
+All rights reserved needs written permission. A rewrite that copies nothing needs none.
+
+The licence field in each file's `mods.toml` gives this split. The field can be outdated, so check the source repository before porting a mod.
+
+| Declared licence | Files | Examples |
+| --- | --- | --- |
+| Permissive | 167 | Mekanism, NuclearCraft: Neoteric, Re:Avaritia, Mystical Agriculture, Masterful Machinery Fork |
+| Copyleft | 85 | KubeJS, Woot Revived, ExtendedAE |
+| All rights reserved | 80 | FTB Quests, Sophisticated Backpacks and Storage, Rechiseled, Allthemodium |
+| Custom terms | 17 | Thermal series, Draconic Evolution, Botania, Chipped |
+| Non-commercial | 8 | Jade, Patchouli |
+| Unclear or missing | 17 | L_Ender's Cataclysm. Applied Energistics 2 only points to its repository |
+
+A Horizon modpack [pins registry packages](https://playhorizon.dev/mods/horizon_infinity) and does not bundle them, so existing ports need no new permission.
+On that date the registry had no KubeJS, Masterful Machinery, NuclearCraft, Avaritia, Draconic Evolution, Thermal, Blood Magic or Cataclysm.
+The pack's scripts need KubeJS, so they would have to be rewritten.
+
+**Next step:** ask the author for written permission before publishing anything under the pack's name or structure.
